@@ -4784,7 +4784,7 @@ function sfxClick(kind, delay = 0) {
   else if (kind === 'pin') { sTone(out, t, { f: 2600, dur: 0.05, gain: 0.2 }); sNoise(out, t, { type: 'highpass', f: 4000, dur: 0.03, gain: 0.3 }); }
 }
 function sfxUI(kind) {
-  if (!AU.ctx) return; const t = AU.ctx.currentTime, out = sOut(0, 0.5, 0);
+  if (!AU.ctx) return; AU.uiT = performance.now(); const t = AU.ctx.currentTime, out = sOut(0, 0.5, 0);
   if (kind === 'hit') { sTone(out, t, { type: 'triangle', f: 1500, f2: 950, dur: 0.035, gain: 0.22 }); sNoise(out, t, { type: 'highpass', f: 5000, dur: 0.012, gain: 0.12 }); }
   else if (kind === 'head') { sTone(out, t, { f: 2700, dur: 0.07, gain: 0.2 }); sTone(out, t + 0.02, { f: 3600, dur: 0.09, gain: 0.14 }); }
   else if (kind === 'kill') { sTone(out, t, { type: 'triangle', f: 640, f2: 900, dur: 0.08, gain: 0.25 }); sTone(out, t + 0.07, { type: 'triangle', f: 960, dur: 0.12, gain: 0.2 }); }
@@ -4792,6 +4792,9 @@ function sfxUI(kind) {
   else if (kind === 'ping') { sTone(out, t, { type: 'sine', f: 1250, dur: 0.07, gain: 0.2 }); sTone(out, t + 0.085, { type: 'sine', f: 1670, dur: 0.11, gain: 0.2 }); }
   else if (kind === 'deny') { sTone(out, t, { type: 'square', f: 170, dur: 0.12, gain: 0.14 }); }
   else if (kind === 'hover') { sTone(out, t, { f: 1800, dur: 0.02, gain: 0.05 }); }
+  else if (kind === 'click') { sNoise(out, t, { f: 2600, q: 1.4, dur: 0.02, gain: 0.32 }); sTone(out, t, { type: 'triangle', f: 230, f2: 130, dur: 0.055, gain: 0.3 }); }          // any button: a short dry click
+  else if (kind === 'go') { sNoise(out, t, { f: 1900, q: 1.2, dur: 0.03, gain: 0.4 }); sTone(out, t, { type: 'triangle', f: 170, f2: 85, dur: 0.1, gain: 0.5 }); sTone(out, t + 0.035, { type: 'triangle', f: 520, f2: 780, dur: 0.1, gain: 0.14 }); }          // the big choices and going into a game: a heavier clunk with a rising note
+  else if (kind === 'back') { sNoise(out, t, { f: 1500, q: 1.2, dur: 0.016, gain: 0.22 }); sTone(out, t, { type: 'triangle', f: 300, f2: 190, dur: 0.05, gain: 0.2 }); }          // going back: softer and lower
   else if (kind === 'hurt') { sNoise(out, t, { type: 'lowpass', f: 420, dur: 0.14, gain: 0.9 }); sTone(out, t, { f: 95, f2: 55, dur: 0.14, gain: 0.7 }); sNoise(out, t, { f: 2200, q: 1.5, dur: 0.03, gain: 0.2 }); }
   else if (kind === 'armor') { sTone(out, t, { f: 1400, f2: 700, dur: 0.05, gain: 0.25 }); sNoise(out, t, { f: 3000, q: 2, dur: 0.03, gain: 0.3 }); }
   else if (kind === 'beat') { sTone(out, t, { f: 62, f2: 40, dur: 0.12, gain: 0.8 }); sTone(out, t + 0.16, { f: 55, f2: 38, dur: 0.12, gain: 0.5 }); }
@@ -13237,6 +13240,12 @@ function initChaseUi() {
   // sound needs one click or key before a browser lets it start: a player who came in by an invite link may not have clicked anything yet
   const wake = () => { initAudio(); if (AU.ctx && AU.ctx.state === 'running') { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); } };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+  // every button makes a sound when it is clicked: heavier for the big choices and for going into a game, softer for going back. One that already makes its own sound keeps it.
+  const GO = /^(spBtn|mpBtn|startBtn|campBtn|loGo|lbGo|mpHost|mpJoin|againBtn|restartBtn|overLobbyBtn|resumeBtn)$/, BACK = /Back$|^(lbLeave|quitBtn|overMenuBtn|backBtn)$/;
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('button, [data-sort], [data-forget]') : null; if (!b || b.disabled) return;
+    if (performance.now() - (AU.uiT || 0) < 80) return; sfxUI(GO.test(b.id) ? 'go' : BACK.test(b.id) ? 'back' : 'click');
+  });
   linkBoot();
 }
 
