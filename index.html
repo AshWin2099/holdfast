@@ -529,6 +529,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span>
     <span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span>
     <span>THEME</span><select id="musT"></select><span></span>
+    <span>IN ROUNDS</span><select id="musM"><option value="on">MUSIC ON</option><option value="off">MUSIC OFF</option></select><span></span>
     <span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span>
     <span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span>
     <span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span>
@@ -12886,7 +12887,7 @@ window.addEventListener('error', e => { if (gameState === 'loading') showFatal(e
    They play in the menus, the lobby and on the end screen, and fade out
    when a match begins. By default they take turns.
    ===================================================================== */
-const MUS = { vol: 0.8, look: 0.45, turns: 2, ctx: null, bus: null, send: null, noise: null, cur: null, ti: -1, ev: null, loopI: 0, i: 0, t0: 0, laps: 0, timer: 0, on: false, quiet: 0, set: -1, hold: 0, drive: null };
+const MUS = { vol: 0.8, look: 0.45, turns: 2, inMatch: 0.5, mix: 1, ctx: null, bus: null, send: null, noise: null, cur: null, ti: -1, ev: null, loopI: 0, i: 0, t0: 0, laps: 0, timer: 0, on: false, quiet: 0, set: -1, hold: 0, drive: null };
 const musSet = () => settings.music === undefined ? 0.7 : clamp(+settings.music || 0, 0, 1);          // the MUSIC setting (0 is off)
 const musHz = (() => { const N = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }; return s => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return 440 * Math.pow(2, (N[m[1]] + (+m[2] - 4) * 12 - 9) / 12); }; })();
 // a line of notes on a grid of semiquavers: 'F5' plays, '-' holds it on, '.' is a rest, 'Ab2/F2' slides from the first note to the second
@@ -13105,7 +13106,7 @@ function musReady() {
   const c = AU.ctx; if (MUS.bus || !c) return !!MUS.bus; MUS.ctx = c; MUS.noise = AU.noise;
   MUS.bus = c.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AU.master); MUS.send = c.createGain(); MUS.send.gain.value = 0; MUS.send.connect(AU.rev); return true;
 }
-const musLevel = () => MUS.vol * musSet() * (MUS.cur ? MUS.cur.gain : 1);
+const musLevel = () => MUS.vol * musSet() * (MUS.cur ? MUS.cur.gain : 1) * (MUS.mix == null ? 1 : MUS.mix);
 function musStart() { if (MUS.timer || !musReady()) return; musUse(musNext()); MUS.t0 = MUS.ctx.currentTime + 0.15; MUS.timer = setInterval(musPump, 110); musPump(); }
 function musStop() { clearInterval(MUS.timer); MUS.timer = 0; }
 // what is due in the next moment is handed to the sound system. At the end of a piece it goes round again from after its opening; when the pieces take turns, the next one starts after two rounds.
@@ -13124,11 +13125,13 @@ function musPump() {
 // a few times a second: should it be playing? In the menus, the lobby and on an end screen, yes; in a match, or with the window hidden, no. The low rumble of the maps steps back while it plays.
 function musTick() {
   if (!AU.ctx || AU.ctx.state !== 'running' || !musReady() || performance.now() < MUS.hold) return; const now = AU.ctx.currentTime, set = musSet();
-  const want = set > 0 && !document.hidden && (gameState === 'menu' || gameState === 'loading' || ((gameState === 'dead' || gameState === 'won') && overShown && !(NET.on && NET.inRun)));
-  if (want !== MUS.on || (want && set !== MUS.set)) {
-    MUS.on = want; MUS.set = set; if (want) { MUS.quiet = 0; musStart(); }
+  // in the menus it plays at its full level; in a round it plays on, quieter so that steps and shots stay clear, unless that is turned off
+  const front = gameState === 'menu' || gameState === 'loading' || ((gameState === 'dead' || gameState === 'won') && overShown && !(NET.on && NET.inRun));
+  const want = set > 0 && !document.hidden && (front || settings.musicMatch !== false), mix = front ? 1 : MUS.inMatch;
+  if (want !== MUS.on || (want && (set !== MUS.set || mix !== MUS.mix))) {
+    MUS.on = want; MUS.set = set; MUS.mix = mix; if (want) { MUS.quiet = 0; musStart(); }
     MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(want ? musLevel() : 0, now, want ? 0.45 : 0.3); MUS.send.gain.setTargetAtTime(want ? 1 : 0, now, 0.3);
-    if (AU.bedBus) AU.bedBus.gain.setTargetAtTime(want ? 0.18 : 1, now, 0.6);
+    if (AU.bedBus) AU.bedBus.gain.setTargetAtTime(want && front ? 0.18 : 1, now, 0.6);
   }
   if (!want && MUS.timer && (MUS.quiet += 0.2) > 2.4) musStop();
 }
@@ -13158,6 +13161,7 @@ function initMusic() {
   const sel = $('musT'); if (sel) { sel.innerHTML = '<option value="turns">TAKE TURNS</option>' + MUS_THEMES.map(t => `<option value="${t.id}">${t.name}</option>`).join(''); sel.onchange = () => musChange(sel.value); }
   // the button on the front screen steps through: taking turns, then each piece by itself
   const b = $('musBtn'); if (b) b.onclick = () => { const p = musPinned(), k = p ? MUS_THEMES.indexOf(p) + 1 : 0; musChange(k < MUS_THEMES.length ? MUS_THEMES[k].id : 'turns'); };
+  const mm = $('musM'); if (mm) { mm.value = settings.musicMatch === false ? 'off' : 'on'; mm.onchange = () => { settings.musicMatch = mm.value !== 'off'; saveSettings(); musTick(); }; }
   musNow();
 }
 
