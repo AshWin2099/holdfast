@@ -306,6 +306,25 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .czG{align-items:center}
 .czG i{margin:3px 0 2px}
 #czProg{margin-bottom:6px}
+#store .wrap{width:1130px;transform:scale(var(--ui3))}
+#stCols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;width:100%;margin:18px 0 8px;text-align:left}
+#stCols h3{margin:0 0 8px;font-size:12px;letter-spacing:.26em;color:var(--dim);font-weight:400}
+#stEarly{max-height:560px;overflow-y:auto;pointer-events:auto;padding-right:6px}
+#stEarly h3{position:sticky;top:0;background:rgba(10,12,12,.96);padding:2px 0 6px;margin:0 0 6px;z-index:1}
+.stI{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;font:inherit;color:var(--fg);text-align:left;background:rgba(8,10,10,.45);border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.2);padding:9px 13px 7px;margin:0 0 8px;cursor:pointer;pointer-events:auto}
+.stI:hover{background:rgba(233,237,232,.1)}
+.stI b{font-size:15px;font-weight:600;letter-spacing:.14em}
+.stI em{font-style:normal;font-size:14px;letter-spacing:.12em;color:var(--acc);white-space:nowrap}
+.stI span{grid-column:1/3;font-size:11px;letter-spacing:.14em;color:var(--dim);line-height:1.45}
+.stI.own{cursor:default;box-shadow:inset 0 0 0 1px rgba(233,237,232,.1)}.stI.own:hover{background:rgba(8,10,10,.45)}
+.stI.own em{color:var(--dim)}
+.stI.poor em{color:var(--red)}
+.stI.ask{box-shadow:inset 0 0 0 2px var(--acc);background:rgba(255,179,71,.1)}
+#stMsg{min-height:20px;font-size:13px;letter-spacing:.2em;color:var(--acc);margin:4px 0 14px}
+#stMsg.bad{color:var(--red)}
+#stHow{max-width:980px;line-height:1.7;margin-top:16px}
+#lbGun .chip.shut{color:var(--dim);box-shadow:inset 0 0 0 1px rgba(233,237,232,.12)}
+.pg.hb span,.pg.hb em{color:var(--acc)}
 #lbInvite{font-size:12px;letter-spacing:.2em;padding:6px 14px 4px 16px;margin:0 0 0 16px;vertical-align:3px}
 </style>
 <script type="importmap">
@@ -352,7 +371,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <h1>HOLDFAST</h1>
   <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp">SINGLE PLAYER · WAVE DEFENSE ON FIVE MAPS · CAMPAIGN</span></div>
   <div id="frontRow" style="white-space:nowrap"><button id="spBtn" class="btn big">SINGLE PLAYER</button><button id="mpBtn" class="btn big">MULTIPLAYER</button></div>
-  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button></div>
+  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="storeBtn" class="btn ghost">STORE</button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button></div>
   <div id="frCount" class="lbl hidden"></div>
   <div id="loadMsg" class="lbl">BUILDING THE MAP…</div>
   <div id="spRow" style="white-space:nowrap"><button id="startBtn" class="btn hidden">DEPLOY</button><button id="campBtn" class="btn ghost hidden">CAMPAIGN</button><button id="boardBtn" class="btn ghost">LEADERBOARD</button><button id="setBtn" class="btn ghost hidden">SETTINGS</button><button id="spBack" class="btn ghost">BACK</button></div>
@@ -363,7 +382,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
     <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
     <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
-    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
+    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
     <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
     <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
     <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
@@ -393,7 +412,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="lbGun" class="hidden"></div>
   <div id="lbMaps"></div>
   <div id="lbMsg"></div>
-  <div id="lbBtns"><button id="lbLeave" class="btn ghost">LEAVE</button><button id="lbBoard" class="btn ghost">LEADERBOARD</button><button id="lbLoadout" class="btn ghost">LOADOUT</button><button id="lbChase" class="btn ghost">WEEKLY</button><button id="lbYard" class="btn ghost">PARKOUR YARD</button><button id="lbGo" class="btn">START</button></div>
+  <div id="lbBtns"><button id="lbLeave" class="btn ghost">LEAVE</button><button id="lbBoard" class="btn ghost">LEADERBOARD</button><button id="lbLoadout" class="btn ghost">LOADOUT</button><button id="lbChase" class="btn ghost">STORE</button><button id="lbYard" class="btn ghost">PARKOUR YARD</button><button id="lbGo" class="btn">START</button></div>
 </div>
 <div id="lbFriends" class="lbSide"></div>
 <div id="lbChat" class="lbSide"><div class="frH">CHAT</div><div id="lbChatLog"></div><input id="lbSay" maxlength="120" spellcheck="false" autocomplete="off" placeholder="SAY SOMETHING · ENTER SENDS"></div>
@@ -404,7 +423,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="sub">THREE CHALLENGES A WEEK · EVERY GUN CLIMBS FIVE TIERS, EACH WITH ITS OWN FINISH</div>
   <div id="czCols"><div id="czWeek"></div><div id="czGuns"></div></div>
   <div id="czFoes"></div>
-  <div><button id="czBack" class="btn ghost">BACK</button><button id="czFin" class="btn ghost">MASTERY FINISHES · ON</button></div>
+  <div><button id="czBack" class="btn ghost">BACK</button><button id="czStore" class="btn ghost">STORE</button><button id="czFin" class="btn ghost">MASTERY FINISHES · ON</button></div>
+</div></div>
+
+<div id="store" class="overlay hidden"><div class="wrap">
+  <h2>STORE</h2>
+  <div class="sub" id="stSub"></div>
+  <div id="stCols"><div id="stGuns"></div><div id="stPerks"></div><div id="stEarly"></div></div>
+  <div id="stMsg"></div>
+  <div><button id="stBack" class="btn ghost">BACK</button><button id="stChase" class="btn ghost">CHALLENGES + MASTERY</button></div>
+  <div class="small" id="stHow"></div>
 </div></div>
 
 <div id="sav" class="overlay hidden"><div class="wrap">
@@ -6078,6 +6106,19 @@ const CHARS = [
 ];
 const CHAR_BY = {}; for (const c of CHARS) CHAR_BY[c.id] = c;
 
+/* ---------- the bank: the currency earned by playing, and what it has bought (kept on this machine) ---------- */
+const COIN = { name: 'GOYBUCKS', tag: 'GB' };          // the currency's name and its short form: change them here and every screen follows
+const STORE_GUNS = { hornet: 2500, launcher: 3000 };          // guns that only the store sells, and their prices
+const STORE_EARLY = 150;          // a perk or character that waves unlock can be bought early: this much for each wave it is away at
+const bankInt = v => { v = Math.floor(+v); return v > 0 ? Math.min(v, 1e9) : 0; };
+const BANK = (() => {
+  let b = null; try { b = JSON.parse(localStorage.getItem('holdfast_bank') || 'null'); } catch (e) { }
+  if (!b || typeof b !== 'object') b = {}; const own = {};
+  if (b.own && typeof b.own === 'object' && !Array.isArray(b.own)) for (const k of Object.keys(b.own).slice(0, 80)) if (/^[a-z_]{1,24}$/.test(k) && b.own[k]) own[k] = 1;
+  return { hb: bankInt(b.hb), all: bankInt(b.all), own, grant: b.grant ? 1 : 0 };
+})();
+function bankSave() { try { localStorage.setItem('holdfast_bank', JSON.stringify({ hb: BANK.hb, all: BANK.all, own: BANK.own, grant: BANK.grant })); } catch (e) { } }
+const gunOpen = k => !STORE_GUNS[k] || !!BANK.own['w_' + k];
 // icons are tiny inline drawings (24 x 24), one per perk
 const PERKS = [
   { id: 'field', col: 'g', name: 'FIELD DRESSING', desc: 'Health starts coming back after 2.5 s instead of 4.5 s', icon: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>' },
@@ -6104,6 +6145,14 @@ PERKS.push(
   { id: 'tireless', col: 'y', name: 'TIRELESS', desc: 'Sprint never runs out and sprinting is 10% faster', icon: '<path d="M13 1L4 14h6l-1 9 10-14h-6.500z"/>' },
   { id: 'smoke', col: 'y', name: 'SMOKE SCREEN', desc: 'PvP only · carry 2 smoke grenades a life [H]: a cloud nobody can see through', icon: '<path d="M8.500 13h7v8h-7z"/><path d="M10 10.500h4V13h-4z"/><path class="k" d="M8.500 15.500h7v1.800h-7z"/><circle cx="7" cy="6.500" r="3" opacity=".7"/><circle cx="12.500" cy="4.500" r="3.400" opacity=".85"/><circle cx="17.500" cy="7" r="2.600" opacity=".6"/>' }
 );
+// store perks: bought with the currency, never unlocked by waves (store: the price)
+PERKS.push(
+  { id: 'iron', col: 'g', store: 1500, name: 'IRON CONSTITUTION', desc: '+20 health', icon: '<path d="M2 9h3V6.500h3.500v11H5V15H2zm20 0h-3V6.500h-3.500v11H19V15h3zM8.500 10.700h7v2.600h-7z"/>' },
+  { id: 'mags', col: 'r', store: 1500, name: 'DEEP MAGAZINES', desc: '+25% magazine in every gun', icon: '<path d="M4.500 3h5.500l1 17H3.500zm8.500 0h5.500l2 17h-6.500z"/><path class="k" d="M5.300 6h4v1.600h-4zm8.600 0h4v1.600h-4z"/>' },
+  { id: 'payday', col: 'b', store: 1200, name: 'HAZARD PAY', desc: '+50% ' + COIN.name + ' from kills and waves', icon: '<path d="M2 6h20v12H2z"/><circle class="k" cx="12" cy="12" r="3.200"/><path class="k" d="M4.300 8.300h2.200v2.200H4.300zm13.200 5.200h2.200v2.200h-2.200z"/>' },
+  { id: 'adren', col: 'y', store: 3500, name: 'ADRENALINE', desc: 'Every kill gives back 15 health', descP: 'Every kill gives back 30 health', icon: '<path d="M2 10.800h5.200L9.400 4l4.200 13 2.200-6.200H22v2.400h-4.500L13.400 22 9.300 9.300l-1 3.900H2z"/>' },
+  { id: 'beam', col: 'y', store: 5000, name: 'GOY BEAM', desc: 'PvP only · 3 kills in one life charge it · press [X] and every opponent drops to 15 frames a second for 6 s', icon: '<path d="M2 10.700h9.500v2.600H2z"/><path d="M12.500 4.500L22 12l-9.500 7.500z"/><path class="k" d="M14.800 9.300l3.400 2.700-3.400 2.700z"/>' }
+);
 // the numbers the perks changed last use, in one place
 const PERK_N = {
   platesWaves: 75,    // Self-Sealing Plates: armor rebuilds up to this in solo, co-op and the campaign ...
@@ -6117,7 +6166,7 @@ const PERK_N = {
 // perks that do nothing in a kind of game cannot be picked for it: p = PvP, w = solo, co-op and the campaign. The text is the reason shown on the greyed perk.
 const PERK_OFF = {
   p: { bounty: 'NO CASH IN PVP', tracker: 'TRACKS HOSTILES · NONE IN PVP', ghost: 'FOOLS HOSTILES · NONE IN PVP' },
-  w: { smoke: 'PVP ONLY' }
+  w: { smoke: 'PVP ONLY', beam: 'PVP ONLY' }
 };
 // a perk that is switched off in the mode the room is set to (it stays in the saved set, and counts for nothing while that mode is played)
 const PERK_MODE_OFF = { siege: { cluster: 'OFF IN DEFEND THE CASTLE' } };
@@ -6160,7 +6209,9 @@ const UNLOCK_AT = {}; for (const u of UNLOCKS) { if (u.char) UNLOCK_AT[u.char] =
 const PROG = { wave: 0, stored: true };
 try { localStorage.setItem('holdfast_probe', '1'); localStorage.removeItem('holdfast_probe'); const s = JSON.parse(localStorage.getItem('holdfast_progress') || 'null'); if (s && s.wave > 0) PROG.wave = Math.floor(s.wave); } catch (e) { PROG.stored = false; }
 function saveProgress() { try { localStorage.setItem('holdfast_progress', JSON.stringify({ wave: PROG.wave })); } catch (e) { PROG.stored = false; } }
-const unlocked = id => settings.unlockAll || PROG.wave >= UNLOCK_AT[id];
+const unlocked = id => !!BANK.own[id] || (UNLOCK_AT[id] !== undefined && (settings.unlockAll || PROG.wave >= UNLOCK_AT[id]));          // (bought in the store, or reached by waves; UNLOCK ALL opens what waves open, not what the store sells)
+const storePrice = id => PERK_BY[id] && PERK_BY[id].store ? PERK_BY[id].store : UNLOCK_AT[id] > 0 ? UNLOCK_AT[id] * STORE_EARLY : 0;
+const lockLine = id => UNLOCK_AT[id] === undefined ? 'STORE · ' + storePrice(id).toLocaleString('en-US') + ' ' + COIN.tag : 'WAVE ' + UNLOCK_AT[id] + ' OR ' + storePrice(id).toLocaleString('en-US') + ' ' + COIN.tag;
 const tierNames = u => (u.char ? [CHAR_BY[u.char].name] : []).concat(u.perks.map(p => PERK_BY[p].name));
 // called when a wave starts: records the new best and returns the names that just opened up
 function reachWave(n) {
@@ -6184,8 +6235,9 @@ function sanitizeLoadout() {
 }
 // turn the chosen character and perks into the numbers the rest of the game reads
 function applyLoadout() {
-  const c = CHAR_BY[LO.char], n = statNumbers(c.stats), P = { field: hasPerk('field'), blast: hasPerk('blast'), plate: hasPerk('plate'), wind: hasPerk('wind'), step: hasPerk('step'), hands: hasPerk('hands'), deadeye: hasPerk('deadeye'), rungun: hasPerk('rungun'), demo: hasPerk('demo'), momentum: hasPerk('momentum'), scav: hasPerk('scav'), bounty: hasPerk('bounty'), tracker: hasPerk('tracker'), alert: hasPerk('alert'), ghost: hasPerk('ghost'), cluster: hasPerk('cluster'), plates: hasPerk('plates'), pierce: hasPerk('pierce') && LO.char === PERK_N.pierceChar, tireless: hasPerk('tireless'), smoke: hasPerk('smoke') };
+  const c = CHAR_BY[LO.char], n = statNumbers(c.stats), P = { field: hasPerk('field'), blast: hasPerk('blast'), plate: hasPerk('plate'), wind: hasPerk('wind'), step: hasPerk('step'), hands: hasPerk('hands'), deadeye: hasPerk('deadeye'), rungun: hasPerk('rungun'), demo: hasPerk('demo'), momentum: hasPerk('momentum'), scav: hasPerk('scav'), bounty: hasPerk('bounty'), tracker: hasPerk('tracker'), alert: hasPerk('alert'), ghost: hasPerk('ghost'), cluster: hasPerk('cluster'), plates: hasPerk('plates'), pierce: hasPerk('pierce') && LO.char === PERK_N.pierceChar, tireless: hasPerk('tireless'), smoke: hasPerk('smoke'), iron: hasPerk('iron'), mags: hasPerk('mags'), payday: hasPerk('payday'), adren: hasPerk('adren') };
   Object.assign(MOD, n, { perk: P, char: c });
+  MOD.hpMax = n.hpMax + (P.iron ? 20 : 0);
   MOD.move = Math.min(CAPS.move, n.move * (P.step ? 1.08 : 1));
   MOD.adsMove = P.step ? 1 : 0.6;
   MOD.swap = Math.max(CAPS.swap, n.swap * (P.hands ? 0.75 : 1));
@@ -6237,7 +6289,7 @@ function calcStats(w, mods, lvl) {
   }
   const M = MOD, pat = f.range > 1.01 ? 0.85 : f.range < 0.99 ? 1.15 : 1;
   return {
-    dmg: S.dmg * f.dmg * (M.perk && M.perk.pierce && PERK_N.pierceGuns.indexOf(w.key) >= 0 ? PERK_N.pierce : 1), head: S.head * M.head, mag: Math.max(1, Math.round(S.mag * f.mag)), reserveMax: S.reserve === Infinity ? Infinity : Math.max(1, Math.round(S.reserve * f.reserve * M.reserve)),
+    dmg: S.dmg * f.dmg * (M.perk && M.perk.pierce && PERK_N.pierceGuns.indexOf(w.key) >= 0 ? PERK_N.pierce : 1), head: S.head * M.head, mag: Math.max(1, Math.round(S.mag * f.mag * (M.perk && M.perk.mags ? 1.25 : 1))), reserveMax: S.reserve === Infinity ? Infinity : Math.max(1, Math.round(S.reserve * f.reserve * M.reserve)),
     reload: S.reload * f.reload * M.reload, hip: S.hip * f.hip * f.spread * M.spread * M.hip, ads: S.ads * f.ads * f.spread * M.spread,
     rv: S.rv * f.recoil * M.recoil, rh: S.rh * f.recoil * M.recoil, adsTime: S.adsTime * f.adsTime * M.adsTime, adsFov: S.adsFov / f.zoom,
     r0: S.r0 * f.range * M.range, r1: S.r1 * f.range * M.range, move: S.move * f.move, pelletSpread: (S.pelletSpread || 0) * f.spread * pat,
@@ -7229,7 +7281,7 @@ function updateWave(dt) {
   }
 }
 function waveCleared(bonus, eb = 0) {
-  player.cash += bonus + eb; sbMine('c', bonus + eb);
+  player.cash += bonus + eb; sbMine('c', bonus + eb); if (!PV.on) bankPay('waves', STORE.pay.wave + STORE.pay.waveN * waveNum, true);
   if (MAP.camp) { if (!campRoundEnd()) hudBanner('ROUND CLEARED', '+$' + bonus + ' bonus', 2.2); sfxUI('clear'); showSummary(bonus); return; }
   hudBanner('WAVE CLEARED', '+$' + bonus + ' bonus' + (EV.id ? ' · ' + EVD[EV.id].name + (eb ? ' +$' + eb : ' FAILED') : '') + ' · armory open', EV.id ? 3.2 : 2.2); sfxUI('clear'); showSummary(bonus + eb); eventReset();
 }
@@ -7251,7 +7303,7 @@ function itemState(id) {
   else if (id === 'nade') { if (player.nades >= MOD.nadeMax) return 'FULL'; }
   else if (id === 'gl') { const w = owned('launcher'); if (!w) return 'N/A'; if (w.reserve >= w.E.reserveMax) return 'FULL'; }
   else if (id === 'lvl') { if (wp.cur.lvl >= 3) return 'MAX'; }
-  else if (id[0] === 'w') { if (owned(id.slice(2))) return 'OWNED'; }
+  else if (id[0] === 'w') { if (owned(id.slice(2))) return 'OWNED'; if (!gunOpen(id.slice(2))) return 'STORE'; }
   else if (id[0] === 'm') { const k = id.slice(2); if (!canFit(wp.cur.S, k)) return 'N/A'; if (wp.cur.mods[k]) return 'FITTED'; }
   return '';
 }
@@ -7356,6 +7408,7 @@ function onKeyDown(e) {
   else if (c === 'KeyQ') swapLast();
   else if (c === 'KeyG') throwPlayerNade();
   else if (c === 'KeyH') throwSmoke();
+  else if (c === 'KeyX') beamFire();
   else if (c === PING.key) pingPress();
   else if (c === 'KeyF') onAimPress();
   else if (c === 'KeyV') meleeStrike();
@@ -7401,8 +7454,8 @@ function showGameOver() {
   H.bestLine.textContent = MAP.name + (NET.on ? ' CO-OP' : '') + ' · ' + (isBest ? 'NEW BEST RUN' : MAP.camp ? 'BEST RUN · ' + campBestText(best) : `BEST RUN · WAVE ${pad2(best.wave)} · ${best.kills} KILLS`);
   document.getElementById('overLo').textContent = loadoutLine();
   const nx = nextUnlock();
-  czOver(NET.on ? 'coop' : 'solo', false);
-  H.overUnlocks.innerHTML = (NET.on && SB.rows.length ? awardsHtml(awardsCoop()) + `<div id="coopEnd">${sbHtml()}</div>` : '') + progressHtml() + (runUnlocks.length ? `<b>UNLOCKED THIS RUN</b> ${runUnlocks.join(' · ')}<br>` : '') + (settings.unlockAll ? 'EVERYTHING IS UNLOCKED FOR TESTING' : nx ? `<b>NEXT</b> REACH WAVE ${nx.wave} · ${tierNames(nx).join(' · ')}` : 'EVERYTHING IS UNLOCKED');
+  const AWL = NET.on && SB.rows.length ? awardsCoop() : []; czOver(NET.on ? 'coop' : 'solo', false, AWL.filter(a => a.me).length);
+  H.overUnlocks.innerHTML = (NET.on && SB.rows.length ? awardsHtml(AWL) + `<div id="coopEnd">${sbHtml()}</div>` : '') + progressHtml() + (runUnlocks.length ? `<b>UNLOCKED THIS RUN</b> ${runUnlocks.join(' · ')}<br>` : '') + (settings.unlockAll ? 'EVERYTHING IS UNLOCKED FOR TESTING' : nx ? `<b>NEXT</b> REACH WAVE ${nx.wave} · ${tierNames(nx).join(' · ')}` : 'EVERYTHING IS UNLOCKED');
   $('overLobbyBtn').textContent = 'BACK TO LOBBY'; H.over.classList.toggle('coop', NET.on); H.over.classList.remove('hidden'); H.hud.classList.add('hidden'); fitOver();
 }
 
@@ -7651,7 +7704,7 @@ function eventTick(dt) {
    ===================================================================== */
 let loFrom = 'menu', loDeploy = null;
 const rgbCss = v => `rgb(${v.map(x => Math.round(x * 255)).join(',')})`;
-const lockTag = id => unlocked(id) ? '' : `<span class="lock">REACH WAVE ${UNLOCK_AT[id]}</span>`;
+const lockTag = id => unlocked(id) ? '' : `<span class="lock">${lockLine(id)}</span>`;
 function renderLoadout() {
   let h = '';
   for (let n = 0; n < CHARS.length; n++) {
@@ -7662,11 +7715,12 @@ function renderLoadout() {
   }
   document.getElementById('loChars').innerHTML = h;
   // (a perk that is open but does nothing in this kind of game, or is not for this character, stays in the list greyed with the reason on it: paintLoadout writes that)
-  const perkBtn = p => { const open = unlocked(p.id); return `<button class="perk${open ? '' : ' locked'}" data-perk="${p.id}"${open ? '' : ' disabled'}>${perkIcon(p)}<span><b>${p.name}</b><small>${open ? perkDesc(p) : 'REACH WAVE ' + UNLOCK_AT[p.id] + ' · ' + perkDesc(p)}</small></span></button>`; };
+  const perkBtn = p => { const open = unlocked(p.id); return `<button class="perk${open ? '' : ' locked'}" data-perk="${p.id}"${open ? '' : ' disabled'}>${perkIcon(p)}<span><b>${p.name}</b><small>${open ? perkDesc(p) : lockLine(p.id) + ' · ' + perkDesc(p)}</small></span></button>`; };
   h = '';
   for (const col of ['g', 'r', 'b']) {
     h += `<div class="pcol pc-${col}"><h3>${PERK_COLS[col]} · PICK ONE</h3>`;
     for (const u of UNLOCKS) for (const id of u.perks) if (PERK_BY[id].col === col) h += perkBtn(PERK_BY[id]);
+    for (const p of PERKS) if (p.store && p.col === col) h += perkBtn(p);
     h += '</div>';
   }
   document.getElementById('loPerks').innerHTML = h;
@@ -7675,8 +7729,8 @@ function renderLoadout() {
   document.getElementById('loGold').innerHTML = h + '</div>';
   const nx = nextUnlock();
   document.getElementById('loNote').textContent = (settings.unlockAll ? 'Everything is unlocked for testing (switch it off in SETTINGS). ' : nx ? `Furthest wave reached: ${PROG.wave}. Reach wave ${nx.wave} to unlock ${tierNames(nx).join(', ')}. ` : `Furthest wave reached: ${PROG.wave}. Everything is unlocked. `)
-    + (PROG.stored ? '' : 'This window blocks saving, so progress lasts for this session only. ') + '5 on a bar is the standard soldier. ' + CAP_TEXT + '.';
-  paintLoadout();
+    + (PROG.stored ? '' : 'This window blocks saving, so progress lasts for this session only. ') + 'Anything locked can be bought in the STORE. 5 on a bar is the standard soldier. ' + CAP_TEXT + '.';
+  paintLoadout(); fitTall(H.loadout, '--ui3');
 }
 function paintLoadout() {
   for (const el of H.loadout.querySelectorAll('.card')) { const on = el.dataset.char === LO.char; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); }
@@ -7759,7 +7813,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 35, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 36, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -8223,6 +8277,7 @@ function netHostRx(c, d) {
     case 'sgk': sgSwing(p); break;
     case 'sgm': { const i = clamp(d.i | 0, 0, 3); if (p.inRun && sgOn() && sgDefender(p.id) && (PV.sg.bits & SGMG[i]) && PV.sg.mgBy[i] < 0 && Math.hypot(p.view.pos.x - CAS.mounts[i].x, p.view.pos.z - CAS.mounts[i].z) < 2.4) PV.sg.mgBy[i] = p.id; break; }
     case 'sc': sbIn(p, d); break;
+    case 'gb': beamAsk(p); break;
     case 'sk': if (pvpSmokeOk(p, d)) { const m = { t: 'sk', n: d.n | 0, x: +d.x, y: +d.y, z: +d.z, s: +d.s >>> 0, by: p.id }; pvpSmokeIn(m); netAll(m, false, p.id); } break;
     case 'use': { const u = USES[d.i | 0]; if (u && !u.local && p.inRun && u.label()[0] !== '!') u.act(); break; }
     case 'mx': if (MAP.netMsg && p.inRun) MAP.netMsg(d, p); break;          // something a map keeps for itself (the Manor's traps)
@@ -8288,6 +8343,7 @@ function netClientRx(d) {
     case 'sr': sdRoundIn(d); break;
     case 'se': sdShow(d); break;
     case 'sb': sbRowsIn(d); break;
+    case 'gbx': if (live) beamIn(d); break;
     case 'sk': if (live) pvpSmokeIn(d); break;
     case 'et': { const e = live && netEnemy(d.i); if (e && e.alive) e.throwT = 0.6; break; }
     case 'fi': if (live) addFire(d.x, d.z, d.r, d.d, undefined, d.y, d.s); break;
@@ -8910,7 +8966,7 @@ function campShowWin() {
   H.bestLine.textContent = 'COMPOUND · ' + (isBest ? 'NEW BEST RUN' : 'BEST RUN · ' + campBestText(best));
   document.getElementById('overLo').textContent = loadoutLine();
   const nx = nextUnlock();
-  czOver('solo', false);
+  czOver('solo', false, 0, STORE.pay.extract);
   H.overUnlocks.innerHTML = progressHtml() + (runUnlocks.length ? `<b>UNLOCKED THIS RUN</b> ${runUnlocks.join(' · ')}<br>` : '') + (settings.unlockAll ? 'EVERYTHING IS UNLOCKED FOR TESTING' : nx ? `<b>NEXT</b> REACH WAVE ${nx.wave} · ${tierNames(nx).join(' · ')}` : 'EVERYTHING IS UNLOCKED');
   H.over.classList.remove('coop'); H.over.classList.add('won'); H.over.classList.remove('hidden'); H.hud.classList.add('hidden'); fitOver();
 }
@@ -9299,7 +9355,7 @@ const pvpTeams = () => { const m = pvpMode(); return !!m && m.teams; };
 const pvpFoe = id => { if (!PV.on || id === NET.me) return false; const p = NET.players.get(id), me = NET.players.get(NET.me); if (!p) return false; if (PV.mode === 'warden') return (id === PV.wd) !== (NET.me === PV.wd); return !pvpTeams() || !me || p.team !== me.team; };
 const pvpCol = p => !pvpMode() ? ALLY_COL[p.id % ALLY_COL.length] : pvpTeams() ? TEAM[p.team ? 1 : 0].col : PV.mode === 'warden' ? (p.id === PV.wd ? '#ffb347' : p.id === NET.me ? '#e9ede8' : TEAM[1].col) : p.id === NET.me ? '#e9ede8' : TEAM[0].col;
 const gunNow = k => k === 'revolver' ? 'hornet' : k;          // the revolver is gone: anything saved that names it means the Hornet
-const pvpGun = () => GUN_SHOP.indexOf(gunNow(settings.pvpGun)) >= 0 ? gunNow(settings.pvpGun) : 'rifle';
+const pvpGun = () => GUN_SHOP.indexOf(gunNow(settings.pvpGun)) >= 0 && gunOpen(gunNow(settings.pvpGun)) ? gunNow(settings.pvpGun) : 'rifle';
 
 /* ---------- the lobby: the host picks the mode and the limits, everyone picks a side and a gun ---------- */
 function pvpSmallTeam(skip) { let a = 0, b = 0; for (const p of NET.players.values()) if (p !== skip) { if (p.team) b++; else a++; } return b < a ? 1 : 0; }
@@ -9319,7 +9375,7 @@ function pvpCycle(what) {
 // a player waiting to go into a match already on may change sides if the side he moves to has no more players than the one he leaves
 function pvpCanSwitch(p) { let a = 0, b = 0; for (const q of NET.players.values()) if (q !== p) { if ((q.team ? 1 : 0) === (p.team ? 1 : 0)) a++; else b++; } return b <= a; }
 function pvpSwitch() { if (!pvpTeams() || NET.inRun) return; if (NET.host) { const me = NET.players.get(0); me.team = me.team ? 0 : 1; netLobbySync(); } else netSend({ t: 'tm' }); }
-function pvpPickGun(k) { if (GUN_SHOP.indexOf(k) < 0) return; settings.pvpGun = k; saveSettings(); pvpPaintLobby(); sfxUI('hover'); }
+function pvpPickGun(k) { if (GUN_SHOP.indexOf(k) < 0) return; if (!gunOpen(k)) { netMsg('THE ' + WEAPONS[k].name.split(' ')[0] + ' IS SOLD IN THE STORE · ' + STORE_GUNS[k].toLocaleString('en-US') + ' ' + COIN.tag); sfxUI('deny'); return; } settings.pvpGun = k; saveSettings(); pvpPaintLobby(); sfxUI('hover'); }
 function pvpPaintLobby() {
   const M = pvpMode(), host = NET.host && !NET.run, el = $('lbMode'); if (!el) return;
   el.innerHTML = [['coop', 'CO-OP WAVES']].concat(Object.keys(PVP.modes).map(k => [k, PVP.modes[k].chip || PVP.modes[k].name])).map(a => `<button class="chip${a[0] === PV.mode ? ' on' : ''}" data-mode="${a[0]}">${a[1]}</button>`).join('');
@@ -9331,7 +9387,7 @@ function pvpPaintLobby() {
   if (M && PV.mode === 'siege' && !settings.sgHelp && gameState === 'menu' && !$('lobby').classList.contains('hidden')) sgHelpOpen();          // (the first time I am in a siege lobby, the card opens by itself)
   const g = $('lbGun'); g.classList.toggle('hidden', !M);
   if (M && PV.mode === 'gun') g.innerHTML = '<span>THE LADDER</span>' + PVP.ladder.map((k, i) => `<span class="chip fix">${i + 1} ${pvpLadderName(k)}</span>`).join('');
-  else if (M) g.innerHTML = '<span>YOUR PRIMARY</span>' + GUN_SHOP.map(k => `<button class="chip${k === pvpGun() ? ' on' : ''}" data-gun="${k}">${WEAPONS[k].name.split(' ')[0]}</button>`).join('') + '<span>+ M11 · ' + PVP.nades + ' GRENADES' + (hasPerk('smoke') ? ' · ' + PVP.smokes + ' SMOKES' : '') + ' · FREE</span>';
+  else if (M) g.innerHTML = '<span>YOUR PRIMARY</span>' + GUN_SHOP.map(k => `<button class="chip${k === pvpGun() ? ' on' : ''}${gunOpen(k) ? '' : ' shut'}" data-gun="${k}"${gunOpen(k) ? '' : ' title="SOLD IN THE STORE"'}>${WEAPONS[k].name.split(' ')[0]}${gunOpen(k) ? '' : ' · STORE'}</button>`).join('') + '<span>+ M11 · ' + PVP.nades + ' GRENADES' + (hasPerk('smoke') ? ' · ' + PVP.smokes + ' SMOKES' : '') + ' · FREE</span>';
   // the perks for PvP are their own saved set: shown here, changed on the loadout screen
   if (M) g.innerHTML += `<button class="chip lo" data-lo="1">YOUR PERKS · <b>${[LO.g, LO.r, LO.b, LO.y].filter(Boolean).map(id => PERK_BY[id].name).join(' / ')}</b> · CHANGE</button>`;
   $('lbPlayers').classList.toggle('pvp', !!M); $('lbTitle').textContent = M ? 'LOBBY · ' + M.name : 'LOBBY';
@@ -9702,8 +9758,8 @@ function pvpShowOver() {
   $('overTitle').textContent = draw ? 'DRAW' : won ? 'VICTORY' : 'DEFEAT';
   H.overStats.innerHTML = (M.teams ? `<div><span style="color:${TEAM[0].col}">${TEAM[0].name}</span><b>${d.sc[0]}</b></div><div><span style="color:${TEAM[1].col}">${TEAM[1].name}</span><b>${d.sc[1]}</b></div>` : `<div style="grid-column:span 2"><span>WINNER</span><b style="font-size:30px">${draw ? '—' : escH(wn)}</b></div>`) + `<div><span>${d.m === 'warden' ? 'YOUR POINTS' : 'YOUR KILLS'}</span><b>${me[3]}</b></div><div><span>YOUR DEATHS</span><b>${me[4]}</b></div>`;
   H.bestLine.textContent = M.name + ' · ' + MAP.name + (M.teams && !draw ? ' · ' + TEAM[d.w].name + ' WINS' : '');
-  czOver('pvp', won);
-  $('overLo').textContent = loadoutLine(); H.overUnlocks.innerHTML = awardsHtml(awardsPvp(d)) + nemesisHtml() + `<div id="pvpEnd">${pvpRows(d.p, d.m)}</div>` + (d.m === 'siege' && d.sg ? sgBoard(d) : '') + progressHtml();
+  const AWL = awardsPvp(d); czOver('pvp', won, AWL.filter(a => a.me).length);
+  $('overLo').textContent = loadoutLine(); H.overUnlocks.innerHTML = awardsHtml(AWL) + nemesisHtml() + `<div id="pvpEnd">${pvpRows(d.p, d.m)}</div>` + (d.m === 'siege' && d.sg ? sgBoard(d) : '') + progressHtml();
   CAR.pm++; if (won) CAR.pw++; boardFresh();
   $('overLobbyBtn').textContent = 'REMATCH'; H.over.classList.add('coop'); H.over.classList.remove('hidden'); H.hud.classList.add('hidden'); $('pvpBoard').classList.add('hidden'); setText($('coopMsg'), ''); fitOver();
 }
@@ -11235,7 +11291,7 @@ function lyStep(dt) {
     const ci = LY.cps.indexOf(i), b = ci < 0 ? 0 : 1 << ci;
     if (b && LY.t0 >= 0 && !(LY.seen & b)) { LY.seen |= b; sfxUI('hover'); if (i === YARD.l1) { LY.split = LY.clk - LY.t0; lySay('LEVEL 1 DONE · ' + lyFmt(LY.split) + ' · UP THE LADDER', 4); } else if (i === YARD.l2) lySay('LEVEL 2', 2);
       else if (i === YARD.l2e) { LY.split2 = LY.clk - LY.t0; lySay('LEVEL 2 DONE · ' + lyFmt(LY.split2) + ' · RIDE THE WHEEL UP', 4); } else if (i === YARD.l3) lySay('LEVEL 3 · ' + YARD.say[i], 3.5); }
-    if (i === fin && LY.t0 >= 0) { if (LY.seen === all) { wkAdd('yard', 1); LY.time = LY.clk - LY.t0; if (!LY.best || LY.time < LY.best) { LY.best = LY.time; lySave(); sfxUI('buy'); lySay('YOUR BEST · THE WIRE GOES BACK DOWN', 4); } else { sfxUI('kill'); lySay('FINISHED · THE WIRE GOES BACK DOWN', 4); } } else { lySay('A CHECKPOINT WAS MISSED', 2.5); sfxUI('deny'); } LY.t0 = -1; LY.seen = 0; }
+    if (i === fin && LY.t0 >= 0) { if (LY.seen === all) { wkAdd('yard', 1); bankPay('yard', STORE.pay.yard); LY.time = LY.clk - LY.t0; if (!LY.best || LY.time < LY.best) { LY.best = LY.time; lySave(); sfxUI('buy'); lySay('YOUR BEST · THE WIRE GOES BACK DOWN', 4); } else { sfxUI('kill'); lySay('FINISHED · THE WIRE GOES BACK DOWN', 4); } } else { lySay('A CHECKPOINT WAS MISSED', 2.5); sfxUI('deny'); } LY.t0 = -1; LY.seen = 0; }
     if (i === 0 && LY.t0 >= 0 && LY.clk - LY.t0 > 1.5) { LY.t0 = -1; LY.seen = 0; }          // (back on the start pad: the run is called off)
     if (i === YARD.spring.pad && LY.clk > LY.sayT) lySay('SPRING', 1);
     // the ladder and the wire: walked into
@@ -12630,7 +12686,8 @@ function simulate(dt) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  if (NET.tk && document.hidden) return;          // co-op with the window hidden: the background ticker keeps the game going instead
+  if (NET.tk && document.hidden) return;
+  if (BEAM.until && beamSkip(now)) return;          // (hit by a Goy Beam: this game is held to a low frame rate for a few seconds)          // co-op with the window hidden: the background ticker keeps the game going instead
   let dt = (now - lastFrame) / 1000; lastFrame = now; if (!(dt > 0)) dt = 0.016; const sdt = Math.min(dt, 0.05);
   const t0 = performance.now(); let t1 = t0;
   // In a shared game a machine drawing under 20 frames a second takes several steps a frame (up to a quarter of a second's worth), so its player keeps pace with the others. Alone, it runs slow as before.
@@ -12753,7 +12810,7 @@ async function boot() {
     $('setBtn').onclick = () => { H.menu.classList.add('hidden'); showPause(true); };
     $('backBtn').onclick = () => { H.pause.classList.add('hidden'); H.menu.classList.remove('hidden'); };
     document.addEventListener('pointerlockerror', () => { if (everLocked && gameState === 'playing' && !locked) { paused = true; showPause(false); } });
-    addEventListener('resize', () => { fitUi(); if (!H.over.classList.contains('hidden')) fitOver(); setRenderSize(); compassKey = -1; if (buyOpen) { vc.x = clamp(vc.x, 0, innerWidth - 1); vc.y = clamp(vc.y, 0, innerHeight - 1); vcursorMove(0, 0); } });
+    addEventListener('resize', () => { fitUi(); if (!H.over.classList.contains('hidden')) fitOver(); if (!H.loadout.classList.contains('hidden')) fitTall(H.loadout, '--ui3'); setRenderSize(); compassKey = -1; if (buyOpen) { vc.x = clamp(vc.x, 0, innerWidth - 1); vc.y = clamp(vc.y, 0, innerHeight - 1); vcursorMove(0, 0); } });
     window.__booted = true;
     requestAnimationFrame(frame);
   } catch (err) { showFatal(err); }
@@ -12780,6 +12837,8 @@ const MAST = {
   // the finish for each tier: [metal colour, metalness, roughness, polymer colour]  (row 0 is the plain gun)
   look: [[0x3c3f44, 0.55, 0.5, 0x2e3033], [0xb0703a, 0.9, 0.4, 0x2a2623], [0xc2c8cf, 0.95, 0.28, 0x2b2d30], [0xe6a81e, 1, 0.24, 0x1b1b1d], [0x9fe6f5, 1, 0.12, 0x16262e], [0x101014, 1, 0.08, 0x6a1114]]
 };
+// what pays, in the store's currency (boosted ones are raised by Hazard Pay), and the one-time grant for a career that already has kills on it
+const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3, match: 25, win: 75, award: 30, weekly: 400, week: 600, tier: 100, extract: 300, yard: 15, payday: 1.5 }, matchWave: 3, grantKills: 3, grantWave: 50, grantMax: 3000, adren: 15, adrenPvp: 30 };
 const mastPts = k => CZ.gk[k] || 0;
 function mastTier(k) { const p = mastPts(k); let t = 0; while (t < MAST.tiers.length && p >= MAST.tiers[t][1]) t++; return t; }
 const mastSum = () => { let n = 0; for (const k in WEAPONS) n += mastTier(k); return n; };
@@ -12822,7 +12881,7 @@ const CZ = (() => {
     wk: { w: Math.floor(+wk.w) || 0, p: tally(wk.p, 12, 1e7), d: tally(wk.d, 12, 1) }, dirty: false };
 })();
 function czSave() {
-  CZ.dirty = false; const cut = o => { const a = Object.entries(o); if (a.length <= 50) return o; a.sort((x, y) => y[1] - x[1]); return Object.fromEntries(a.slice(0, 50)); };          // (a tally of names is kept to the fifty largest)
+  bankSave(); CZ.dirty = false; const cut = o => { const a = Object.entries(o); if (a.length <= 50) return o; a.sort((x, y) => y[1] - x[1]); return Object.fromEntries(a.slice(0, 50)); };          // (a tally of names is kept to the fifty largest)
   try { localStorage.setItem('holdfast_chase', JSON.stringify({ gk: CZ.gk, nem: CZ.nem = cut(CZ.nem), vic: CZ.vic = cut(CZ.vic), far: CZ.far, st: CZ.st, wc: CZ.wc, ws: CZ.ws, wl: CZ.wl, wk: CZ.wk })); } catch (e) { }
 }
 // the week's sheet: a new week starts a clean one
@@ -12835,32 +12894,35 @@ function wkBump(id, v, isMax) {
   if (now >= c[2]) {
     W.d[id] = 1; CZ.st++; MT.wkDone.push(id);
     const all = wkPicks().every(x => W.d[x[0]]); if (all) { CZ.ws = CZ.wl === W.w - 1 ? CZ.ws + 1 : 1; CZ.wl = W.w; CZ.wc++; }
-    if (gameState === 'playing') { hudBanner(all ? 'WEEK CLEARED' : 'CHALLENGE COMPLETE', wkText(c), 3.2); feed(`<b>WEEKLY</b><i>DONE</i><span>${escH(wkText(c))}</span>`); sfxUI('buy'); }
+    const paid = bankPay('weekly', STORE.pay.weekly + (all ? STORE.pay.week : 0));
+    if (gameState === 'playing') { hudBanner(all ? 'WEEK CLEARED' : 'CHALLENGE COMPLETE', wkText(c), 3.2); feed(`<b>WEEKLY</b><i>DONE</i><span>${escH(wkText(c))}</span><em>+${paid} ${COIN.tag}</em>`); sfxUI('buy'); }
     czSave(); czPaintMenu();
   }
 }
 const wkAdd = (id, n) => wkBump(id, n, false), wkMax = (id, v) => wkBump(id, v, true);
 
 /* ---------- this match (my own game's view of it) ---------- */
-const MT = { kills: 0, hs: 0, far: 0, farW: '', run: 0, best: 0, nem: {}, vic: {}, gp: {}, up: [], wk: {}, wkDone: [], over: false };
-function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.over = false; }
+const MT = { kills: 0, hs: 0, far: 0, farW: '', run: 0, best: 0, nem: {}, vic: {}, gp: {}, up: [], wk: {}, wkDone: [], pay: {}, over: false };
+function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; }
 // a kill of mine: o = { w: gun key | 'melee' | 'blast' | 'fire' | '', head, dist (m, 0 if not a shot), pvp, boss, name (of a player killed) }
 function czKill(o) {
-  const S = WEAPONS[o.w]; MT.kills++; if (o.head) MT.hs++;
+  const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
+  bankPay('kills', o.pvp ? pay.pvp + (o.head ? pay.pvpHead : 0) : pay.kill + (o.head ? pay.head : 0), true);
+  if (MOD.perk && MOD.perk.adren && !player.dead && !player.down && gameState === 'playing') player.hp = Math.min(MOD.hpMax, player.hp + (o.pvp ? STORE.adrenPvp : STORE.adren));          // Adrenaline: a kill gives health back
   if (S) {
     const pts = (o.pvp ? MAST.pvp : MAST.kill) + (o.head ? (o.pvp ? MAST.pvpHead : MAST.head) : 0), was = mastTier(o.w);
     CZ.gk[o.w] = Math.min(1e7, mastPts(o.w) + pts); MT.gp[o.w] = (MT.gp[o.w] || 0) + pts;
     const now = mastTier(o.w);
-    if (now > was) { MT.up.push([o.w, now]); czFinish(); if (gameState === 'playing') { hudBanner(S.name + ' · ' + MAST.tiers[now - 1][0], 'Mastery · a new finish on this gun', 3.2); feed(`<b>MASTERY</b><i>${escH(gunShort(o.w))}</i><span>${MAST.tiers[now - 1][0]}</span>`); sfxUI('buy'); } }
+    if (now > was) { MT.up.push([o.w, now]); bankPay('mastery', pay.tier * now); czFinish(); if (gameState === 'playing') { hudBanner(S.name + ' · ' + MAST.tiers[now - 1][0], 'Mastery · a new finish on this gun', 3.2); feed(`<b>MASTERY</b><i>${escH(gunShort(o.w))}</i><span>${MAST.tiers[now - 1][0]}</span>`); sfxUI('buy'); } }
     if (WKL.gun[o.w]) wkAdd(WKL.gun[o.w], 1);
     if (o.dist > 0 && !S.launcher) { if (o.dist > MT.far) { MT.far = o.dist; MT.farW = o.w; } if (o.dist > CZ.far) CZ.far = Math.min(999, o.dist); if (o.dist >= 50) wkAdd('far50', 1); }
   }
   if (o.head) wkAdd('hs', 1); if (o.w === 'melee') wkAdd('melee', 1); if (o.w === 'blast' || (S && S.launcher)) wkAdd('blast', 1); if (o.boss) wkAdd('boss', 1);
-  if (o.pvp) { wkAdd('pvpk', 1); MT.run++; if (MT.run > MT.best) MT.best = MT.run; wkMax('streak5', MT.run); if (o.name) { MT.vic[o.name] = (MT.vic[o.name] || 0) + 1; CZ.vic[o.name] = (CZ.vic[o.name] || 0) + 1; } }
+  if (o.pvp) { wkAdd('pvpk', 1); MT.run++; if (MT.run > MT.best) MT.best = MT.run; wkMax('streak5', MT.run); beamKill(MT.run); if (o.name) { MT.vic[o.name] = (MT.vic[o.name] || 0) + 1; CZ.vic[o.name] = (CZ.vic[o.name] || 0) + 1; } }
   CZ.dirty = true;
 }
 // a player killed me (name '' when nobody did)
-function czDied(name) { MT.run = 0; if (!name) return; MT.nem[name] = (MT.nem[name] || 0) + 1; CZ.nem[name] = (CZ.nem[name] || 0) + 1; CZ.dirty = true; }
+function czDied(name) { MT.run = 0; BEAM.charge = false; if (!name) return; MT.nem[name] = (MT.nem[name] || 0) + 1; CZ.nem[name] = (CZ.nem[name] || 0) + 1; CZ.dirty = true; }
 const czTop = o => { let n = '', v = 0; for (const k in o) if (o[k] > v) { v = o[k]; n = k; } return v ? [n, v] : null; };
 // how far the shot that killed travelled: 0 for anything that is not a bullet
 const czFar = (e, A, info) => info.explosive || info.melee || info.fire || !(info.weapon || info.wkey) ? 0 : Math.round(Math.hypot(e.pos.x - A.pos.x, e.pos.y - A.pos.y, e.pos.z - A.pos.z));
@@ -12874,12 +12936,42 @@ function czFinish() {
 PV.ms = new Map(); PV.fb = 0; PV.lastX = 0; PV.lastZ = 0;          // (ms: the host's tally by player name; fb: first blood is taken; lastX/Z: where the last shot to hit me came from)
 const pvpMs = name => { let t = PV.ms.get(name); if (!t) { t = { hs: 0, best: 0, run: 0, far: 0, farW: '', dmg: 0, mel: 0, fb: 0, cl: 0, cd: 0 }; PV.ms.set(name, t); } return t; };
 function pvpTallyKill(k, v, d) {
-  pvpMs(v.name).run = 0; if (!k) return; const t = pvpMs(k.name);
+  { const tv = pvpMs(v.name); tv.run = 0; tv.beamRun = 0; } if (!k) return; const t = pvpMs(k.name);
   if (d.h) t.hs++; if (d.w === 'melee') t.mel++; t.run++; if (t.run > t.best) t.best = t.run;
   if (WEAPONS[d.w] && !WEAPONS[d.w].launcher && d.ds > t.far) { t.far = d.ds; t.farW = d.w; }
   if (!PV.fb) { PV.fb = 1; t.fb = 1; }
 }
 const pvpMsOut = () => [...PV.ms].slice(0, 24).map(([n, t]) => [n, t.hs, t.best, t.far, t.farW, Math.round(t.dmg), t.mel, t.fb, t.cl, t.cd]);
+
+/* ---------- the Goy Beam (a gold store perk, PvP only) ----------
+   Three kills in one life charge it. Fired with [X], it holds every opponent's game to a low frame rate for a few seconds.
+   The player's own game says when it is charged; the host decides whether a shot is real and tells everyone. */
+const BEAM = { streak: 3, fps: 15, secs: 6, charge: false, until: 0, last: 0, n: 0 };
+// my own game: a player kill of mine (run: my kills this life)
+function beamKill(run) {
+  if (!hasPerk('beam') || !PV.on || run < BEAM.streak || run % BEAM.streak) return; BEAM.charge = true;
+  hudBanner('GOY BEAM READY', 'Press [X] to drop every opponent to ' + BEAM.fps + ' frames a second', 3.2); feed('<b>GOY BEAM</b><i>READY</i><span>PRESS [X]</span>'); sfxUI('buy');
+}
+function beamFire() { if (!BEAM.charge || !PV.on || !NET.on || player.dead || gameState !== 'playing') return; BEAM.charge = false; if (NET.host) beamAsk(NET.players.get(NET.me)); else netSend({ t: 'gb' }); }
+// host: a player says he fires. It goes out only if it could be true: he wears the perk, is alive in the match, and has three kills in this life since his last beam
+function beamAsk(p) {
+  if (!NET.host || !p || !PV.live || !p.inRun || pDead(p) || !Array.isArray(p.perks) || p.perks.indexOf('beam') < 0) return; const t = pvpMs(p.name);
+  if (t.run - (t.beamRun || 0) < BEAM.streak) return; t.beamRun = t.run;
+  const m = { t: 'gbx', by: p.id, s: BEAM.secs }; netAll(m); beamIn(m);
+}
+// everyone: a beam was fired. Whoever is his opponent is held to the low frame rate
+function beamIn(d) {
+  const k = NET.players.get(d.by | 0); if (!k || !PV.on) return; const secs = clamp(+d.s || BEAM.secs, 1, 10);
+  feed(`<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>FIRED THE</i><u>GOY BEAM</u>`);
+  if (k.id === NET.me) { hudBanner('GOY BEAM FIRED', 'Every opponent is at ' + BEAM.fps + ' frames a second for ' + secs + ' s', 2.6); sfxUI('buy'); return; }
+  if (!pvpFoe(k.id) || player.dead) return;
+  BEAM.until = performance.now() + secs * 1000; BEAM.last = 0; BEAM.n = 0; hudBanner('GOY BEAM', k.name + ' has cut your game to ' + BEAM.fps + ' frames a second for ' + secs + ' s', Math.min(4, secs)); sfxUI('warn');
+}
+// the frame loop asks whether this frame is to be skipped (true), so that only BEAM.fps of them a second are played
+function beamSkip(now) {
+  if (now >= BEAM.until || gameState !== 'playing' || !PV.on) { BEAM.until = 0; return false; }
+  if (now - BEAM.last < 1000 / BEAM.fps - 2) return true; BEAM.last = now; BEAM.n++; return false;
+}
 
 /* ---------- awards ---------- */
 // P: one record per player { n, me, k, d, hs, best, far, farW, dmg, mel, fb, cl, cd, rv, dn, c, o1, o2, gone }; defs: [title, value of a record, least to count, text, lowest wins]
@@ -12942,7 +13034,8 @@ function nemesisHtml() {
 const mastBar = k => { const t = mastTier(k), p = mastPts(k), lo = t ? MAST.tiers[t - 1][1] : 0, hi = t < MAST.tiers.length ? MAST.tiers[t][1] : 0; return { t, p, name: t ? MAST.tiers[t - 1][0] : 'UNRANKED', next: hi ? MAST.tiers[t][0] : '', hi, f: hi ? (p - lo) / (hi - lo) : 1 }; };
 // what this match moved: the guns that earned points and this week's challenges
 function progressHtml() {
-  const rows = [];
+  const rows = [], paid = Object.values(MT.pay).reduce((a, b) => a + b, 0), PAYN = { kills: 'KILLS', waves: 'WAVES', match: 'MATCH', awards: 'AWARDS', weekly: 'WEEKLY', mastery: 'MASTERY', yard: 'PARKOUR' };
+  if (paid > 0) rows.push(`<div class="pg hb"><span>+${paid.toLocaleString('en-US')} ${COIN.name}</span><i style="visibility:hidden"></i><em>${Object.keys(PAYN).filter(k => MT.pay[k]).map(k => PAYN[k] + ' ' + MT.pay[k].toLocaleString('en-US')).join(' · ')} · YOU HAVE ${hbText(BANK.hb)}</em></div>`);
   for (const [k, pts] of Object.entries(MT.gp).sort((a, b) => b[1] - a[1]).slice(0, 3)) {
     const b = mastBar(k), up = MT.up.filter(u => u[0] === k).length;
     rows.push(`<div class="pg${up ? ' up' : ''}"><span>${escH(WEAPONS[k].name)}</span><i><s style="width:${Math.round(b.f * 100)}%"></s></i><em>${up ? 'NOW ' + b.name : b.name}${b.hi ? ' · ' + b.p + ' / ' + b.hi : ' · MASTERED'} · +${pts}</em></div>`);
@@ -12952,11 +13045,52 @@ function progressHtml() {
   return rows.length ? '<div id="czProg">' + rows.join('') + '</div>' : '';
 }
 // called once when a match's end screen goes up: kind 'pvp' | 'coop' | 'solo'
-function czOver(kind, won) {
-  if (!MT.over) { MT.over = true; wkAdd('runs', 1); if (kind === 'pvp' && won) wkAdd('pvpw', 1); czSave(); czPaintMenu(); }
+function czOver(kind, won, nAw, extra) {
+  if (MT.over) return; MT.over = true; wkAdd('runs', 1); if (kind === 'pvp' && won) wkAdd('pvpw', 1);
+  // a match that was really played pays for being finished (a run has to reach wave 3, a match against players needs a kill or the win), more for a win, and for each award that is mine
+  const real = kind === 'pvp' ? MT.kills > 0 || won : waveNum >= STORE.matchWave || extra > 0;
+  if (real) bankPay('match', STORE.pay.match + (kind === 'pvp' && won ? STORE.pay.win : 0) + (extra || 0)); if (nAw > 0) bankPay('awards', STORE.pay.award * nAw);
+  czSave(); czPaintMenu();
 }
+/* ---------- the bank ---------- */
+// money in: kind names the line it goes on in the end screen; boost: Hazard Pay raises it
+function bankPay(kind, n, boost) { n = Math.round(n * (boost && MOD.perk && MOD.perk.payday ? STORE.pay.payday : 1)); if (!(n > 0)) return 0; BANK.hb += n; BANK.all += n; MT.pay[kind] = (MT.pay[kind] || 0) + n; CZ.dirty = true; return n; }
+// once: a career that already has kills on it starts with something in the bank
+function bankGrant() { if (BANK.grant) return 0; BANK.grant = 1; const n = Math.min(STORE.grantMax, Math.floor(CAR.kills / STORE.grantKills) + STORE.grantWave * PROG.wave); if (n > 0) { BANK.hb += n; BANK.all += n; } bankSave(); return n; }
+const hbText = n => n.toLocaleString('en-US') + ' ' + COIN.tag;
+// everything the store sells: [id, section, name, what it is, price, owned]
+function storeItems() {
+  const L = [];
+  for (const k in STORE_GUNS) L.push(['w_' + k, 'gun', WEAPONS[k].name, GUN_DESC[k] + '. Once it is yours it is in the armory between waves and can be your primary against players.', STORE_GUNS[k], !!BANK.own['w_' + k]]);
+  for (const p of PERKS) if (p.store) L.push([p.id, 'perk', p.name, PERK_COLS[p.col].split(' · ')[0] + ' PERK · ' + p.desc + (p.descP ? ' (against players: ' + p.descP.toLowerCase() + ')' : ''), p.store, !!BANK.own[p.id]]);
+  for (const u of UNLOCKS) if (u.wave > 0) for (const id of (u.char ? [u.char] : []).concat(u.perks)) { if (unlocked(id)) continue; const p = PERK_BY[id], ch = CHAR_BY[id]; L.push([id, 'early', ch ? ch.name : p.name, (ch ? 'CHARACTER · ' + ch.tag : PERK_COLS[p.col].split(' · ')[0] + ' PERK · ' + p.desc) + ' · or reach wave ' + u.wave, storePrice(id), false]); }
+  return L;
+}
+function storeSay(t, bad) { const m = $('stMsg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); }
+function storePaint() {
+  const el = $('store'); if (!el || el.classList.contains('hidden')) return; const L = storeItems();
+  const card = a => `<button class="stI${a[5] ? ' own' : BANK.hb < a[4] ? ' poor' : ''}${CZ.stAsk === a[0] ? ' ask' : ''}" data-buy="${a[0]}"><b>${escH(a[2])}</b><em>${a[5] ? 'OWNED' : CZ.stAsk === a[0] ? 'CLICK AGAIN TO BUY' : hbText(a[4])}</em><span>${escH(a[3])}</span></button>`;
+  const sec = (k, title, none) => `<h3>${title}</h3>` + (L.filter(a => a[1] === k).map(card).join('') || `<div class="lbl" style="line-height:1.8">${none}</div>`);
+  $('stSub').textContent = `YOU HAVE ${hbText(BANK.hb)} · ${COIN.name} ARE EARNED BY PLAYING`;
+  $('stGuns').innerHTML = sec('gun', 'GUNS · ONLY SOLD HERE', ''); $('stPerks').innerHTML = sec('perk', 'PERKS · ONLY SOLD HERE', '');
+  $('stEarly').innerHTML = sec('early', 'SKIP THE WAIT · WHAT WAVES UNLOCK', 'EVERYTHING THE WAVES UNLOCK IS ALREADY YOURS');
+  const p = STORE.pay; $('stHow').textContent = `WHAT PAYS · A HOSTILE ${p.kill} (HEADSHOT +${p.head}) · A PLAYER ${p.pvp} (HEADSHOT +${p.pvpHead}) · A WAVE CLEARED ${p.wave} + ${p.waveN} A WAVE · A MATCH FINISHED ${p.match} · A WIN AGAINST PLAYERS +${p.win} · EACH AWARD ${p.award} · A WEEKLY CHALLENGE ${p.weekly}, ALL THREE +${p.week} · A MASTERY TIER ${p.tier} TO ${p.tier * MAST.tiers.length} · ESCAPING THE COMPOUND +${p.extract}`;
+}
+// a click on something for sale: the first asks, the second buys
+function storeBuy(id) {
+  const a = storeItems().find(x => x[0] === id); if (!a) return false;
+  if (a[5]) { storeSay(a[2] + ' IS ALREADY YOURS'); return false; }
+  if (BANK.hb < a[4]) { CZ.stAsk = ''; storeSay('NOT ENOUGH · ' + a[2] + ' IS ' + hbText(a[4]) + ', YOU HAVE ' + hbText(BANK.hb), true); sfxUI('deny'); storePaint(); return false; }
+  if (CZ.stAsk !== id) { CZ.stAsk = id; storeSay(''); sfxUI('hover'); storePaint(); return false; }
+  CZ.stAsk = ''; BANK.hb -= a[4]; BANK.own[id] = 1; bankSave(); sfxUI('buy');
+  storeSay('BOUGHT · ' + a[2] + (a[1] === 'gun' ? ' · IN THE ARMORY AND THE PVP GUN LIST FROM NOW ON' : ' · PICK IT ON THE LOADOUT SCREEN'));
+  storePaint(); czPaintMenu(); if (NET.on) pvpPaintLobby(); return true;
+}
+function storeOpen(from) { CZ.from = from; CZ.stAsk = ''; for (const id of ['menu', 'lobby', 'chase']) $(id).classList.add('hidden'); $('store').classList.remove('hidden'); storeSay(CZ.granted ? 'A STARTING GRANT OF ' + hbText(CZ.granted) + ' FOR THE KILLS ALREADY ON YOUR CAREER' : ''); CZ.granted = 0; storePaint(); }
+function storeClose() { $('store').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
 // the end screen can be taller than the window now: it is shrunk to fit
-function fitOver() { const w = H.over.firstElementChild; w.style.transform = ''; requestAnimationFrame(() => { const base = +getComputedStyle(document.documentElement).getPropertyValue('--ui2') || 1, need = (innerHeight - 16) / Math.max(1, w.offsetHeight); w.style.transform = need < base ? `scale(${Math.max(0.3, need).toFixed(3)})` : ''; }); }
+function fitTall(ov, v) { const w = ov.firstElementChild; w.style.transform = ''; const base = +getComputedStyle(document.documentElement).getPropertyValue(v) || 1, need = (innerHeight - 16) / Math.max(1, w.offsetHeight); w.style.transform = need < base ? `scale(${Math.max(0.3, need).toFixed(3)})` : ''; }
+function fitOver() { requestAnimationFrame(() => fitTall(H.over, '--ui2')); }
 
 /* ---------- the CHALLENGES + MASTERY screen ---------- */
 function czPaint() {
@@ -12971,9 +13105,9 @@ function czPaint() {
 // the line on the menus that opens the screen
 function czPaintMenu() {
   const W = wkNow(), n = wkPicks().filter(c => W.d[c[0]]).length, t = `THIS WEEK · ${n} / 3 CHALLENGES · MASTERY ${mastSum()}`;
-  for (const id of ['czBtn', 'lbChase']) { const b = $(id); if (b) b.textContent = id === 'czBtn' ? t : 'WEEKLY ' + n + '/3'; }
+  { const b = $('czBtn'); if (b) b.textContent = t; const s = $('storeBtn'); if (s) s.textContent = 'STORE · ' + hbText(BANK.hb); const l = $('lbChase'); if (l) l.textContent = 'STORE + WEEKLY'; }
 }
-function czOpen(from) { CZ.from = from; for (const id of ['menu', 'lobby']) $(id).classList.add('hidden'); $('chase').classList.remove('hidden'); czPaint(); }
+function czOpen(from) { CZ.from = from; for (const id of ['menu', 'lobby', 'store']) $(id).classList.add('hidden'); $('chase').classList.remove('hidden'); czPaint(); }
 function czClose() { $('chase').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
 
 /* ---------- invite links: the room code rides in the address ---------- */
@@ -12991,7 +13125,7 @@ function linkBoot() {
   const h = decodeURIComponent((location.hash || '').slice(1));
   if (/^import=/.test(h)) { inviteHash(''); savOpen('menu', h.slice(7)); return; }
   const code = h.toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(code) || NET.on || gameState !== 'menu') return;
-  for (const id of ['board', 'loadout', 'pause', 'lobby', 'chase', 'sav']) $(id).classList.add('hidden');
+  for (const id of ['board', 'loadout', 'pause', 'lobby', 'chase', 'sav', 'store']) $(id).classList.add('hidden');
   H.menu.classList.add('hidden'); $('mp').classList.remove('hidden'); $('mpName').value = settings.name || ''; $('mpCode').value = code;
   if (settings.name) netJoin(code); else { netMsg('YOU WERE INVITED TO ROOM ' + code + ' · TYPE A NAME, THEN JOIN GAME'); $('mpName').focus(); }
 }
@@ -12999,7 +13133,7 @@ function linkBoot() {
 /* ---------- saved progress as a code: to move it to another copy of the game, or to keep a spare ---------- */
 const SAV_KEY = /^(holdfast_|hf_)[A-Za-z0-9_]{1,40}$/, SAV_SKIP = { holdfast_probe: 1 };
 function savCode() {
-  if (CAR.dirty) careerSave(); czSave(); const o = {};
+  if (CAR.dirty) careerSave(); czSave(); bankSave(); const o = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SAV_KEY.test(k) && !SAV_SKIP[k]) o[k] = localStorage.getItem(k); } } catch (e) { }
   return 'HF1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -13036,14 +13170,16 @@ function savLoad() {
   savSay('LOADED · STARTING AGAIN WITH IT'); setTimeout(() => location.reload(), 500);
 }
 function initChaseUi() {
-  mtReset(); wkNow(); czPaintMenu(); czFinish();
-  $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => czOpen('lobby'); $('czBack').onclick = czClose;
+  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish();
+  $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => storeOpen('lobby'); $('czBack').onclick = czClose;
+  $('storeBtn').onclick = () => { if (gameState === 'menu') storeOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
+  $('stCols').onclick = e => { const b = e.target.closest('[data-buy]'); if (b) storeBuy(b.dataset.buy); };
   $('czFin').onclick = () => { settings.finish = settings.finish === false; saveSettings(); czFinish(); czPaint(); };
   $('savBtn').onclick = () => { if (gameState === 'menu') savOpen('menu'); }; $('savBack').onclick = savClose; $('savLoad').onclick = savLoad;
   $('savIn').oninput = () => { $('savLoad')._ask = false; $('savLoad').textContent = 'LOAD THIS CODE'; savSay(''); };
   $('savCopy').onclick = () => { const c = savCode(); copyText(c).then(ok => { $('savIn').value = c; $('savIn').select(); savSay(ok ? 'COPIED · ' + c.length.toLocaleString('en-US') + ' CHARACTERS · KEEP IT SOMEWHERE SAFE' : 'COULD NOT COPY BY ITSELF · THE CODE IS IN THE BOX: SELECT ALL AND COPY'); }); };
   $('savMove').onclick = () => { const w = window.open(HOME_URL + '#import=' + savCode(), '_blank'); savSay(w ? 'OPENED IN A NEW TAB · PRESS LOAD THIS CODE THERE' : 'THE BROWSER BLOCKED THE NEW TAB · USE COPY MY PROGRESS CODE AND PASTE IT AT THE LINK', !w); };
-  document.addEventListener('keydown', e => { if (e.code !== 'Escape') return; if (!$('chase').classList.contains('hidden')) czClose(); else if (!$('sav').classList.contains('hidden')) savClose(); });
+  document.addEventListener('keydown', e => { if (e.code !== 'Escape') return; if (!$('chase').classList.contains('hidden')) czClose(); else if (!$('store').classList.contains('hidden')) storeClose(); else if (!$('sav').classList.contains('hidden')) savClose(); });
   addEventListener('hashchange', () => { if (gameState === 'menu' && !NET.on) linkBoot(); });
   setInterval(() => { if (CZ.dirty && !CZ.noSave) czSave(); }, 10000); addEventListener('pagehide', () => { if (CZ.dirty && !CZ.noSave) czSave(); });
   // a copy opened as a file looks for the link: if the game is up there, the menu says so and offers to move the progress across
@@ -13067,7 +13203,7 @@ window.__game = {
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
   UL, ulApply, warmUp, THREE, get menuT() { return menuT; },
-  CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
+  CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
 setTimeout(boot, 60);
