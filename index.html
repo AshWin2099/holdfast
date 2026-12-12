@@ -350,6 +350,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #menu.front #czRow{display:flex;flex-wrap:wrap;gap:10px;margin:0;width:640px;white-space:normal}
 #menu.front #czRow::before{content:"";flex-basis:100%;height:0;order:1;margin-top:-10px}
 #menu.front #czRow #savBtn{order:2}
+#menu.front #czRow #musBtn{order:2;flex:0 0 auto;min-width:0;margin-left:22px;padding:6px 0 0;background:none;box-shadow:none;font-size:12px;letter-spacing:.2em;color:var(--dim);text-decoration:underline;text-decoration-color:rgba(233,237,232,.3);text-underline-offset:4px}
+#menu.front #czRow #musBtn:hover,#menu.front #czRow #musBtn:focus-visible{color:var(--plate);background:none;box-shadow:none}
 #menu.front #czRow #verTag{order:3}
 #menu.front #czRow .btn{margin:0;padding:10px 20px 8px 15px;min-width:176px;text-align:left;font-size:0;letter-spacing:0;color:var(--fg);background:rgba(4,6,8,.55);box-shadow:inset 3px 0 0 var(--plate);transition:background .16s ease}
 #menu.front #czRow .btn:hover,#menu.front #czRow .btn:focus-visible{background:rgba(242,185,15,.16);outline:0}
@@ -419,7 +421,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="bootBar"><i></i></div>
   <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp">SINGLE PLAYER · WAVE DEFENSE ON FIVE MAPS · CAMPAIGN</span></div>
   <div id="frontRow"><button id="spBtn" class="btn big"><b>SINGLE PLAYER</b><span>Waves on five maps, and the campaign.</span></button><button id="mpBtn" class="btn big"><b>MULTIPLAYER</b><span>Co-op for six, versus for eight, and the castle siege.</span></button></div>
-  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="storeBtn" class="btn ghost">STORE</button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button></div>
+  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="storeBtn" class="btn ghost">STORE</button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
   <div id="frCount" class="lbl hidden"></div>
   <div id="loadMsg" class="lbl">BUILDING THE MAP…</div>
   <div id="verTag"></div>
@@ -526,6 +528,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span>
     <span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span>
     <span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span>
+    <span>THEME</span><select id="musT"></select><span></span>
     <span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span>
     <span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span>
     <span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span>
@@ -12871,17 +12874,31 @@ async function boot() {
 function showFatal(err) { window.__booted = true; const f = $('fatal'); f.classList.remove('hidden'); f.textContent = 'Something went wrong starting the game:\n' + (err && err.stack ? err.stack : err); console.error(err); }
 window.addEventListener('error', e => { if (gameState === 'loading') showFatal(e.error || e.message); });
 /* =====================================================================
-   THE THEME: the music of the menus. There are no sound files: every
+   THE THEMES: the music of the menus. There are no sound files: every
    note is made here, the same way the game makes its other sounds.
-   A march in D minor at 104 beats a minute: four bars of drums and a
-   held chord, then the tune (twice, the second time in two voices), a
-   quieter middle part, the tune once more with everything in, and round
-   again from the tune. It plays in the menus, the lobby and on the end
-   screen, and fades out when a match begins.
+   Three pieces, each four bars of opening and then 32 bars that go
+   round:
+     THE MARCH    a march in D minor, 104 beats a minute
+     REDLINE      a trap beat in F minor at 140: cowbells, a sliding
+                  808 bass, rolling hats, a clap on three
+     NIGHT SHIFT  synthwave in A minor at 112: a pulsing bass, arpeggios,
+                  a gated snare and a singing lead
+   They play in the menus, the lobby and on the end screen, and fade out
+   when a match begins. By default they take turns.
    ===================================================================== */
-const MUS = { bpm: 104, vol: 0.8, look: 0.45, introBeats: 16, loopBeats: 128, ctx: null, bus: null, send: null, noise: null, ev: null, loopI: 0, i: 0, t0: 0, timer: 0, on: false, quiet: 0, set: -1 };
+const MUS = { vol: 0.8, look: 0.45, turns: 2, ctx: null, bus: null, send: null, noise: null, cur: null, ti: -1, ev: null, loopI: 0, i: 0, t0: 0, laps: 0, timer: 0, on: false, quiet: 0, set: -1, hold: 0, drive: null };
 const musSet = () => settings.music === undefined ? 0.7 : clamp(+settings.music || 0, 0, 1);          // the MUSIC setting (0 is off)
-const musHz = (() => { const N = { C: 0, 'C#': 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 }; return s => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return 440 * Math.pow(2, (N[m[1]] + (+m[2] - 4) * 12 - 9) / 12); }; })();
+const musHz = (() => { const N = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }; return s => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return 440 * Math.pow(2, (N[m[1]] + (+m[2] - 4) * 12 - 9) / 12); }; })();
+// a line of notes on a grid of semiquavers: 'F5' plays, '-' holds it on, '.' is a rest, 'Ab2/F2' slides from the first note to the second
+function musLine(E, beat0, kind, str, vel = 1, mul = 1) {
+  const T = str.trim().split(/\s+/);
+  for (let i = 0; i < T.length; i++) { const k = T[i]; if (k === '.' || k === '-') continue; let n = 1; while (T[i + n] === '-') n++; const [a, s] = k.split('/'); E.push({ b: beat0 + i / 4, k: kind, a: musHz(a) * mul, c: n / 4, d: vel, s: s ? musHz(s) * mul : 0 }); }
+}
+// a drum on the same grid: x a hit, X a hard one, g a soft one, r two quick ones, q three, . nothing
+function musBeat(E, beat0, kind, str, vel = 1) {
+  const s = str.replace(/\s+/g, '');
+  for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '.') continue; const hits = ch === 'r' ? 2 : ch === 'q' ? 3 : 1, v = vel * (ch === 'X' ? 1.3 : ch === 'g' ? 0.45 : hits > 1 ? 0.7 : 1); for (let h = 0; h < hits; h++) E.push({ b: beat0 + i / 4 + h / (4 * hits), k: kind, a: v * (hits > 1 ? 0.7 + 0.3 * h / (hits - 1) : 1) }); }
+}
 
 /* ---------- the score ---------- */
 // a chord: its bass note, and the notes held under the tune
@@ -12896,8 +12913,8 @@ function musUnder(note, chord) {
   const m = /^([A-G][#b]?)(\d)$/.exec(note), T = chord === 'A' ? { E: 'C#', 'C#': 'A', A: 'E', G: 'E', D: 'A', F: 'C#', Bb: 'G', C: 'A' } : { D: 'Bb', E: 'C', F: 'D', G: 'E', A: 'F', Bb: 'G', C: 'A', 'C#': 'A' }, lo = T[m[1]], oct = +m[2];
   const down = musHz(lo + oct) < musHz(note) ? oct : oct - 1; return lo + down;
 }
-// every sound of the piece as [beat, kind, ...]: built once, in the order it is played
-function musScore() {
+// THE MARCH: every sound of the piece, in the order it is played
+function musScoreMarch() {
   const E = [], add = (b, k, a, c, d) => E.push({ b, k, a, c, d });
   const SEQ_A = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'Gm', 'A'], SEQ_B = ['F', 'C', 'Gm', 'A', 'F', 'C', 'Gm', 'A'];
   // the opening: a held chord, kettle drums, then a roll on the snare into the tune
@@ -12934,12 +12951,89 @@ function musScore() {
   E.sort((x, y) => x.b - y.b); return E;
 }
 
+// REDLINE: a trap beat. Four bars go round: F minor twice, D flat, C. The cowbells carry the tune, the 808 follows the kick and slides, the clap is on three.
+function musScoreHype() {
+  const E = [], R1 = ['F5 . . F5 . Ab5 . . C6 . . Bb5 . Ab5 . .', 'F5 . . F5 . Ab5 . . G5 . Ab5 . Eb5 . F5 .', 'Ab5 . . Ab5 . C6 . . Db6 . . C6 . Ab5 . .', 'G5 . . G5 . Bb5 . . C6 . Bb5 . G5 . E5 .'];
+  const R2 = ['. . F6 . . . F6 . . . Eb6 . . . C6 .', '. . F6 . . . F6 . . . Ab6 . . . G6 .', '. . Ab6 . . . Ab6 . . . F6 . . . Db6 .', '. . G6 . . . G6 . . . E6 . . . C6 .'];
+  const S8 = ['F2 - - - - - . F2 - . F2 - - - - -', 'F2 - - - - - . F2 - . F2 - Ab2/F2 - - -', 'Db2 - - - - - . Db2 - . Db2 - - - - -', 'C2 - - - - - . C2 - . C2 - - G1/C2 - -'];
+  const KICK = ['x......x..x.....', 'x......x..x.x...', 'x......x..x.....', 'x......x..x..x..'], HAT = ['x.x.x.x.x.x.x.rr', 'x.x.xxx.x.x.q.x.', 'x.x.x.x.x.xxx.rr', 'x.x.q.x.x.x.rrrq'];
+  const CH = [['F3', 'Ab3', 'C4'], ['F3', 'Ab3', 'C4'], ['Db3', 'F3', 'Ab3'], ['C3', 'E3', 'G3']];
+  // the middle part: B flat minor twice, C twice; longer notes on the bells, the bass in long slides
+  const MB = ['Db6 - - - C6 - - - Bb5 - - - F5 - - -', 'Bb5 - - - . . Db6 - C6 - - - Bb5 - - -', 'C6 - - - Bb5 - - - G5 - - - E5 - - -', 'G5 - - - . . Bb5 - C6 - - - - - - -'];
+  const SB = ['Bb1 - - - - - - - . . Bb1 - - - Db2/Bb1 -', 'Bb1 - - - - - - - . . Bb1 - - - Db2/Bb1 -', 'C2 - - - - - - - . . C2 - - - E2/C2 -', 'C2 - - - - - - - . . C2 - - - E2/C2 -'], CB = [['Bb2', 'Db3', 'F3'], ['Bb2', 'Db3', 'F3'], ['C3', 'E3', 'G3'], ['C3', 'E3', 'G3']];
+  const pad = (b0, ch, v) => E.push({ b: b0, k: 'pad', a: ch.map(musHz), c: 4.1, d: v });
+  // the opening: the bells alone and quiet over a held chord, the hats come in, a roll and a rising hiss into the drop
+  for (let k = 0; k < 4; k++) { const b0 = k * 4; pad(b0, CH[k], 1.6); musLine(E, b0, 'bell', R1[k], 0.85); if (k >= 2) musBeat(E, b0, 'hat', 'x.x.x.x.x.x.x.x.', 1.1); if (k === 3) musBeat(E, b0, 'snare', 'x...x...x.x.xxrr', 0.7); }
+  E.push({ b: 8, k: 'riser', c: 7.8, d: 0.5 });
+  // eight bars: kind 0 the beat and the bells, 1 with the high answer over it, 2 the middle part, 3 everything and the chord stabs
+  const part = (bar0, kind) => {
+    for (let k = 0; k < 8; k++) {
+      const b0 = (bar0 + k) * 4, q = k % 4;
+      if (kind === 2) {
+        const half = k < 4; pad(b0, CB[q], 1.2); musLine(E, b0, 'bell', MB[q], 0.95); musLine(E, b0, 'arp', MB[q], 0.5, 0.5); musLine(E, b0, 'm808', SB[q], 1);
+        musBeat(E, b0, 'kick', half ? 'x.........x.....' : KICK[q]); musBeat(E, b0, 'clap', '........x.......'); musBeat(E, b0, 'hat', half ? 'x...x...x...x.x.' : HAT[q], 1.3);
+        if (k === 7) { musBeat(E, b0, 'snare', 'x...x...x.x.xxrr', 0.75); E.push({ b: b0 - 4, k: 'riser', c: 7.8, d: 0.5 }); }
+        continue;
+      }
+      pad(b0, CH[q], 0.8); musLine(E, b0, 'bell', R1[q], 1); musLine(E, b0, 'm808', S8[q], 1); musBeat(E, b0, 'kick', KICK[q]); musBeat(E, b0, 'clap', k % 2 && kind ? '........x......g' : '........x.......'); musBeat(E, b0, 'hat', HAT[q], 1.3);
+      if (q === 3) musBeat(E, b0, 'ohat', '..............x.');
+      if (kind >= 1) musLine(E, b0, 'arp', R2[q], 0.75);
+      if (kind === 3) for (const st of [0, 3, 6, 10]) E.push({ b: b0 + st / 4, k: 'stab', a: CH[q].map(n => musHz(n) * 2), c: 0.22, d: st ? 0.7 : 1 });
+    }
+    E.push({ b: bar0 * 4, k: 'boom', a: 1 });
+  };
+  part(4, 0); part(12, 1); part(20, 2); part(28, 3);
+  E.sort((x, y) => x.b - y.b); return E;
+}
+
+// NIGHT SHIFT: synthwave. F, G, A minor twice; the middle part goes D minor, G, C, A minor and comes home through E.
+const MUS_NCH = { F: ['F2', ['F3', 'A3', 'C4', 'E4']], G: ['G2', ['G3', 'B3', 'D4']], Am: ['A2', ['A3', 'C4', 'E4']], Dm: ['D2', ['D3', 'F3', 'A3']], C: ['C2', ['C3', 'E3', 'G3']], E: ['E2', ['E3', 'G#3', 'B3']] };
+const MUS_NA = [[0, 0, 1.5, 'A5'], [0, 1.5, 0.5, 'G5'], [0, 2, 2, 'F5'], [1, 0, 1.5, 'G5'], [1, 1.5, 0.5, 'A5'], [1, 2, 2, 'B5'], [2, 0, 2, 'C6'], [2, 2, 1, 'B5'], [2, 3, 1, 'A5'], [3, 0, 3, 'E5'], [3, 3.5, 0.5, 'A5'],
+  [4, 0, 1, 'A5'], [4, 1, 1, 'C6'], [4, 2, 2, 'D6'], [5, 0, 1.5, 'D6'], [5, 1.5, 0.5, 'C6'], [5, 2, 2, 'B5'], [6, 0, 1, 'C6'], [6, 1, 1, 'B5'], [6, 2, 1, 'A5'], [6, 3, 1, 'G5'], [7, 0, 3.5, 'A5']];
+const MUS_NB = [[0, 0, 2, 'F5'], [0, 2, 2, 'A5'], [1, 0, 2, 'G5'], [1, 2, 1, 'B5'], [1, 3, 1, 'D6'], [2, 0, 1.5, 'E6'], [2, 1.5, 0.5, 'D6'], [2, 2, 2, 'C6'], [3, 0, 3, 'A5'], [3, 3, 1, 'E5'],
+  [4, 0, 1, 'F5'], [4, 1, 1, 'A5'], [4, 2, 2, 'D6'], [5, 0, 1.5, 'D6'], [5, 1.5, 0.5, 'B5'], [5, 2, 2, 'G5'], [6, 0, 1, 'C6'], [6, 1, 1, 'E6'], [6, 2, 2, 'G6'], [7, 0, 2, 'E6'], [7, 2, 2, 'B5']];
+function musScoreNight() {
+  const E = [], SA = ['F', 'G', 'Am', 'Am', 'F', 'G', 'Am', 'Am'], SB = ['Dm', 'G', 'C', 'Am', 'Dm', 'G', 'C', 'E'];
+  // one bar of the machine: the pad, the bass pulsing in semiquavers with every third one an octave up, the arpeggio over it, and the drums
+  const bar = (b0, ch, o) => {
+    const C = MUS_NCH[ch], root = musHz(C[0]), N = C[1];
+    E.push({ b: b0, k: 'sup', a: N.map(musHz), c: 4.1, d: o.pad || 1 });
+    if (o.arp) [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3 % N.length, 2, 1, 0, 1].forEach((n, s) => E.push({ b: b0 + s / 4, k: 'arp', a: musHz(N[n]) * (s >= 8 ? 4 : 2), c: 0.24, d: o.arp * (s % 4 ? 0.7 : 1) }));
+    if (o.bass) for (let s = 0; s < 16; s++) E.push({ b: b0 + s / 4, k: 'sbass', a: root * (s % 4 === 2 ? 2 : 1), c: 0.23, d: s % 4 ? 0.75 : 1 });
+    if (o.drums) { musBeat(E, b0, 'kick', o.drums === 2 ? 'x.....x.x.......' : 'x.......x.......'); musBeat(E, b0, 'gsnare', '....x.......x...'); musBeat(E, b0, 'hat', 'xgxgxgxgxgxgxgxg', 0.9); }
+    if (o.open) musBeat(E, b0, 'ohat', '..............x.', 0.8);
+    if (o.fill) [[2.5, 196], [2.75, 196], [3, 147], [3.25, 147], [3.5, 110], [3.75, 98]].forEach(([b, f], i) => E.push({ b: b0 + b, k: 'tom', a: f, c: 0.6 + i * 0.07 }));
+  };
+  // the opening: the pad and the arpeggio alone, then the bass and the hats, and a run down the toms into the tune
+  bar(0, 'Am', { arp: 1.3, pad: 1.5 }); bar(4, 'Am', { arp: 1.4, pad: 1.5 }); bar(8, 'F', { arp: 0.8, bass: 1 }); bar(12, 'G', { arp: 0.8, bass: 1, fill: 1 }); musBeat(E, 8, 'hat', 'x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.', 0.8);
+  // eight bars: kind 0 the tune, 1 the tune with a quiet octave over it, 2 the middle part, 3 the tune with a lower octave under it
+  const part = (bar0, kind) => {
+    const seq = kind === 2 ? SB : SA, tune = kind === 2 ? MUS_NB : MUS_NA;
+    seq.forEach((ch, k) => bar((bar0 + k) * 4, ch, { arp: kind === 2 ? 0.55 : kind ? 0.8 : 0.6, bass: 1, drums: k % 4 === 3 ? 2 : 1, open: k % 2, fill: k === 7, pad: kind === 2 ? 1.15 : 1 }));
+    for (const [b, beat, len, note] of tune) {
+      const at = (bar0 + b) * 4 + beat, f = musHz(note); E.push({ b: at, k: 'lead2', a: f, c: len, d: kind === 2 ? 0.85 : 1 });
+      if (kind === 1) E.push({ b: at, k: 'lead2', a: f * 2, c: len, d: 0.3 }); if (kind === 3) E.push({ b: at, k: 'lead2', a: f / 2, c: len, d: 0.45 });
+    }
+  };
+  part(4, 0); part(12, 1); part(20, 2); part(28, 3);
+  E.sort((x, y) => x.b - y.b); return E;
+}
+// the pieces: name, speed, how many beats the opening is and how many go round, the score, and a level that makes the three equally loud
+const MUS_THEMES = [
+  { id: 'march', name: 'THE MARCH', bpm: 104, intro: 16, loop: 128, score: musScoreMarch, gain: 1 },
+  { id: 'redline', name: 'REDLINE', bpm: 140, intro: 16, loop: 128, score: musScoreHype, gain: 0.68 },
+  { id: 'night', name: 'NIGHT SHIFT', bpm: 112, intro: 16, loop: 128, score: musScoreNight, gain: 1 }
+];
+const musTheme = id => MUS_THEMES.find(t => t.id === id) || null;
+const musScore = id => { const t = musTheme(id) || MUS_THEMES[0]; return t.ev || (t.ev = t.score()); };
+
 /* ---------- the instruments (M: where they play: { ctx, bus, send, noise }) ---------- */
 function musVoice(M, t, d, v, cut, parts, o = {}) {
   const c = M.ctx, g = c.createGain(), lp = c.createBiquadFilter(), at = o.attack || 0.015, rel = o.release || 0.07; lp.type = 'lowpass'; lp.Q.value = o.q || 0.7;
   lp.frequency.setValueAtTime(cut[0], t); lp.frequency.linearRampToValueAtTime(cut[1], t + at + 0.03); lp.frequency.setTargetAtTime(cut[2], t + at + 0.03, o.settle || 0.2);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setTargetAtTime(v * (o.sustain === undefined ? 0.7 : o.sustain), t + at, o.decay || 0.12); g.gain.setTargetAtTime(0.0001, t + Math.max(at, d - rel), rel / 2.5);
-  for (const [type, f, det, k] of parts) { const osc = c.createOscillator(), og = c.createGain(); osc.type = type; osc.frequency.value = f; osc.detune.value = det; og.gain.value = k; osc.connect(og); og.connect(lp); osc.start(t); osc.stop(t + d + rel * 2 + 0.1); }
+  let lg = null; if (o.vib) { const lfo = c.createOscillator(); lg = c.createGain(); lfo.frequency.value = 5.3; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(o.vib, t + Math.min(0.5, d * 0.6)); lfo.connect(lg); lfo.start(t); lfo.stop(t + d + rel * 2 + 0.1); }          // (a waver that comes in on a held note)
+  for (const [type, f, det, k] of parts) { const osc = c.createOscillator(), og = c.createGain(); osc.type = type; osc.frequency.value = f; osc.detune.value = det; og.gain.value = k; if (lg) lg.connect(osc.detune); osc.connect(og); og.connect(lp); osc.start(t); osc.stop(t + d + rel * 2 + 0.1); }
   lp.connect(g); g.connect(M.bus); if (o.send) { const s = c.createGain(); s.gain.value = o.send; g.connect(s); s.connect(M.send); }
 }
 function musHit(M, t, type, f, q, dur, v) {          // a burst of noise through a filter: snare, hat
@@ -12950,6 +13044,31 @@ function musHit(M, t, type, f, q, dur, v) {          // a burst of noise through
 function musDrum(M, t, f0, f1, drop, dur, v, type = 'sine') {          // a tone that falls: kick, kettle drum, the body of the snare
   const c = M.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + drop);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(M.bus); o.start(t); o.stop(t + dur + 0.05);
+}
+// the 808: a sine that drops onto its note, pushed through a soft clipper so that small speakers still hear it; it can slide to another note
+function mus808(M, t, f, d, v, slide) {
+  const c = M.ctx, o = c.createOscillator(), pre = c.createGain(), sh = c.createWaveShaper(), lp = c.createBiquadFilter(), g = c.createGain();
+  if (!MUS.drive) { MUS.drive = new Float32Array(1025); for (let i = 0; i < 1025; i++) MUS.drive[i] = Math.tanh((i / 512 - 1) * 3.2); }
+  o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.035); if (slide) { o.frequency.setValueAtTime(f, t + d * 0.45); o.frequency.exponentialRampToValueAtTime(slide, t + d * 0.85); }
+  pre.gain.value = 0.9; sh.curve = MUS.drive; lp.type = 'lowpass'; lp.frequency.value = 1500;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setTargetAtTime(v * 0.8, t + 0.01, 0.15); g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, d - 0.03), 0.03);
+  o.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(g); g.connect(M.bus); o.start(t); o.stop(t + d + 0.25);
+}
+// a cowbell at a pitch: two square waves a fifth apart through a narrow filter, struck and gone
+function musBell(M, t, f, v) {
+  const c = M.ctx, bp = c.createBiquadFilter(), g = c.createGain(), s = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 1.5;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(v * 0.3, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  for (const [mul, k] of [[1, 0.6], [1.498, 0.45]]) { const o = c.createOscillator(), og = c.createGain(); o.type = 'square'; o.frequency.value = f * mul; og.gain.value = k; o.connect(og); og.connect(bp); o.start(t); o.stop(t + 0.36); }
+  bp.connect(g); g.connect(M.bus); s.gain.value = 0.25; g.connect(s); s.connect(M.send);
+}
+function musRiser(M, t, d, v) {          // a hiss that climbs, before a drop
+  const c = M.ctx, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); src.buffer = M.noise; src.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(9000, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * 0.96); g.gain.linearRampToValueAtTime(0.0001, t + d); src.connect(fl); fl.connect(g); g.connect(M.bus); src.start(t); src.stop(t + d + 0.05);
+}
+function musGate(M, t, v) {          // the snare of the 1980s: a burst that is held and then cut off
+  const c = M.ctx, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), s = c.createGain(); src.buffer = M.noise; src.loop = true; fl.type = 'bandpass'; fl.frequency.value = 1700; fl.Q.value = 0.5;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(v * 0.55, t + 0.01, 0.04); g.gain.setValueAtTime(v * 0.5, t + 0.16); g.gain.linearRampToValueAtTime(0.0001, t + 0.19);
+  src.connect(fl); fl.connect(g); g.connect(M.bus); s.gain.value = 0.5; g.connect(s); s.connect(M.send); src.start(t, Math.random() * 1.5); src.stop(t + 0.25);
 }
 // one entry of the score, at time t (spb: seconds a beat)
 function musPlay(M, e, t, spb) {
@@ -12962,44 +13081,84 @@ function musPlay(M, e, t, spb) {
   else if (e.k === 'timp') { musDrum(M, t, e.a * 1.07, e.a, 0.05, 0.6, 0.5 * e.c); musDrum(M, t, e.a * 2.01, e.a * 2, 0.04, 0.25, 0.12 * e.c, 'triangle'); }
   else if (e.k === 'snare') { musHit(M, t, 'bandpass', 2000, 0.6, 0.13, 0.3 * e.a); musDrum(M, t, 210, 150, 0.05, 0.07, 0.14 * e.a, 'triangle'); }
   else if (e.k === 'hat') musHit(M, t, 'highpass', 8000, 0.7, 0.03, 0.07 * e.a);
+  else if (e.k === 'ohat') musHit(M, t, 'highpass', 7000, 0.7, 0.26, 0.06 * e.a);
+  else if (e.k === 'm808') mus808(M, t, e.a, d, 0.3 * v, e.s);
+  else if (e.k === 'bell') musBell(M, t, e.a, 0.27 * v);
+  else if (e.k === 'clap') for (const [dt, k, dur] of [[0, 0.7, 0.02], [0.011, 0.8, 0.02], [0.023, 1, 0.17]]) musHit(M, t + dt, 'bandpass', 1500, 1.1, dur, 0.4 * e.a * k);
+  else if (e.k === 'riser') musRiser(M, t, d, 0.12 * v);
+  else if (e.k === 'boom') { musDrum(M, t, 95, 32, 0.5, 1.3, 0.6 * e.a); musHit(M, t, 'lowpass', 900, 0.5, 0.9, 0.1 * e.a); }
+  else if (e.k === 'stab') for (const f of e.a) musVoice(M, t, d, 0.05 * v, [500, 4000, 1200], [['sawtooth', f, -9, 0.5], ['sawtooth', f, 9, 0.5]], { attack: 0.004, sustain: 0.5, decay: 0.05, release: 0.05, send: 0.3 });
+  else if (e.k === 'arp') musVoice(M, t, d, 0.1 * v, [800, 3600, 1000], [['sawtooth', e.a, 0, 0.6], ['square', e.a, 4, 0.25]], { attack: 0.004, sustain: 0.18, decay: 0.07, release: 0.05, send: 0.35 });
+  else if (e.k === 'sup') for (const f of e.a) musVoice(M, t, d, 0.036 * v, [500, 2000, 1500], [['sawtooth', f, -13, 0.4], ['sawtooth', f, 0, 0.4], ['sawtooth', f, 13, 0.4]], { attack: 0.25, sustain: 0.9, decay: 0.5, release: 0.4, send: 0.5 });
+  else if (e.k === 'sbass') musVoice(M, t, d, 0.3 * v, [250, 1500, 380], [['sawtooth', e.a, 0, 0.7], ['square', e.a, 0, 0.3], ['sine', e.a, 0, 0.4]], { attack: 0.004, sustain: 0.5, decay: 0.06, release: 0.03, settle: 0.08 });
+  else if (e.k === 'lead2') musVoice(M, t, d, 0.2 * v, [900, 4200, 2200], [['sawtooth', e.a, -8, 0.5], ['sawtooth', e.a, 8, 0.5], ['square', e.a, 0, 0.18]], { attack: 0.02, sustain: 0.8, release: 0.12, send: 0.55, vib: 14, q: 0.8 });
+  else if (e.k === 'gsnare') { musGate(M, t, 0.3 * e.a); musDrum(M, t, 220, 160, 0.06, 0.12, 0.16 * e.a, 'triangle'); }
+  else if (e.k === 'tom') musDrum(M, t, e.a * 1.5, e.a, 0.08, 0.3, 0.42 * e.c);
 }
 
-/* ---------- playing it ---------- */
+/* ---------- playing them ---------- */
+const musPinned = () => musTheme(settings.theme);          // the THEME setting: one piece by name, or (anything else) taking turns
+function musUse(th) { MUS.cur = th; MUS.ev = musScore(th.id); MUS.loopI = MUS.ev.findIndex(e => e.b >= th.intro); MUS.i = 0; MUS.laps = 0; musNow(); }
+// which piece next: the pinned one, or the one after the last (the first time, any of them)
+function musNext() { const p = musPinned(); if (p) return p; MUS.ti = MUS.ti < 0 ? Math.floor(Math.random() * MUS_THEMES.length) : (MUS.ti + 1) % MUS_THEMES.length; return MUS_THEMES[MUS.ti]; }
 function musReady() {
   const c = AU.ctx; if (MUS.bus || !c) return !!MUS.bus; MUS.ctx = c; MUS.noise = AU.noise;
-  MUS.bus = c.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AU.master); MUS.send = c.createGain(); MUS.send.gain.value = 0; MUS.send.connect(AU.rev);
-  MUS.ev = musScore(); MUS.loopI = MUS.ev.findIndex(e => e.b >= MUS.introBeats); return true;
+  MUS.bus = c.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AU.master); MUS.send = c.createGain(); MUS.send.gain.value = 0; MUS.send.connect(AU.rev); return true;
 }
-function musStart() { if (MUS.timer || !musReady()) return; MUS.i = 0; MUS.t0 = MUS.ctx.currentTime + 0.15; MUS.timer = setInterval(musPump, 110); musPump(); }
+const musLevel = () => MUS.vol * musSet() * (MUS.cur ? MUS.cur.gain : 1);
+function musStart() { if (MUS.timer || !musReady()) return; musUse(musNext()); MUS.t0 = MUS.ctx.currentTime + 0.15; MUS.timer = setInterval(musPump, 110); musPump(); }
 function musStop() { clearInterval(MUS.timer); MUS.timer = 0; }
-// what is due in the next moment is handed to the sound system; at the end of the piece it goes round again from the tune
+// what is due in the next moment is handed to the sound system. At the end of a piece it goes round again from after its opening; when the pieces take turns, the next one starts after two rounds.
 function musPump() {
-  const c = MUS.ctx, spb = 60 / MUS.bpm, until = c.currentTime + MUS.look; let n = 0;
-  while (n++ < 400) { const e = MUS.ev[MUS.i], t = MUS.t0 + e.b * spb; if (t > until) break; if (t > c.currentTime - 0.03) musPlay(MUS, e, t, spb); if (++MUS.i >= MUS.ev.length) { MUS.i = MUS.loopI; MUS.t0 += MUS.loopBeats * spb; } }
+  const c = MUS.ctx, until = c.currentTime + MUS.look; let n = 0;
+  while (n++ < 600) {
+    const th = MUS.cur, spb = 60 / th.bpm, e = MUS.ev[MUS.i], t = MUS.t0 + e.b * spb; if (t > until) break;
+    if (t > c.currentTime - 0.03) musPlay(MUS, e, t, spb);
+    if (++MUS.i >= MUS.ev.length) {
+      const end = MUS.t0 + (th.intro + th.loop) * spb;
+      if (!musPinned() && ++MUS.laps >= MUS.turns) { musUse(musNext()); MUS.t0 = end; MUS.bus.gain.setTargetAtTime(musLevel(), end, 0.2); }
+      else { MUS.i = MUS.loopI; MUS.t0 += th.loop * spb; }
+    }
+  }
 }
 // a few times a second: should it be playing? In the menus, the lobby and on an end screen, yes; in a match, or with the window hidden, no. The low rumble of the maps steps back while it plays.
 function musTick() {
-  if (!AU.ctx || AU.ctx.state !== 'running' || !musReady()) return; const now = AU.ctx.currentTime, set = musSet();
+  if (!AU.ctx || AU.ctx.state !== 'running' || !musReady() || performance.now() < MUS.hold) return; const now = AU.ctx.currentTime, set = musSet();
   const want = set > 0 && !document.hidden && (gameState === 'menu' || gameState === 'loading' || ((gameState === 'dead' || gameState === 'won') && overShown && !(NET.on && NET.inRun)));
   if (want !== MUS.on || (want && set !== MUS.set)) {
-    MUS.on = want; MUS.set = set; MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(want ? MUS.vol * set : 0, now, want ? 0.45 : 0.3); MUS.send.gain.setTargetAtTime(want ? 1 : 0, now, 0.3);
+    MUS.on = want; MUS.set = set; if (want) { MUS.quiet = 0; musStart(); }
+    MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(want ? musLevel() : 0, now, want ? 0.45 : 0.3); MUS.send.gain.setTargetAtTime(want ? 1 : 0, now, 0.3);
     if (AU.bedBus) AU.bedBus.gain.setTargetAtTime(want ? 0.18 : 1, now, 0.6);
-    if (want) { MUS.quiet = 0; musStart(); }
   }
   if (!want && MUS.timer && (MUS.quiet += 0.2) > 2.4) musStop();
 }
-// for checking: the piece played into a buffer instead of the speakers (secs of it), without the room's echo
-async function musRender(secs = 20, rate = 44100) {
+// the piece is changed by hand: what is playing is cut short and the choice starts from its opening
+function musChange(id) {
+  settings.theme = musTheme(id) ? id : 'turns'; saveSettings(); if (musTheme(id)) MUS.ti = MUS_THEMES.indexOf(musTheme(id)) - 1;
+  if (MUS.bus) { const now = AU.ctx.currentTime; musStop(); MUS.on = false; MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(0, now, 0.06); MUS.hold = performance.now() + 420; }
+  musNow();
+}
+// the name of what is playing, on the front screen and in the settings
+function musNow() {
+  const p = musPinned(), b = $('musBtn'), s = $('musT'); if (s) s.value = p ? p.id : 'turns';
+  if (b) b.textContent = musSet() <= 0 ? 'MUSIC · OFF' : 'MUSIC · ' + (MUS.cur ? MUS.cur.name : p ? p.name : 'THREE THEMES') + (p ? '' : ' · TAKING TURNS');
+}
+// for checking: a piece played into a buffer instead of the speakers (secs of it), without the room's echo
+async function musRender(secs = 20, rate = 44100, id = 'march') {
   const c = new OfflineAudioContext(1, Math.floor(secs * rate), rate), nb = c.createBuffer(1, rate * 2, rate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const bus = c.createGain(); bus.gain.value = MUS.vol * 0.7; bus.connect(c.destination); const send = c.createGain(); send.gain.value = 0;
-  const M = { ctx: c, bus, send, noise: nb }, ev = musScore(), spb = 60 / MUS.bpm, loopI = ev.findIndex(e => e.b >= MUS.introBeats); let i = 0, t0 = 0.05;
-  for (let n = 0; n < 20000; n++) { const e = ev[i], t = t0 + e.b * spb; if (t > secs) break; musPlay(M, e, t, spb); if (++i >= ev.length) { i = loopI; t0 += MUS.loopBeats * spb; } }
+  const th = musTheme(id) || MUS_THEMES[0], bus = c.createGain(); bus.gain.value = MUS.vol * 0.7 * th.gain; bus.connect(c.destination); const send = c.createGain(); send.gain.value = 0;
+  const M = { ctx: c, bus, send, noise: nb }, ev = musScore(th.id), spb = 60 / th.bpm, loopI = ev.findIndex(e => e.b >= th.intro); let i = 0, t0 = 0.05;
+  for (let n = 0; n < 40000; n++) { const e = ev[i], t = t0 + e.b * spb; if (t > secs) break; musPlay(M, e, t, spb); if (++i >= ev.length) { i = loopI; t0 += th.loop * spb; } }
   return (await c.startRendering()).getChannelData(0);
 }
 function initMusic() {
   setInterval(musTick, 200); document.addEventListener('visibilitychange', musTick);
-  const s = $('mus'), v = $('musV'), paint = () => { v.textContent = musSet() ? Math.round(musSet() * 100) + '%' : 'OFF'; };
+  const s = $('mus'), v = $('musV'), paint = () => { v.textContent = musSet() ? Math.round(musSet() * 100) + '%' : 'OFF'; musNow(); };
   if (s) { s.value = musSet(); paint(); s.oninput = () => { settings.music = +s.value; saveSettings(); paint(); musTick(); }; }
+  const sel = $('musT'); if (sel) { sel.innerHTML = '<option value="turns">TAKE TURNS</option>' + MUS_THEMES.map(t => `<option value="${t.id}">${t.name}</option>`).join(''); sel.onchange = () => musChange(sel.value); }
+  // the button on the front screen steps through: taking turns, then each piece by itself
+  const b = $('musBtn'); if (b) b.onclick = () => { const p = musPinned(), k = p ? MUS_THEMES.indexOf(p) + 1 : 0; musChange(k < MUS_THEMES.length ? MUS_THEMES[k].id : 'turns'); };
+  musNow();
 }
 
 /* =====================================================================
@@ -13395,7 +13554,7 @@ window.__game = {
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
   UL, ulApply, warmUp, THREE, get menuT() { return menuT; },
-  CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, musScore, musRender, musTick, musSet, musHz, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
+  CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
 setTimeout(boot, 60);
