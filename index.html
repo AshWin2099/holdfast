@@ -327,7 +327,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .gsb u{position:absolute;left:0;top:0;bottom:0;background:var(--fg)}
 .gsb s{position:absolute;top:0;bottom:0}.gsb s.up{background:#7fd08a}.gsb s.dn{background:#ff7a66}
 #smTabs{display:flex;gap:6px;margin-bottom:8px}
-#smTabs button{flex:1;font:inherit;font-size:13px;letter-spacing:.2em;color:var(--dim);background:transparent;border:0;box-shadow:inset 0 -1px 0 rgba(233,237,232,.25);padding:6px 4px 5px;cursor:pointer;pointer-events:auto}
+#smTabs button{flex:1;font:inherit;font-size:11px;letter-spacing:.12em;white-space:nowrap;color:var(--dim);background:transparent;border:0;box-shadow:inset 0 -1px 0 rgba(233,237,232,.25);padding:6px 4px 5px;cursor:pointer;pointer-events:auto}
 #smTabs button.on{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
 #smList{max-height:452px;overflow-y:auto;pointer-events:auto;padding-right:4px}
 #smList h3{margin:8px 0 5px;font-size:11px;letter-spacing:.26em;color:var(--dim);font-weight:400}
@@ -343,8 +343,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #smCamos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .smC{display:block;font:inherit;color:var(--fg);text-align:left;background:rgba(8,10,10,.45);border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.18);padding:0 0 6px;cursor:pointer;pointer-events:auto;overflow:hidden}
 .smC i{display:block;height:46px;background-size:96px 96px;margin-bottom:5px}
-.smC b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.1em;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.smC em{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;color:var(--acc);padding:1px 7px 0;white-space:nowrap}
+.smC b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.05em;line-height:1.2;padding:0 6px;white-space:normal;overflow:hidden}
+.smC em{display:block;font-style:normal;font-size:10px;letter-spacing:.06em;color:var(--acc);padding:2px 6px 0;white-space:nowrap}
 .smC:hover{background:rgba(233,237,232,.1)}
 .smC.on{box-shadow:inset 0 0 0 1px var(--acc)}.smC.on em{color:var(--dim)}
 .smC.poor em{color:var(--red)}.smC.ask{box-shadow:inset 0 0 0 1px var(--fg)}.smC.ask em{color:var(--fg)}
@@ -5036,11 +5036,11 @@ function impactFx(x, y, z, nx, ny, nz, mat) {
     if (Math.random() < 0.35) partAdd.spawn(x, y, z, nx * 4 + j() * 2, ny * 4 + j() * 2, nz * 4 + j() * 2, 0.15, 0.04, 0.01, 3, 2, 0.8, 1, 9, 0);
   }
 }
-function spawnTracer(ax, ay, az, bx, by, bz, enemy) {
+function spawnTracer(ax, ay, az, bx, by, bz, enemy, col) {
   let t = null; for (const k of tracers) if (!k.on) { t = k; break; } if (!t) return;
   t.from.set(ax, ay, az); t.dir.set(bx - ax, by - ay, bz - az); t.len = t.dir.length(); if (t.len < 2) return; t.dir.divideScalar(t.len);
   t.on = true; t.pos = enemy ? 0 : 1.2; t.speed = enemy ? 170 : 300; t.seg = Math.min(t.len, enemy ? 5 : 8);
-  t.m.material = enemy ? tracerMatE : tracerMatP; t.m.quaternion.setFromUnitVectors(Z_AXIS, t.dir); t.m.visible = true;
+  t.m.material = enemy ? tracerMatE : (col && trMat(col)) || tracerMatP; t.wk = !enemy && col && trMat(col) ? 1.7 : 1; t.m.quaternion.setFromUnitVectors(Z_AXIS, t.dir); t.m.visible = true;
 }
 function spawnCasing(pos, vel, scale = 1) {
   const i = casingHead; casingHead = (i + 1) % CASINGS; const c = casings[i];
@@ -5133,7 +5133,7 @@ function explode(x, y, z, o = {}) {
   for (let i = 0; i < 14 * lite; i++) { const a = i / (14 * lite) * TAU + rand(-0.1, 0.1), sp = rand(5, 9); smokePuff(x, gy0 + 0.2, z, Math.cos(a) * sp, 0.5, Math.sin(a) * sp, rand(1.0, 1.8), 0.6, 2.8, 0.4, 0.95, SL); }
   for (let i = 0; i < 14 * lite; i++) spawnDebris(x, y + 0.2, z, rand(-9, 9), rand(3, 11), rand(-9, 9), rand(0.05, 0.16), rand(0.03, 0.09), rand(0.05, 0.14), 0.16, 0.15, 0.14);
   { const r = rings[ringHead]; ringHead = (ringHead + 1) % rings.length; r.m.position.set(x, Math.max(gy0 + 0.04, y - 0.2), z); r.m.scale.set(1, 1, 1); r.m.visible = true; r.t = 0.38; }
-  blastLight.position.set(x, y + 0.8, z); blastLight.intensity = 2300;
+  blastLight.color.setHex(0xffb26b); blastLight.position.set(x, y + 0.8, z); blastLight.intensity = 2300;      // (a kill effect may have borrowed the light and coloured it)
   if (y - gy0 < 1.5) { const s = scorches[scorchHead]; scorchHead = (scorchHead + 1) % scorches.length; s.position.set(x, gy0 + 0.012 + scorchHead * 0.0006, z); s.rotation.set(0, rand(TAU), 0); if (TERR.on) { terrNormal(x, z, hitRes); s.quaternion.premultiply(_q1.setFromUnitVectors(Y_AXIS, _v1.set(hitRes.nx, hitRes.ny, hitRes.nz))); s.position.y += 0.05; } const sc = rand(4.2, 5.6); s.scale.set(sc, 1, sc); s.visible = true; }
   sfxExplosion(x, y, z);
   const pd = Math.hypot(x - player.pos.x, y - (player.pos.y + 1), z - player.pos.z);
@@ -5201,12 +5201,12 @@ function updateGrenades(dt) {
   return nearest;
 }
 function updateFx(dt) {
-  partAdd.update(dt); partNorm.update(dt); updateSmoke(dt);
+  partAdd.update(dt); partNorm.update(dt); updateSmoke(dt); gfxFxStep(dt);
   for (const t of tracers) {
     if (!t.on) continue; t.pos += t.speed * dt; const head = Math.min(t.pos, t.len), tail = Math.max(0, t.pos - t.seg);
     if (tail >= t.len) { t.on = false; t.m.visible = false; continue; }
     t.m.position.copy(t.from).addScaledVector(t.dir, tail);
-    const w = 0.007 + t.m.position.distanceTo(camera.position) * 0.001; t.m.scale.set(w, w, Math.max(0.05, head - tail));
+    const w = (0.007 + t.m.position.distanceTo(camera.position) * 0.001) * (t.wk || 1); t.m.scale.set(w, w, Math.max(0.05, head - tail));      // a bought colour is drawn a little fatter, so it reads as a colour
   }
   let any = false;
   for (let i = 0; i < CASINGS; i++) {
@@ -5408,7 +5408,7 @@ function fireWeapon() {
       ex = o.x + _dir.x * eh.t; ey = o.y + _dir.y * eh.t; ez = o.z + _dir.z * eh.t;
       let dmg = E.dmg * lerp(1, S.minMul, sstep(E.r0, E.r1, eh.t)); if (eh.head) dmg *= E.head;
       if (E.hollow) dmg *= eh.e.T.armor ? 0.65 : 1.2;
-      if (!eh.head && shieldBlocks(eh.e, _dir)) { shieldSpark(ex, ey, ez, _dir); if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false); if (NET.on) NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); } continue; }          // stopped by a shield
+      if (!eh.head && shieldBlocks(eh.e, _dir)) { shieldSpark(ex, ey, ez, _dir); if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); } continue; }          // stopped by a shield
       impactFx(ex, ey, ez, -_dir.x, -_dir.y, -_dir.z, 'flesh');
       const killed = PV.on ? pvpHit(eh.e, dmg, eh.head, w) : damageEnemy(eh.e, dmg, { byPlayer: true, head: eh.head, dir: _dir, ap, weapon: w, stagger: S.stagger || 0, suppress: !!S.suppress, quiet: !!E.quiet });
       hudHitmarker(killed, eh.head); anyHit = true;
@@ -5418,7 +5418,7 @@ function fireWeapon() {
       addDecal(wx, wy, wz, wnx, wny, wnz, rand(0.08, 0.13), wc);
       if (wc.ref) damageDestructible(wc.ref, E.dmg, 'bullet');
     } else { ex = o.x + _dir.x * 300; ey = o.y + _dir.y * 300; ez = o.z + _dir.z * 300; }
-    if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false); if (NET.on) NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); }
+    if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); }
     if (S.suppress && !eh.e) suppressNear(o, _dir, tW);
   }
   if (anyHit) { stats.hits++; wstats.hits++; }
@@ -6586,7 +6586,7 @@ const AURA = { taken: 0.6, rof: 0.72 };          // what a commander does for ho
 function killEnemy(e, info) {
   e.alive = false; e.state = 'dead'; e.deadT = 0; releaseCover(e); if (e.mk) e.mk.visible = false; if (e.root.userData.ring) e.root.userData.ring.visible = false; if (e.root.userData.shield) e.root.userData.shield.visible = false;
   if (e.laser) e.laser.visible = false; if (e.glint) e.glint.visible = false; e.blob.visible = false;
-  startDeath(e, info); if (e.enter) campEnterKilled(e);
+  startDeath(e, info); gfxKillFx(e, info); if (e.enter) campEnterKilled(e);
 }
 // the marksman's aiming laser, drawn toward whoever it is aimed at
 function drawLaser(e, tx, ty, tz) {
@@ -8012,14 +8012,14 @@ function netPlayer(id, name) {
   p.view = me ? player : { pos: new THREE.Vector3(), eyeCur: 1.65, speedH: 0, crouch: false, onGround: true, campT: 0, yaw: 0, pitch: 0, mod: { settle: 1, farAcc: 1 } };
   p.view.p = p; p.view.pid = id; NET.players.set(id, p); return p;
 }
-function netLoadoutMsg() { loUse(loKind()); sanitizeLoadout(); applyLoadout(); return { c: LO.char, p: [LO.g, LO.r, LO.b, LO.y].filter(Boolean), s: MOD.settle, f: MOD.farAcc, h: MOD.hpMax }; }
+function netLoadoutMsg() { loUse(loKind()); sanitizeLoadout(); applyLoadout(); return { c: LO.char, p: [LO.g, LO.r, LO.b, LO.y].filter(Boolean), s: MOD.settle, f: MOD.farAcc, h: MOD.hpMax, x: cosMine() }; }
 // the perks follow the kind of game the room is set to (one saved set for waves, one for PvP): when that changes, everyone is told what I now carry
 function netLoSync() {
   if (!loUse(loKind())) return; const lo = netLoadoutMsg(), me = NET.players.get(NET.me); if (me) netSetLoadout(me, lo);
   if (NET.on && !NET.host) netSend({ t: 'lo', lo }); paintLoadout();
 }
 function netSetLoadout(p, lo) {
-  if (!lo) return; p.char = CHAR_BY[lo.c] ? lo.c : 'breacher'; p.perks = (Array.isArray(lo.p) ? lo.p : []).filter(id => PERK_BY[id]).slice(0, 4);
+  if (!lo) return; p.cos = cosClean(lo.x); p.char = CHAR_BY[lo.c] ? lo.c : 'breacher'; p.perks = (Array.isArray(lo.p) ? lo.p : []).filter(id => PERK_BY[id]).slice(0, 4);
   p.hpMax = clamp(+lo.h || 100, 50, 250); if (p.view !== player) { p.view.mod.settle = clamp(+lo.s || 1, 0.4, 1.5); p.view.mod.farAcc = clamp(+lo.f || 1, 0.3, 1.5); }
 }
 function netViews() { VIEWS.length = 0; for (const p of NET.players.values()) if (p.inRun && pUp(p)) VIEWS.push(p.view); if (!VIEWS.length) VIEWS.push(player); }
@@ -8203,14 +8203,14 @@ function netInitAllies() {
 }
 function netLobbySync() {
   if (!NET.host) return; const P = [];
-  for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0]);
+  for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0]);
   netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery], map: NET.map, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
 }
 function netLobbyIn(d) {
   NET.map = d.map; NET.run = !!d.run; NET.lobW = d.w; NET.lobPh = d.ph; NET.lobVets = Array.isArray(d.v) ? d.v : []; NET.lobRid = d.rid || 0; const seen = new Set();
   if (Array.isArray(d.g)) { PV.mode = PVP.modes[d.g[0]] ? d.g[0] : 'coop'; PV.score = +d.g[1] || 30; PV.mins = +d.g[2] || PVP.mins; for (let k = 0; k < 5; k++) PV.sgW[k] = clamp(d.g[3 + k] | 0, 0, 9); PV.sgEvery = clamp(d.g[8] | 0 || PVP.sgWaveEvery, 1, 600); netLoSync(); }
   for (const a of d.p) {
-    let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
+    let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
     if (p.id !== NET.me) { p.inRun = !!a[4]; if (!p.inRun) p.dead = false; } seen.add(p.id);
   }
   for (const p of [...NET.players.values()]) if (!seen.has(p.id)) { netRemoveAvatar(p); NET.players.delete(p.id); if (gameState === 'playing' || gameState === 'dead') feed(`<b>${escH(p.name)}</b><span>LEFT THE GAME</span>`); }
@@ -8452,7 +8452,7 @@ function netClientRx(d) {
     case 'wc': if (live) { waveNum = d.n; phase = 'buy'; phaseT = COOP.buy; lastTick = 0; waveCleared(d.b, +d.eb || 0); netRespawn(); } break;
     case 'ek': {
       if (!live) break; const e = netEnemy(d.i); if (!e || !e.alive) break;
-      killEnemy(e, { dir: d.d ? _v1.set(d.d[0], 0, d.d[1]) : null, head: !!d.h, explosive: !!d.x });
+      killEnemy(e, { dir: d.d ? _v1.set(d.d[0], 0, d.d[1]) : null, head: !!d.h, explosive: !!d.x, byPlayer: d.by >= 0, by: d.by });
       if (d.by !== NET.me && d.by > -9) { const k = NET.players.get(d.by); feed(d.by < 0 ? `<i>BLAST</i><span>${e.T.name}</span>` : `<b>${escH(k ? k.name : 'TEAMMATE')}</b><span>${e.T.name}</span>`); }
       if (e.kind === 'boss') { hudBanner('WARDEN DOWN', '', 2.4); fxShake = Math.max(fxShake, 0.6); }
       break;
@@ -8611,7 +8611,7 @@ function netTag(p) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false })); s.renderOrder = 12; s.scale.set(1.2, 0.3, 1); return s;
 }
 // what another player looks like: a team-mate as a team-mate, an opponent as a hostile, and in Warden the Warden as the boss he is named after (his size too)
-const avLook = p => PV.on && PV.mode === 'warden' && p.id === PV.wd ? 'boss' : pvpFoe(p.id) ? 'rifle' : 'ally';
+const avLook = p => skinLook(PV.on && PV.mode === 'warden' && p.id === PV.wd ? 'boss' : pvpFoe(p.id) ? 'rifle' : 'ally', p.cos && p.cos[2]);
 function netMakeAvatar(p) {
   const look = avLook(p), root = newSoldier(look), v = p.view; v.pos.set(p.tx, p.ty, p.tz);
   const a = { id: -1 - p.id, kind: 'ally', look, T: look === 'boss' ? WARDEN_T : ALLY_T, root, pos: v.pos, yaw: p.tyaw + Math.PI, alive: true, speedNow: 0, vx: 0, vz: 0, crouch: 0, lastShot: -9, throwT: 0, reloadT: 0, dist: 10, recoil: 0, lunge: 0, deadT: 0, age: 1, gk: '', dying: false, wasReload: false, tagKey: '', campX: 0, campZ: 0 };
@@ -8628,7 +8628,7 @@ function netSweep(all) { for (const a of [...AVS]) { let own = false; if (!all) 
 function netShots(p, arr) {
   const a = p.av; if (!a || a.dying) return; const W = WEAPONS[WKEYS[p.wk]] || WEAPONS.rifle, quiet = !!(p.flags & 16);
   a.muzzle.getWorldPosition(_v4);
-  for (let i = 0; i + 2 < arr.length && i < 27; i += 3) spawnTracer(_v4.x, _v4.y, _v4.z, arr[i], arr[i + 1], arr[i + 2], false);
+  for (let i = 0; i + 2 < arr.length && i < 27; i += 3) spawnTracer(_v4.x, _v4.y, _v4.z, arr[i], arr[i + 1], arr[i + 2], false, p.cos && p.cos[0]);
   { const c = camera.position; if (!smokeBlocks(c.x, c.y, c.z, _v4.x, _v4.y, _v4.z)) enemyFlash(_v4.x, _v4.y, _v4.z, quiet ? 0.4 : 1); } a.recoil = 1; a.lastShot = timeNow;
   const s = spat(_v4.x, _v4.y, _v4.z); sfxShot(W.snd, { pan: s.pan, vol: clamp(1.1 / (1 + s.dist * 0.07), 0.05, 0.7) * (quiet ? 0.5 : 1), lp: clamp(11000 - s.dist * 170, 1200, 11000), send: 0.4 });
 }
@@ -9828,7 +9828,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return;
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -13864,7 +13864,8 @@ function sfxG(kind, a = 1) {
   else if (kind === 'fanfare') { for (const [i, f] of [[0, 523], [0.1, 659], [0.2, 784], [0.3, 1047], [0.46, 1319]]) sTone(out, t + i, { type: 'triangle', f, dur: i > 0.4 ? 0.5 : 0.18, gain: 0.16, attack: 0.008 }); sTone(out, t + 0.46, { f: 2637, dur: 0.4, gain: 0.05 }); }          // a mastery tier, a weekly challenge
   else if (kind === 'headKill') { sTone(out, t, { f: 3100, dur: 0.1, gain: 0.17 }); sTone(out, t + 0.012, { f: 4650, dur: 0.16, gain: 0.08 }); sTone(out, t, { type: 'triangle', f: 210, f2: 110, dur: 0.09, gain: 0.28 }); }          // a kill by a head shot: a ring over a thud
   else if (kind === 'multi') { const n = Math.min(a, 6), st = [0, 4, 7, 12]; for (let i = 0; i < Math.min(n, 4); i++) sTone(out, t + i * 0.06, { type: 'square', f: 440 * Math.pow(2, (st[i] + (n - 2) * 2) / 12), dur: 0.11, gain: 0.065 }); sTone(out, t, { type: 'triangle', f: 110, f2: 70, dur: 0.16, gain: 0.28 }); }          // two or more in quick succession: a rising run, higher each time
-  else if (kind === 'last') { sTone(out, t, { f: 2300, f2: 1700, dur: 0.07, gain: 0.1 }); sNoise(out, t, { f: 4200, q: 3, dur: 0.02, gain: 0.12 }); }          // the last round out of the magazine
+  else if (kind === 'last') { sTone(out, t, { f: 2300, f2: 1700, dur: 0.07, gain: 0.1 }); sNoise(out, t, { f: 4200, q: 3, dur: 0.02, gain: 0.12 }); }
+  else if (kind === 'ting') { sTone(out, t, { type: 'triangle', f: 2637, dur: 0.12, gain: 0.07 }); sTone(out, t + 0.05, { type: 'triangle', f: 3520, dur: 0.14, gain: 0.05 }); }          // coins (the PAYDAY kill effect)          // the last round out of the magazine
 }
 function gfxCoin(kind) { if (kind === 'kills' || !AU.ctx) return; const t = performance.now(); if (t - FEEL.coinT < 450) return; FEEL.coinT = t; sfxG(kind === 'mastery' || kind === 'weekly' ? 'fanfare' : 'coin'); }
 // under the crosshair, for a second: HEADSHOT, DOUBLE KILL, TRIPLE KILL...
@@ -14015,7 +14016,7 @@ function gunLook(M, key, o) {
    can sit in any screen.  The guns in it are built by the same builders with a set of materials of their own, so dressing one does not touch
    the gun in the hand. */
 const GV = { cv: null, ctx: null, W: 0, H: 0, cw: 0, ch: 0, rt: null, rt2: null, scene: null, tilt: null, pivot: null, cam: null, fsq: null, mats: null, models: {}, cur: null, key: '', mods: {}, yaw: 0.5, pitch: 0.13, zoom: 1, idle: 9, dirty: true, raf: 0, last: 0, lastT: 0, buf: null, img: null, drag: null, marks: null, box: null };
-const _gvc = new THREE.Color(), _gvv = new THREE.Vector3();
+const _gvc = new THREE.Color(), _gvv = new THREE.Vector3(), _gvw = new THREE.Vector3();
 const GV_OFF = { optic: [10, -62], muzzle: [6, -48], barrel: [0, -70], under: [-4, 56], mag: [36, 48], ammo: [84, -40] };          // where each label stands from the part it names (page pixels)
 function gvMats() {
   const V = {}; for (const k in GM) { const m = GM[k]; if (m && m.isMaterial && !m.isShaderMaterial) { const c = m.clone(); c.userData = {}; c.onBeforeCompile = () => { }; c.customProgramCacheKey = () => 'gv'; V[k] = c; } }
@@ -14075,8 +14076,8 @@ function gvShow(key, mods, look) {
 }
 function gvDraw() {
   const R = renderer, m = GV.cur; if (!m || !GV.rt) return;
-  GV.tilt.rotation.x = GV.pitch; GV.pivot.rotation.y = Math.PI / 2 + GV.yaw;
-  const cam = GV.cam, th = Math.tan(cam.fov * DEG / 2), d = Math.max(m.len * 0.56 / (th * cam.aspect), (m.tall * 0.5 + 0.06) / th) / GV.zoom; cam.position.set(0, 0, d + 0.02); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
+  GV.tilt.rotation.x = GV.pitch; GV.pivot.rotation.y = Math.PI / 2 + GV.yaw; GV.tilt.position.x = GV.streak ? m.len * 0.28 : 0; GV.fsq.material.uniforms.ex.value = m.sol ? 2.3 : 1.15;
+  const cam = GV.cam, th = Math.tan(cam.fov * DEG / 2), d = Math.max(m.len * (GV.streak ? 0.74 : 0.56) / (th * cam.aspect), (m.tall * 0.5 + 0.06) / th) / GV.zoom; cam.position.set(0, 0, d + 0.02); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
   const rt0 = R.getRenderTarget(), auto = R.autoClear, ca = R.getClearAlpha(), k = VMK.value; R.getClearColor(_gvc);
   GV.scene.environment = scene.environment; VMK.value = 1; R.autoClear = true; R.setClearColor(0x000000, 0);
   try {
@@ -14086,8 +14087,14 @@ function gvDraw() {
   } finally { R.setRenderTarget(rt0); R.autoClear = auto; R.setClearColor(_gvc, ca); VMK.value = k; }
   const W = GV.W, H = GV.H, dd = GV.img.data, b = GV.buf, row = W * 4; for (let y = 0; y < H; y++) dd.set(b.subarray((H - 1 - y) * row, (H - y) * row), y * row);
   GV.ctx.putImageData(GV.img, 0, 0); GV.dirty = false;
+  if (GV.streak && m.at && m.at.muzzle) {          // the colour of the tracer being looked at, leaving the muzzle
+    _gvv.copy(m.at.muzzle); m.g.localToWorld(_gvv); _gvw.copy(m.at.muzzle); _gvw.z -= 2.5; m.g.localToWorld(_gvw);
+    if (_gvw.clone().applyMatrix4(cam.matrixWorldInverse).z < -0.15) { _gvv.project(cam); _gvw.project(cam); const c = GV.ctx, px = W / GV.cw, x0 = (_gvv.x * 0.5 + 0.5) * W, y0 = (0.5 - _gvv.y * 0.5) * H, x1 = (_gvw.x * 0.5 + 0.5) * W, y1 = (0.5 - _gvw.y * 0.5) * H, s = GV.streak, mx = Math.max(s[0], s[1], s[2]), col = `rgb(${s.map(v => Math.round(255 * v / mx)).join(',')})`;
+      const gr = c.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.12, col); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(0.88, col); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      c.save(); c.globalCompositeOperation = 'lighter'; c.shadowColor = col; c.shadowBlur = 14 * px; c.strokeStyle = gr; c.lineWidth = 3 * px; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); } }
   // the labels on the gun's parts follow it round
-  if (GV.marks) { const c = GV.ctx, px = W / GV.cw; c.lineWidth = px; c.strokeStyle = 'rgba(233,237,232,.5)'; c.fillStyle = '#ffb347';
+  if (GV.kx) gvBurst2d(GV.ctx, W, H, W / GV.cw, GV.kx, performance.now() / 1000);
+  if (GV.marks && !GV.marks.classList.contains('hidden')) { const c = GV.ctx, px = W / GV.cw; c.lineWidth = px; c.strokeStyle = 'rgba(233,237,232,.5)'; c.fillStyle = '#ffb347';
     for (const el of GV.marks.children) { const a = m.at[el.dataset.slot]; if (!a || el.classList.contains('hidden')) continue; _gvv.copy(a); m.g.localToWorld(_gvv); _gvv.project(cam);
       const x = (_gvv.x * 0.5 + 0.5) * GV.cw, y = (0.5 - _gvv.y * 0.5) * GV.ch, o = GV_OFF[el.dataset.slot] || [0, -40], lx = clamp(x + o[0], 44, GV.cw - 44), ly = clamp(y + o[1], 14, GV.ch - 14);
       c.beginPath(); c.moveTo(x * px, y * px); c.lineTo(lx * px, ly * px); c.stroke(); c.beginPath(); c.arc(x * px, y * px, 2.6 * px, 0, TAU); c.fill(); el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) translate(-50%, -50%)`; } }
@@ -14095,7 +14102,8 @@ function gvDraw() {
 function gvLoop(t) {
   const cv = GV.cv; if (!cv || !cv.isConnected || cv.offsetParent === null) { GV.raf = 0; return; }
   GV.raf = requestAnimationFrame(gvLoop); const dt = Math.min(0.1, (t - GV.lastT) / 1000 || 0); GV.lastT = t;
-  if (!GV.drag) { GV.idle += dt; if (GV.idle > 2.5) { GV.yaw += dt * 0.22; GV.dirty = true; } }
+  if (!GV.drag) { GV.idle += dt; if (GV.idle > 2.5 && !GV.streak) { GV.yaw += dt * 0.22; GV.dirty = true; } }
+  if (GV.kx) GV.dirty = true;
   if (GV.dirty && t - GV.last > 30) { GV.last = t; try { gvDraw(); } catch (e) { GV.dirty = false; console.warn('gunsmith view', e); } }
 }
 // put the view in a box on a screen: w x h in the page's own pixels; marks: the labels that point at the gun's parts (or none)
@@ -14104,7 +14112,7 @@ function gvAttach(host, w, h, marks) {
 }
 
 /* ---------- the gunsmith screen (front menu): every gun, every attachment tried on, camos bought and worn ---------- */
-const SM = { key: '', tab: 'att', mods: {}, slot: '', ask: '', hov: undefined, hovAtt: '' };
+const SM = { key: '', tab: 'att', mods: {}, slot: '', ask: '', hov: undefined, hovAtt: '', hovCos: '' };
 const SM_SLOTS = [['optic', 'OPTIC'], ['muzzle', 'MUZZLE'], ['barrel', 'BARREL'], ['under', 'UNDERBARREL'], ['mag', 'MAGAZINE'], ['ammo', 'AMMUNITION']];
 const smWith = (mods, k) => { const m = {}; for (const o in mods) if (mods[o] && ATTACH[o] && ATTACH[o].slot !== ATTACH[k].slot) m[o] = true; m[k] = true; return m; };
 function smithSay(t, bad) { const m = $('smMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } }
@@ -14114,22 +14122,28 @@ function smithOpen(from) {
   gvAttach($('smView'), 600, 340, $('smMarks')); smithPaint();
 }
 function smithClose() { $('smith').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); czPaintMenu(); }
-function smithView() { const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods; gvShow(SM.key, mods, SM.hov !== undefined ? { camo: SM.hov } : undefined); }
+function smithView() {
+  const hv = SM.hovCos ? SM.hovCos.split(':') : null; $('smMarks').classList.toggle('hidden', SM.tab === 'sk' || SM.tab === 'tr' || SM.tab === 'kx');
+  $('smBars').classList.toggle('hidden', SM.tab === 'sk' || SM.tab === 'kx'); GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
+  if (SM.tab === 'sk' || SM.tab === 'kx') { GV.streak = null; gvShowSoldier(SM.tab === 'sk' && hv && hv[0] === 's' ? hv[1] : cosMine()[2]); return; }
+  const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods; gvShow(SM.key, mods, SM.hov !== undefined ? { camo: SM.hov } : undefined);
+  GV.streak = SM.tab === 'tr' ? (TRACER_BY[hv && hv[0] === 't' ? hv[1] : cosMine()[0]] || { col: [5, 3.4, 1.6] }).col : null; GV.dirty = true;
+}
 function smithPaint() {
   const el = $('smith'); if (!el || el.classList.contains('hidden')) return; const S = WEAPONS[SM.key], worn = camoId(SM.key), tier = mastTier(SM.key);
   $('smSub').textContent = `DRAG TO TURN IT · SCROLL TO ZOOM · YOU HAVE ${hbText(BANK.hb)}`;
   $('smGuns').innerHTML = Object.keys(WEAPONS).map(k => `<button data-gun="${k}" class="${k === SM.key ? 'on' : ''}"><span>${escH(WEAPONS[k].name)}</span><em>${gunOpen(k) ? (camoId(k) ? CAMO_BY[camoId(k)].name : '') : 'STORE'}</em></button>`).join('');
-  $('smTabs').innerHTML = [['att', 'ATTACHMENTS'], ['camo', 'CAMOS']].map(a => `<button data-tab="${a[0]}" class="${SM.tab === a[0] ? 'on' : ''}">${a[1]}</button>`).join('');
+  $('smTabs').innerHTML = [['att', 'PARTS'], ['camo', 'CAMOS'], ['tr', 'TRACERS'], ['kx', 'KILL FX'], ['sk', 'SKINS']].map(a => `<button data-tab="${a[0]}" class="${SM.tab === a[0] ? 'on' : ''}">${a[1]}</button>`).join('');
   let h = '';
   if (SM.tab === 'att') {
     for (const [slot, title] of SM_SLOTS) { const ks = ATTACH_KEYS.filter(k => ATTACH[k].slot === slot); if (!ks.some(k => canFit(S, k))) continue;
       h += `<h3 data-h="${slot}" class="${SM.slot === slot ? 'on' : ''}">${title}</h3>` + ks.map(k => { const a = ATTACH[k], fit = canFit(S, k); return `<button class="smI${SM.mods[k] ? ' on' : ''}${fit ? '' : ' no'}" data-att="${k}"><b>${a.name}</b><em>${fit ? (SM.mods[k] ? 'ON THE GUN' : '$' + a.cost + ' IN A MATCH') : 'DOES NOT FIT'}</em><span><u>${a.up}</u> · <s>${a.down}</s></span></button>`; }).join(''); }
     h += '<div class="smNote">ATTACHMENTS ARE BOUGHT DURING A MATCH. HERE YOU SEE THEM ON THE GUN AND WHAT THEY CHANGE.</div>';
-  } else {
+  } else if (SM.tab === 'camo') {
     const card = (id, name, state, cls, bg) => `<button class="smC${cls}" data-camo="${id}"><i style="${bg}"></i><b>${name}</b><em>${state}</em></button>`;
     h += '<div id="smCamos">' + card('', 'NO CAMO', worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + CAMOS.map(c => { const own = camoOwned(c.id); return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : SM.ask === c.id ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (SM.ask === c.id ? ' ask' : ''), `background-image:url(${camoTex(c).thumb})`); }).join('') + '</div>';
     h += `<div class="smNote">A CAMO IS BOUGHT ONCE AND WORKS ON EVERY GUN.${worn ? ' <button data-all="1" class="btn ghost">WEAR ' + CAMO_BY[worn].name + ' ON EVERY GUN</button>' : ''}<br>WITH NO CAMO THE GUN SHOWS ITS MASTERY FINISH${tier ? ' (TIER ' + tier + ')' : ''}.</div>`;
-  }
+  } else h += cosList(SM.tab);
   $('smList').innerHTML = h;
   // what the build does: the gun as it comes, and in colour what the attachments tried on would change
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, base = gunBars(S, calcStats({ S, mods: {}, lvl: 1 }, {}, 1)), pv = gunBars(S, calcStats({ S, mods, lvl: 1 }, mods, 1)); let b = '';
@@ -14139,9 +14153,10 @@ function smithPaint() {
   smithView();
 }
 function smithClick(e) {
-  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos]'); if (!t) return; const d = t.dataset;
   if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(gunOpen(d.gun) ? '' : WEAPONS[d.gun].name + ' IS SOLD IN THE STORE · YOU CAN STILL LOOK IT OVER HERE'); }
-  else if (d.tab) { SM.tab = d.tab; SM.ask = ''; SM.hov = undefined; SM.hovAtt = ''; }
+  else if (d.tab) { SM.tab = d.tab; SM.ask = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; }
+  else if (d.cos !== undefined) cosClick(d.cos);
   else if (d.slot) { SM.tab = 'att'; SM.slot = d.slot; SM.hov = undefined; }
   else if (d.att) { const k = d.att; if (!canFit(WEAPONS[SM.key], k)) { sfxUI('deny'); return; } if (SM.mods[k]) delete SM.mods[k]; else SM.mods = smWith(SM.mods, k); SM.hovAtt = ''; SM.slot = ATTACH[k].slot; }
   else if (d.all) { const id = camoId(SM.key); if (id) { settings.camo = settings.camo || {}; for (const k in WEAPONS) settings.camo[k] = id; saveSettings(); czFinish(); smithSay(CAMO_BY[id].name + ' IS ON EVERY GUN'); } }
@@ -14165,12 +14180,159 @@ function gvBench(id) {
   gvShow(key, mods);
 }
 function gfxUiInit() {
-  const b = $('smBtn'); if (!b) return; b.innerHTML = '<b>GUNSMITH</b><span>CAMOS · ATTACHMENTS</span>';
-  b.onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('smBack').onclick = smithClose; $('smStore').onclick = () => { $('smith').classList.add('hidden'); storeOpen(CZ.from); };
+  const b = $('smBtn'); if (!b) return; b.innerHTML = '<b>GUNSMITH</b><span>CAMOS · TRACERS · SKINS</span>';
+  cosApply(); b.onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('smBack').onclick = smithClose; $('smStore').onclick = () => { $('smith').classList.add('hidden'); storeOpen(CZ.from); };
   const sm = $('smith'); sm.addEventListener('click', smithClick);
-  sm.addEventListener('mouseover', e => { const c = e.target.closest('[data-camo]'), a = e.target.closest('[data-att]'); if (c) { if (SM.hov !== c.dataset.camo) { SM.hov = c.dataset.camo; smithView(); } } else if (a && canFit(WEAPONS[SM.key], a.dataset.att) && !SM.mods[a.dataset.att]) { if (SM.hovAtt !== a.dataset.att) { SM.hovAtt = a.dataset.att; smithView(); } } });
-  $('smList').addEventListener('mouseleave', () => { if (SM.hov !== undefined || SM.hovAtt) { SM.hov = undefined; SM.hovAtt = ''; smithView(); } });
+  sm.addEventListener('mouseover', e => { const c = e.target.closest('[data-camo]'), a = e.target.closest('[data-att]'), x = e.target.closest('[data-cos]'); if (x) { if (SM.hovCos !== x.dataset.cos) { SM.hovCos = x.dataset.cos; smithView(); } } else if (c) { if (SM.hov !== c.dataset.camo) { SM.hov = c.dataset.camo; smithView(); } } else if (a && canFit(WEAPONS[SM.key], a.dataset.att) && !SM.mods[a.dataset.att]) { if (SM.hovAtt !== a.dataset.att) { SM.hovAtt = a.dataset.att; smithView(); } } });
+  $('smList').addEventListener('mouseleave', () => { if (SM.hov !== undefined || SM.hovAtt || SM.hovCos) { SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; smithView(); } });
   document.addEventListener('keydown', e => { if (e.code === 'Escape' && !sm.classList.contains('hidden')) smithClose(); });
+}
+
+/* ---------- things to show off: tracer colours, kill effects, soldier skins ----------
+   Bought once with the store's money (BANK.own t_<id>, k_<id>, s_<id>), worn from the gunsmith, and told to the other players with the
+   loadout, so friends see your tracers, the burst where your kill falls, and your soldier. */
+const TRACERS = [
+  { id: 'red', name: 'RED', price: 400, col: [6, 0.42, 0.3] }, { id: 'green', name: 'GREEN', price: 400, col: [0.45, 5.6, 0.7] }, { id: 'ice', name: 'ICE BLUE', price: 600, col: [0.4, 2.0, 6.2] },
+  { id: 'purple', name: 'PURPLE', price: 600, col: [3.0, 0.6, 6.2] }, { id: 'pink', name: 'HOT PINK', price: 800, col: [6.2, 0.5, 2.9] }, { id: 'white', name: 'WHITE HOT', price: 800, col: [6, 6.2, 6.6] }, { id: 'gold', name: 'GOLD', price: 1200, col: [6.2, 3.1, 0.3] }
+];
+const KILLFX = [
+  { id: 'sparks', name: 'SPARK BURST', price: 800, sw: 'background:radial-gradient(circle at 50% 60%,#fff 0,#ffc64a 18%,#b5560c 42%,#0b0c0e 70%)' },
+  { id: 'coins', name: 'PAYDAY', price: 1500, sw: 'background:radial-gradient(circle at 30% 40%,#ffe27a 0 9%,transparent 10%),radial-gradient(circle at 62% 62%,#f0b92b 0 11%,transparent 12%),radial-gradient(circle at 76% 28%,#ffd24a 0 7%,transparent 8%),#12130f' },
+  { id: 'confetti', name: 'CONFETTI', price: 1500, sw: 'background:linear-gradient(115deg,#ff4d5a 0 12%,transparent 12% 22%,#35b6ff 22% 34%,transparent 34% 46%,#ffd92e 46% 58%,transparent 58% 70%,#52e06c 70% 82%,transparent 82%),#101114' },
+  { id: 'shock', name: 'SHOCKWAVE', price: 2000, sw: 'background:radial-gradient(circle at 50% 55%,transparent 0 24%,#7fd4ff 27% 31%,transparent 34% 48%,#2a7dd6 51% 54%,transparent 57%),#090b10' },
+  { id: 'inferno', name: 'INFERNO', price: 2500, sw: 'background:radial-gradient(ellipse at 50% 100%,#fff3b0 0,#ff9a1f 28%,#c2300c 55%,#120807 82%)' }
+];
+const SKINS = [
+  { id: 'arctic', name: 'ARCTIC', price: 800, tint: [2.5, 2.55, 2.65], sw: 'background:linear-gradient(135deg,#eef2f4,#aab4ba)' },
+  { id: 'desert', name: 'DESERT', price: 800, tint: [1.55, 1.3, 0.92], sw: 'background:linear-gradient(135deg,#d2b98a,#8f7650)' },
+  { id: 'night', name: 'NIGHT OPS', price: 1200, tint: [0.32, 0.34, 0.4], flags: { visor: 0.9 }, glow: [0.4, 3.0, 0.6], sw: 'background:linear-gradient(135deg,#2a2e38,#0d0f13 70%,#49e06a 71% 78%,#0d0f13 79%)' },
+  { id: 'ranger', name: 'RANGER', price: 1200, tint: [0.8, 1.05, 0.7], flags: { boonie: true, pack: true }, sw: 'background:linear-gradient(135deg,#6c7d4c,#3a4628)' },
+  { id: 'crimson', name: 'CRIMSON GUARD', price: 2000, tint: [1.45, 0.42, 0.4], flags: { visor: 1 }, glow: [3.2, 0.3, 0.2], sw: 'background:linear-gradient(135deg,#b3362f,#5a1512)' },
+  { id: 'jugg', name: 'JUGGERNAUT', price: 2500, tint: [0.72, 0.72, 0.78], flags: { armor: true, plates: true, pack: true, visor: 1 }, glow: [3, 1.6, 0.3], sw: 'background:linear-gradient(135deg,#6a6d75,#2c2e33 70%,#ffb347 71% 78%,#2c2e33 79%)' },
+  { id: 'gold', name: 'GOLD PLATED', price: 4000, tint: [2.1, 1.65, 0.5], flags: { armor: true, visor: 1 }, glow: [3, 2.2, 0.5], sw: 'background:linear-gradient(135deg,#f3d36a,#b0841c)' }
+];
+const TRACER_BY = {}, KILLFX_BY = {}, SKIN_BY = {}; for (const t of TRACERS) { TRACER_BY[t.id] = t; const m = Math.max(t.col[0], t.col[1], t.col[2]), c = t.col.map(v => Math.round(255 * v / m)); t.sw = `background:linear-gradient(100deg,transparent 4%,rgb(${c}) 30%,#fff 62%,rgb(${c}) 80%,transparent 96%),#0b0c0e`; } for (const k of KILLFX) KILLFX_BY[k.id] = k; for (const s of SKINS) SKIN_BY[s.id] = s;
+const COS = { t: '', k: '', s: '' }, TR_MAT = {};
+const cosOwned = (kind, id) => !!BANK.own[kind + '_' + id];
+function cosMine() { const c = settings.cos || {}; return [c.t && TRACER_BY[c.t] && cosOwned('t', c.t) ? c.t : '', c.k && KILLFX_BY[c.k] && cosOwned('k', c.k) ? c.k : '', c.s && SKIN_BY[c.s] && cosOwned('s', c.s) ? c.s : '']; }
+function cosClean(x) { return Array.isArray(x) ? [TRACER_BY[x[0]] ? x[0] : '', KILLFX_BY[x[1]] ? x[1] : '', SKIN_BY[x[2]] ? x[2] : ''] : ['', '', '']; }          // (what another player says he wears: anything not on the lists is nothing)
+const cosOf = id => { const p = NET.players.get(id); return (p && p.cos) || ['', '', '']; };
+function trMat(id) { const t = TRACER_BY[id]; if (!t || !tracerMatP) return null; let m = TR_MAT[id]; if (!m) { m = TR_MAT[id] = tracerMatP.clone(); m.color.setRGB(t.col[0], t.col[1], t.col[2]); } return m; }
+// what I wear, put to use: my tracers, and my muzzle flash tinted to match
+function cosApply() {
+  const c = cosMine(); COS.t = c[0]; COS.k = c[1]; COS.s = c[2];
+  if (typeof mflash !== 'undefined' && mflash) { const t = TRACER_BY[COS.t], mx = t ? Math.max(t.col[0], t.col[1], t.col[2]) : 1, col = t ? t.col.map(v => lerp(v / mx, 1, 0.22) * 2.7) : [2.7, 1.95, 1.1]; mflash.traverse(o => { if (o.material && o.material.color) o.material.color.setRGB(col[0], col[1], col[2]); }); }
+  if (typeof muzzleLight !== 'undefined' && muzzleLight) { const t = TRACER_BY[COS.t]; if (t) { const mx = Math.max(t.col[0], t.col[1], t.col[2]); muzzleLight.color.setRGB(lerp(t.col[0] / mx, 1, 0.3), lerp(t.col[1] / mx, 1, 0.3), lerp(t.col[2] / mx, 1, 0.3)); } else muzzleLight.color.setHex(0xffc98a); }      // the light the shot throws on the room, in the same colour
+}
+// the burst where a kill falls
+// rings on the ground for the kill effects (the game's own ring is the explosion's: one size, one colour)
+const KRINGS = []; let kringHead = 0;
+function kring(x, y, z, r, g, b, d0, d1, life, wait = 0) {
+  if (!KRINGS.length) { const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2); for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: TX.ring, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.visible = false; m.renderOrder = 6; m.frustumCulled = false; scene.add(m); KRINGS.push({ m, t: 0, life: 1, d0: 1, d1: 1, wait: 0 }); } }
+  const k = KRINGS[kringHead]; kringHead = (kringHead + 1) % KRINGS.length; k.m.position.set(x, y, z); k.m.material.color.setRGB(r, g, b); k.t = k.life = life; k.d0 = d0; k.d1 = d1; k.wait = wait; k.m.visible = false;
+}
+function gfxFxStep(dt) {
+  for (const k of KRINGS) { if (k.t <= 0) continue; if (k.wait > 0) { k.wait -= dt; continue; } k.t -= dt; if (k.t <= 0) { k.m.visible = false; continue; } const u = 1 - k.t / k.life, d = lerp(k.d0, k.d1, 1 - (1 - u) * (1 - u)); k.m.visible = true; k.m.scale.set(d, 1, d); k.m.material.opacity = (1 - u) * (1 - u); }
+}
+// a short flash of coloured light on the ground and walls around the kill (the explosion's light, borrowed while no explosion is using it)
+function killLight(x, y, z, r, g, b, I) { if (typeof blastLight === 'undefined' || !blastLight || blastLight.intensity > I) return; blastLight.color.setRGB(r, g, b); blastLight.position.set(x, y, z); blastLight.intensity = I; }
+function gfxKillBurst(fx, x, y, z, mine) {
+  const up = y + 1.1, gy = y + 0.06, blob = (s, t, r, g, b, yy = up) => partAdd.spawn(x, yy, z, 0, 0, 0, t, s, s * 0.35, r, g, b, 1);
+  if (fx === 'sparks') {
+    blob(1.8, 0.16, 5, 3.6, 1.6);
+    for (let i = 0; i < 58; i++) { const a = rand(TAU), el = rand(-0.4, 1.3), s = rand(4, 11), c = Math.cos(el); partAdd.spawn(x, up, z, Math.cos(a) * c * s, Math.sin(el) * s + 1.5, Math.sin(a) * c * s, rand(0.45, 1.0), rand(0.09, 0.14), 0.02, 5, 3.0, 0.7, 1, 13, 0.7); }
+    kring(x, gy, z, 3.2, 2.1, 0.7, 0.4, 3.6, 0.35); killLight(x, up, z, 1, 0.72, 0.3, 300);
+  } else if (fx === 'coins') {
+    blob(1.4, 0.14, 4.5, 3.2, 0.8);
+    for (let i = 0; i < 26; i++) { const a = rand(TAU), s = rand(0.8, 3.4); spawnDebris(x, up, z, Math.cos(a) * s, rand(4, 7.5), Math.sin(a) * s, 0.12, 0.022, 0.12, 1.0, 0.74, 0.14); }
+    for (let i = 0; i < 28; i++) { const a = rand(TAU), s = rand(0.5, 2.8); partAdd.spawn(x, up, z, Math.cos(a) * s, rand(4, 8.5), Math.sin(a) * s, rand(0.6, 1.1), rand(0.09, 0.13), 0.03, 4.6, 3.1, 0.5, 1, 11, 0.4); }
+    kring(x, gy, z, 3.4, 2.4, 0.5, 0.4, 2.8, 0.4); killLight(x, up, z, 1, 0.78, 0.25, 260); if (mine) sfxG('ting');
+  } else if (fx === 'confetti') {
+    const C = [[1, 0.2, 0.25], [0.2, 0.7, 1], [1, 0.85, 0.15], [0.3, 0.9, 0.4], [0.9, 0.35, 1]]; blob(1.2, 0.12, 4, 4, 4, up + 0.5);
+    for (let i = 0; i < 46; i++) { const a = rand(TAU), s = rand(1, 4), c = C[i % 5]; spawnDebris(x, up + 0.3, z, Math.cos(a) * s, rand(4, 8.5), Math.sin(a) * s, 0.1, 0.006, 0.065, c[0], c[1], c[2]); }
+    for (let i = 0; i < 36; i++) { const a = rand(TAU), s = rand(1.5, 5), c = C[i % 5]; partAdd.spawn(x, up + 0.3, z, Math.cos(a) * s, rand(3, 8), Math.sin(a) * s, rand(0.9, 1.6), rand(0.08, 0.11), 0.05, c[0] * 3.4, c[1] * 3.4, c[2] * 3.4, 1, 4.5, 1.8); }
+    killLight(x, up, z, 1, 0.8, 0.9, 220);
+  } else if (fx === 'shock') {
+    blob(2.3, 0.16, 2.2, 3.6, 6);
+    kring(x, gy, z, 0.7, 2.4, 6, 0.6, 9, 0.5); kring(x, gy, z, 2.6, 3.8, 6, 0.4, 5.5, 0.42, 0.08); kring(x, gy, z, 0.7, 2.4, 6, 0.3, 3.2, 0.36, 0.17);
+    for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, s = rand(8, 10.5); partAdd.spawn(x, y + 0.25, z, Math.cos(a) * s, rand(0, 0.7), Math.sin(a) * s, rand(0.3, 0.46), 0.17, 0.04, 0.7, 2.4, 5.6, 1, 0, 3); }
+    for (let i = 0; i < 16; i++) partAdd.spawn(x + rand(-0.15, 0.15), y + rand(0.2, 1.2), z + rand(-0.15, 0.15), rand(-0.6, 0.6), rand(3, 10), rand(-0.6, 0.6), rand(0.3, 0.6), 0.14, 0.03, 1.6, 3.2, 6, 1, 0, 1.2);
+    killLight(x, up, z, 0.35, 0.6, 1, 420);
+  } else if (fx === 'inferno') {
+    blob(1.9, 0.18, 5, 2.4, 0.5);
+    for (let i = 0; i < 22; i++) partAdd.spawn(x + rand(-0.35, 0.35), y + rand(0.1, 1.5), z + rand(-0.35, 0.35), rand(-0.7, 0.7), rand(1.8, 4.2), rand(-0.7, 0.7), rand(0.5, 1.0), rand(0.45, 0.6), rand(0.8, 1.0), 3.6, 1.35, 0.25, 0.8, -2, 1.2);
+    for (let i = 0; i < 8; i++) partAdd.spawn(x + rand(-0.2, 0.2), y + rand(0.2, 1.0), z + rand(-0.2, 0.2), rand(-0.4, 0.4), rand(2.5, 4.5), rand(-0.4, 0.4), rand(0.35, 0.6), 0.3, 0.5, 4.6, 2.7, 0.7, 0.9, -2, 1.0);
+    for (let i = 0; i < 26; i++) { const a = rand(TAU), s = rand(0, 2.6); partAdd.spawn(x, y + rand(0.3, 1.4), z, Math.cos(a) * s, rand(2.5, 7), Math.sin(a) * s, rand(0.8, 1.5), rand(0.06, 0.09), 0.02, 4.5, 1.8, 0.3, 1, -1.5, 0.9); }
+    for (let i = 0; i < 5; i++) partNorm.spawn(x + rand(-0.3, 0.3), y + rand(1.0, 1.8), z + rand(-0.3, 0.3), rand(-0.3, 0.3), rand(1.2, 2.2), rand(-0.3, 0.3), rand(1.2, 1.8), 0.5, 1.6, 0.09, 0.085, 0.08, 0.5, -0.3, 0.8);
+    kring(x, gy, z, 4, 1.6, 0.3, 0.5, 3.4, 0.4); killLight(x, up, z, 1, 0.5, 0.15, 460);
+  }
+}
+// a hostile killed by a player: that player's effect (on every screen: the host says who made the kill)
+function gfxKillFx(e, info) {
+  if (!GFX.on || !info || !info.byPlayer) return; const mine = info.by === undefined || !NET.on || info.by === NET.me, fx = mine ? COS.k : cosOf(info.by)[1];
+  if (fx) { const r = e.root.position; gfxKillBurst(fx, r.x, r.y, r.z, mine); FEEL.lastFx = fx; }
+}
+// a player killed by a player
+function gfxPvpKillFx(v, by) { if (!GFX.on || !v || v.id === NET.me || !v.av) return; const mine = by === NET.me, fx = mine ? COS.k : cosOf(by)[1]; if (fx) { const r = v.av.root.position; gfxKillBurst(fx, r.x, r.y, r.z, mine); FEEL.lastFx = fx; } }
+// a skin is a look of its own, made the first time someone wears it: the enemy's or the teammate's look, re-coloured and re-kitted (a teammate keeps his blue visor)
+function gfxSoldierMats(K) {
+  const base = { map: SOL.tex.diffuse, emissiveMap: SOL.tex.emissive, vertexColors: true, roughness: 0.84, metalness: 0, envMapIntensity: 0.22 }, glow = new THREE.Color(K.glow[0], K.glow[1], K.glow[2]);
+  K.matNear = new THREE.MeshStandardMaterial(Object.assign({ normalMap: SOL.tex.normal, normalScale: new THREE.Vector2(0.9, 0.9) }, base)); K.matFar = new THREE.MeshStandardMaterial(base);
+  K.matNear.emissive.copy(glow); K.matFar.emissive.copy(glow); K.matNear.userData.selfLit = K.matFar.userData.selfLit = 0.055; K.matNear.userData.rim = K.matFar.userData.rim = 0.22; patchStd(K.matNear); patchStd(K.matFar);
+}
+function skinLook(base, id) {
+  const s = SKIN_BY[id]; if (!s || (base !== 'rifle' && base !== 'ally')) return base; const key = base + '~' + id; if (LOOK[key]) return key;
+  if (base === 'ally' && !templates.ally) templates.ally = buildSoldier('ally');
+  const B = LOOK[base], k = base === 'ally' ? 0.3 : 0, K = LOOK[key] = Object.assign({}, B, s.flags || {});
+  K.tint = [0, 1, 2].map(i => s.tint[i] * lerp(1, B.tint[i], k)); K.glow = base === 'ally' || !s.glow ? B.glow : s.glow; K.geo = null;
+  gfxSoldierMats(K); templates[key] = buildSoldier(key); return key;
+}
+// the soldier in the gunsmith's view, wearing a skin (as an opponent sees him)
+function gvSoldier(skin) {
+  const key = skinLook('rifle', skin), ck = 'sol:' + key; if (GV.models[ck]) return GV.models[ck];
+  const root = newSoldier(key), rig = root.userData.rig, plain = m => { const c = m.clone(); c.userData = {}; c.onBeforeCompile = () => { }; c.customProgramCacheKey = () => 'gvs'; return c; }, mat = plain(LOOK[key].matNear);
+  rig.lods.forEach((m, i) => { m.visible = i === 0; m.material = mat; m.frustumCulled = false; m.castShadow = m.receiveShadow = false; });
+  rig.gun.traverse(o => { if (o.isMesh) { o.material = GV.gunMat || (GV.gunMat = plain(EM.gunMat)); o.frustumCulled = false; } });
+  if (root.userData.shield) root.userData.shield.visible = false;
+  sampleClip(SOL.clips.aim, 0, P0, H0); writePose(rig.bones, P0, 0, H0[1], 0);
+  const hold = new THREE.Group(); root.position.set(0, -0.94, 0); root.rotation.set(0, -Math.PI / 2 - 0.45, 0); hold.add(root); hold.visible = false; GV.pivot.add(hold);
+  return GV.models[ck] = { hold, g: root, len: 1.0, tall: 1.92, at: {}, sol: true };
+}
+// a sketch of a kill effect over the view (the gunsmith's KILL FX tab): it bursts at the soldier's chest every couple of seconds
+function gvBurst2d(c, W, H, px, fx, t) {
+  const u = (t % 1.7) / 1.7, cx = W * 0.5, cy = H * 0.44, r = mulberry32(7), N = fx === 'shock' ? 44 : 30; c.save(); c.globalCompositeOperation = fx === 'confetti' ? 'source-over' : 'lighter';
+  for (let i = 0; i < N; i++) {
+    const a = r() * TAU, s = (0.5 + r()) * H * 0.42, up = (0.4 + r()) * H * 0.5, life = 0.5 + r() * 0.5, k = u / life; if (k > 1) continue;
+    let x = cx + Math.cos(a) * s * k, y = cy - up * k + H * 0.75 * k * k, col = '#ffc64a', sz = 2.2 * px;
+    if (fx === 'coins') { col = i % 2 ? '#f0b92b' : '#ffe27a'; sz = 4 * px; x = cx + Math.cos(a) * s * 0.5 * k; }
+    else if (fx === 'confetti') { col = ['#ff4d5a', '#35b6ff', '#ffd92e', '#52e06c', '#e25bff'][i % 5]; sz = 3.4 * px; y = cy - up * 1.2 * k + H * 0.5 * k * k; }
+    else if (fx === 'shock') { const q = Math.min(1, u * 2.4); if (u > 0.5) continue; col = '#7fd4ff'; x = cx + Math.cos(i / N * TAU) * W * 0.3 * q; y = cy + H * 0.3 + Math.sin(i / N * TAU) * H * 0.07 * q; }
+    else if (fx === 'inferno') { col = i % 3 ? '#ff8a1f' : '#ffe08a'; x = cx + Math.cos(a) * H * 0.1; y = cy + H * 0.22 - up * 1.1 * k; sz = (5 - 3 * k) * px; }
+    c.globalAlpha = Math.max(0, 1 - k * k); c.fillStyle = col; if (fx === 'confetti') c.fillRect(x, y, sz * 1.6, sz); else { c.beginPath(); c.arc(x, y, sz, 0, TAU); c.fill(); }
+  }
+  c.restore();
+}
+function gvShowSoldier(skin) { if (!GV.scene) return; const m = gvSoldier(skin); if (GV.cur && GV.cur !== m) GV.cur.hold.visible = false; m.hold.visible = true; GV.cur = m; GV.key = ''; GV.dirty = true; }
+// the tabs of the gunsmith for these three
+const COS_TABS = {
+  tr: ['t', TRACERS, 'STANDARD', 'THE STREAKS YOUR BULLETS LEAVE, AND YOUR MUZZLE FLASH TO MATCH. FRIENDS SEE THE STREAKS.'],
+  kx: ['k', KILLFX, 'NO EFFECT', 'SET OFF WHERE AN ENEMY YOU KILL FALLS. EVERYONE IN THE MATCH SEES IT.'],
+  sk: ['s', SKINS, 'STANDARD ISSUE', 'WHAT OTHER PLAYERS SEE WHEN THEY LOOK AT YOU. LOOKS ONLY: A SKIN ADDS NO ARMOUR. TEAMMATES STILL SEE YOUR BLUE VISOR AND NAME.']
+};
+function cosList(tab) {
+  const [kind, list, none, note] = COS_TABS[tab], worn = cosMine()[kind === 't' ? 0 : kind === 'k' ? 1 : 2];
+  const card = (id, name, state, cls, bg) => `<button class="smC${cls}" data-cos="${kind}:${id}"><i style="${bg}"></i><b>${name}</b><em>${state}</em></button>`;
+  return '<div id="smCamos">' + card('', none, worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + list.map(c => { const own = cosOwned(kind, c.id), ask = SM.ask === kind + ':' + c.id; return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : ask ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (ask ? ' ask' : ''), c.sw); }).join('') + `</div><div class="smNote">${note}</div>`;
+}
+function cosClick(v) {
+  const [kind, id] = v.split(':'), c = (kind === 't' ? TRACER_BY : kind === 'k' ? KILLFX_BY : SKIN_BY)[id]; settings.cos = settings.cos || {};
+  const wear = x => { settings.cos[kind] = x; saveSettings(); cosApply(); if (NET.on) { netLoSync(); if (NET.host) netLobbySync(); } };
+  if (!c) { wear(''); SM.ask = ''; smithSay(''); }
+  else if (cosOwned(kind, id)) { wear(id); SM.ask = ''; smithSay(c.name + ' · ON'); }
+  else if (BANK.hb < c.price) { SM.ask = ''; smithSay('NOT ENOUGH · ' + c.name + ' IS ' + hbText(c.price) + ', YOU HAVE ' + hbText(BANK.hb), true); sfxUI('deny'); }
+  else if (SM.ask !== v) { SM.ask = v; smithSay(''); }
+  else { SM.ask = ''; BANK.hb -= c.price; BANK.own[kind + '_' + id] = 1; bankSave(); wear(id); sfxUI('buy'); smithSay('BOUGHT · ' + c.name); }
+  SM.hovCos = '';
 }
 
 window.__game = {
@@ -14184,7 +14346,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, GV, SM, CAMOS, gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
