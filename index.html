@@ -1770,12 +1770,14 @@ const WEAR_MAIN = `
 {
   float cv = length( fwidth( nonPerturbedNormal ) ); float ed = smoothstep( 0.02, 0.22, cv );
   float wr = ed * ( 0.3 + 0.7 * smoothstep( 0.3, 0.65, texture2D( uMacro, vMapUv * 31.0 ).r ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.6, 0.585, 0.56 ), wr * 0.8 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52, 0.51, 0.49 ), wr * 0.6 );
   roughnessFactor = mix( roughnessFactor, 0.3, wr ); metalnessFactor = mix( metalnessFactor, 1.0, wr );
 }
 `;
 const ULM = new Set();          // every material that carries the shared patch (ULTRA recompiles them when it is switched on or off)
-const VM_DEPTH = '\n gl_Position.z = gl_Position.z * 0.1 - gl_Position.w * 0.9;\n';     // viewmodel always draws in front of the world
+const VMK = { value: 1 };          // how much bigger than the world the gun's own lens draws it (1 when aiming: the sight picture is the world's)
+const VM_DEPTH = '\n gl_Position.xy *= uVmK; gl_Position.z = gl_Position.z * 0.1 - gl_Position.w * 0.9;\n';
+const vmLens = sh => { sh.uniforms.uVmK = VMK; sh.vertexShader = 'uniform float uVmK;\n' + sh.vertexShader; };     // viewmodel always draws in front of the world
 function patchStd(m) {
   if (!m || m.userData.patched) return; m.userData.patched = true;
   const macro = m.userData.macro | 0, vmHack = !!m.userData.vm, wear = !!m.userData.wear && !!m.map; const self = +m.userData.selfLit || 0;
@@ -1786,14 +1788,14 @@ function patchStd(m) {
     if (wear) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WEAR_MAIN);
     if (self) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ' + self.toFixed(3) + ';');      // faint self-light so figures stay readable in the dark corners
     sh.fragmentShader = f;
-    if (vmHack) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + VM_DEPTH);
+    if (vmHack) { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + VM_DEPTH); vmLens(sh); }
     if (UL.on) ulPatch(m, sh);          // (ULTRA: its own lighting, in its own programs)
   };
   m.customProgramCacheKey = () => 'hf' + macro + (vmHack ? 'v' : '') + (wear ? 'w' : '') + (self ? 's' + self : '') + (UL.on ? ulKey(m) : '');
   ULM.add(m);
 }
 function vmDepth(m) {       // same depth trick for unlit viewmodel materials
-  m.onBeforeCompile = sh => { sh.vertexShader = m.isSpriteMaterial ? sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>' + VM_DEPTH) : sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + VM_DEPTH); };
+  m.onBeforeCompile = sh => { sh.vertexShader = m.isSpriteMaterial ? sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>' + VM_DEPTH) : sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + VM_DEPTH); vmLens(sh); };
   m.customProgramCacheKey = () => 'vmd'; return m;
 }
 function patchAllMaterials(extraRoots) {
@@ -5329,7 +5331,7 @@ function fireWeapon() {
   if (timeNow - wp.lastShotT > 0.32) wp.shotIdx = 0; wp.lastShotT = timeNow;
   camera.updateMatrixWorld(true);
   _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); _right.set(1, 0, 0).applyQuaternion(camera.quaternion); _up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-  w.model.P.muzzle.getWorldPosition(_muz);
+  w.model.P.muzzle.getWorldPosition(_muz); vmSeen(_muz);
   const spread = curSpread() * DEG; let anyHit = false; const o = camera.position, ap = E.ap;
   if (S.launcher) {
     // a 40 mm round: flies in a shallow arc and bursts on the first thing it touches
@@ -5377,7 +5379,7 @@ function fireWeapon() {
   partAdd.spawn(_muz.x + _fwd.x * 0.1, _muz.y + _fwd.y * 0.1, _muz.z + _fwd.z * 0.1, _fwd.x * 3, _fwd.y * 3, _fwd.z * 3, 0.06, 0.3 * big, 0.7 * big, 2.6, 1.7, 0.8, 1);
   for (let k = 0; k < 2; k++) partAdd.spawn(_muz.x, _muz.y, _muz.z, _fwd.x * rand(8, 20) + rand(-3, 3), _fwd.y * rand(8, 20) + rand(-3, 3), _fwd.z * rand(8, 20) + rand(-3, 3), rand(0.05, 0.12), 0.03, 0.01, 3.2, 2, 0.8, 1, 4, 2);
   smokePuff(_muz.x + _fwd.x * 0.15, _muz.y + _fwd.y * 0.15 + 0.01, _muz.z + _fwd.z * 0.15, _fwd.x * 1.6 + rand(-0.3, 0.3), 0.35, _fwd.z * 1.6 + rand(-0.3, 0.3), rand(0.5, 0.9), 0.07, 0.45, 0.2);
-  if (!S.pump && !S.launcher) { _v2.copy(w.model.P.eject); w.model.g.localToWorld(_v2); _v3.copy(_right).multiplyScalar(rand(1.5, 2.6)).addScaledVector(_up, rand(0.9, 1.9)).addScaledVector(_fwd, rand(-0.6, 0.2)).add(player.vel); spawnCasing(_v2, _v3, S.snd === 'pistol' || S.snd === 'smg' ? 0.75 : 1); }
+  if (!S.pump && !S.launcher) { _v2.copy(w.model.P.eject); w.model.g.localToWorld(_v2); vmSeen(_v2); _v3.copy(_right).multiplyScalar(rand(1.5, 2.6)).addScaledVector(_up, rand(0.9, 1.9)).addScaledVector(_fwd, rand(-0.6, 0.2)).add(player.vel); spawnCasing(_v2, _v3, S.snd === 'pistol' || S.snd === 'smg' ? 0.75 : 1); }
   sfxShot(S.snd, E.quiet ? { pan: 0.06, vol: 0.5, lp: 2600 } : { pan: 0.06 });
   if (w.mag > 0 && w.mag <= magSize(w) * 0.25) sfxClick('low');
   fxShake = Math.max(fxShake, 0.045 * kk);
@@ -5601,20 +5603,22 @@ function updateWeapons(dt) {
   const sw = wp.switchT > 0 ? Math.sin(clamp(1 - wp.switchT / wp.switchDur, 0, 1) * Math.PI) : 0;
   wp.kz = damp(wp.kz, 0, 15, dt); wp.krx = damp(wp.krx, 0, 13, dt); wp.krz = damp(wp.krz, 0, 12, dt); wp.landDip = damp(wp.landDip, 0, 7, dt); wp.nadeDip = damp(wp.nadeDip, 0, 5, dt);
   const breathe = Math.sin(timeNow * 1.4) * 0.0012 * (1 - ae * 0.6);
-  const g = m.g, hp = S.hipPos, ap = m.adsPos, mk = wp.meleeA > 0 ? Math.sin(Math.min(1, wp.meleeA) * Math.PI) : 0;
+  const g = m.g, hp = VMV.on ? S.hip2 || vmHip(S) : S.hipPos, hr = VMV.on ? S.hipRot || VMV.rot : VMV.rot0, ap = m.adsPos, mk = wp.meleeA > 0 ? Math.sin(Math.min(1, wp.meleeA) * Math.PI) : 0;
+  VMK.value = VMV.on ? 1 + (Math.max(1, Math.tan(camera.fov * DEG / 2) / Math.tan(VMV.fov * DEG / 2)) - 1) * (1 - ae) : 1;
+  if (P.hipOnly) { const v = ae < 0.3; for (const o of P.hipOnly) o.visible = v; }
   g.position.set(
     lerp(hp[0], ap.x, ae) + Math.cos(wp.bobPh * 0.5) * 0.006 * bk - se * 0.035 + RL.px + wp.swayX * 0.25 * (1 - ae * 0.7),
     lerp(hp[1], ap.y, ae) - Math.abs(Math.sin(wp.bobPh * 0.5)) * 0.007 * bk - se * 0.035 - bl * 0.03 + RL.py - sw * 0.2 - wp.landDip * 0.03 - wp.nadeDip * 0.12 + breathe - wp.swayY * 0.15 * (1 - ae * 0.7),
     lerp(hp[2], ap.z, ae) + wp.kz + bl * 0.11 + se * 0.02 + RL.pz - mk * 0.24);
   g.rotation.set(
-    wp.krx + se * -0.18 + bl * 0.55 + RL.rx + mk * 0.95 - sw * 0.6 + wp.swayY * 0.5 * (1 - ae * 0.6) - wp.nadeDip * 0.5 + breathe * 2,
-    se * 0.62 - wp.swayX * 0.6 * (1 - ae * 0.6) + (1 - ae) * 0.012 + RL.ry + mk * 0.5,
-    wp.krz + se * 0.2 + RL.rz - wp.swayX * 0.8 * (1 - ae * 0.5) + Math.sin(wp.bobPh * 0.5) * 0.012 * bk);
+    wp.krx + se * -0.18 + bl * 0.55 + RL.rx + mk * 0.95 - sw * 0.6 + wp.swayY * 0.5 * (1 - ae * 0.6) - wp.nadeDip * 0.5 + breathe * 2 + (1 - ae) * hr[0],
+    se * 0.62 - wp.swayX * 0.6 * (1 - ae * 0.6) + (1 - ae) * hr[1] + RL.ry + mk * 0.5,
+    wp.krz + se * 0.2 + RL.rz - wp.swayX * 0.8 * (1 - ae * 0.5) + Math.sin(wp.bobPh * 0.5) * 0.012 * bk + (1 - ae) * hr[2]);
   wp.slideK = damp(wp.slideK, 0, 26, dt);
   if (P.slide) P.slide.position.z = P.slideZ + (w.mag === 0 && wp.reloadT <= 0 ? 0.03 : wp.slideK * 0.03);
   else if (P.bolt && wp.reloadT <= 0) P.bolt.position.z = P.boltZ + wp.slideK * 0.02;
   if (P.pump && S.pump && wp.reloadT <= 0) {
-    if (wp.pumpT > 0) { const q = clamp(1 - wp.pumpT / S.pump, 0, 1), k = q > 0.25 ? Math.sin(sstep(0.25, 0.95, q) * Math.PI) : 0; P.pump.position.z = P.pumpZ + k * 0.07; if (S.boltAct) P.pump.rotation.z = sstep(0.1, 0.28, q) * (1 - sstep(0.82, 0.97, q)) * 0.95; else P.armL.position.z = P.armLHome.z + k * 0.07; if (q > 0.3 && !wp.pumpS) { wp.pumpS = true; sfxClick('bolt'); _v2.copy(P.eject); g.localToWorld(_v2); _v3.set(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(2).setY(1.4); spawnCasing(_v2, _v3, 2.2); } }
+    if (wp.pumpT > 0) { const q = clamp(1 - wp.pumpT / S.pump, 0, 1), k = q > 0.25 ? Math.sin(sstep(0.25, 0.95, q) * Math.PI) : 0; P.pump.position.z = P.pumpZ + k * 0.07; if (S.boltAct) P.pump.rotation.z = sstep(0.1, 0.28, q) * (1 - sstep(0.82, 0.97, q)) * 0.95; else P.armL.position.z = P.armLHome.z + k * 0.07; if (q > 0.3 && !wp.pumpS) { wp.pumpS = true; sfxClick('bolt'); _v2.copy(P.eject); g.localToWorld(_v2); vmSeen(_v2); _v3.set(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(2).setY(1.4); spawnCasing(_v2, _v3, 2.2); } }
     else { P.pump.position.z = P.pumpZ; if (S.boltAct) P.pump.rotation.z = 0; else P.armL.position.z = P.armLHome.z; }
   }
   else if (S.launcher && wp.reloadT <= 0) P.pump.position.z = P.pumpZ;
@@ -5640,8 +5644,8 @@ const GM = {};
 const mv = (pts, dz = 0, dy = 0, s = 1) => pts.map(p => [p[0] * s + dz, p[1] * s + dy]);
 function lensMat(mode) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, uniforms: { mode: { value: mode } },
-    vertexShader: `varying vec3 vL; varying vec3 vC; void main(){ vL=position; vC=(inverse(modelMatrix)*vec4(cameraPosition,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z=gl_Position.z*0.1-gl_Position.w*0.9; }`,
+    transparent: true, depthWrite: false, fog: false, uniforms: { mode: { value: mode }, uVmK: VMK },
+    vertexShader: `uniform float uVmK; varying vec3 vL; varying vec3 vC; void main(){ vL=position; vC=(inverse(modelMatrix)*vec4(cameraPosition,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.xy*=uVmK; gl_Position.z=gl_Position.z*0.1-gl_Position.w*0.9; }`,
     fragmentShader: `varying vec3 vL; varying vec3 vC; uniform float mode;
       void main(){ vec3 d=normalize(vL-vC); vec2 a=d.xy/max(1e-4,-d.z); float r=length(a); float m;
         if(mode<0.5){ m=1.0-smoothstep(0.0020,0.0040,r); m+=0.14*(1.0-smoothstep(0.004,0.013,r)); }
@@ -5672,8 +5676,9 @@ function buildGunMaterials() {
   GM.watchFace = vmDepth(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.1, 0.3, 0.2), fog: false }));
   GM.olive = V(stdMat(TX.paintMetal, { color: 0x454b35, envMapIntensity: 0.3 }));
   GM.brass = V(new THREE.MeshStandardMaterial({ color: 0xb98a36, roughness: 0.3, metalness: 1, envMapIntensity: 1.3 }));
-  GM.shell = V(new THREE.MeshStandardMaterial({ color: 0x8e2019, roughness: 0.5, metalness: 0.1, envMapIntensity: 0.4 }));
+  GM.shell = V(new THREE.MeshStandardMaterial({ color: 0x64160f, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.3 }));
   GM.dot = vmDepth(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 2.2), fog: false }));
+  gfxGunMaterials();
 }
 /* ---------- shared sub-parts ---------- */
 const AR_UPPER = [[0.11, 0.0], [0.11, 0.028], [0.098, 0.0375], [-0.105, 0.0375], [-0.105, 0.0]];
@@ -5707,7 +5712,7 @@ function suppressor(g, z0, y) {
   const m = new THREE.Mesh(latheZ([[0.011, 0], [0.0195, -0.006], [0.0195, -0.05], [0.0182, -0.052], [0.0182, -0.056], [0.0195, -0.058], [0.0195, -0.16], [0.017, -0.168], [0.006, -0.168]], 18), GM.poly);
   m.position.set(0, y, z0); g.add(m); return z0 - 0.168;
 }
-function opticHolo(g, P, y, z, kind = 'base') {
+function opticHolo0(g, P, y, z, kind = 'base') {
   const o = new THREE.Group(); o.position.set(0, y, z); g.add(o);
   prof(o, GM.metal, rrect(-0.04, 0, 0.034, 0.015, 0.003), 0.03, 0.002);
   prof(o, GM.metal, [[-0.04, 0.015], [-0.04, 0.026], [-0.034, 0.03], [-0.008, 0.03], [-0.004, 0.02], [-0.004, 0.015]], 0.036, 0.003);
@@ -5717,7 +5722,7 @@ function opticHolo(g, P, y, z, kind = 'base') {
   const lens = mesh(new THREE.PlaneGeometry(0.0415, 0.0375), lensMat(0), 0, 0.0385, 0.01); lens.renderOrder = 20; o.add(lens);
   regOptic(P, kind, o, y + 0.0385, z + 0.032); if (kind === 'base') P.rail = [y, z];
 }
-function opticPrism(g, P, y, z, kind = 'base', s = 1) {
+function opticPrism0(g, P, y, z, kind = 'base', s = 1) {
   const o = new THREE.Group(); o.position.set(0, y, z); o.scale.setScalar(s); g.add(o);
   const tube = new THREE.Mesh(latheZ([[0.0275, 0.075], [0.0275, 0.058], [0.0245, 0.05], [0.0245, -0.03], [0.027, -0.04], [0.031, -0.075], [0.032, -0.092]], 22), GM.tube); tube.position.y = 0.043; o.add(tube);
   for (const zz of [0.03, -0.022]) { prof(o, GM.metal, rrect(zz - 0.01, 0, zz + 0.01, 0.019, 0.002), 0.03, 0.002); gcyl(o, GM.metal, 0.0272, 0.016, 0, 0.043, zz, 'z', 20, 0.0272, true); for (const sx of [-1, 1]) gbox(o, GM.metal, 0.006, 0.01, 0.012, sx * 0.0295, 0.043, zz); }
@@ -5726,7 +5731,7 @@ function opticPrism(g, P, y, z, kind = 'base', s = 1) {
   regOptic(P, kind, o, y + 0.043 * s, z + 0.09 * s, 0.05); if (kind === 'base') P.rail = [y, z];
 }
 // small open red-dot for close work
-function opticMicro(g, P, y, z, kind = 'cqb') {
+function opticMicro0(g, P, y, z, kind = 'cqb') {
   const o = new THREE.Group(); o.position.set(0, y, z); g.add(o);
   prof(o, GM.metal, rrect(-0.02, 0, 0.02, 0.009, 0.002), 0.026, 0.002);
   const hood = new THREE.Mesh(frameGeo(0.032, 0.028, 0.006, 0.026, 0.022, 0.004, 0.02, 0.001), GM.metal); hood.position.set(0, 0.0225, -0.006); o.add(hood);
@@ -5741,6 +5746,7 @@ function regOptic(P, kind, grp, oy, rearZ, relief) {
 /* ---------- parts that only show once the attachment is bought ---------- */
 // o: br = barrel radius, alt = which extra optics to build, bipod = [y, z of the hinge, leg length, half spacing], supp = scale of the suppressor can
 function gunOptions(key, g, P, o = {}) {
+  gfxGunDress(key, g, P, o);
   const S = WEAPONS[key], mz = P.muzzle.position, by = mz.y, br = o.br || 0.009, A = P.att = {};
   P.muzzleZ0 = mz.z; P.tipZ = mz.z + 0.012;
   const part = (k, fn) => { if (!canFit(S, k)) return; const q = new THREE.Group(); fn(q); q.visible = false; g.add(q); A[k] = q; };
@@ -5764,7 +5770,7 @@ function gunOptions(key, g, P, o = {}) {
   }
 }
 /* ---------- gloved hands ---------- */
-function forearm(parent, wrist, elbow, left) {
+function forearm0(parent, wrist, elbow, left) {
   const d = new THREE.Vector3(elbow[0] - wrist[0], elbow[1] - wrist[1], elbow[2] - wrist[2]), len = d.length(); d.normalize();
   const fa = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.037, len, 12), GM.sleeve); fa.position.set((wrist[0] + elbow[0]) / 2, (wrist[1] + elbow[1]) / 2, (wrist[2] + elbow[2]) / 2); fa.quaternion.setFromUnitVectors(Y_AXIS, d); parent.add(fa);
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.05, 12), GM.glove); cuff.position.set(wrist[0] + d.x * 0.012, wrist[1] + d.y * 0.012, wrist[2] + d.z * 0.012); cuff.quaternion.copy(fa.quaternion); parent.add(cuff);
@@ -6119,7 +6125,7 @@ function refreshModel(w) {
   m.adsPos.set(0, -O.y, -relief - O.rearZ);
   if (P.mag && !S.launcher) P.mag.scale.y = on('ext') ? 1.3 : 1;
   const L = w.lvl, mt = GM.metal;
-  mt.color.setHex(L === 3 ? 0x7a6238 : L === 2 ? 0x28364a : 0x3c3f44); mt.roughness = L === 1 ? 0.5 : 0.36; mt.metalness = L === 3 ? 0.85 : L === 2 ? 0.75 : 0.55;
+  mt.color.setHex(L === 3 ? 0x7a6238 : L === 2 ? 0x28364a : GUN_LOOK[0]); mt.roughness = L === 1 ? GUN_LOOK[2] : 0.6; mt.metalness = L === 3 ? 0.9 : L === 2 ? 0.85 : GUN_LOOK[1];
 }
 
 /* =====================================================================
@@ -6382,7 +6388,7 @@ function texArms(A) {
     let c = pal[0], h = n3[j] * 0.4 + 0.2 * w0, r = 0.92, sh = 0.9 + 0.1 * w0 + 0.12 * (n3[j] - 0.5);
     if (A.pattern === 'camo') { if (n1[j] > 0.55) c = pal[1]; if (n2[j] > 0.58) c = pal[2]; if (n1[j] < 0.36 && n2[j] < 0.45) c = pal[3]; }
     else if (A.pattern === 'digital') { const bx = (x >> 2) << 2, by = (y >> 3) << 3, q = by * N + ((bx * 2) & 255); if (n1[q] > 0.54) c = pal[1]; if (n2[q] > 0.57) c = pal[2]; if (n1[q] < 0.38 && n2[q] < 0.46) c = pal[3]; }
-    else if (A.pattern === 'ripstop') { const gl = (x % 8 === 0 || y % 16 === 0) ? 1 : 0; c = gl ? pal[1] : pal[0]; h += gl * 0.25; sh = 0.94 + 0.06 * w0; r = 0.8; }
+    else if (A.pattern === 'ripstop') { const gl = (x % 4 === 0 || y % 4 === 0) ? 1 : 0; c = gl ? [(pal[0][0] * 2 + pal[1][0]) / 3, (pal[0][1] * 2 + pal[1][1]) / 3, (pal[0][2] * 2 + pal[1][2]) / 3] : pal[0]; h += gl * 0.02 + 0.3 * Math.sin(y * 0.16 + n1[j] * 7) * n2[j]; sh = 0.94 + 0.06 * w0; r = 0.8; }
     else if (A.pattern === 'wrap') { const s = Math.sin((y + x * 1.3) * 0.11 + n1[j] * 5), s2 = Math.sin((y - x * 1.7) * 0.07 + n2[j] * 4); c = s > 0.25 ? pal[1] : s2 > 0.5 ? pal[2] : s < -0.75 ? pal[3] : pal[0]; h += s * 0.35; sh *= 0.92 + 0.08 * Math.sin(y * 0.9 + x * 1.3); }
     if (A.rolled) { if (t < 0.4) { c = skin; h = 0.3 + n3[j] * 0.06; sh = 0.96 + 0.08 * (n1[j] - 0.5); r = 0.62; } else if (t < 0.5) { c = pal[2]; h = 0.9 + 0.1 * Math.sin(t * 190); sh = 0.86 + 0.14 * Math.sin(t * 190); } }
     if (A.band && t > A.band.t0 && t < A.band.t1) { c = A.band.c; h = 0.85; sh = 0.92 + 0.08 * Math.sin(x * 1.6); r = 0.7; }
@@ -13183,7 +13189,7 @@ const MAST = {
   tiers: [['BRONZE', 100], ['SILVER', 300], ['GOLD', 700], ['DIAMOND', 1500], ['OBSIDIAN', 3000]],
   kill: 1, head: 1, pvp: 5, pvpHead: 2,          // points: a hostile, extra for a headshot; a player, extra for a headshot
   // the finish for each tier: [metal colour, metalness, roughness, polymer colour]  (row 0 is the plain gun)
-  look: [[0x3c3f44, 0.55, 0.5, 0x2e3033], [0xb0703a, 0.9, 0.4, 0x2a2623], [0xc2c8cf, 0.95, 0.28, 0x2b2d30], [0xe6a81e, 1, 0.24, 0x1b1b1d], [0x9fe6f5, 1, 0.12, 0x16262e], [0x101014, 1, 0.08, 0x6a1114]]
+  look: [[0x2b2d31, 0.78, 0.8, 0x1c1d1f], [0xb0703a, 0.9, 0.4, 0x2a2623], [0xc2c8cf, 0.95, 0.28, 0x2b2d30], [0xe6a81e, 1, 0.24, 0x1b1b1d], [0x9fe6f5, 1, 0.12, 0x16262e], [0x101014, 1, 0.08, 0x6a1114]]
 };
 // what pays, in the store's currency (boosted ones are raised by Hazard Pay), and the one-time grant for a career that already has kills on it
 const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3, match: 25, win: 75, award: 30, weekly: 400, week: 600, tier: 100, extract: 300, yard: 15, payday: 1.5 }, matchWave: 3, grantKills: 3, grantWave: 50, grantMax: 3000, adren: 15, adrenPvp: 30 };
@@ -13546,6 +13552,194 @@ function initChaseUi() {
 }
 
 
+/* =====================================================================
+   THE GRAPHICS PASS (Dec 2026): guns and hands, soldiers, effects, maps
+   ===================================================================== */
+const GFX = { on: true };
+/* ---------- the gun's own lens ----------
+   The world is drawn at the player's field of view (74 by default, wider if they ask); a gun drawn at that is stretched along the edge of
+   the screen.  So the gun has a lens of its own, VMV.fov, as in every modern shooter: the same on every screen, at every setting. */
+const VMV = { on: true, fov: 50, rot: [0.03, 0.06, 0.07], rot0: [0, 0.012, 0], };
+const _vmv = new THREE.Vector3();
+// where a gun sits at the hip through the new lens, from where it sat before (so every gun keeps its own character)
+function vmHip(S) { const h = S.hipPos; return S._hip2 || (S._hip2 = [h[0] * 0.92, h[1] * 0.93, h[2] * 1.36]); }
+// a point on the gun (world space), moved to where it is seen through the gun's lens
+function vmSeen(v) { const k = VMK.value; if (k === 1) return v; _vmv.copy(v).applyMatrix4(camera.matrixWorldInverse); _vmv.x *= k; _vmv.y *= k; return v.copy(_vmv).applyMatrix4(camera.matrixWorld); }
+
+/* ---------- gun materials ----------
+   The old sheet was laid on the gun a metre to the tile, so its grain was a blur.  These are finer (a tile is a hand's width), darker, and
+   each kind of part has its own surface: parkerised steel, moulded polymer, rubber. */
+const TXG = {};
+function gfxTile(t, r) { for (const k of ['map', 'normalMap', 'ormMap']) if (t[k]) { t[k].repeat.set(r, r); t[k].anisotropy = 8; } return t; }
+function gfxGunTextures() {
+  const N = 256;
+  { // steel: fine even grain, a few hairline scratches that are smoother and paler, slow patches where oil has darkened it
+    const g1 = fbmField(N, 3, 911, 64, 0.75), g2 = fbmField(N, 4, 913, 4), g3 = fbmField(N, 2, 917, 128, 0.8);
+    const sc = mkCanvas(N, N), sx = sc.getContext('2d'); sx.fillStyle = '#000'; sx.fillRect(0, 0, N, N); sx.strokeStyle = '#fff'; const r = mulberry32(919);
+    for (let i = 0; i < 46; i++) { const x = r() * N, y = r() * N, a = (r() - 0.5) * 0.5 + (r() < 0.2 ? 1.2 : 0), l = 6 + r() * 40; sx.globalAlpha = 0.2 + r() * 0.6; sx.lineWidth = 0.4 + r() * 0.5; for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { sx.beginPath(); sx.moveTo(x + ox, y + oy); sx.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); sx.stroke(); } }
+    const sd = sx.getImageData(0, 0, N, N).data;
+    TXG.steel = gfxTile(buildMaps(N, (x, y, u, v, o, i) => {
+      const s = sd[i * 4] / 255, oil = sstep(0.42, 0.7, g2[i]), gr = g1[i] * 0.6 + g3[i] * 0.4;
+      const c = 0.9 + 0.1 * gr - oil * 0.1 + s * 0.5; o[0] = c; o[1] = c; o[2] = c * 1.01;
+      o[3] = gr * 0.22 - s * 0.3; o[4] = clamp(0.58 + 0.16 * (gr - 0.5) - oil * 0.14 - s * 0.26, 0.1, 1); o[5] = 0.94;
+    }, { ns: 1.6 }), 7);
+  }
+  { // polymer: the fine pebbled skin of a moulded part, with the odd pale scuff
+    const g1 = fbmField(N, 2, 931, 128, 0.9), g2 = fbmField(N, 3, 933, 8), g3 = fbmField(N, 3, 937, 32, 0.6);
+    TXG.poly = gfxTile(buildMaps(N, (x, y, u, v, o, i) => {
+      const peb = g1[i], scuff = sstep(0.66, 0.8, g2[i]) * sstep(0.35, 0.7, g3[i]);
+      const c = 0.92 + 0.08 * peb + scuff * 0.22; o[0] = c; o[1] = c; o[2] = c;
+      o[3] = peb * 0.5; o[4] = clamp(0.66 + 0.14 * (peb - 0.5) - scuff * 0.12, 0, 1); o[5] = 0;
+    }, { ns: 2.2 }), 9);
+  }
+  { // grip: a moulded diamond stipple (the pistol grip, the foregrip, the pump)
+    const g1 = fbmField(N, 2, 941, 128, 0.9);
+    TXG.grip = gfxTile(buildMaps(N, (x, y, u, v, o, i) => {
+      const P = 16, a = ((x + y) % P) / P, b = ((x - y + N) % P) / P, d = Math.min(Math.min(a, 1 - a), Math.min(b, 1 - b)) * 2, h = sstep(0.05, 0.6, d);
+      const c = 0.86 + 0.14 * h + 0.05 * g1[i]; o[0] = c; o[1] = c; o[2] = c; o[3] = h * 0.9 + g1[i] * 0.1; o[4] = 0.82 - h * 0.12; o[5] = 0;
+    }, { ns: 3 }), 14);
+  }
+}
+// called at the end of the game's own buildGunMaterials: the same named materials, re-dressed (so finishes, levels and every builder still work)
+function gfxGunMaterials() {
+  if (!GFX.on) return; gfxGunTextures();
+  const dress = (m, t, o) => { m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = t.ormMap; if (o.metal) m.metalnessMap = t.ormMap; Object.assign(m, o.set); if (o.ns) m.normalScale = new THREE.Vector2(o.ns, o.ns); m.needsUpdate = true; };
+  dress(GM.metal, TXG.steel, { metal: true, ns: 0.55, set: { roughness: GUN_LOOK[2], metalness: GUN_LOOK[1], envMapIntensity: 1.0 } }); GM.metal.color.setHex(GUN_LOOK[0]);
+  dress(GM.poly, TXG.poly, { ns: 0.7, set: { roughness: 1, metalness: 0, envMapIntensity: 0.55 } }); GM.poly.color.setHex(GUN_LOOK[3]);
+  dress(GM.tan, TXG.poly, { ns: 0.7, set: { roughness: 1, metalness: 0, envMapIntensity: 0.5 } }); GM.tan.color.setHex(0x80694a);
+  GM.dark.color.setHex(0x0b0b0c); GM.dark.roughness = 0.9;
+  GM.tube.color.setHex(0x141518); GM.tube.roughness = 0.42; GM.tube.metalness = 0.75;
+  // rubber and stippled grips: materials of their own (new parts use them; the finish does not recolour them)
+  const V = m => { m.userData.vm = true; return m; };
+  GM.grip = V(new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 1, metalness: 0, envMapIntensity: 0.4, map: TXG.grip.map, normalMap: TXG.grip.normalMap, roughnessMap: TXG.grip.ormMap, normalScale: new THREE.Vector2(0.9, 0.9) }));
+  GM.rubber = V(new THREE.MeshStandardMaterial({ color: 0x101011, roughness: 0.92, metalness: 0, envMapIntensity: 0.25 }));
+  GM.steelBright = V(new THREE.MeshStandardMaterial({ color: 0x8b8f96, roughness: 0.34, metalness: 1, envMapIntensity: 1.2 }));
+  GM.glassDark = V(new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.08, metalness: 0.9, envMapIntensity: 1.6 }));
+  GM.paintWhite = V(new THREE.MeshStandardMaterial({ color: 0xc9c7bd, roughness: 0.7, metalness: 0 }));
+  GM.paintRed = V(new THREE.MeshStandardMaterial({ color: 0xa3261c, roughness: 0.6, metalness: 0 }));
+}
+// the plain gun: [metal colour, metalness, roughness, polymer colour]  (the finishes in MAST.look keep their own)
+const GUN_LOOK = [0x2b2d31, 0.78, 0.8, 0x1c1d1f];
+
+/* ---------- sights ---------- */
+// holographic sight: a window in a thin frame, inside an angular hood; the body and its battery sit low in front so nothing shows through the glass
+function opticHolo(g, P, y, z, kind = 'base') {
+  if (!GFX.on) return opticHolo0(g, P, y, z, kind);
+  const o = new THREE.Group(), M = GM.metal; o.position.set(0, y, z); g.add(o);
+  prof(o, M, rrect(-0.046, 0, 0.04, 0.0115, 0.003), 0.034, 0.002);
+  prof(o, M, [[-0.006, 0.0115], [-0.006, 0.0165], [-0.012, 0.019], [-0.036, 0.019], [-0.044, 0.014], [-0.044, 0.0115]], 0.036, 0.002);
+  gcyl(o, GM.poly, 0.0085, 0.008, 0.0215, 0.0105, -0.026, 'x', 14); gcyl(o, GM.dark, 0.0048, 0.0012, 0.026, 0.0105, -0.026, 'x', 8);
+  rbox(o, M, 0.006, 0.009, 0.064, -0.0195, 0.004, -0.003, 0.002); rbox(o, GM.poly, 0.0035, 0.011, 0.036, -0.0238, 0.0055, 0.006, 0.0015); gcyl(o, GM.steelBright, 0.0034, 0.0044, -0.0238, 0.0055, -0.016, 'x', 8);
+  for (const s of [-1, 1]) rbox(o, GM.rubber, 0.0085, 0.0042, 0.0022, s * 0.0078, 0.0062, 0.0404, 0.001);
+  const fr = new THREE.Mesh(frameGeo(0.0465, 0.0425, 0.0055, 0.0415, 0.0375, 0.0035, 0.007, 0.0008), M); fr.position.set(0, 0.0385, 0.011); o.add(fr);
+  const wall = [[0.024, 0.0115], [0.024, 0.058], [0.019, 0.0628], [0.002, 0.0628], [-0.004, 0.0588], [-0.004, 0.0115]];
+  for (const s of [-1, 1]) { prof(o, M, wall, 0.0028, 0.0008, s * 0.0262); for (const zz of [0.017, 0.003]) gcyl(o, GM.dark, 0.002, 0.0007, s * 0.0279, 0.026, zz, 'x', 6); }
+  prof(o, M, [[0.024, 0.0582], [0.019, 0.0628], [0.002, 0.0628], [-0.004, 0.0588], [-0.004, 0.0576], [0.0014, 0.0602], [0.0184, 0.0602], [0.0228, 0.0576]], 0.055, 0.0008);
+  const lens = mesh(new THREE.PlaneGeometry(0.0415, 0.0375), lensMat(0), 0, 0.0385, 0.01); lens.renderOrder = 20; o.add(lens);
+  regOptic(P, kind, o, y + 0.0385, z + 0.032); if (kind === 'base') P.rail = [y, z];
+}
+// a ring of ridges round a tube (knurling on caps and rings): n thin boxes round the z axis
+function knurl(o, mat, r, len, y, z, n = 18, axis = 'z') {
+  const geos = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = new THREE.BoxGeometry(0.0016, 0.0012, len); b.translate(0, r, 0); b.rotateZ(a); if (axis === 'y') b.rotateX(Math.PI / 2); else if (axis === 'x') b.rotateY(Math.PI / 2); geos.push(b); }
+  const m = new THREE.Mesh(mergeGeometries(geos, false), mat); m.position.set(axis === 'x' ? z : 0, y, axis === 'x' ? 0 : z); o.add(m); return m;
+}
+// magnified scope: the same tube and glass as before (the sight picture depends on them), dressed as a real one: rubber eyepiece, ribbed power ring, capped turrets, ring mounts
+function opticPrism(g, P, y, z, kind = 'base', s = 1) {
+  if (!GFX.on) return opticPrism0(g, P, y, z, kind, s);
+  const o = new THREE.Group(), M = GM.metal; o.position.set(0, y, z); o.scale.setScalar(s); g.add(o);
+  const tube = new THREE.Mesh(latheZ([[0.0275, 0.075], [0.0275, 0.058], [0.0245, 0.05], [0.0245, -0.03], [0.027, -0.04], [0.031, -0.075], [0.032, -0.092]], 26), GM.tube); tube.position.y = 0.043; o.add(tube);
+  const eye = new THREE.Mesh(latheZ([[0.0262, 0.092], [0.0295, 0.09], [0.0295, 0.076], [0.0282, 0.074], [0.0282, 0.06]], 26), GM.rubber); eye.position.y = 0.043; o.add(eye);
+  { const sh = new THREE.Mesh(latheZ([[0.0326, -0.092], [0.0316, -0.075], [0.0276, -0.04], [0.0251, -0.03], [0.0251, 0.05], [0.0281, 0.058]], 26), M); sh.position.y = 0.043; o.add(sh); }          // the outside of the tube: gun metal (the inside stays the old black)
+  { const gl = new THREE.Mesh(new THREE.CircleGeometry(0.0258, 26), GM.glassDark); gl.position.set(0, 0.043, 0.071); o.add(gl); (P.hipOnly || (P.hipOnly = [])).push(gl); }          // the eyepiece's glass, seen from the hip
+  knurl(o, GM.rubber, 0.0286, 0.012, 0.043, 0.05, 26); gcyl(o, GM.steelBright, 0.0329, 0.0016, 0, 0.043, -0.09, 'z', 26, 0.0329, true);
+  for (const zz of [0.03, -0.022]) {
+    prof(o, M, rrect(zz - 0.011, 0, zz + 0.011, 0.019, 0.002), 0.03, 0.002); gcyl(o, M, 0.0272, 0.018, 0, 0.043, zz, 'z', 22, 0.0272, true);
+    for (const sx of [-1, 1]) { gbox(o, M, 0.006, 0.01, 0.014, sx * 0.0295, 0.043, zz); gcyl(o, GM.dark, 0.0022, 0.012, sx * 0.0305, 0.043, zz, 'y', 6); }
+  }
+  gcyl(o, M, 0.0118, 0.012, 0, 0.0745, 0.004, 'y', 14); gcyl(o, GM.poly, 0.0128, 0.006, 0, 0.0832, 0.004, 'y', 14); knurl(o, GM.poly, 0.0128, 0.005, 0.0832, 0.004, 14, 'y');
+  gcyl(o, M, 0.0118, 0.012, 0.0318, 0.043, 0.004, 'x', 14); gcyl(o, GM.poly, 0.0128, 0.006, 0.0405, 0.043, 0.004, 'x', 14);
+  gcyl(o, GM.poly, 0.0105, 0.008, -0.031, 0.043, 0.004, 'x', 12);
+  const lens = mesh(new THREE.CircleGeometry(0.0305, 26), lensMat(1), 0, 0.043, -0.088); lens.renderOrder = 20; o.add(lens);
+  regOptic(P, kind, o, y + 0.043 * s, z + 0.09 * s, 0.05); if (kind === 'base') P.rail = [y, z];
+}
+// micro red dot: a short tube on a low mount
+function opticMicro(g, P, y, z, kind = 'cqb') {
+  if (!GFX.on) return opticMicro0(g, P, y, z, kind);
+  const o = new THREE.Group(), M = GM.metal; o.position.set(0, y, z); g.add(o);
+  prof(o, M, rrect(-0.021, 0, 0.021, 0.0085, 0.002), 0.028, 0.002); rbox(o, M, 0.005, 0.007, 0.03, -0.0165, 0.003, 0, 0.0015); gcyl(o, GM.steelBright, 0.003, 0.004, -0.02, 0.004, 0.006, 'x', 8);
+  const tube = new THREE.Mesh(latheZ([[0.0168, 0.019], [0.0178, 0.017], [0.0178, -0.015], [0.0168, -0.019]], 20), GM.tube); tube.position.y = 0.0225; o.add(tube);
+  const hood = new THREE.Mesh(frameGeo(0.032, 0.028, 0.006, 0.026, 0.022, 0.004, 0.004, 0.001), M); hood.position.set(0, 0.0225, -0.006); hood.visible = false; o.add(hood);
+  gcyl(o, GM.poly, 0.0062, 0.006, 0, 0.0425, 0.002, 'y', 10); gcyl(o, GM.poly, 0.0062, 0.006, 0.02, 0.0225, 0.002, 'x', 10); gbox(o, GM.dark, 0.012, 0.004, 0.012, 0, 0.0095, 0.012);
+  const lens = mesh(new THREE.PlaneGeometry(0.026, 0.022), lensMat(0), 0, 0.0225, -0.004); lens.renderOrder = 20; o.add(lens);
+  regOptic(P, kind, o, y + 0.0225, z + 0.02);
+}
+
+/* ---------- arms ---------- */
+// forearm: a sleeve with the folds cloth has, wider than it is deep; a glove cuff with its strap and tab; the watch for the one who wears it
+function forearm(parent, wrist, elbow, left) {
+  if (!GFX.on) return forearm0(parent, wrist, elbow, left);
+  const d = new THREE.Vector3(elbow[0] - wrist[0], elbow[1] - wrist[1], elbow[2] - wrist[2]), len = d.length(); d.normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, d), at = t => new THREE.Vector3(wrist[0] + d.x * t, wrist[1] + d.y * t, wrist[2] + d.z * t);
+  const R = 18, S = 20, pos = [], uv = [], idx = [], rnd = mulberry32(left ? 771 : 787), t0 = 0.07;
+  const folds = [0.2, 0.33, 0.47, 0.62, 0.8].map(t => [t + (rnd() - 0.5) * 0.06, 0.02 + rnd() * 0.025, rnd() * TAU, 0.6 + rnd() * 0.6]);
+  for (let i = 0; i <= R; i++) {
+    const t = t0 + (1 - t0) * i / R, base = lerp(0.0385, 0.059, Math.pow((t - t0) / (1 - t0), 0.85));
+    for (let j = 0; j <= S; j++) {
+      const a = j / S * TAU; let r = base + 0.0011 * Math.sin(a * 3 + t * 11);
+      for (const f of folds) { const dt = (t - f[0]) / f[1]; r += 0.0056 * f[3] * Math.exp(-dt * dt) * (0.5 + 0.5 * Math.cos(a - f[2])); }
+      pos.push(Math.cos(a) * r * 1.07, (t - 0.5) * len, Math.sin(a) * r * 0.95); uv.push(j / S, t);
+    }
+  }
+  for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sg.setIndex(idx); sg.computeVertexNormals();
+  { const n = sg.attributes.normal; for (let i = 0; i <= R; i++) { const a = i * (S + 1), b = a + S, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1; n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); } }
+  const fa = new THREE.Mesh(sg, GM.sleeve); fa.position.copy(at(len / 2)); fa.quaternion.copy(q); parent.add(fa);
+  const put = (m, t) => { m.position.copy(at(t)); m.quaternion.copy(q); parent.add(m); return m; };
+  // the glove's cuff over the end of the sleeve, flared, with a hem; the strap round it and the tab of the strap standing off the back of the wrist
+  put(new THREE.Mesh(new THREE.LatheGeometry([[0.0355, -0.03], [0.0385, -0.024], [0.04, 0.0], [0.0425, 0.026], [0.0445, 0.03], [0.0432, 0.033], [0.0405, 0.033]].map(p => new THREE.Vector2(p[0], p[1])), 16), GM.glove), 0.014).scale.set(1.06, 1, 0.95);
+  put(new THREE.Mesh(new THREE.CylinderGeometry(0.0432, 0.0422, 0.015, 16), GM.strap), 0.026).scale.set(1.06, 1, 0.95);
+  { const tab = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.013, 0.005), GM.strap), up = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y).normalize(); tab.position.copy(at(0.026)).addScaledVector(up, 0.042); tab.quaternion.copy(q); parent.add(tab); }
+  if (left) {
+    const up = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y).normalize(), side = new THREE.Vector3().crossVectors(d, up).normalize();
+    const w = new THREE.Group(); w.position.copy(at(0.064)); w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, d, up));
+    w.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0432, 0.0422, 0.02, 12), GM.watch));
+    const cs = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.028, 0.011), GM.watch); cs.position.z = 0.041; w.add(cs);
+    const fc = new THREE.Mesh(new THREE.BoxGeometry(0.021, 0.019, 0.002), GM.watchFace); fc.position.z = 0.0468; fc.renderOrder = 21; w.add(fc);
+    w.visible = false; parent.add(w); ARM_WATCH.push(w);
+  }
+}
+
+/* ---------- each gun dressed: the small things that make a made object (pins, seams, levers, paint, a light, a laser) ---------- */
+const side2 = fn => { fn(-1); fn(1); };
+function gfxPin(g, x, y, z, r = 0.0038) { gcyl(g, GM.steelBright, r, 0.0016, x, y, z, 'x', 10); gcyl(g, GM.dark, r * 0.45, 0.0018, x, y, z, 'x', 6); }
+// laser / illuminator box on the top rail, with its lead to a pressure pad on the handguard
+function gfxLaser(g, x, y, z, mat) {          // (x: the handguard's left face; the box stands off it)
+  const q = new THREE.Group(); q.position.set(x, y, z); g.add(q);
+  rbox(q, mat, 0.02, 0.03, 0.066, -0.011, 0, 0, 0.003); rbox(q, GM.metal, 0.004, 0.022, 0.05, -0.001, 0, 0, 0.001);
+  for (const [yy, r] of [[0.007, 0.005], [-0.008, 0.0038]]) { gcyl(q, GM.dark, r + 0.0012, 0.004, -0.011, yy, -0.034, 'z', 10); gcyl(q, GM.glassDark, r, 0.0042, -0.011, yy, -0.0342, 'z', 10); }
+  for (const yy of [0.007, -0.007]) gcyl(q, GM.poly, 0.0038, 0.004, -0.0222, yy, 0.012, 'x', 8); rbox(q, GM.rubber, 0.003, 0.012, 0.016, -0.0218, 0, -0.012, 0.001);
+}
+function gfxGunDress(key, g, P, o) {
+  if (!GFX.on) return; const M = GM.metal, D = GM.dark;
+  if (key === 'rifle' || key === 'dmr') {
+    const S = key === 'dmr' ? 1.12 : 1, top = 0.0375 * S, hw = key === 'dmr' ? 0.021 : 0.02, lw = key === 'dmr' ? 0.018 : 0.017;
+    gbox(g, D, hw * 2 + 0.0008, 0.0011, 0.214 * S, 0, 0.0002, 0.003 * S);                                  // the line where upper meets lower
+    side2(s => { gfxPin(g, s * (lw + 0.0006), -0.008 * S, 0.088 * S); gfxPin(g, s * (lw + 0.0006), -0.008 * S, -0.092 * S, 0.0042); });
+    // left side: selector with its painted marks, a proper bolt catch, the magazine-well's raised fence
+    gcyl(g, M, 0.0052, 0.003, -lw - 0.0012, -0.004 * S, 0.07 * S, 'x', 10); rbox(g, M, 0.003, 0.0045, 0.018, -lw - 0.0032, -0.004 * S, 0.062 * S, 0.001, 0.25);
+    gbox(g, GM.paintWhite, 0.0006, 0.0016, 0.0052, -lw - 0.0002, 0.0035 * S, 0.07 * S); gbox(g, GM.paintRed, 0.0006, 0.0016, 0.0052, -lw - 0.0002, -0.004 * S, 0.0815 * S);
+    rbox(g, M, 0.0036, 0.022, 0.011, -hw - 0.0006, 0.004 * S, -0.05 * S, 0.0015); rbox(g, M, 0.0046, 0.009, 0.013, -hw - 0.0012, 0.012 * S, -0.05 * S, 0.002);
+    prof(g, M, [[-0.036, -0.004], [-0.036, -0.056], [-0.098, -0.061], [-0.098, -0.004]].map(p => [p[0] * S, p[1] * S]), lw * 2 + 0.003, 0.0012);
+    // rear: castle nut, end plate with a sling loop, and the charging handle given its latch
+    gcyl(g, M, 0.0172, 0.009, 0, 0.018, 0.1285 * S, 'z', 12); knurl(g, D, 0.0172, 0.0092, 0.018, 0.1285 * S, 8);
+    rbox(g, M, 0.036, 0.046, 0.0036, 0, 0.004, 0.1205 * S, 0.004); gcyl(g, M, 0.0058, 0.0036, -0.0145, -0.019, 0.1205 * S, 'z', 10); gcyl(g, D, 0.0034, 0.004, -0.0145, -0.019, 0.1205 * S, 'z', 8);
+    if (P.bolt) { rbox(P.bolt, GM.steelBright, 0.012, 0.0062, 0.0105, -0.021, 0.0006, 0.002, 0.0015); gbox(P.bolt, M, 0.014, 0.0072, 0.05, 0, 0, -0.03); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) gbox(P.bolt, D, 0.0105, 0.0085, 0.0012, s * 0.0195, 0, -0.004 + i * 0.004); }
+    // handguard: screws at its root, an end cap; the laser box up front on the top rail
+    side2(s => { for (const yy of [0.024, -0.008]) { gcyl(g, D, 0.0034, 0.0012, s * 0.0222, yy * S, -0.118 * S, 'x', 6); } });
+    gfxLaser(g, -hw - 0.002, top - 0.02 * S, key === 'dmr' ? -0.41 : -0.365, key === 'dmr' ? GM.poly : D);
+  }
+}
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -13557,7 +13751,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; },
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
