@@ -132,6 +132,7 @@ body.nocap #noCap{display:block}
 #lbSay{font:inherit;font-size:13px;letter-spacing:.08em;color:var(--fg);background:rgba(8,10,10,.7);border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.4);padding:8px 10px 6px;width:100%;box-sizing:border-box;margin-top:6px;pointer-events:auto;outline:0;text-transform:none}#lbSay:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 #invite{position:fixed;left:50%;top:9%;transform:translateX(-50%) scale(var(--ui));transform-origin:50% 0;z-index:40;display:flex;align-items:center;gap:16px;white-space:nowrap;padding:10px 18px 8px;background:#0c0e0e;box-shadow:inset 0 0 0 2px var(--acc);font-size:16px;letter-spacing:.2em;pointer-events:none}
 #invite b{color:var(--acc);font-weight:600}#invite .btn{pointer-events:auto;margin:0;padding:6px 14px 4px;font-size:14px}#invLeft{font-style:normal;color:var(--dim);min-width:22px;text-align:right}
+.wxRow{display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px}.wxRow span{font-size:10.5px;letter-spacing:.2em;color:var(--dim);margin-right:6px}.wxB{font:inherit;font-size:11px;letter-spacing:.14em;color:var(--fg);background:rgba(8,10,10,.45);border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.18);padding:6px 12px;cursor:pointer;pointer-events:auto}.wxB:hover{background:rgba(233,237,232,.1)}.wxB.on{color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.wxRow.guest .wxB{cursor:default;pointer-events:none}.wxRow.guest .wxB:not(.on){opacity:.35}
 #lbMaps{display:flex;gap:10px;justify-content:center;align-items:stretch;margin:0 0 6px}#lbMaps.guest .mapCard{cursor:default;pointer-events:none}#lbMaps.guest .mapCard:not(.on){opacity:.35}
 #over:not(.coop) #overLobbyBtn,#over.coop #againBtn,#over.coop #overLoBtn,#pause.coop #restartBtn{display:none}
 #team{position:absolute;left:30px;bottom:150px;transform:scale(var(--ui));transform-origin:0 100%;margin:0 0 calc(-104px*(1 - var(--ui))) calc(-18px*(1 - var(--ui)));font-size:13px;letter-spacing:.16em}
@@ -472,6 +473,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="verTag"></div>
   <div id="spRow" style="white-space:nowrap"><button id="startBtn" class="btn hidden">DEPLOY</button><button id="campBtn" class="btn ghost hidden">CAMPAIGN</button><button id="boardBtn" class="btn ghost">LEADERBOARD</button><button id="setBtn" class="btn ghost hidden">SETTINGS</button><button id="spBack" class="btn ghost">BACK</button></div>
   <div id="mapPick"></div>
+  <div id="wxPick" class="wxRow"></div>
   <div class="keys">
     <b>W A S D</b><span>MOVE</span><b>MOUSE</b><span>LOOK</span>
     <b>LEFT CLICK</b><span>FIRE</span><b>RIGHT CLICK / F</b><span>AIM</span>
@@ -507,6 +509,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="lbPlayers"></div>
   <div id="lbGun" class="hidden"></div>
   <div id="lbMaps"></div>
+  <div id="lbWx" class="wxRow"></div>
   <div id="lbMsg"></div>
   <div id="lbBtns"><button id="lbLeave" class="btn ghost">LEAVE</button><button id="lbBoard" class="btn ghost">LEADERBOARD</button><button id="lbLoadout" class="btn ghost">LOADOUT</button><button id="lbChase" class="btn ghost">STORE</button><button id="lbYard" class="btn ghost">PARKOUR YARD</button><button id="lbGo" class="btn">START</button></div>
 </div>
@@ -1695,9 +1698,9 @@ function initSky() {
 
   skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunV: { value: sunDir.clone().negate() }, uCloud: { value: TX.cloud } },
+    uniforms: { sunV: { value: sunDir.clone().negate() }, uCloud: { value: TX.cloud }, uWx: WXU.uWx },
     vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.0); gl_Position=p.xyww; }`,
-    fragmentShader: `varying vec3 vD; uniform vec3 sunV; uniform sampler2D uCloud;
+    fragmentShader: `varying vec3 vD; uniform vec3 sunV; uniform sampler2D uCloud; uniform vec4 uWx;
       void main(){ vec3 d=normalize(vD); float y=max(d.y,0.0);
         vec3 col=mix(vec3(0.66,0.72,0.79), vec3(0.17,0.30,0.52)*0.85, pow(y,0.55));
         vec2 cp=d.xz/(y+0.12); vec2 cu=cp*0.085+vec2(0.21,0.07);
@@ -1706,6 +1709,7 @@ function initSky() {
         col=mix(col, vec3(0.93,0.93,0.94)*mix(0.46,1.3,lit), c*0.9*smoothstep(0.0,0.16,y));
         float s=max(dot(d,sunV),0.0); col+=vec3(1.0,0.9,0.7)*(pow(s,600.0)*24.0+pow(s,10.0)*0.35);
         if(d.y<0.0) col=mix(col, vec3(0.5,0.56,0.62), smoothstep(0.0,-0.06,d.y));
+        ${wxSkyGlsl('c')}
         gl_FragColor=vec4(col,1.0); }`
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -10; sky.userData.noAO = true; scene.add(sky);
@@ -1986,9 +1990,9 @@ function buildDetailMaterials() {
   M.gravel = stdMat(TX.gravel, { envMapIntensity: 0.2 });
   // puddles mirror the sky (same gradient and cloud layer as the sky dome) with a fresnel falloff and soft edges
   M.puddle = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, uniforms: { uCloud: { value: TX.cloud } },
+    transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, uniforms: { uCloud: { value: TX.cloud }, uWxT: WXU.uWxT },
     vertexShader: `varying vec3 vW; varying vec2 vUv; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `varying vec3 vW; varying vec2 vUv; uniform sampler2D uCloud;
+    fragmentShader: `varying vec3 vW; varying vec2 vUv; uniform sampler2D uCloud; uniform vec3 uWxT;
       void main(){ float r=length(vUv-0.5)*2.0; float n=texture2D(uCloud,vW.xz*0.21).r; float edge=smoothstep(0.98,0.5,r+(n-0.5)*0.5);
         vec3 V=normalize(vW-cameraPosition); vec2 rp=(texture2D(uCloud,vW.xz*0.9).rg-0.5)*0.035;
         vec3 R=normalize(vec3(V.x+rp.x,-V.y,V.z+rp.y)); float y=max(R.y,0.0);
@@ -1996,7 +2000,7 @@ function buildDetailMaterials() {
         vec2 cp=R.xz/(y+0.12); float c=smoothstep(0.43,0.72,texture2D(uCloud,cp*0.085+vec2(0.21,0.07)).r);
         col=mix(col,vec3(0.9),c*0.8);
         float f=0.05+0.95*pow(1.0-max(-V.y,0.0),4.0);
-        gl_FragColor=vec4(mix(vec3(0.03,0.033,0.036),col,f),edge*(0.42+0.5*f)); }`
+        gl_FragColor=vec4(mix(vec3(0.03,0.033,0.036),col,f)*uWxT,edge*(0.42+0.5*f)); }`
   });
   M.facade = stdMat(TX.facade, { color: 0x8b949c, envMapIntensity: 0.25 });
   M.farDark = new THREE.MeshStandardMaterial({ color: 0x3d444b, roughness: 0.9, metalness: 0.1, envMapIntensity: 0.1 });
@@ -2316,6 +2320,7 @@ function applyMapLook() {
   LAMP_U.uIndoorAmb.value = L.amb; LAMP_U.uInBox.value.set(MAP.inBox[0], MAP.inBox[1], MAP.inBox[2]);
   LAMP_U.uUnder.value = MAP.under === undefined ? -1000 : MAP.under;
   LAMP_U.uLampDn.value = L.lampDn ? 1 : -1; LAMP_U.uLampCol.value.set(0xffd29a).multiplyScalar(L.lamp); LAMP_U.uBounceCol.value.setRGB(1.0, 0.86, 0.68).multiplyScalar(L.bounce);
+  wxLook();
 }
 function loadMap(id) {
   if (UL.on) ulUnmap();
@@ -3185,13 +3190,13 @@ function passTex() {
   M.crag = stdMat(TX.rock, { vertexColors: true, envMapIntensity: 0.15 }); M.crag.userData.macro = 1;
   // the river: the same mirrored sky as a puddle, with ripples that run downstream and white water where it is rough
   M.river = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: true, uniforms: Object.assign({ uCloud: { value: TX.cloud }, uT: { value: 0 } }, THREE.UniformsUtils.clone(THREE.UniformsLib.fog)),
+    transparent: true, depthWrite: false, fog: true, uniforms: Object.assign({ uCloud: { value: TX.cloud }, uT: { value: 0 }, uWxT: WXU.uWxT }, THREE.UniformsUtils.clone(THREE.UniformsLib.fog)),
     vertexShader: `attribute float aFoam; varying vec3 vW; varying vec2 vUv; varying float vF;
       #include <fog_pars_vertex>
       void main(){ vUv=uv; vF=aFoam; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
       }`,
-    fragmentShader: `varying vec3 vW; varying vec2 vUv; varying float vF; uniform sampler2D uCloud; uniform float uT;
+    fragmentShader: `varying vec3 vW; varying vec2 vUv; varying float vF; uniform sampler2D uCloud; uniform float uT; uniform vec3 uWxT;
       #include <fog_pars_fragment>
       void main(){ float edge=smoothstep(0.0,0.14,vUv.x)*smoothstep(1.0,0.86,vUv.x);
         vec2 fl=vec2(vUv.x*1.4,vUv.y-uT*(0.5+0.9*vF));
@@ -3203,7 +3208,7 @@ function passTex() {
         vec3 col=mix(vec3(0.035,0.115,0.125)*(0.8+0.5*n2),sky,f);
         float streak=smoothstep(0.6,0.84,(n1+n2)*0.5+vF*0.4);
         col=mix(col,vec3(0.84,0.89,0.91),streak*(0.45+0.55*vF));
-        gl_FragColor=vec4(col,edge*mix(0.78+0.15*f,0.97,max(streak*0.8,vF*0.75)));
+        gl_FragColor=vec4(col*uWxT,edge*mix(0.78+0.15*f,0.97,max(streak*0.8,vF*0.75)));
       #include <fog_fragment>
       }`
   });
@@ -7354,7 +7359,7 @@ function startWave() {
   // the first three waves hit softer and less often so a first run has room to learn; wave 4 onward is the original curve
   waveDmg = waveNum <= 3 ? 0.6 + 0.1 * waveNum : Math.min(2, 0.9 + 0.05 * (waveNum - 1)) * RETUNE_DMG;
   waveAcc = waveNum <= 4 ? 0.3 + 0.12 * waveNum : Math.min(1.3, 0.72 + 0.045 * (waveNum - 1));
-  if (MAP.camp) { const r = campRow(waveNum); waveHp = r[2]; waveDmg = r[3]; waveAcc = r[4]; }
+  if (MAP.camp) { const r = campRow(waveNum); waveHp = r[2]; waveDmg = r[3]; waveAcc = r[4]; } else waveAcc *= wxAcc();
   spawnQueue = composeWave(waveNum); phase = 'wave'; spawnT = 1.2; mainGate = randi(0, SPAWNS.length - 1);
   const ev = MAP.camp ? '' : eventFor(waveNum), sp = ev === 'zone' || ev === 'gen' ? evSpot() : { x: 0, y: 0, z: 0 };
   if (NET.host) netWave(ev, sp);
@@ -8206,10 +8211,10 @@ function netInitAllies() {
 function netLobbySync() {
   if (!NET.host) return; const P = [];
   for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0]);
-  netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery], map: NET.map, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
+  netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery], map: NET.map, wx: WX.id, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
 }
 function netLobbyIn(d) {
-  NET.map = d.map; NET.run = !!d.run; NET.lobW = d.w; NET.lobPh = d.ph; NET.lobVets = Array.isArray(d.v) ? d.v : []; NET.lobRid = d.rid || 0; const seen = new Set();
+  wxNet(d.wx); NET.map = d.map; NET.run = !!d.run; NET.lobW = d.w; NET.lobPh = d.ph; NET.lobVets = Array.isArray(d.v) ? d.v : []; NET.lobRid = d.rid || 0; const seen = new Set();
   if (Array.isArray(d.g)) { PV.mode = PVP.modes[d.g[0]] ? d.g[0] : 'coop'; PV.score = +d.g[1] || 30; PV.mins = +d.g[2] || PVP.mins; for (let k = 0; k < 5; k++) PV.sgW[k] = clamp(d.g[3 + k] | 0, 0, 9); PV.sgEvery = clamp(d.g[8] | 0 || PVP.sgWaveEvery, 1, 600); netLoSync(); }
   for (const a of d.p) {
     let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
@@ -8233,7 +8238,7 @@ function netPaintLobby() {
   $('lbPlayers').innerHTML = h;
   const mp = $('lbMaps'); mp.classList.toggle('guest', !NET.host || NET.run);
   if (!mp.children.length) { mp.innerHTML = MAP_ORDER.filter(id => MAPS[id] && !MAPS[id].only).map(id => `<button class="mapCard" data-map="${id}"><b>${MAPS[id].name}</b><span>${MAPS[id].tag}</span><em></em></button>`).join(''); for (const c of mp.children) c.onclick = () => netPickMap(c.dataset.map); }
-  mp.style.display = PV.mode === 'siege' ? 'none' : '';
+  mp.style.display = PV.mode === 'siege' ? 'none' : ''; wxPaint();
   for (const c of mp.children) { const id = c.dataset.map, b = loadBest('coop_' + id); c.classList.toggle('on', id === NET.map); c.lastChild.textContent = pm ? '' : b ? `BEST CO-OP · WAVE ${pad2(b.wave)}` : 'NO CO-OP RUN YET'; }
   const go = $('lbGo'), loading = gameState !== 'menu' || MAP.id !== NET.map; let txt, ok = !loading, msg = '';
   if (NET.host) { txt = 'START'; msg = list.length < 2 ? 'WAITING FOR PLAYERS · YOU CAN START ALONE' : list.length + ' PLAYERS · START WHEN EVERYONE IS IN'; }
@@ -11997,8 +12002,8 @@ function ulRender(dt) {
    ===================================================================== */
 function ulSkyMat() {
   if (UL.skyMat) return UL.skyMat;
-  UL.skyU = { sunV: { value: sunDir.clone().negate() }, uCam: { value: new THREE.Vector3() }, uEnv: { value: 0 }, uGround: { value: new THREE.Color(0.5, 0.56, 0.62) }, uHaze: { value: new THREE.Color(0.5, 0.56, 0.62) }, ulCloudT: UL.U.ulCloudT, ulWind: UL.U.ulWind };
-  const frag = `varying vec3 vD; uniform vec3 sunV; uniform vec3 uCam; uniform float uEnv; uniform vec3 uGround; uniform vec3 uHaze;
+  UL.skyU = { sunV: { value: sunDir.clone().negate() }, uCam: { value: new THREE.Vector3() }, uEnv: { value: 0 }, uGround: { value: new THREE.Color(0.5, 0.56, 0.62) }, uHaze: { value: new THREE.Color(0.5, 0.56, 0.62) }, ulCloudT: UL.U.ulCloudT, ulWind: UL.U.ulWind, uWx: WXU.uWx };
+  const frag = `varying vec3 vD; uniform vec3 sunV; uniform vec3 uCam; uniform float uEnv; uniform vec3 uGround; uniform vec3 uHaze; uniform vec4 uWx;
     ${UL_CLOUD_FN}
     void main(){ vec3 d = normalize( vD ); float y = max( d.y, 0.0 ), mu = max( dot( d, sunV ), 0.0 );
       // the air
@@ -12008,15 +12013,16 @@ function ulSkyMat() {
       // the clouds
       vec2 p = ( uCam.xz + d.xz * ( ulWind.z / ( y + 0.085 ) ) ) / ulWind.z, sn = normalize( sunV.xz );
       float b = ulCloudB( p ), er = texture2D( ulCloudT, p * 0.47 + ulWind.xy * 5.0 ).g, c = smoothstep( 0.43, 0.72, b );
-      c = clamp( c * 1.55 - er * 0.62 * ( 1.0 - c ), 0.0, 1.0 ); c *= c * ( 3.0 - 2.0 * c );
+      c = clamp( c * 1.55 - er * 0.62 * ( 1.0 - c ), 0.0, 1.0 ); c *= c * ( 3.0 - 2.0 * c ); c = mix( c, 1.0, uWx.y * 0.97 );
       float t1 = max( ulCloudB( p + sn * 0.10 ) - 0.43, 0.0 ), t2 = max( ulCloudB( p + sn * 0.26 ) - 0.43, 0.0 ), sh = exp( - ( t1 * 1.4 + t2 ) * 7.0 );
       vec3 cc = mix( vec3( 0.38, 0.42, 0.5 ), vec3( 1.34, 1.31, 1.25 ), sh );
       cc = mix( cc, vec3( 0.44, 0.48, 0.56 ), smoothstep( 0.56, 0.82, b ) * 0.5 * ( 1.0 - sh ) );
       cc += vec3( 1.0, 0.88, 0.7 ) * pow( mu, 10.0 ) * 1.3 * c * ( 1.0 - c ) * 4.0;          // their edges catch the sun when it is behind them
-      cc = mix( cc, col, pow( 1.0 - y, 10.0 ) * 0.7 );
+      cc = mix( cc, col, pow( 1.0 - y, 10.0 ) * 0.7 ); cc = mix( cc, vec3( 0.36, 0.39, 0.43 ) * ( 0.75 + 0.5 * sh ), uWx.y * 0.9 );
       col = mix( col, cc, c * 0.94 * smoothstep( 0.0, 0.1, y ) );
-      if ( uEnv < 0.5 ) col += vec3( 1.0, 0.92, 0.78 ) * ( pow( mu, 2600.0 ) * 60.0 + pow( mu, 300.0 ) * 1.1 ) * ( 1.0 - c * 0.86 );
+      if ( uEnv < 0.5 ) col += vec3( 1.0, 0.92, 0.78 ) * ( pow( mu, 2600.0 ) * 60.0 + pow( mu, 300.0 ) * 1.1 ) * ( 1.0 - c * 0.86 ) * ( 1.0 - uWx.y );
       if ( d.y < 0.0 ) col = mix( col, uEnv > 0.5 ? uGround : uHaze, smoothstep( 0.0, - 0.05, d.y ) );          // (below the horizon: as a mirror image and as light, the ground's own colour; to the eye, where no ground is drawn that far, haze)
+      ${wxSkyGlsl('c')}
       if ( uEnv > 0.5 ) col = mix( vec3( dot( col, vec3( 0.2126, 0.7152, 0.0722 ) ) ), col, 0.62 );          // (as light and as a mirror image the sky is paler than it looks: what is rough takes in all of it at once)
       gl_FragColor = vec4( col, 1.0 ); }`;
   UL.skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: UL.skyU, vertexShader: skyMat.vertexShader, fragmentShader: frag });
@@ -12025,7 +12031,7 @@ function ulSkyMat() {
 // a level under ULTRA: its sky, and that sky as the level's light and reflections
 function ulSkyOn() {
   if (!UL.sky) UL.sky = scene.children.find(o => o.isMesh && (o.material === skyMat || o.material === UL.skyMat));
-  if (UL.env0 === undefined) UL.env0 = scene.environment;
+  if (UL.env0 === undefined) UL.env0 = WX.env0 || scene.environment;
   UL.U.ulEnvIn.value = UL.env0;
   UL.U.ulWind.value.w = UL.f.sky ? ULC.cloudDark : 0;
   if (!UL.f.sky) { if (UL.sky) UL.sky.material = skyMat; scene.environment = UL.env0; return; }
@@ -12775,6 +12781,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  wxTick(dt);
   if (UL.on) return ulRender(dt);
   camera.updateMatrixWorld();
   if (vmFill) vmFill.position.set(-0.16, 0.2, -0.16).applyMatrix4(camera.matrixWorld), LAMP_U.uDynCol.value[vmFill.i].copy(vmFill.color).multiplyScalar(gameState === 'playing' ? vmFill.intensity : 0);
@@ -12884,6 +12891,7 @@ function paintMapPick() {
   if (!el.children.length) { el.innerHTML = MAP_ORDER.filter(id => MAPS[id] && !MAPS[id].only).map((id, i) => `<button class="mapCard" data-map="${id}"><b>${MAPS[id].name}</b><span>${MAPS[id].tag}</span><em></em></button>`).join(''); for (const c of el.children) c.onclick = () => pickMap(c.dataset.map); }
   for (const c of el.children) { const id = c.dataset.map, b = loadBest(id); c.classList.toggle('on', id === MAP.id); c.lastChild.textContent = b ? `BEST · WAVE ${pad2(b.wave)} · ${b.kills} KILLS` : 'NOT PLAYED YET'; }
   { const cb = loadBest('compound'); $('menuBest').textContent = cb ? 'CAMPAIGN · BEST RUN · ' + campBestText(cb) : ''; }
+  wxHome();
 }
 function pickMap(id, guest) {          // guest: a co-op host chose this map; it is not saved as your own choice
   if (!MAPS[id] || id === MAP.id || gameState !== 'menu') return;
@@ -14573,6 +14581,142 @@ function sndUiInit() {
   const am = $('ambS'); if (am) { am.value = settings.ambient === false ? 'off' : 'on'; am.onchange = () => { settings.ambient = am.value !== 'off'; saveSettings(); }; }
 }
 
+/* =====================================================================
+   WEATHER AND TIME OF DAY: a clear day (as every map was), night, a storm, a storm at night.
+   Chosen with the map: by you alone, by the host for everyone. The sun stays where it is
+   (so much is built on its direction): at night it is the moon.
+   ===================================================================== */
+const WX_LIST = [['day', 'CLEAR DAY'], ['night', 'NIGHT'], ['storm', 'STORM'], ['nstorm', 'NIGHT STORM']];
+const WXU = { uWx: { value: new THREE.Vector4(0, 0, 0, 0) }, uWxT: { value: new THREE.Color(1, 1, 1) } };          // night, storm, lightning, (spare): read by both skies
+const WX = { id: 'day', night: 0, storm: 0, init: false, flash: 0, flashT: 9, bolt: 6, thunder: [], sun0: 1, hemi0: 1, fog0: new THREE.Color(), glass0: new THREE.Color(2.3, 2.6, 3.0), tint0: new THREE.Color(1, 1, 1), env0: null, envDim: null, envKey: '',
+  rain: null, top: null, topTex: null, topN: 0, topFor: '', hx: 60, hz: 60, splash: 0, t: 0, acc: { day: 1, night: 0.85, storm: 0.9, nstorm: 0.8 } };
+const wxOk = id => WX_LIST.some(a => a[0] === id) ? id : 'day';
+const wxAcc = () => WX.acc[WX.id] || 1;          // in the dark and the rain their aim suffers too (as it does when the lights go out)
+// what the skies add for the weather (c: how much cloud is in this direction; in a shader where col is the sky's colour and d the direction looked in)
+function wxSkyGlsl(c) {
+  return `{ float wl = min( dot( col, vec3( 0.3, 0.5, 0.2 ) ), 1.2 );
+      col = mix( col, vec3( 0.42, 0.46, 0.5 ) * ( 0.14 + 0.36 * wl ), uWx.y * 0.92 );
+      if ( uWx.x > 0.0 ) { vec3 nc = col * vec3( 0.03, 0.045, 0.085 );
+        if ( d.y > 0.0 ) { vec3 wq = d * 170.0, wc = floor( wq ); float wh = fract( sin( dot( wc, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
+          nc += vec3( 0.8, 0.86, 1.0 ) * step( 0.9972, wh ) * smoothstep( 0.55, 0.15, length( fract( wq ) - 0.5 ) ) * ( 1.0 - ${c} ) * ( 1.0 - uWx.y ) * smoothstep( 0.02, 0.22, d.y ) * ( 0.5 + 0.9 * fract( wh * 91.7 ) ); }
+        col = mix( col, nc, uWx.x ); }
+      col += vec3( 0.7, 0.8, 1.0 ) * uWx.z * ( 0.3 + 0.45 * ${c} + 0.25 * max( d.y, 0.0 ) ); }`;
+}
+function wxFlags(id) { WX.id = wxOk(id); WX.night = WX.id === 'night' || WX.id === 'nstorm' ? 1 : 0; WX.storm = WX.id === 'storm' || WX.id === 'nstorm' ? 1 : 0; SND.wx = WX.night || WX.storm ? { night: WX.night, storm: WX.storm } : null; }
+// the room a glossy thing mirrors below ULTRA is a bright one: at night and under cloud, a dimmer copy of it
+function wxEnv() {
+  if (!scene || !renderer) return; if (!WX.env0) WX.env0 = (UL && UL.env0) || scene.environment; if (!WX.env0) return;
+  // only where the plain room is in use: under ULTRA the sky itself is what is mirrored, and that is already the weather's
+  const cur = scene.environment; if (cur !== WX.env0 && !(WX.envSet && cur === WX.envSet)) return;
+  const key = WX.id, k = MAP && MAP.camp ? 1 : WX.night ? (WX.storm ? 0.07 : 0.11) : WX.storm ? 0.5 : 1;
+  if (k < 1 && WX.envKey !== key) {
+    const old = WX.envRT;
+    try { const room = new RoomEnvironment(), tint = new THREE.Color(...(WX.night ? [0.55, 0.7, 1.15] : [0.92, 0.97, 1.05]));
+      room.traverse(o => { if (o.isLight) o.intensity *= k; else if (o.material && o.material.isMeshBasicMaterial) o.material.color.multiplyScalar(k).multiply(tint); else if (o.material && o.material.color) o.material.color.multiply(tint); });
+      const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(room, 0.04); pm.dispose(); WX.envRT = rt; WX.envDim = rt.texture; WX.envKey = key; } catch (e) { WX.envDim = null; WX.envRT = null; WX.envKey = ''; }
+    scene.environment = WX.envDim || WX.env0; if (old && old !== WX.envRT) old.dispose();
+  } else scene.environment = k < 1 && WX.envDim ? WX.envDim : WX.env0;
+  WX.envSet = scene.environment === WX.env0 ? null : scene.environment;
+}
+// after the map's own light is set: the weather's
+function wxLook() {
+  if (!WX.init) { WX.init = true; wxFlags(settings.weather); }
+  const L = MAP.look, n = MAP.camp ? 0 : WX.night, s = MAP.camp ? 0 : WX.storm; WXU.uWx.value.x = n; WXU.uWx.value.y = s;
+  sun.color.setHex(0xffeed8); if (shaftMat) shaftMat.uniforms.color.value.setRGB(1.0, 0.92, 0.78).multiplyScalar(0.25);
+  if (s) { scene.fog.color.setRGB(0.17, 0.19, 0.21); scene.fog.density = L.fog[1] * 2.3; sun.intensity = L.sun * 0.12; sun.color.setHex(0xdfe6ee); hemi.color.setHex(0x98a3ae); hemi.groundColor.setHex(0x45494a); hemi.intensity = L.hemi[2] * 1.0; if (shaftMat) shaftMat.uniforms.color.value.multiplyScalar(0.3); }
+  if (n) { const f = scene.fog.color; if (s) f.setRGB(0.006, 0.01, 0.02); else { f.setRGB(0.02, 0.032, 0.06); scene.fog.density = L.fog[1] * 1.25; }
+    sun.intensity = L.sun * (s ? 0.08 : 0.24); sun.color.setHex(0xaec4ff); hemi.color.setHex(0x7f9ad0); hemi.groundColor.setHex(0x2a3442); hemi.intensity = L.hemi[2] * (s ? 0.42 : 0.5); if (shaftMat) shaftMat.uniforms.color.value.setRGB(0.5, 0.62, 1.0).multiplyScalar(s ? 0.01 : 0.03); }
+  // the glass of a skylight is the sky seen through it
+  if (M.glass) { const k = n ? (s ? [0.02, 0.03, 0.055] : [0.05, 0.075, 0.14]) : s ? [0.72, 0.8, 0.9] : [2.3, 2.6, 3.0]; M.glass.color.setRGB(k[0], k[1], k[2]); WX.glass0.copy(M.glass.color); }
+  // water that makes its own light (a puddle, the river) is toned by the same amount
+  { const k = n ? (s ? [0.03, 0.042, 0.07] : [0.06, 0.085, 0.15]) : s ? [0.5, 0.53, 0.56] : [1, 1, 1]; WXU.uWxT.value.setRGB(k[0], k[1], k[2]); WX.tint0.copy(WXU.uWxT.value); }
+  WX.sun0 = sun.intensity; WX.hemi0 = hemi.intensity; WX.fog0.copy(scene.fog.color); WX.flash = 0; WXU.uWx.value.z = 0; wxEnv();
+}
+// choose the weather (net: the host's choice arriving; it is not saved as your own)
+function wxSet(id, net) {
+  id = wxOk(id); if (!net && !NET.on) { settings.weather = id; saveSettings(); }
+  const was = WX.id; WX.init = true; wxFlags(id); if (was === WX.id && WX.lookFor === MAP.id + WX.id) { wxPaint(); return; }
+  WX.lookFor = MAP.id + WX.id; if (MAP && sun) { applyMapLook(); if (UL.on) try { ulSkyOn(); wxEnv(); } catch (e) { } } WX.thunder.length = 0; WX.bolt = rand(4, 9); wxPaint();
+}
+/* ---------- rain ---------- */
+// what is uppermost at each spot of the map, seen from straight above, as a height: rain stops there (so none falls indoors), and splashes land on it
+function wxBakeTop() {
+  WX.topFor = MAP.id; const N = 384, b = MAP.bounds || { x: 60, z: 60 }, hx = b.x + 12, hz = b.z + 12, Y = 90, near = 0.5, far = Y + 30; WX.hx = hx; WX.hz = hz; WX.topN = N;
+  const H = WX.top && WX.top.length === N * N ? WX.top : (WX.top = new Float32Array(N * N)); H.fill(-100);
+  try {
+    const cam = new THREE.OrthographicCamera(-hx, hx, hz, -hz, near, far); cam.position.set(0, Y, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    const rt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), hid = [], isMap = new Set(mapObjs);
+    for (const o of scene.children) if (o.visible && !isMap.has(o)) { o.visible = false; hid.push(o); }
+    for (const o of mapObjs) o.traverse(c => { const m = c.material; if (c.visible && m && !Array.isArray(m) && (m.depthWrite === false || m.blending === THREE.AdditiveBlending)) { c.visible = false; hid.push(c); } });
+    const st = { rt: renderer.getRenderTarget(), ov: scene.overrideMaterial, au: renderer.shadowMap.autoUpdate, col: renderer.getClearColor(new THREE.Color()), a: renderer.getClearAlpha(), bg: scene.background };
+    scene.overrideMaterial = dm; scene.background = null; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, cam);
+    const px = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px);
+    scene.overrideMaterial = st.ov; scene.background = st.bg; renderer.shadowMap.autoUpdate = st.au; renderer.setRenderTarget(st.rt); renderer.setClearColor(st.col, st.a); for (const o of hid) o.visible = true; rt.dispose(); dm.dispose();
+    const k = 255 / 256 / 255; for (let i = 0; i < N * N; i++) { const d = k * (px[i * 4] / 16777216 + px[i * 4 + 1] / 65536 + px[i * 4 + 2] / 256 + px[i * 4 + 3]); H[i] = d > 0.9995 ? -100 : Y - (near + d * (far - near)); }
+  } catch (e) { H.fill(-100); console.warn('rain: no roof map', e); }
+  if (!WX.topTex) { WX.topTex = new THREE.DataTexture(H, N, N, THREE.RedFormat, THREE.FloatType); WX.topTex.minFilter = WX.topTex.magFilter = THREE.NearestFilter; }
+  WX.topTex.needsUpdate = true; if (WX.rain) { WX.rain.material.uniforms.uTop.value = WX.topTex; WX.rain.material.uniforms.uBox.value.set(hx, hz, 0, 0); }
+}
+// the height of the uppermost thing at (x, z); -100 where nothing is known
+function wxTop(x, z) { const N = WX.topN; if (!WX.top || !N) return -100; const u = Math.floor((x + WX.hx) / (2 * WX.hx) * N), v = Math.floor((WX.hz - z) / (2 * WX.hz) * N); return u < 0 || v < 0 || u >= N || v >= N ? -100 : WX.top[v * N + u]; }
+function wxRainBuild() {
+  const N = 1500, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); q.translate(0, 0.5, 0);
+  g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
+  const seed = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seed[i] = Math.random(); g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4)); g.instanceCount = N;
+  const blank = new THREE.DataTexture(new Float32Array([-100]), 1, 1, THREE.RedFormat, THREE.FloatType); blank.needsUpdate = true;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
+    uniforms: { uCam: { value: new THREE.Vector3() }, uT: { value: 0 }, uWind: { value: new THREE.Vector3(2.2, 0, 1.1) }, uTop: { value: WX.topTex || blank }, uBox: { value: new THREE.Vector4(WX.hx, WX.hz, 0, 0) }, uAmt: { value: 1 }, uCol: { value: new THREE.Color(0.3, 0.33, 0.37) } },
+    vertexShader: `attribute vec4 aSeed; uniform vec3 uCam; uniform float uT; uniform vec3 uWind; uniform sampler2D uTop; uniform vec4 uBox; uniform float uAmt; varying float vA; varying vec2 vUv;
+      void main(){ const vec3 BOX = vec3( 28.0, 18.0, 28.0 ); float sp = 16.0 + aSeed.w * 7.0;
+        vec3 p = aSeed.xyz * BOX; p.y -= uT * sp; p.xz += uWind.xz * uT; p = uCam + mod( p - uCam + BOX * 0.5, BOX ) - BOX * 0.5;
+        vec3 vel = normalize( vec3( uWind.x, - sp, uWind.z ) ), side = normalize( cross( vel, normalize( uCam - p ) ) );
+        vec2 tuv = vec2( ( p.x + uBox.x ) / ( 2.0 * uBox.x ), ( uBox.y - p.z ) / ( 2.0 * uBox.y ) );
+        float top = ( tuv.x < 0.0 || tuv.x > 1.0 || tuv.y < 0.0 || tuv.y > 1.0 ) ? -100.0 : texture2D( uTop, tuv ).r, dist = length( p - uCam );
+        vec3 wp = p - vel * ( position.y * ( 0.5 + aSeed.w * 0.6 ) ) + side * ( position.x * 0.016 * clamp( dist / 7.0, 0.3, 1.0 ) );          // (thinner close to the eye, or the nearest drops are bars)
+        vA = uAmt * step( top + 0.02, p.y ) * smoothstep( 1.8, 4.5, dist ) * ( 1.0 - smoothstep( 11.0, 14.0, dist ) ); vUv = uv;
+        gl_Position = projectionMatrix * viewMatrix * vec4( wp, 1.0 ); }`,
+    fragmentShader: `uniform vec3 uCol; varying float vA; varying vec2 vUv; void main(){ float a = vA * ( 1.0 - abs( vUv.x * 2.0 - 1.0 ) ) * smoothstep( 0.0, 0.25, vUv.y ) * smoothstep( 1.0, 0.6, vUv.y ); gl_FragColor = vec4( uCol * a, 1.0 ); }` });
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 8; m.visible = false; m.userData.noAO = true; scene.add(m); WX.rain = m;
+}
+// lightning: two quick pulses and a fade (f: 0 to 1), then thunder after as long as the distance takes
+function wxBolt() {
+  WX.flashT = 0; WX.bolt = rand(7, 22); const dist = rand(250, 2400); WX.thunder.push({ t: dist / 343, near: clamp(1 - dist / 2400, 0.05, 1), pan: rand(-0.7, 0.7) });
+}
+// each frame
+function wxTick(dt) {
+  if (!scene || !sun || !MAP) return; const live = !MAP.camp, storm = live && WX.storm, night = live && WX.night; WX.t = (WX.t + dt) % 3600;
+  if ((WX.envT = (WX.envT || 0) - dt) <= 0) { WX.envT = 1; wxEnv();          // (a change of quality puts the plain room back: the weather's copy again)
+    if (gameState === 'menu' && !NET.on && WX.init && WX.id !== wxOk(settings.weather)) wxSet(settings.weather, true); }          // (and back from someone else's room: my own choice again)
+  if (storm && WX.topFor !== MAP.id && gameState !== 'loading') wxBakeTop();
+  if (storm && !WX.rain) wxRainBuild();
+  if (WX.rain) { WX.rain.visible = !!storm; if (storm) { const u = WX.rain.material.uniforms; u.uCam.value.copy(camera.position); u.uT.value = WX.t; u.uCol.value.setRGB(0.3, 0.33, 0.37).multiplyScalar((night ? 0.4 : 1) * (1 + 3 * WX.flash) * (UL.on && UL.f && UL.f.taa ? 2.1 : 1)); } }          // (under ULTRA each frame is blended with the ones before it, which thins anything this fast: more of it)
+  // lightning and thunder
+  if (storm) { WX.bolt -= dt; if (WX.bolt <= 0 && (gameState === 'playing' || gameState === 'menu')) wxBolt(); }
+  let f = 0; if (WX.flashT < 1.2) { const t = WX.flashT; WX.flashT += dt; f = !storm ? 0 : t < 0.06 ? 1 : t < 0.13 ? 0.15 : t < 0.2 ? 0.8 : 0.8 * Math.exp(-(t - 0.2) * 9); if (f < 0.01) f = 0; }
+  if (f !== WX.flash) { WX.flash = f; WXU.uWx.value.z = f; hemi.intensity = WX.hemi0 + f * (night ? 7 : 5); sun.intensity = WX.sun0 + f * 3; scene.fog.color.copy(WX.fog0).lerp(_wxWhite, f * 0.3); if (M.glass) M.glass.color.setRGB(WX.glass0.r + _wxGlass.x * f, WX.glass0.g + _wxGlass.y * f, WX.glass0.b + _wxGlass.z * f); WXU.uWxT.value.setRGB(WX.tint0.r + 0.5 * f, WX.tint0.g + 0.55 * f, WX.tint0.b + 0.65 * f); }
+  for (let i = WX.thunder.length - 1; i >= 0; i--) { const th = WX.thunder[i]; th.t -= dt; if (th.t <= 0) { WX.thunder.splice(i, 1); if (storm && SND.on && settings.ambient !== false) sfxThunder(th.near * (1 - 0.35 * clamp((AU.indoorMix - 0.38) / 0.62, 0, 1)), th.pan); } }
+  // rain landing: small splashes on whatever is uppermost near by
+  if (storm && partAdd && gameState === 'playing') { WX.splash += dt * 80; const c = camera.position, k = night ? 0.45 : 1;
+    while (WX.splash >= 1) { WX.splash--; const x = c.x + rand(-11, 11), z = c.z + rand(-11, 11); let y = wxTop(x, z); if (y < -50) { if (isIndoor(x, z)) continue; y = groundH(x, z, c.y); } if (y > c.y + 2.5 || y < c.y - 9) continue;
+      partAdd.spawn(x, y + 0.04, z, rand(-0.25, 0.25), rand(0.5, 1.1), rand(-0.25, 0.25), 0.15, 0.035, 0.1, 0.5 * k, 0.55 * k, 0.6 * k, 0.5, 3, 0); } }
+}
+const _wxWhite = new THREE.Color(0.75, 0.82, 1.0), _wxGlass = new THREE.Vector3(2.4, 2.7, 3.2);
+/* ---------- choosing it: under the map cards on the front screen, and in the lobby (the host's choice is everyone's) ---------- */
+function wxPaint() {
+  const rows = [[$('wxPick'), false], [$('lbWx'), true]];
+  for (const [el, lob] of rows) { if (!el) continue;
+    if (!el.children.length) { el.innerHTML = '<span>WEATHER</span>' + WX_LIST.map(a => `<button class="wxB" data-wx="${a[0]}">${a[1]}</button>`).join(''); el.onclick = e => { const b = e.target.closest('[data-wx]'); if (b) wxPick(b.dataset.wx, lob); }; }
+    for (const c of el.children) if (c.dataset.wx) c.classList.toggle('on', c.dataset.wx === WX.id); if (lob) el.classList.toggle('guest', !NET.host || NET.run); }
+}
+function wxPick(id, lob) {
+  if (gameState !== 'menu') return;
+  if (lob) { if (!NET.on || !NET.host || NET.run) return; wxSet(id, true); netLobbySync(); return; }
+  if (NET.on) return; wxSet(id);
+}
+// the host's choice arriving with the lobby's state; and back on your own, your own choice again
+function wxNet(id) { if (!NET.on || NET.host) return; id = wxOk(id); if (WX.id !== id) wxSet(id, true); else wxPaint(); }
+function wxHome() { if (!NET.on && WX.init && WX.id !== wxOk(settings.weather)) wxSet(settings.weather, true); else wxPaint(); }
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -14584,7 +14728,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
