@@ -1780,18 +1780,18 @@ const VM_DEPTH = '\n gl_Position.xy *= uVmK; gl_Position.z = gl_Position.z * 0.1
 const vmLens = sh => { sh.uniforms.uVmK = VMK; sh.vertexShader = 'uniform float uVmK;\n' + sh.vertexShader; };     // viewmodel always draws in front of the world
 function patchStd(m) {
   if (!m || m.userData.patched) return; m.userData.patched = true;
-  const macro = m.userData.macro | 0, vmHack = !!m.userData.vm, wear = !!m.userData.wear && !!m.map; const self = +m.userData.selfLit || 0;
+  const macro = m.userData.macro | 0, vmHack = !!m.userData.vm, wear = !!m.userData.wear && !!m.map; const self = +m.userData.selfLit || 0, rim = +m.userData.rim || 0;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, LAMP_U);
     let f = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LAMP_PARS).replace('#include <lights_fragment_end>', LAMP_MAIN + '\n#include <lights_fragment_end>');
     if (macro) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n' + MACRO_MAIN(macro));
     if (wear) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WEAR_MAIN);
-    if (self) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ' + self.toFixed(3) + ';');      // faint self-light so figures stay readable in the dark corners
+    if (self) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ' + self.toFixed(3) + ';' + (rim ? ' { float rm = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ); totalEmissiveRadiance += vec3( 0.5, 0.58, 0.68 ) * ( rm * rm * rm * ' + rim.toFixed(3) + ' ); }' : ''));      // faint self-light so figures stay readable in the dark corners, and a cool rim round their edge
     sh.fragmentShader = f;
     if (vmHack) { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + VM_DEPTH); vmLens(sh); }
     if (UL.on) ulPatch(m, sh);          // (ULTRA: its own lighting, in its own programs)
   };
-  m.customProgramCacheKey = () => 'hf' + macro + (vmHack ? 'v' : '') + (wear ? 'w' : '') + (self ? 's' + self : '') + (UL.on ? ulKey(m) : '');
+  m.customProgramCacheKey = () => 'hf' + macro + (vmHack ? 'v' : '') + (wear ? 'w' : '') + (self ? 's' + self : '') + (rim ? 'r' + rim : '') + (UL.on ? ulKey(m) : '');
   ULM.add(m);
 }
 function vmDepth(m) {       // same depth trick for unlit viewmodel materials
@@ -5676,7 +5676,7 @@ function buildGunMaterials() {
   GM.watchFace = vmDepth(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.1, 0.3, 0.2), fog: false }));
   GM.olive = V(stdMat(TX.paintMetal, { color: 0x454b35, envMapIntensity: 0.3 }));
   GM.brass = V(new THREE.MeshStandardMaterial({ color: 0xb98a36, roughness: 0.3, metalness: 1, envMapIntensity: 1.3 }));
-  GM.shell = V(new THREE.MeshStandardMaterial({ color: 0x64160f, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.3 }));
+  GM.shell = V(new THREE.MeshStandardMaterial({ color: 0x2e0d0a, roughness: 0.7, metalness: 0.0, envMapIntensity: 0.25 }));
   GM.dot = vmDepth(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 2.2), fog: false }));
   gfxGunMaterials();
 }
@@ -6985,12 +6985,12 @@ function calibrateSoldier() {
 function buildEnemyMaterials() {
   const S = (c, r, m = 0, e = 0.2) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMapIntensity: e });
   EM.vest = S(0x30342a, 0.85); EM.vestHeavy = S(0x35373b, 0.55, 0.35, 0.5); EM.pouch = S(0x2c2f24, 0.9); EM.pack = S(0x353a2b, 0.9); EM.band = S(0xa01f16, 0.7); EM.hat = S(0x8a7a58, 0.9);
-  EM.gunMetal = S(0x34373b, 0.5, 0.6); EM.gunPoly = S(0x222426, 0.55, 0, 0.6); EM.glowPart = S(0x111111, 0.4);
+  EM.gunMetal = S(0x27292d, 0.5, 0.6); EM.gunPoly = S(0x17181a, 0.55, 0, 0.6); EM.glowPart = S(0x111111, 0.4);
   EM.gunMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.45, envMapIntensity: 0.5 }); patchStd(EM.gunMat);
   for (const k in LOOK) {
     const K = LOOK[k], base = { map: SOL.tex.diffuse, emissiveMap: SOL.tex.emissive, vertexColors: true, roughness: 0.84, metalness: 0, envMapIntensity: 0.22 }, glow = new THREE.Color(K.glow[0], K.glow[1], K.glow[2]);
     K.matNear = new THREE.MeshStandardMaterial(Object.assign({ normalMap: SOL.tex.normal, normalScale: new THREE.Vector2(0.9, 0.9) }, base)); K.matFar = new THREE.MeshStandardMaterial(base);
-    K.matNear.emissive.copy(glow); K.matFar.emissive.copy(glow); K.matNear.userData.selfLit = K.matFar.userData.selfLit = 0.055; patchStd(K.matNear); patchStd(K.matFar);
+    K.matNear.emissive.copy(glow); K.matFar.emissive.copy(glow); K.matNear.userData.selfLit = K.matFar.userData.selfLit = 0.055; K.matNear.userData.rim = K.matFar.userData.rim = 0.22; patchStd(K.matNear); patchStd(K.matFar);
   }
 }
 // low-detail weapon held by soldiers (built facing -Z like the player guns, then turned around)
@@ -7020,7 +7020,7 @@ function bakeParts(group, boneOf) {
   return { pos, nrm, col, bone, glow };
 }
 // type gear, modelled on the T-pose and bound rigidly to one bone each
-function buildGear(kind) {
+function buildGear0(kind) {
   const K = LOOK[kind], g = new THREE.Group(), on = (bone) => { const p = new THREE.Group(); p.userData.bone = bone; g.add(p); return p; };
   if (K.pack) { const p = on('Spine2'); rbox(p, EM.pack, 0.36, 0.46, 0.2, 0, 1.26, -0.235, 0.035); rbox(p, EM.vestHeavy, 0.3, 0.06, 0.16, 0, 1.52, -0.2, 0.012); for (const s of [-1, 1]) rbox(p, EM.pouch, 0.06, 0.2, 0.12, s * 0.2, 1.2, -0.22, 0.02); }
   if (K.armor) {
@@ -7065,8 +7065,8 @@ function newSoldier(kind) {
   const gun = new THREE.Group(), gm = new THREE.Mesh(K.gunGeo, EM.gunMat), mz = new THREE.Object3D(); gun.position.copy(SOL.gunPos); gun.quaternion.copy(SOL.gunQuat); gm.castShadow = true; gun.add(gm); mz.position.set(0, 0.012, K.muzzleZ); gun.add(mz); bones[SOL.bi.RightHand].add(gun);
   root.userData.rig = { bones, skel, lods, gun, muzzle: mz };
   if (K.shield) {          // the shield: a steel plate that always faces the way the carrier does, with a lit slit to see through
-    const sh = new THREE.Group(), pl = new THREE.Mesh(shieldGeo || (shieldGeo = new THREE.BoxGeometry(0.74, 1.28, 0.05)), M.steel), sl = new THREE.Mesh(slitGeo || (slitGeo = new THREE.BoxGeometry(0.34, 0.05, 0.02)), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.4, 4.5), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
-    pl.castShadow = true; sl.position.set(0, 0.42, 0.036); sh.add(pl, sl); sh.position.set(0.16, 0.98, 0.52); root.add(sh); root.userData.shield = sh;
+    const sh = new THREE.Group(), pl = new THREE.Mesh(shieldGeo || (shieldGeo = gfxShieldGeo()), M.steel), sl = new THREE.Mesh(slitGeo || (slitGeo = new THREE.BoxGeometry(0.34, 0.05, 0.02)), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.4, 4.5), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+    pl.castShadow = true; sl.position.set(0, 0.42, 0.036); sh.add(pl, sl); gfxShieldTrim(sh); sh.position.set(0.16, 0.98, 0.52); root.add(sh); root.userData.shield = sh;
   }
   if (K.aura) {          // the commander's ring on the ground
     const ring = new THREE.Mesh(auraGeo || (auraGeo = new THREE.RingGeometry(ETYPES.commander.aura - 0.22, ETYPES.commander.aura, 56).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.05, 0.2), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.55, side: THREE.DoubleSide }));
@@ -13189,7 +13189,7 @@ const MAST = {
   tiers: [['BRONZE', 100], ['SILVER', 300], ['GOLD', 700], ['DIAMOND', 1500], ['OBSIDIAN', 3000]],
   kill: 1, head: 1, pvp: 5, pvpHead: 2,          // points: a hostile, extra for a headshot; a player, extra for a headshot
   // the finish for each tier: [metal colour, metalness, roughness, polymer colour]  (row 0 is the plain gun)
-  look: [[0x2b2d31, 0.78, 0.8, 0x1c1d1f], [0xb0703a, 0.9, 0.4, 0x2a2623], [0xc2c8cf, 0.95, 0.28, 0x2b2d30], [0xe6a81e, 1, 0.24, 0x1b1b1d], [0x9fe6f5, 1, 0.12, 0x16262e], [0x101014, 1, 0.08, 0x6a1114]]
+  look: [[0x2b2d31, 0.55, 0.86, 0x1c1d1f], [0xb0703a, 0.9, 0.4, 0x2a2623], [0xc2c8cf, 0.95, 0.28, 0x2b2d30], [0xe6a81e, 1, 0.24, 0x1b1b1d], [0x9fe6f5, 1, 0.12, 0x16262e], [0x101014, 1, 0.08, 0x6a1114]]
 };
 // what pays, in the store's currency (boosted ones are raised by Hazard Pay), and the one-time grant for a career that already has kills on it
 const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3, match: 25, win: 75, award: 30, weekly: 400, week: 600, tier: 100, extract: 300, yard: 15, payday: 1.5 }, matchWave: 3, grantKills: 3, grantWave: 50, grantMax: 3000, adren: 15, adrenPvp: 30 };
@@ -13604,7 +13604,7 @@ function gfxGunTextures() {
 function gfxGunMaterials() {
   if (!GFX.on) return; gfxGunTextures();
   const dress = (m, t, o) => { m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = t.ormMap; if (o.metal) m.metalnessMap = t.ormMap; Object.assign(m, o.set); if (o.ns) m.normalScale = new THREE.Vector2(o.ns, o.ns); m.needsUpdate = true; };
-  dress(GM.metal, TXG.steel, { metal: true, ns: 0.55, set: { roughness: GUN_LOOK[2], metalness: GUN_LOOK[1], envMapIntensity: 1.0 } }); GM.metal.color.setHex(GUN_LOOK[0]);
+  dress(GM.metal, TXG.steel, { metal: true, ns: 0.55, set: { roughness: GUN_LOOK[2], metalness: GUN_LOOK[1], envMapIntensity: 0.7 } }); GM.metal.color.setHex(GUN_LOOK[0]);
   dress(GM.poly, TXG.poly, { ns: 0.7, set: { roughness: 1, metalness: 0, envMapIntensity: 0.55 } }); GM.poly.color.setHex(GUN_LOOK[3]);
   dress(GM.tan, TXG.poly, { ns: 0.7, set: { roughness: 1, metalness: 0, envMapIntensity: 0.5 } }); GM.tan.color.setHex(0x80694a);
   GM.dark.color.setHex(0x0b0b0c); GM.dark.roughness = 0.9;
@@ -13619,7 +13619,7 @@ function gfxGunMaterials() {
   GM.paintRed = V(new THREE.MeshStandardMaterial({ color: 0xa3261c, roughness: 0.6, metalness: 0 }));
 }
 // the plain gun: [metal colour, metalness, roughness, polymer colour]  (the finishes in MAST.look keep their own)
-const GUN_LOOK = [0x2b2d31, 0.78, 0.8, 0x1c1d1f];
+const GUN_LOOK = [0x2b2d31, 0.55, 0.86, 0x1c1d1f];
 
 /* ---------- sights ---------- */
 // holographic sight: a window in a thin frame, inside an angular hood; the body and its battery sit low in front so nothing shows through the glass
@@ -13738,6 +13738,58 @@ function gfxGunDress(key, g, P, o) {
     side2(s => { for (const yy of [0.024, -0.008]) { gcyl(g, D, 0.0034, 0.0012, s * 0.0222, yy * S, -0.118 * S, 'x', 6); } });
     gfxLaser(g, -hw - 0.002, top - 0.02 * S, key === 'dmr' ? -0.41 : -0.365, key === 'dmr' ? GM.poly : D);
   }
+}
+
+/* ---------- soldiers: what they wear ----------
+   Modelled on the T-pose (facing +z, arms out along x) and bound to one bone each, as before.  Small things are plain boxes: every
+   soldier of a type carries this at every distance. */
+function buildGear(kind) {
+  if (!GFX.on) return buildGear0(kind);
+  const K = LOOK[kind], g = new THREE.Group(), on = bone => { const p = new THREE.Group(); p.userData.bone = bone; g.add(p); return p; };
+  const C = hex => new THREE.MeshStandardMaterial({ color: hex }), KIT = C(0x2a2d24), DK = C(0x1b1c1c), PL = C(0x2c2e2c), WEB = C(0x3a3d2e);
+  const box = (p, m, w, h, d, x, y, z, rz = 0, rx = 0) => { const o = gbox(p, m, w, h, d, x, y, z, rx, 0, rz); return o; };
+  const sp = on('Spine2'), hd = on('Head'), light = kind === 'rusher' || kind === 'bomber' || kind === 'sapper';
+  // everyone: magazines on the front, a belt with pouches, a radio and its aerial behind the shoulder, rails and a mount on the helmet, knee pads
+  if (!K.charge) for (const x of light ? [-0.06, 0.06] : [-0.1, 0, 0.1]) { box(sp, KIT, 0.078, 0.135, 0.05, x, 1.165, 0.142); box(sp, DK, 0.07, 0.03, 0.054, x, 1.24, 0.142); }
+  { const hp = on('Hips'); for (const [x, z] of [[-0.19, 0.02], [0.19, 0.02], [0.12, -0.13], [-0.12, -0.13]]) box(hp, KIT, 0.085, 0.1, 0.07, x, 1.0, z); box(hp, DK, 0.34, 0.045, 0.24, 0, 1.03, 0); }
+  if (!K.pack) { box(sp, DK, 0.075, 0.14, 0.05, 0.11, 1.36, -0.15); gcyl(sp, DK, 0.0045, 0.34, 0.135, 1.6, -0.16, 'y', 5); } else gcyl(sp, DK, 0.0045, 0.3, 0.15, 1.66, -0.24, 'y', 5);
+  if (!K.boonie) { for (const s of [-1, 1]) box(hd, DK, 0.014, 0.03, 0.1, s * 0.108, 1.705, 0.0); box(hd, DK, 0.05, 0.04, 0.024, 0, 1.752, 0.108); box(hd, KIT, 0.08, 0.05, 0.03, 0, 1.7, -0.118); }
+  for (const [s, b] of [[1, 'LeftLeg'], [-1, 'RightLeg']]) { const q = on(b); rbox(q, DK, 0.105, 0.11, 0.05, s * 0.1, 0.5, 0.07, 0.02); }
+  { const q = on('RightUpLeg'); box(q, KIT, 0.05, 0.17, 0.1, -0.19, 0.8, 0.0); box(q, DK, 0.03, 0.06, 0.05, -0.2, 0.9, 0.03); }
+  if (K.pack) { rbox(sp, EM.pack, 0.36, 0.46, 0.2, 0, 1.26, -0.235, 0.035); rbox(sp, PL, 0.3, 0.06, 0.16, 0, 1.52, -0.2, 0.012); for (const s of [-1, 1]) { rbox(sp, EM.pouch, 0.06, 0.2, 0.12, s * 0.2, 1.2, -0.22, 0.02); box(sp, WEB, 0.03, 0.4, 0.012, s * 0.1, 1.27, -0.34); } box(sp, WEB, 0.3, 0.03, 0.012, 0, 1.38, -0.34); box(sp, EM.pouch, 0.2, 0.12, 0.05, 0, 1.12, -0.345); }
+  if (K.armor) {
+    // plate armour in angular pieces: chest and belly, a collar, layered shoulder plates, thigh plates, a jaw guard and cheek plates
+    rbox(sp, PL, 0.34, 0.26, 0.05, 0, 1.3, 0.165, 0.016); rbox(sp, PL, 0.2, 0.15, 0.05, 0, 1.06, 0.15, 0.016); box(sp, DK, 0.03, 0.22, 0.012, 0, 1.3, 0.193); if (!K.pack) rbox(sp, PL, 0.32, 0.3, 0.045, 0, 1.3, -0.14, 0.016);
+    { const c = new THREE.Mesh(latheGeo([[0.1, 0], [0.132, 0], [0.126, 0.075], [0.106, 0.075], [0.1, 0]], 12), PL); c.position.set(0, 1.5, 0.0); sp.add(c); }
+    for (const [s, b] of [[1, 'LeftShoulder'], [-1, 'RightShoulder']]) { const q = on(b); rbox(q, PL, 0.17, 0.04, 0.2, s * 0.2, 1.515, 0, 0.012).rotation.z = -s * 0.3; rbox(q, PL, 0.13, 0.036, 0.18, s * 0.285, 1.455, 0, 0.012).rotation.z = -s * 0.85; box(q, DK, 0.05, 0.012, 0.2, s * 0.235, 1.497, 0, -s * 0.5); }
+    for (const [s, b] of [[1, 'LeftUpLeg'], [-1, 'RightUpLeg']]) { const q = on(b); rbox(q, PL, 0.14, 0.24, 0.05, s * 0.105, 0.68, 0.095, 0.016); box(q, DK, 0.15, 0.025, 0.14, s * 0.105, 0.7, 0.02); }
+    rbox(hd, PL, 0.2, 0.1, 0.05, 0, 1.585, 0.115, 0.02); for (const s of [-1, 1]) rbox(hd, PL, 0.03, 0.12, 0.15, s * 0.118, 1.67, 0.005, 0.01);
+  }
+  if (K.plates) { for (const s of [-1, 1]) rbox(sp, PL, 0.05, 0.3, 0.26, s * 0.2, 1.24, 0, 0.016); for (const [s, b] of [[1, 'LeftLeg'], [-1, 'RightLeg']]) rbox(on(b), PL, 0.11, 0.26, 0.045, s * 0.1, 0.3, 0.075, 0.014); }
+  if (K.charge) { rbox(sp, EM.pack, 0.26, 0.2, 0.1, 0, 1.28, 0.2, 0.02); for (const x of [-0.08, 0, 0.08]) gcyl(sp, C(0x7a3b22), 0.022, 0.17, x, 1.28, 0.255, 'y', 8); box(sp, DK, 0.27, 0.03, 0.03, 0, 1.33, 0.262); box(sp, DK, 0.27, 0.03, 0.03, 0, 1.23, 0.262); const m = rbox(sp, EM.glowPart, 0.06, 0.06, 0.02, 0, 1.4, 0.262, 0.004); m.userData.glow = 1; }
+  // the rusher's band: cloth round the upper arm (it was a can standing off it), with its tails
+  if (K.band) { const p = on('LeftArm'), c = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.056, 0.085, 12, 1, true), EM.band); c.rotation.z = Math.PI / 2; c.position.set(0.34, 1.445, 0); p.add(c); box(p, EM.band, 0.05, 0.012, 0.1, 0.345, 1.42, -0.075, 0, 0.5); }
+  if (K.boonie) { const h = new THREE.Mesh(latheGeo([[0.002, 0.118], [0.09, 0.112], [0.122, 0.07], [0.124, 0.03], [0.185, 0.008], [0.19, 0], [0.118, 0.018]], 18), EM.hat); h.position.set(0, 1.695, 0.012); h.scale.z = 1.14; hd.add(h); box(hd, DK, 0.25, 0.012, 0.012, 0, 1.728, 0.136); }
+  if (K.visor) { const m = rbox(hd, EM.glowPart, 0.15 * K.visor, 0.024, 0.014, 0, 1.662, 0.128, 0.004); m.userData.glow = 1; }
+  if (K.eyes) for (const s of [-1, 1]) { const m = gcyl(hd, EM.glowPart, 0.019, 0.012, s * 0.034, 1.665, 0.128, 'z', 10); m.userData.glow = 1; }
+  return bakeParts(g, n => SOL.bi[n]);
+}
+// the shield: a curved ballistic plate with clipped top corners (it was a flat slab); its rubber edge and the frame of its window are the trim
+function gfxBend(geo) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) - 0.42 * x * x); if (y > 0.4) p.setY(i, y - Math.max(0, Math.abs(x) - 0.24) * 0.75 * sstep(0.4, 0.64, y)); } geo.computeVertexNormals(); return geo; }
+function gfxShieldGeo() { return gfxBend(new THREE.BoxGeometry(0.74, 1.28, 0.04, 10, 6, 1)); }
+let shieldTrimGeo = null, shieldTrimMat = null;
+function gfxShieldTrim(sh) {
+  if (!shieldTrimGeo) {
+    const parts = [];
+    const add = (w, h, d, x, y, z, sx = 8) => { const b = new THREE.BoxGeometry(w, h, d, sx, 1, 1); b.translate(x, y, z); parts.push(gfxBend(b)); };
+    add(0.5, 0.035, 0.06, 0, 0.632, 0); add(0.76, 0.035, 0.06, 0, -0.632, 0);                      // rubber edge, top and bottom
+    add(0.44, 0.03, 0.03, 0, 0.475, 0.028); add(0.44, 0.03, 0.03, 0, 0.365, 0.028); for (const s of [-1, 1]) add(0.03, 0.14, 0.03, s * 0.205, 0.42, 0.028, 1);          // the window's frame
+    add(0.62, 0.012, 0.012, 0, -0.42, 0.024); add(0.62, 0.012, 0.012, 0, 0.1, 0.024);                   // two ribs pressed across the plate
+    for (const s of [-1, 1]) { add(0.035, 0.035, 0.012, s * 0.3, -0.56, 0.026, 1); add(0.035, 0.035, 0.012, s * 0.3, 0.2, 0.026, 1); }          // bolt heads
+    shieldTrimGeo = mergeGeometries(parts.map(p => p.index ? p.toNonIndexed() : p), false);
+    shieldTrimMat = new THREE.MeshStandardMaterial({ color: 0x121314, roughness: 0.8, metalness: 0.1, envMapIntensity: 0.3 }); patchStd(shieldTrimMat);
+  }
+  const m = new THREE.Mesh(shieldTrimGeo, shieldTrimMat); m.castShadow = true; sh.add(m);
 }
 
 window.__game = {
