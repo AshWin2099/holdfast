@@ -2464,7 +2464,7 @@ MAPS.factory = {
   spawns: [{ x: -29, z: -39.5 }, { x: 29, z: 39.5 }, { x: -49.5, z: 22 }, { x: 49.5, z: -18 }],
   start: { x: 6, z: 0, yaw: Math.PI / 2 }, cam: [9.5, 1.7, 7.5, 0.04, 0.95], bounds: { x: 43, z: 33 }, floorTop: 3.4,
   indoor: (x, z) => Math.abs(x) < FX.hx + 0.2 && Math.abs(z) < FX.hz + 0.2, inBox: [FX.hx + 0.3, FX.hz + 0.3, FX.eave + 0.6],
-  look: { fog: [0xb4bcc2, 0.0042], sun: 8.6, hemi: [0xb9c7d8, 0x5a5348, 2.3], amb: 0.62, lamp: 430, bounce: 13 },
+  look: { fog: [0xb4bcc2, 0.0042], sun: 8.6, hemi: [0xb9c7d8, 0x5a5348, 2.3], amb: 0.76, lamp: 470, bounce: 15 },
   build: buildFactory,
   navExtras() { for (const b of BELTS) for (let z = b.z0 + 0.25; z < b.z1; z += 0.5) for (let x = b.x0 + 0.25; x < b.x1; x += 0.5) { const c = navCell(x, z); if (c >= 0) navCost[c] = 3; } }
 };
@@ -2509,7 +2509,7 @@ function forestTex() {
 // ---------- pines, fallen logs and boulders: shared by the outdoor maps (each solid thing gets something to hit) ----------
 function pineMeshes(trees, logs) {
   const trunkG = new THREE.CylinderGeometry(0.55, 1, 1, 7, 1, true); trunkG.translate(0, 0.5, 0); scaleUV(trunkG, 2, 5);
-  const cones = []; for (let k = 0; k < 3; k++) { const c = new THREE.ConeGeometry(1 - 0.25 * k, 0.5, 8); c.translate(0, 0.25 + k * 0.25, 0); scaleUV(c, 3, 2); cones.push(c); }
+  const cones = PINE_T.map(([R, yb, hh]) => { const c = new THREE.ConeGeometry(R, hh, 8); c.translate(0, yb + hh / 2, 0); scaleUV(c, 3, 2); return c; });
   const canG = mergeGeometries(cones, false);
   const nT = trees.length + logs.length, trunkM = new THREE.InstancedMesh(trunkG, M.bark, nT), canM = new THREE.InstancedMesh(canG, M.pine, trees.length), c3 = new THREE.Color();
   trunkM.castShadow = canM.castShadow = trunkM.receiveShadow = canM.receiveShadow = true; trunkM.frustumCulled = canM.frustumCulled = false;
@@ -2539,8 +2539,8 @@ function farPineMeshes(far, hFn) {
 }
 function boulderMeshes(rocks) {
   // rocks: blocky boulders that match what stops a bullet
-  const rg = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2), rp = rg.attributes.position; scaleUV(rg, 1.5);
-  { const seen = new Map(); for (let i = 0; i < rp.count; i++) { const key = rp.getX(i) + ',' + rp.getY(i) + ',' + rp.getZ(i); let j = seen.get(key); if (!j) { j = [sr(-0.05, 0.05), sr(-0.05, 0.05), sr(-0.05, 0.05)]; seen.set(key, j); } const e = Math.max(Math.abs(rp.getX(i)), Math.abs(rp.getY(i)), Math.abs(rp.getZ(i))) < 0.49 ? 0 : 1; const cnr = Math.abs(rp.getX(i)) + Math.abs(rp.getY(i)) + Math.abs(rp.getZ(i)) > 1.4 ? 0.88 : 1; rp.setXYZ(i, (rp.getX(i) + j[0] * e) * cnr, (rp.getY(i) + j[1] * e) * cnr, (rp.getZ(i) + j[2] * e) * cnr); } rg.computeVertexNormals(); }
+  const rg = gfxBoulderGeo(), rp = rg.attributes.position;
+  if (0) { const seen = new Map(); for (let i = 0; i < rp.count; i++) { const key = rp.getX(i) + ',' + rp.getY(i) + ',' + rp.getZ(i); let j = seen.get(key); if (!j) { j = [sr(-0.05, 0.05), sr(-0.05, 0.05), sr(-0.05, 0.05)]; seen.set(key, j); } const e = Math.max(Math.abs(rp.getX(i)), Math.abs(rp.getY(i)), Math.abs(rp.getZ(i))) < 0.49 ? 0 : 1; const cnr = Math.abs(rp.getX(i)) + Math.abs(rp.getY(i)) + Math.abs(rp.getZ(i)) > 1.4 ? 0.88 : 1; rp.setXYZ(i, (rp.getX(i) + j[0] * e) * cnr, (rp.getY(i) + j[1] * e) * cnr, (rp.getZ(i) + j[2] * e) * cnr); } rg.computeVertexNormals(); }
   const rockM = new THREE.InstancedMesh(rg, M.rock, rocks.length); rockM.castShadow = rockM.receiveShadow = true; rockM.frustumCulled = false;
   rocks.forEach((r, i) => {
     const y = terrH(r.x, r.z), lo = Math.min(terrH(r.x - r.w / 2, r.z - r.d / 2), terrH(r.x + r.w / 2, r.z + r.d / 2), terrH(r.x - r.w / 2, r.z + r.d / 2), terrH(r.x + r.w / 2, r.z - r.d / 2)) - 0.4, top = y + r.h;
@@ -2639,7 +2639,7 @@ MAPS.forest = {
   spawns: [{ x: -6, z: -45 }, { x: 2, z: 45 }, { x: -51, z: streamZ(-47) - 2.5 }, { x: 51, z: streamZ(47) - 2.5 }],
   start: { x: -3, z: 12.5, yaw: 0 }, cam: [-17, 8, 18, -0.08, -0.72], bounds: { x: 45, z: 39 },
   indoor: () => false, inBox: [-100, -100, 0],
-  look: { fog: [0xb9c6c2, 0.0046], sun: 8.4, hemi: [0xbfd0dc, 0x4c5540, 2.5], amb: 1, lamp: 0, bounce: 0 },
+  look: { fog: [0xb6c6cc, 0.0056], sun: 9.1, hemi: [0xbfd0dc, 0x4c5540, 2.2], amb: 1, lamp: 0, bounce: 0 },
   build: buildForest,
   slow: (x, z) => inStream(x, z) ? 0.6 : 1,
   navExtras() { for (let i = 0; i < NAVN; i++) if (!navBlocked[i] && inStream(cellX(i), cellZ(i))) navCost[i] = 2; },
@@ -4363,7 +4363,7 @@ MAPS.castle = {
   start: { x: -87.6, z: 0, yaw: -Math.PI / 2 }, cam: [-30, 6, 24, -0.1, -Math.PI / 2 - 0.35], bounds: { x: CAS.bounds.x - 3, z: CAS.bounds.z - 3 },
   nav: { x0: -111, z0: -81, w: 444, h: 324 }, cg: { x0: -126, z0: -96, w: 63, h: 48 }, sunR: 140,
   indoor: () => false, inBox: [-100, -100, 0],
-  look: { fog: [0xbcc8cf, 0.0029], sun: 8.8, hemi: [0xc0d0de, 0x545648, 2.5], amb: 1, lamp: 0, bounce: 0 },
+  look: { fog: [0xbcc8cf, 0.0029], sun: 9.4, hemi: [0xc0d0de, 0x545648, 2.25], amb: 1, lamp: 0, bounce: 0 },
   build: buildCastle, flow: casFlow, slow: casSlow, scramble: casScramble, navFix: casNav, navExtras() { casNav(0, 0, NAV.w - 1, NAV.h0 - 1); }
 };
 MAP_ORDER.push('castle');
@@ -5373,6 +5373,7 @@ function fireWeapon() {
   wp.kz += 0.022 * kk; wp.krx += 0.026 * kk; wp.krz += rand(-0.012, 0.012) * kk; wp.bloom = Math.min(3, wp.bloom + 0.34); wp.slideK = 1;
   if (S.pump) { wp.pumpT = S.pump; wp.pumpS = false; }
   const big = (S.pellets > 1 ? 1.6 : FLASH_SIZE[S.snd] || 1) * (E.quiet ? 0.4 : 1);
+  FEEL.heat = Math.min(1.6, FEEL.heat + 0.13 * big); if (w.mag === 0 && !S.launcher && E.mag > 1) sfxG('last');
   mflash.visible = true; mflashT = 0.05; mflash.rotation.z = rand(TAU); const fs = rand(0.7, 1.05) * big; mflash.scale.set(fs, fs, fs * rand(0.8, 1.4));
   mflash.userData.sp.material.rotation = rand(TAU); mflash.userData.sp.material.map = Math.random() < 0.5 ? TX.flash : TX.flash2; mflash.userData.jet.visible = S.snd !== 'dmr' && !E.quiet && !S.launcher && Math.random() < 0.7;
   muzzleLight.position.copy(_muz).addScaledVector(_fwd, 0.3); muzzleLight.intensity = 190 * big;
@@ -5606,6 +5607,7 @@ function updateWeapons(dt) {
   const g = m.g, hp = VMV.on ? S.hip2 || vmHip(S) : S.hipPos, hr = VMV.on ? S.hipRot || VMV.rot : VMV.rot0, ap = m.adsPos, mk = wp.meleeA > 0 ? Math.sin(Math.min(1, wp.meleeA) * Math.PI) : 0;
   VMK.value = VMV.on ? 1 + (Math.max(1, Math.tan(camera.fov * DEG / 2) / Math.tan(VMV.fov * DEG / 2)) - 1) * (1 - ae) : 1;
   if (P.hipOnly) { const v = ae < 0.3; for (const o of P.hipOnly) o.visible = v; }
+  gfxFeel(dt);
   g.position.set(
     lerp(hp[0], ap.x, ae) + Math.cos(wp.bobPh * 0.5) * 0.006 * bk - se * 0.035 + RL.px + wp.swayX * 0.25 * (1 - ae * 0.7),
     lerp(hp[1], ap.y, ae) - Math.abs(Math.sin(wp.bobPh * 0.5)) * 0.007 * bk - se * 0.035 - bl * 0.03 + RL.py - sw * 0.2 - wp.landDip * 0.03 - wp.nadeDip * 0.12 + breathe - wp.swayY * 0.15 * (1 - ae * 0.7),
@@ -7213,7 +7215,7 @@ function fitUi() {
 }
 function hudBanner(t, s, dur = 2.4) { H.bannerT.textContent = t; H.bannerS.textContent = s || ''; H.banner.classList.remove('show'); void H.banner.offsetWidth; H.banner.style.setProperty('--dur', dur + 's'); H.banner.classList.add('show'); }
 let hitT = 0;
-function hudHitmarker(killed, head) { hitT = killed ? 0.32 : 0.16; H.hitmarker.className = killed ? 'kill' : head ? 'head' : ''; if (!killed) sfxUI(head ? 'head' : 'hit'); }
+function hudHitmarker(killed, head) { gfxKill(killed, head); hitT = killed ? 0.32 : 0.16; H.hitmarker.className = killed ? 'kill' : head ? 'head' : ''; if (!killed) sfxUI(head ? 'head' : 'hit'); }
 let arcHead = 0;
 function hudDamageFrom(x, z) { const a = H.arcs[arcHead]; arcHead = (arcHead + 1) % H.arcs.length; a.t = 1.3; a.x = x; a.z = z; }
 function feed(html) { const d = document.createElement('div'); d.className = 'kf'; d.innerHTML = html; H.killfeed.prepend(d); while (H.killfeed.children.length > 5) H.killfeed.lastChild.remove(); setTimeout(() => d.classList.add('out'), 3800); setTimeout(() => d.remove(), 4500); }
@@ -12033,18 +12035,18 @@ function ulBoughTex() {
 // a pine's crown, in the space of the cone(s) it replaces: whorls of boughs round a dark middle, and not one point of it outside the cones (their flat sides included)
 function ulPineGeo(far) {
   const r = mulberry32(far ? 9173 : 7331), P = [], Nn = [], U = [], C = [], I = [], sides = far ? 6 : 8, seg = TAU / sides, ci = Math.cos(Math.PI / sides), NY = 3.3;
-  const envR = y => far ? 1 - y : y < 0.25 ? 1 - 2 * y : y < 0.5 ? 0.75 - 1.5 * (y - 0.25) : 0.5 - (y - 0.5);
+  const envR = y => far ? 1 - y : pineEnv(y);
   const lim = (x, y, z) => { const m = ((Math.atan2(x, z) % seg) + seg) % seg; return Math.max(envR(y), 0) * ci / Math.cos(m - seg / 2) * 0.985; };
   const vtx = (x, y, z, nx, ny, nz, u, v, c) => { y = clamp(y, 0.003, 0.995); const rr = Math.hypot(x, z), L = lim(x, y, z); if (rr > L) { x *= L / rr; z *= L / rr; }
     P.push(x, y, z); ny *= NY; const nl = Math.hypot(nx, ny, nz) || 1; Nn.push(nx / nl, ny / nl, nz / nl); U.push(u, v); C.push(c, c, c); return P.length / 3 - 1; };
   // the middle: the same cones, three quarters as wide, dark
-  for (const [R0, yb, hh] of far ? [[1, 0, 1]] : [[1, 0, 0.5], [0.75, 0.25, 0.5], [0.5, 0.5, 0.5]]) {
+  for (const [R0, yb, hh] of far ? [[1, 0, 1]] : PINE_T) {
     for (let k = 0; k < sides; k++) { const t0 = seg * k, t1 = seg * (k + 1), tm = (t0 + t1) / 2, q = 0.5 * R0;
       const i0 = vtx(Math.sin(t0) * q, yb + 0.004, Math.cos(t0) * q, Math.sin(t0), 0.45, Math.cos(t0), 0.84, yb * 2, 0.34), i1 = vtx(Math.sin(t1) * q, yb + 0.004, Math.cos(t1) * q, Math.sin(t1), 0.45, Math.cos(t1), 0.96, yb * 2, 0.34), i2 = vtx(0, yb + hh, 0, Math.sin(tm), 0.45, Math.cos(tm), 0.9, yb * 2 + 1, 0.5);
       I.push(i0, i1, i2); }
   }
   // the boughs: each leaves the trunk a little above where its tip hangs
-  const nW = far ? 7 : 15;
+  const nW = far ? 7 : 22;
   for (let j = 0; j < nW; j++) {
     const y0 = 0.02 + 0.9 * (j + 0.35 * r()) / nW, nb = far ? 5 : Math.round(lerp(9, 5, y0)), off = r() * TAU;
     for (let i = 0; i < nb; i++) {
@@ -13408,7 +13410,7 @@ function czOver(kind, won, nAw, extra) {
 }
 /* ---------- the bank ---------- */
 // money in: kind names the line it goes on in the end screen; boost: Hazard Pay raises it
-function bankPay(kind, n, boost) { n = Math.round(n * (boost && MOD.perk && MOD.perk.payday ? STORE.pay.payday : 1)); if (!(n > 0)) return 0; BANK.hb += n; BANK.all += n; MT.pay[kind] = (MT.pay[kind] || 0) + n; CZ.dirty = true; return n; }
+function bankPay(kind, n, boost) { n = Math.round(n * (boost && MOD.perk && MOD.perk.payday ? STORE.pay.payday : 1)); if (!(n > 0)) return 0; BANK.hb += n; BANK.all += n; MT.pay[kind] = (MT.pay[kind] || 0) + n; CZ.dirty = true; gfxCoin(kind); return n; }
 // once: a career that already has kills on it starts with something in the bank
 function bankGrant() { if (BANK.grant) return 0; BANK.grant = 1; const n = Math.min(STORE.grantMax, Math.floor(CAR.kills / STORE.grantKills) + STORE.grantWave * PROG.wave); if (n > 0) { BANK.hb += n; BANK.all += n; } bankSave(); return n; }
 const hbText = n => n.toLocaleString('en-US') + ' ' + COIN.tag;
@@ -13792,6 +13794,75 @@ function gfxShieldTrim(sh) {
   const m = new THREE.Mesh(shieldTrimGeo, shieldTrimMat); m.castShadow = true; sh.add(m);
 }
 
+/* ---------- feedback: what a kill looks and sounds like, and the small sounds of handling the gun ---------- */
+const FEEL = { aim: false, air: false, slide: false, rat: 0, kills: 0, killT: -9, coinT: 0, heat: 0, smk: 0, pop: null };
+const _vmw = new THREE.Vector3();
+function sfxG(kind, a = 1) {
+  if (!AU.ctx) return; const t = AU.ctx.currentTime, out = sOut(0, 0.5, 0.1);
+  if (kind === 'adsIn') { sNoise(out, t, { f: 2400, q: 0.9, dur: 0.05, gain: 0.15 }); sNoise(out, t + 0.03, { type: 'lowpass', f: 500, dur: 0.07, gain: 0.2 }); sTone(out, t + 0.02, { type: 'triangle', f: 320, f2: 220, dur: 0.03, gain: 0.05 }); }          // the gun coming up: cloth, then the stock settling
+  else if (kind === 'adsOut') { sNoise(out, t, { type: 'lowpass', f: 420, dur: 0.08, gain: 0.16 }); sNoise(out, t + 0.02, { f: 1800, q: 0.9, dur: 0.04, gain: 0.08 }); }
+  else if (kind === 'jump') { sNoise(out, t, { f: 900, q: 0.7, dur: 0.11, gain: 0.18, attack: 0.02 }); sNoise(out, t + 0.02, { f: 3200, q: 1.5, dur: 0.03, gain: 0.06 }); }          // kit lifting as you leave the ground
+  else if (kind === 'slide') { sNoise(out, t, { f: 600, q: 0.6, dur: 0.5, gain: 0.45, attack: 0.03 }); sNoise(out, t, { f: 2600, q: 0.8, dur: 0.35, gain: 0.12, attack: 0.02 }); }          // the scrape of a slide
+  else if (kind === 'rattle') { sNoise(out, t, { f: rand(2400, 3600), q: 2.5, dur: 0.025, gain: 0.06 * a }); sNoise(out, t + rand(0.03, 0.06), { f: rand(1500, 2200), q: 2, dur: 0.02, gain: 0.045 * a }); }          // kit rattling at a sprint
+  else if (kind === 'coin') { for (const [i, f] of [[0, 1568], [0.055, 2093], [0.11, 2637]]) sTone(out, t + i, { type: 'triangle', f, dur: 0.16, gain: 0.12 }); sNoise(out, t, { f: 6500, q: 3, dur: 0.05, gain: 0.07 }); }          // money in the bank
+  else if (kind === 'fanfare') { for (const [i, f] of [[0, 523], [0.1, 659], [0.2, 784], [0.3, 1047], [0.46, 1319]]) sTone(out, t + i, { type: 'triangle', f, dur: i > 0.4 ? 0.5 : 0.18, gain: 0.16, attack: 0.008 }); sTone(out, t + 0.46, { f: 2637, dur: 0.4, gain: 0.05 }); }          // a mastery tier, a weekly challenge
+  else if (kind === 'headKill') { sTone(out, t, { f: 3100, dur: 0.1, gain: 0.17 }); sTone(out, t + 0.012, { f: 4650, dur: 0.16, gain: 0.08 }); sTone(out, t, { type: 'triangle', f: 210, f2: 110, dur: 0.09, gain: 0.28 }); }          // a kill by a head shot: a ring over a thud
+  else if (kind === 'multi') { const n = Math.min(a, 6), st = [0, 4, 7, 12]; for (let i = 0; i < Math.min(n, 4); i++) sTone(out, t + i * 0.06, { type: 'square', f: 440 * Math.pow(2, (st[i] + (n - 2) * 2) / 12), dur: 0.11, gain: 0.065 }); sTone(out, t, { type: 'triangle', f: 110, f2: 70, dur: 0.16, gain: 0.28 }); }          // two or more in quick succession: a rising run, higher each time
+  else if (kind === 'last') { sTone(out, t, { f: 2300, f2: 1700, dur: 0.07, gain: 0.1 }); sNoise(out, t, { f: 4200, q: 3, dur: 0.02, gain: 0.12 }); }          // the last round out of the magazine
+}
+function gfxCoin(kind) { if (kind === 'kills' || !AU.ctx) return; const t = performance.now(); if (t - FEEL.coinT < 450) return; FEEL.coinT = t; sfxG(kind === 'mastery' || kind === 'weekly' ? 'fanfare' : 'coin'); }
+// under the crosshair, for a second: HEADSHOT, DOUBLE KILL, TRIPLE KILL...
+function gfxPop(txt, sub, n) {
+  let el = FEEL.pop;
+  if (!el) {
+    const st = document.createElement('style'); st.textContent = '#killPop{position:absolute;left:50%;top:calc(50% + 54px);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.85)}#killPop b{display:block;font-weight:700;font-size:17px;letter-spacing:.24em;color:#fff}#killPop i{display:block;font-style:normal;font-size:10px;letter-spacing:.3em;color:var(--acc,#f2b233);margin-top:3px}#killPop.m b{color:var(--acc,#f2b233);font-size:21px}#killPop.go{animation:killPop 1.25s cubic-bezier(.2,.8,.2,1) forwards}@keyframes killPop{0%{opacity:0;transform:translateX(-50%) scale(1.6)}12%{opacity:1;transform:translateX(-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(8px)}}@media (prefers-reduced-motion:reduce){#killPop.go{animation-duration:.9s}}';
+    document.head.appendChild(st); el = FEEL.pop = document.createElement('div'); el.id = 'killPop'; el.innerHTML = '<b></b><i></i>'; (H.hud || document.body).appendChild(el);
+  }
+  el.firstChild.textContent = txt; el.lastChild.textContent = sub || ''; el.className = n >= 2 ? 'm' : ''; void el.offsetWidth; el.classList.add('go');
+}
+function gfxKill(killed, head) {
+  if (!GFX.on || !killed) return; const now = performance.now() / 1000;
+  FEEL.kills = now - FEEL.killT < 3.5 ? FEEL.kills + 1 : 1; FEEL.killT = now; const n = FEEL.kills;
+  if (head) sfxG('headKill'); if (n >= 2) sfxG('multi', n);
+  const txt = n >= 5 ? 'RAMPAGE' : n === 4 ? 'QUAD KILL' : n === 3 ? 'TRIPLE KILL' : n === 2 ? 'DOUBLE KILL' : head ? 'HEADSHOT' : '';
+  if (txt) gfxPop(txt, n >= 2 && head ? 'HEADSHOT' : n >= 5 ? n + ' IN A ROW' : '', n);
+}
+// every frame the gun is drawn: the sounds of handling it, and smoke curling off the muzzle after a long burst
+function gfxFeel(dt) {
+  if (!GFX.on) return; const P = player;
+  { const aim = !!wp.aiming; if (aim !== FEEL.aim) { FEEL.aim = aim; sfxG(aim ? 'adsIn' : 'adsOut'); } }
+  const air = !P.onGround; if (air && !FEEL.air && P.vel.y > 3.5) sfxG('jump'); FEEL.air = air;
+  const sl = !!P.slide; if (sl && !FEEL.slide) sfxG('slide'); FEEL.slide = sl;
+  if (P.sprint && P.onGround && P.speedH > 4) { FEEL.rat -= dt; if (FEEL.rat <= 0) { FEEL.rat = rand(0.28, 0.4); sfxG('rattle'); } }
+  if (FEEL.heat > 0) {
+    FEEL.heat = Math.max(0, FEEL.heat - dt * 0.5);
+    if (FEEL.heat > 0.3 && timeNow - wp.lastShotT > 0.11 && wp.cur && vm.visible) {
+      FEEL.smk -= dt;
+      if (FEEL.smk <= 0) { FEEL.smk = 0.045; const w = wp.cur.model.P.muzzle.getWorldPosition(_vmw); vmSeen(w); smokePuff(w.x, w.y + 0.01, w.z, rand(-0.07, 0.07), rand(0.25, 0.55), rand(-0.07, 0.07), rand(0.7, 1.4), 0.02, rand(0.16, 0.32), 0.13 * Math.min(1, FEEL.heat), 1); }
+    }
+  }
+}
+
+/* ---------- maps ---------- */
+// a pine's crown: six tiers of boughs, each [radius, where it starts, how tall], in the unit space the trees are scaled from.  The same list makes
+// the plain cones of the lower settings and the outline the top setting's boughs must stay inside, so everyone sees the same tree.
+const PINE_T = [[1.0, 0.0, 0.3], [0.9, 0.14, 0.3], [0.78, 0.28, 0.3], [0.64, 0.42, 0.3], [0.48, 0.56, 0.3], [0.28, 0.72, 0.28]];
+function pineEnv(y) { let m = 0; for (const [R, yb, hh] of PINE_T) if (y >= yb && y <= yb + hh) m = Math.max(m, R * (1 - (y - yb) / hh)); return m; }
+// a boulder: a block worn round (the faces stay where a bullet stops; edges and corners are drawn in), with an uneven skin
+function gfxBoulderGeo() {
+  const g = new THREE.BoxGeometry(1, 1, 1, 5, 5, 5), p = g.attributes.position, nr = g.attributes.normal, r = mulberry32(5519), seen = new Map();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), key = x.toFixed(3) + ',' + y.toFixed(3) + ',' + z.toFixed(3); let j = seen.get(key);
+    if (!j) {
+      const ax = Math.abs(x) * 2, ay = Math.abs(y) * 2, az = Math.abs(z) * 2, n = Math.pow(Math.pow(ax, 5) + Math.pow(ay, 5) + Math.pow(az, 5), 0.2) || 1, k = Math.max(ax, ay, az) / n;
+      const e = Math.max(ax, ay, az) > 0.98 ? 1 : 0, w = 1 + (r() - 0.5) * 0.09 * e, nx = Math.sign(x) * Math.pow(ax, 4), ny = Math.sign(y) * Math.pow(ay, 4), nz = Math.sign(z) * Math.pow(az, 4), nl = Math.hypot(nx, ny, nz) || 1;
+      j = [x * k * w, y * k * (1 + (r() - 0.5) * 0.05 * e), z * k * w, nx / nl + (r() - 0.5) * 0.22, ny / nl + (r() - 0.5) * 0.22, nz / nl + (r() - 0.5) * 0.22]; seen.set(key, j);
+    }
+    p.setXYZ(i, j[0], j[1], j[2]); const l = Math.hypot(j[3], j[4], j[5]) || 1; nr.setXYZ(i, j[3] / l, j[4] / l, j[5] / l);
+  }
+  scaleUV(g, 1.5); return g;
+}
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -13803,7 +13874,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
