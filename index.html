@@ -586,7 +586,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span>
     <span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span>
     <span>THEME</span><select id="musT"></select><span></span>
-    <span>IN ROUNDS</span><select id="musM"><option value="on">MUSIC ON</option><option value="off">MUSIC OFF</option></select><span></span>
+    <span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span>
+    <span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span>
+    <span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span>
     <span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span>
     <span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span>
     <span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span>
@@ -4751,7 +4753,7 @@ const SHOTS = {
   enemyHeavy: { hp: 700, body: 600, th: 90, len: 0.14, tail: 600, tailLen: 0.6, g: 0.6 },
   sniper: { hp: 1200, body: 500, th: 80, len: 0.3, tail: 700, tailLen: 1.3, g: 1.0 }
 };
-function sfxShot(k, o = {}) {
+function sfxShot0(k, o = {}) {
   if (!AU.ctx) return; const t = AU.ctx.currentTime, P = SHOTS[k];
   const out = sOut(o.pan || 0, (o.vol === undefined ? 1 : o.vol) * P.g, o.send === undefined ? 0.3 : o.send, o.lp || 0);
   const det = 1 + rand(-0.05, 0.05);
@@ -4820,7 +4822,7 @@ function sfxDoorDown(x, y, z) {
   sNoise(out, t + 0.5, { type: 'bandpass', f: 500, f2: 160, q: 0.5, dur: 1.8, gain: 0.4, attack: 0.15 });
 }
 function sfxExplosion(x, y, z) {
-  if (!AU.ctx) return; const t = AU.ctx.currentTime, s = spat(x, y, z), out = sOut(s.pan * 0.6, clamp(3.2 / (1 + s.dist * 0.07), 0.25, 1.6), 0.6);
+  if (!AU.ctx) return; const t = AU.ctx.currentTime, s = spat(x, y, z); sndKick(0.3 * clamp(2 / (1 + s.dist * 0.08), 0, 1)); const out = sOut(s.pan * 0.6, clamp(3.2 / (1 + s.dist * 0.07), 0.25, 1.6), 0.6);
   sNoise(out, t, { type: 'lowpass', f: 1400, f2: 70, dur: 1.3, gain: 1.4 });
   sTone(out, t, { f: 95, f2: 26, dur: 0.8, gain: 1.6 });
   sNoise(out, t, { type: 'highpass', f: 1800, dur: 0.14, gain: 0.7 });
@@ -4880,7 +4882,7 @@ function sfxSting(boss) {
   if (boss) { sTone(out, t + 0.9, { f: 55, f2: 28, dur: 1.6, gain: 1.0 }); sNoise(out, t + 0.9, { type: 'lowpass', f: 700, f2: 100, dur: 0.8, gain: 0.7 }); }
 }
 function updateAudio(dt) {
-  if (!AU.ctx) return;
+  sndTick(dt); if (!AU.ctx) return;
   AU.indoorMix = damp(AU.indoorMix, isIndoor(player.pos.x, player.pos.z) ? 1 : 0.38, 3, dt);
   // low health: the world goes muffled
   const lpT = gameState === 'playing' && player.hp < 35 ? 700 + player.hp * 70 : 20000; if (Math.abs(lpT - (AU.lpT || 20000)) > 50) { AU.lpT = lpT; AU.lp.frequency.setTargetAtTime(lpT, AU.ctx.currentTime, 0.25); }
@@ -5438,7 +5440,7 @@ function fireWeapon() {
   for (let k = 0; k < 2; k++) partAdd.spawn(_muz.x, _muz.y, _muz.z, _fwd.x * rand(8, 20) + rand(-3, 3), _fwd.y * rand(8, 20) + rand(-3, 3), _fwd.z * rand(8, 20) + rand(-3, 3), rand(0.05, 0.12), 0.03, 0.01, 3.2, 2, 0.8, 1, 4, 2);
   smokePuff(_muz.x + _fwd.x * 0.15, _muz.y + _fwd.y * 0.15 + 0.01, _muz.z + _fwd.z * 0.15, _fwd.x * 1.6 + rand(-0.3, 0.3), 0.35, _fwd.z * 1.6 + rand(-0.3, 0.3), rand(0.5, 0.9), 0.07, 0.45, 0.2);
   if (!S.pump && !S.launcher) { _v2.copy(w.model.P.eject); w.model.g.localToWorld(_v2); vmSeen(_v2); _v3.copy(_right).multiplyScalar(rand(1.5, 2.6)).addScaledVector(_up, rand(0.9, 1.9)).addScaledVector(_fwd, rand(-0.6, 0.2)).add(player.vel); spawnCasing(_v2, _v3, S.snd === 'pistol' || S.snd === 'smg' ? 0.75 : 1); }
-  sfxShot(S.snd, E.quiet ? { pan: 0.06, vol: 0.5, lp: 2600 } : { pan: 0.06 });
+  sfxShot(S.snd, E.quiet ? { pan: 0.06, vol: 0.5, lp: 2600, mine: 1, quiet: 1 } : { pan: 0.06, mine: 1 });
   if (w.mag > 0 && w.mag <= magSize(w) * 0.25) sfxClick('low');
   fxShake = Math.max(fxShake, 0.045 * kk);
 }
@@ -5498,7 +5500,7 @@ function onAimPress() { if (settings.aimToggle && gameState === 'playing' && !pa
 function damagePlayer(amt, sx, sz) {
   if (player.dead || player.down || gameState !== 'playing' || timeNow < player.invT) return;
   if (player.armor > 0) { const ab = Math.min(player.armor, amt * MOD.soak); player.armor -= ab; amt -= ab; if (Math.random() < 0.5) sfxUI('armor'); }
-  player.hp -= amt; wstats.dmg += amt; player.lastHurt = timeNow; player.flinch = Math.min(1, player.flinch + amt * 0.03);
+  sndKick(0.3); player.hp -= amt; wstats.dmg += amt; player.lastHurt = timeNow; player.flinch = Math.min(1, player.flinch + amt * 0.03);
   sfxUI('hurt'); hudDamageFrom(sx, sz);
   if (player.hp <= 0) {
     if (MOD.perk.wind && !player.windUsed) { player.windUsed = true; player.hp = 30; player.invT = timeNow + 1.2; hudBanner('SECOND WIND', 'Back on 30 health · get to cover', 1.8); sfxUI('clear'); }
@@ -13139,7 +13141,10 @@ function musGate(M, t, v) {          // the snare of the 1980s: a burst that is 
   src.connect(fl); fl.connect(g); g.connect(M.bus); s.gain.value = 0.5; g.connect(s); s.connect(M.send); src.start(t, Math.random() * 1.5); src.stop(t + 0.25);
 }
 // one entry of the score, at time t (spb: seconds a beat)
+// which part of the band a sound belongs to: d the drums, b the bass, p the held chords, and (anything else) l the tune and what plays round it
+const MUS_STEM = { kick: 'd', snare: 'd', hat: 'd', ohat: 'd', clap: 'd', gsnare: 'd', tom: 'd', timp: 'd', boom: 'd', bass: 'b', m808: 'b', sbass: 'b', pad: 'p', sup: 'p' };
 function musPlay(M, e, t, spb) {
+  if (M.stems) M = M.stems[MUS_STEM[e.k] || 'l'];
   const d = (e.c || 0) * spb, v = e.d === undefined ? 1 : e.d;
   if (e.k === 'lead') musVoice(M, t, d, 0.27 * v, [700, 3000, 1500], [['sawtooth', e.a, -7, 0.5], ['sawtooth', e.a, 7, 0.5], ['square', e.a / 2, 0, 0.2]], { send: 0.35, q: 0.9 });
   else if (e.k === 'bass') musVoice(M, t, d, 0.3 * v, [300, 950, 420], [['sawtooth', e.a, 0, 0.7], ['square', e.a * 2, 0, 0.12], ['sine', e.a, 0, 0.5]], { attack: 0.006, sustain: 0.55, decay: 0.09, release: 0.05 });
@@ -13171,8 +13176,23 @@ function musUse(th) { MUS.cur = th; MUS.ev = musScore(th.id); MUS.loopI = MUS.ev
 function musNext() { const p = musPinned(); if (p) return p; MUS.ti = MUS.ti < 0 ? Math.floor(Math.random() * MUS_THEMES.length) : (MUS.ti + 1) % MUS_THEMES.length; return MUS_THEMES[MUS.ti]; }
 function musReady() {
   const c = AU.ctx; if (MUS.bus || !c) return !!MUS.bus; MUS.ctx = c; MUS.noise = AU.noise;
-  MUS.bus = c.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AU.master); MUS.send = c.createGain(); MUS.send.gain.value = 0; MUS.send.connect(AU.rev); return true;
+  MUS.bus = c.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AU.master); MUS.send = c.createGain(); MUS.send.gain.value = 0; MUS.send.connect(AU.rev);
+  // each part of the band has a fader of its own (and its own way to the room's echo), then all pass one filter: that is how the music follows a fight
+  MUS.filt = c.createBiquadFilter(); MUS.filt.type = 'lowpass'; MUS.filt.frequency.value = 20000; MUS.filt.Q.value = 0.5; MUS.filt.connect(MUS.bus); MUS.cut = 20000; MUS.stems = {};
+  for (const k of 'dblp') { const g = c.createGain(), sd = c.createGain(); g.connect(MUS.filt); sd.connect(MUS.send); MUS.stems[k] = { ctx: c, bus: g, send: sd, noise: MUS.noise, lvl: 1 }; }
+  return true;
 }
+// the band follows the fight (h from 0, nothing going on, to 1, the thick of it; null: play everything). Calm: the chords and a quiet bass, muffled. As shooting starts the drums come in, then the tune, and all of it gets louder.
+function musMixFor(h) {
+  if (h == null) return { p: 1, b: 1, d: 1, l: 1, cut: 20000, mix: 1 };
+  return { p: 1, b: lerp(0.45, 1, sstep(0.05, 0.4, h)), d: sstep(0.16, 0.48, h), l: sstep(0.4, 0.75, h), cut: 650 * Math.pow(20000 / 650, sstep(0.04, 0.58, h)), mix: lerp(0.36, 0.62, h) };
+}
+function musShape(h, now) {
+  const S = MUS.stems; if (!S) return; const L = musMixFor(h);
+  for (const id in S) { const st = S[id]; if (Math.abs(st.lvl - L[id]) > 0.012) { st.lvl = L[id]; st.bus.gain.setTargetAtTime(L[id], now, 0.45); st.send.gain.setTargetAtTime(L[id], now, 0.45); } }
+  if (Math.abs(L.cut - MUS.cut) > MUS.cut * 0.05) { MUS.cut = L.cut; MUS.filt.frequency.setTargetAtTime(L.cut, now, 0.35); }
+}
+const musFollows = () => SND.on && settings.musicFollow !== false;
 const musLevel = () => MUS.vol * musSet() * (MUS.cur ? MUS.cur.gain : 1) * (MUS.mix == null ? 1 : MUS.mix);
 function musStart() { if (MUS.timer || !musReady()) return; musUse(musNext()); MUS.t0 = MUS.ctx.currentTime + 0.15; MUS.timer = setInterval(musPump, 110); musPump(); }
 function musStop() { clearInterval(MUS.timer); MUS.timer = 0; }
@@ -13194,7 +13214,8 @@ function musTick() {
   if (!AU.ctx || AU.ctx.state !== 'running' || !musReady() || performance.now() < MUS.hold) return; const now = AU.ctx.currentTime, set = musSet();
   // in the menus it plays at its full level; in a round it plays on, quieter so that steps and shots stay clear, unless that is turned off
   const front = gameState === 'menu' || gameState === 'loading' || ((gameState === 'dead' || gameState === 'won') && overShown && !(NET.on && NET.inRun));
-  const want = set > 0 && !document.hidden && (front || settings.musicMatch !== false), mix = front ? 1 : MUS.inMatch;
+  const follow = !front && musFollows(), want = set > 0 && !document.hidden && (front || settings.musicMatch !== false), mix = front ? 1 : follow ? Math.round(musMixFor(SND.heat).mix * 50) / 50 : MUS.inMatch;
+  if (MUS.stems) musShape(follow ? SND.heat : null, now);
   if (want !== MUS.on || (want && (set !== MUS.set || mix !== MUS.mix))) {
     MUS.on = want; MUS.set = set; MUS.mix = mix; if (want) { MUS.quiet = 0; musStart(); }
     MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(want ? musLevel() : 0, now, want ? 0.45 : 0.3); MUS.send.gain.setTargetAtTime(want ? 1 : 0, now, 0.3);
@@ -13221,6 +13242,18 @@ async function musRender(secs = 20, rate = 44100, id = 'march') {
   for (let n = 0; n < 40000; n++) { const e = ev[i], t = t0 + e.b * spb; if (t > secs) break; musPlay(M, e, t, spb); if (++i >= ev.length) { i = loopI; t0 += th.loop * spb; } }
   return (await c.startRendering()).getChannelData(0);
 }
+// for checking: a piece played into a buffer while a fight rises and falls (curve: [[seconds, heat], …]), each part of the band through its fader as in a round
+async function musRenderFight(secs = 30, rate = 44100, id = 'march', curve = [[0, 0.04]]) {
+  const c = new OfflineAudioContext(1, Math.floor(secs * rate), rate), nb = c.createBuffer(1, rate * 2, rate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const th = musTheme(id) || MUS_THEMES[0], bus = c.createGain(), filt = c.createBiquadFilter(), send = c.createGain(), stems = {}; send.gain.value = 0; filt.type = 'lowpass'; filt.Q.value = 0.5; filt.connect(bus); bus.connect(c.destination);
+  for (const k of 'dblp') { const g = c.createGain(); g.connect(filt); stems[k] = { ctx: c, bus: g, send, noise: nb }; }
+  curve.forEach(([t, h], n) => { const L = musMixFor(h), lv = MUS.vol * 0.7 * th.gain * L.mix;
+    for (const k in stems) n ? stems[k].bus.gain.setTargetAtTime(L[k], t, 0.45) : stems[k].bus.gain.setValueAtTime(L[k], 0);
+    if (n) { filt.frequency.setTargetAtTime(L.cut, t, 0.35); bus.gain.setTargetAtTime(lv, t, 0.45); } else { filt.frequency.setValueAtTime(L.cut, 0); bus.gain.setValueAtTime(lv, 0); } });
+  const M = { ctx: c, stems }, ev = musScore(th.id), spb = 60 / th.bpm, loopI = ev.findIndex(e => e.b >= th.intro); let i = loopI, t0 = 0.05 - th.intro * spb;          // (from after the opening: a round does not start at the top of the piece)
+  for (let n = 0; n < 60000; n++) { const e = ev[i], t = t0 + e.b * spb; if (t > secs) break; musPlay(M, e, t, spb); if (++i >= ev.length) { i = loopI; t0 += th.loop * spb; } }
+  return (await c.startRendering()).getChannelData(0);
+}
 function initMusic() {
   setInterval(musTick, 200); document.addEventListener('visibilitychange', musTick);
   const s = $('mus'), v = $('musV'), paint = () => { v.textContent = musSet() ? Math.round(musSet() * 100) + '%' : 'OFF'; musNow(); };
@@ -13228,7 +13261,7 @@ function initMusic() {
   const sel = $('musT'); if (sel) { sel.innerHTML = '<option value="turns">TAKE TURNS</option>' + MUS_THEMES.map(t => `<option value="${t.id}">${t.name}</option>`).join(''); sel.onchange = () => musChange(sel.value); }
   // the button on the front screen steps through: taking turns, then each piece by itself
   const b = $('musBtn'); if (b) b.onclick = () => { const p = musPinned(), k = p ? MUS_THEMES.indexOf(p) + 1 : 0; musChange(k < MUS_THEMES.length ? MUS_THEMES[k].id : 'turns'); };
-  const mm = $('musM'); if (mm) { mm.value = settings.musicMatch === false ? 'off' : 'on'; mm.onchange = () => { settings.musicMatch = mm.value !== 'off'; saveSettings(); musTick(); }; }
+  const mm = $('musM'); if (mm) { mm.value = settings.musicMatch === false ? 'off' : settings.musicFollow === false ? 'steady' : 'on'; mm.onchange = () => { settings.musicMatch = mm.value !== 'off'; settings.musicFollow = mm.value !== 'steady'; saveSettings(); musTick(); }; }
   musNow();
 }
 
@@ -13582,7 +13615,7 @@ function savLoad() {
   savSay('LOADED · STARTING AGAIN WITH IT'); setTimeout(() => location.reload(), 500);
 }
 function initChaseUi() {
-  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit();
+  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit();
   { const v = $('verTag'); v.textContent = 'VERSION ' + PROTO; $('czRow').appendChild(v); }          // (it sits at the end of the row under the menu)
   $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => storeOpen('lobby'); $('czBack').onclick = czClose;
   $('storeBtn').onclick = () => { if (gameState === 'menu') storeOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
@@ -13878,7 +13911,7 @@ function gfxPop(txt, sub, n) {
   el.firstChild.textContent = txt; el.lastChild.textContent = sub || ''; el.className = n >= 2 ? 'm' : ''; void el.offsetWidth; el.classList.add('go');
 }
 function gfxKill(killed, head) {
-  if (!GFX.on || !killed) return; const now = performance.now() / 1000;
+  if (killed) sndKick(0.2); if (!GFX.on || !killed) return; const now = performance.now() / 1000;
   FEEL.kills = now - FEEL.killT < 3.5 ? FEEL.kills + 1 : 1; FEEL.killT = now; const n = FEEL.kills;
   if (head) sfxG('headKill'); if (n >= 2) sfxG('multi', n);
   const txt = n >= 5 ? 'RAMPAGE' : n === 4 ? 'QUAD KILL' : n === 3 ? 'TRIPLE KILL' : n === 2 ? 'DOUBLE KILL' : head ? 'HEADSHOT' : '';
@@ -14335,6 +14368,211 @@ function cosClick(v) {
   SM.hovCos = '';
 }
 
+/* =====================================================================
+   THE SOUND PASS: heavier gunshots, the sounds of each map, and music that follows the fight
+   (SND.on = false puts every part of it back to how it was)
+   ===================================================================== */
+const SND = { on: true, lastMine: 0, dense: 0, heat: 0, heatT: 0, kick: 0, amb: null };
+
+/* ---------- gunshots ---------- */
+// what each gun gets on top of its old sound: sub (a low thump under the shot), low (a band of chest between thump and crack), drive (how hard the shot is pressed), mech (the action working)
+const SHOT_X = {
+  rifle: { sub: 1.0, low: 0.8, drive: 1.25, mech: 1 }, pistol: { sub: 0.6, low: 0.55, drive: 1.05, mech: 1 }, smg: { sub: 0.55, low: 0.5, drive: 1.05, mech: 1 },
+  shotgun: { sub: 1.5, low: 1.2, drive: 1.6, mech: 0 }, dmr: { sub: 1.25, low: 1.0, drive: 1.45, mech: 1 }, lmg: { sub: 1.2, low: 1.0, drive: 1.45, mech: 1 },
+  burst: { sub: 0.9, low: 0.75, drive: 1.2, mech: 1 }, bolt: { sub: 1.7, low: 1.3, drive: 1.7, mech: 0 }, hornet: { sub: 0.5, low: 0.45, drive: 1.05, mech: 1 },
+  launcher: { sub: 1.0, low: 0.8, drive: 0.9, mech: 0 }, enemy: { sub: 0.5, low: 0.5, drive: 1.0, mech: 0 }, enemyHeavy: { sub: 0.8, low: 0.7, drive: 1.1, mech: 0 }, sniper: { sub: 1.2, low: 1.0, drive: 1.3, mech: 0 }
+};
+let SHOT_CURVE = null;
+function shotCurve() { if (!SHOT_CURVE) { SHOT_CURVE = new Float32Array(2049); for (let i = 0; i < 2049; i++) SHOT_CURVE[i] = Math.tanh((i / 1024 - 1) * 3); } return SHOT_CURVE; }
+// o.mine: my own gun (the action is heard, and the hills answer); o.quiet: a suppressor; the rest as before (pan, vol, lp, send, noTail)
+function sfxShot(k, o = {}) {
+  sndKick(o.mine ? 0.045 : 0.03 * Math.min(1, o.vol === undefined ? 1 : o.vol));          // (shooting, mine or theirs, heats the fight up)
+  if (!SND.on || settings.gunSound === 'classic') return sfxShot0(k, o);
+  if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime, P = SHOTS[k], X = SHOT_X[k] || SHOT_X.rifle, quiet = !!o.quiet;
+  const out = sOut(o.pan || 0, (o.vol === undefined ? 1 : o.vol) * P.g, o.send === undefined ? 0.3 : o.send, o.lp || 0), det = 1 + rand(-0.05, 0.05);
+  // how fast the shots are coming: on automatic fire the low end and the echoes step back so the burst stays a row of shots, not a rumble
+  let fast = 0; if (o.mine) { const gap = t - SND.lastMine; SND.lastMine = t; SND.dense = gap >= 0 && gap < 0.16 ? Math.min(SND.dense + 1, 12) : 0; fast = SND.dense; }
+  const thin = o.noTail || fast > 1, far = !o.mine, inK = clamp((AU.indoorMix - 0.38) / 0.62, 0, 1), sub = X.sub * (quiet ? 0.45 : 1) * (fast > 1 ? 0.55 : 1), low = X.low * (fast > 1 ? 0.8 : 1);
+  // the shot itself, pressed through a soft clipper: denser and harder than its parts
+  const pre = ctx.createGain(), sh = ctx.createWaveShaper(), post = ctx.createGain(), shelf = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter();
+  pre.gain.value = X.drive / 3; sh.curve = shotCurve(); sh.oversample = '2x'; post.gain.value = 0.92;
+  shelf.type = 'lowshelf'; shelf.frequency.value = 150; shelf.gain.value = quiet ? 1 : 2; pk.type = 'peaking'; pk.frequency.value = 2900; pk.Q.value = 0.9; pk.gain.value = quiet ? 0 : 2.5;
+  pre.connect(sh); sh.connect(post); post.connect(shelf); shelf.connect(pk); pk.connect(out);
+  sNoise(pre, t, { type: 'highpass', f: P.hp * det, dur: P.len * 0.5, gain: 0.9 });
+  sNoise(pre, t, { type: 'bandpass', f: P.body * det, q: 0.8, dur: P.len, gain: 1.1 });
+  sNoise(pre, t, { type: 'bandpass', f: P.body * 0.42 * det, q: 1.0, dur: P.len * 1.4, gain: 1.0 * low });
+  sTone(pre, t, { f: P.th * 2.2 * det, f2: P.th * 0.9, dur: 0.06 + P.len * 0.25, gain: 0.75 * low });          // the punch: a knock that drops in pitch, where small speakers can still play it
+  sTone(pre, t, { f: P.th * det, f2: P.th * 0.33, dur: P.len * 0.9, gain: 1.0 });
+  sTone(pre, t, { type: 'square', f: 2400, f2: 900, dur: 0.018, gain: 0.1 });
+  // the thump under it, kept clean
+  sTone(out, t, { f: Math.max(60, P.th * 0.62) * det, f2: 36, dur: Math.min(0.5, P.len * 2.0), gain: 0.3 * sub, attack: 0.004 });
+  // the action: bolt back, bolt home (my own gun, and not one worked by hand)
+  if (o.mine && X.mech && !quiet) { sNoise(out, t + 0.028, { type: 'bandpass', f: 3400 * det, q: 5, dur: 0.022, gain: 0.15 }); sNoise(out, t + 0.052, { type: 'bandpass', f: 1900 * det, q: 6, dur: 0.03, gain: 0.09 }); }
+  if (o.mine && X.mech && quiet) sNoise(out, t + 0.03, { type: 'bandpass', f: 2600 * det, q: 4, dur: 0.03, gain: 0.2 });
+  if (!o.noTail) sNoise(out, t + 0.02, { type: 'lowpass', f: P.tail, f2: 240, dur: P.tailLen, gain: 0.3, attack: 0.012 });
+  if (thin || quiet) return;
+  // the place answering: indoors a quick slap off the walls, outdoors the report rolling back from further off
+  if (inK > 0.05) { sNoise(out, t + 0.031, { type: 'bandpass', f: 950, q: 0.7, dur: 0.09, gain: 0.2 * inK * X.low, attack: 0.004 }); sNoise(out, t + 0.064, { type: 'bandpass', f: 620, q: 0.7, dur: 0.13, gain: 0.13 * inK * X.low, attack: 0.006 }); }
+  if (inK < 0.95) { const oK = (1 - inK) * X.low * (far ? 0.8 : 1), d1 = rand(0.15, 0.21);
+    sNoise(out, t + d1, { type: 'lowpass', f: 1100, f2: 260, dur: 0.32 + P.tailLen * 0.35, gain: 0.17 * oK, attack: 0.03 }); sNoise(out, t + d1 * 2.15, { type: 'lowpass', f: 700, f2: 190, dur: 0.5 + P.tailLen * 0.4, gain: 0.085 * oK, attack: 0.05 }); }
+}
+
+/* ---------- for checking: sounds played into a buffer instead of the speakers, through a copy of the game's own output chain ---------- */
+// plan: [[seconds, () => a sound…], …]; o.indoor (default true). Returns { l, r } (Float32Arrays)
+async function sfxRender(plan, secs = 2, rate = 44100, o = {}) {
+  const c = new OfflineAudioContext(2, Math.floor(secs * rate), rate), R = mulberry32(o.seed || 7);
+  const master = c.createGain(); master.gain.value = o.vol === undefined ? 0.8 : o.vol;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
+  const lim = c.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.09;
+  const shaper = c.createWaveShaper(), curve = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1; curve[i] = Math.tanh(x * 1.6) / Math.tanh(1.6) * 0.97; } shaper.curve = curve; shaper.oversample = '2x';
+  master.connect(comp); comp.connect(lim); lim.connect(shaper); shaper.connect(c.destination);
+  const sfx = c.createGain(); sfx.gain.value = 0.72; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 20000; sfx.connect(lp); lp.connect(master);
+  const n = Math.floor(rate * 1.8), ir = c.createBuffer(2, n, rate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / n, 2.8) * (i < rate * 0.01 ? 0.3 : 1); for (let k = 0; k < 7; k++) d[Math.floor(rate * (0.012 + R() * 0.08))] += (R() < 0.5 ? -1 : 1) * 0.7; }
+  const rev = c.createConvolver(); rev.buffer = ir; const revOut = c.createGain(); revOut.gain.value = 0.4; rev.connect(revOut); revOut.connect(master);
+  const nb = c.createBuffer(1, rate * 2, rate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = R() * 2 - 1;
+  const bed = c.createGain(); bed.connect(master);
+  const mine = { ctx: c, master, sfx, lp, rev, noise: nb, bedBus: bed, indoorMix: o.indoor === false ? 0.38 : 1 }, keep = {};
+  const off = { lastMine: -9, dense: 0 };
+  const run = fn => { for (const k in mine) { keep[k] = AU[k]; AU[k] = mine[k]; } const ks = [SND.lastMine, SND.dense]; SND.lastMine = off.lastMine; SND.dense = off.dense; try { fn(c); } finally { for (const k in mine) AU[k] = keep[k]; off.lastMine = SND.lastMine; off.dense = SND.dense; SND.lastMine = ks[0]; SND.dense = ks[1]; } };
+  for (const [at, fn] of plan.slice().sort((a, b) => a[0] - b[0])) { if (at <= 0) run(fn); else c.suspend(Math.floor(at * rate / 128) * 128 / rate).then(() => { run(fn); c.resume(); }); }
+  const b = await c.startRendering(); return { l: b.getChannelData(0), r: b.getChannelData(1) };
+}
+
+/* ---------- how hot the fight is (0: nothing going on, 1: the thick of it). The music listens to this ---------- */
+function sndKick(v) { SND.kick = Math.min(1, SND.kick + v); }
+function sndHeatTick(dt) {
+  SND.kick *= Math.exp(-dt / 5.5); let base = 0;
+  if (gameState === 'playing' && !player.dead) {
+    if (PV.on && PV.mode !== 'coop') base = PV.live ? 0.3 : 0.05;
+    else { let n = 0, boss = false; for (const e of enemies) if (e.alive) { n++; if (e.kind === 'boss') boss = true; } base = phase === 'wave' ? 0.2 + Math.min(0.25, n * 0.03) : n ? 0.2 : 0.04; if (boss) base = Math.max(base, 0.78); }
+    if (player.hp < 35) base += 0.12;
+  }
+  const want = clamp(base + SND.kick, 0, 1); SND.heat = damp(SND.heat, want, want > SND.heat ? 1.8 : 0.3, dt);
+}
+
+/* ---------- the sounds of each map ---------- */
+// how much of each sound a map has (0 or missing: none). Wind, leaves, hum and machine are beds that never stop; the rest come and go.
+const AMB = {
+  depot: { wind: 0.5, hum: 0.7, creak: 0.7, drip: 0.3, birds: 0.25 },
+  factory: { wind: 0.15, hum: 1.0, machine: 0.8, steam: 0.7, creak: 0.8, drip: 0.6 },
+  forest: { wind: 0.8, leaves: 1.0, birds: 1.0, crows: 0.3, pecker: 0.5 },
+  pass: { wind: 1.3, leaves: 0.3, birds: 0.25, eagle: 0.6, crows: 0.2 },
+  manor: { wind: 0.7, leaves: 0.5, birds: 0.5, crows: 0.5, clock: 1.0, wood: 0.6 },
+  castle: { wind: 1.0, leaves: 0.4, crows: 1.0, flag: 0.8, birds: 0.3, bell: 0.4 }
+};
+function ambBuild() {
+  const c = AU.ctx, sr = c.sampleRate, A = { ctx: c, t: {}, last: {}, gust: 0.5, gustT: 0, on: 0, tick: 0, clockT: 0, force: 0 };
+  const nb = c.createBuffer(1, sr * 7, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const src = at => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; s.start(0, at); return s; }, flt = (type, f, q = 0.7) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }, gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
+  A.out = gain(0); A.out.connect(AU.bedBus);
+  // wind: a band that rises and falls with the gusts, and a low weight under it
+  A.windF = flt('bandpass', 380, 0.55); A.windG = gain(0); src(0.3).connect(A.windF); A.windF.connect(A.windG); A.windG.connect(A.out);
+  A.wind2G = gain(0); { const f = flt('lowpass', 170); src(2.1).connect(f); f.connect(A.wind2G); A.wind2G.connect(A.out); }
+  // needles and leaves in it
+  A.leafG = gain(0); { const h = flt('highpass', 2600), l = flt('lowpass', 7000); src(4.2).connect(h); h.connect(l); l.connect(A.leafG); A.leafG.connect(A.out); }
+  // rain (a storm): the hiss of it, and the drumming on a roof when indoors
+  A.rainG = gain(0); { const h = flt('highpass', 1700), l = flt('lowpass', 9000); src(5.5).connect(h); h.connect(l); l.connect(A.rainG); A.rainG.connect(A.out); }
+  A.roofG = gain(0); { const b = flt('bandpass', 900, 0.5); src(1.2).connect(b); b.connect(A.roofG); A.roofG.connect(A.out); }
+  // crickets (a night outdoors): a high note chopped into chirps
+  A.crickG = gain(0); { const o = c.createOscillator(), o2 = c.createOscillator(), chop = gain(0), lfo = c.createOscillator(), lg = gain(0.5), slow = c.createOscillator(), sg = gain(0.5), swell = gain(0.5);
+    o.frequency.value = 4350; o2.frequency.value = 4720; lfo.type = 'square'; lfo.frequency.value = 23; slow.frequency.value = 0.9; chop.gain.value = 0.5;
+    lfo.connect(lg); lg.connect(chop.gain); slow.connect(sg); sg.connect(swell.gain); o.connect(chop); o2.connect(chop); chop.connect(swell); swell.connect(A.crickG); A.crickG.connect(A.out); o.start(); o2.start(); lfo.start(); slow.start(); }
+  // mains hum (lights, transformers)
+  A.humG = gain(0); { const o = c.createOscillator(), l = flt('lowpass', 650), o2 = c.createOscillator(), g2 = gain(0.5), o3 = c.createOscillator(), g3 = gain(0.5); o.type = 'sawtooth'; o.frequency.value = 100; o2.frequency.value = 50; o3.type = 'triangle'; o3.frequency.value = 201;
+    o.connect(l); l.connect(A.humG); o2.connect(g2); g2.connect(A.humG); o3.connect(g3); g3.connect(A.humG); A.humG.connect(A.out); o.start(); o2.start(); o3.start(); }
+  // machinery: a slow thump, and a belt rattling over it
+  A.machG = gain(0); { const l = flt('lowpass', 170), m = gain(0.5), lfo = c.createOscillator(), lg = gain(0.5), b = flt('bandpass', 1300, 1.2), m2 = gain(0.09), lfo2 = c.createOscillator(), lg2 = gain(0.09); lfo.frequency.value = 2.1; lfo2.type = 'square'; lfo2.frequency.value = 8.4;
+    lfo.connect(lg); lg.connect(m.gain); src(3.3).connect(l); l.connect(m); m.connect(A.machG); lfo2.connect(lg2); lg2.connect(m2.gain); src(6.1).connect(b); b.connect(m2); m2.connect(A.machG); A.machG.connect(A.out); lfo.start(); lfo2.start(); }
+  return A;
+}
+/* the sounds that come and go (pan: where from; far: 0.3 a long way off, 1 near) */
+function ambBird(kind = randi(0, 2), pan = rand(-0.9, 0.9), far = rand(0.35, 1)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.35, 4500 + far * 5000);
+  if (kind === 0) { const n = randi(2, 5), f = rand(2900, 3900); for (let i = 0; i < n; i++) sTone(out, t + i * rand(0.11, 0.15), { f: f * rand(0.96, 1.04), f2: f * 1.32, dur: 0.07, gain: 0.07, attack: 0.008 }); }          // a few rising notes
+  else if (kind === 1) { const n = randi(7, 13), f = rand(4300, 5400), st = rand(0.045, 0.06); for (let i = 0; i < n; i++) sTone(out, t + i * st, { f, f2: f * 0.94, dur: 0.028, gain: 0.05, attack: 0.004 }); }          // a trill
+  else { const f = rand(3300, 4000); sTone(out, t, { f, f2: f * 0.985, dur: 0.24, gain: 0.06, attack: 0.02 }); sTone(out, t + 0.3, { f: f * 0.84, f2: f * 0.83, dur: 0.3, gain: 0.055, attack: 0.02 }); }          // two notes, the second lower
+}
+function ambCrow(pan = rand(-0.9, 0.9), far = rand(0.3, 0.9)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.4, 2400 + far * 1600), n = randi(2, 4), f = rand(380, 470);
+  for (let i = 0; i < n; i++) { const tt = t + i * rand(0.3, 0.38); sTone(out, tt, { type: 'sawtooth', f: f * 1.12, f2: f * 0.86, dur: 0.2, gain: 0.07, attack: 0.03 }); sNoise(out, tt, { type: 'bandpass', f: 1250, f2: 900, q: 2.2, dur: 0.2, gain: 0.1, attack: 0.03 }); }
+}
+function ambPecker(pan = rand(-0.9, 0.9), far = rand(0.3, 0.8)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.45, 3600), n = randi(8, 14), st = rand(0.05, 0.062);
+  for (let i = 0; i < n; i++) { sNoise(out, t + i * st, { type: 'bandpass', f: 1150, q: 3.5, dur: 0.016, gain: 0.3 }); sTone(out, t + i * st, { f: 820, f2: 520, dur: 0.018, gain: 0.12 }); }
+}
+function ambEagle(pan = rand(-0.9, 0.9), far = rand(0.3, 0.7)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.6, 5200); sTone(out, t, { f: 3000, f2: 2150, dur: 0.85, gain: 0.05, attack: 0.06 }); if (Math.random() < 0.6) sTone(out, t + 1.1, { f: 2850, f2: 2200, dur: 0.6, gain: 0.04, attack: 0.05 });
+}
+function ambOwl(pan = rand(-0.9, 0.9), far = rand(0.3, 0.8)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.6, 1800), f = rand(330, 390); for (const [d, len] of [[0, 0.22], [0.36, 0.14], [0.56, 0.14], [0.86, 0.5]]) sTone(out, t + d, { f, f2: f * 0.95, dur: len, gain: 0.09, attack: 0.04 });
+}
+function ambCreak(pan = rand(-0.9, 0.9), far = rand(0.4, 1)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.8, 3200), f = rand(210, 420);
+  sTone(out, t, { type: 'sawtooth', f, f2: f * rand(1.06, 1.18), dur: rand(0.5, 0.9), gain: 0.035, attack: 0.18 }); sTone(out, t, { f: f * 2.76, f2: f * 2.9, dur: 0.6, gain: 0.02, attack: 0.2 });
+  if (Math.random() < 0.5) { const tt = t + rand(0.5, 0.9); sTone(out, tt, { f: rand(700, 1400), dur: 0.35, gain: 0.04 }); sNoise(out, tt, { type: 'bandpass', f: 2400, q: 2, dur: 0.03, gain: 0.08 }); }          // …and something knocking against something
+}
+function ambWood(pan = rand(-0.9, 0.9), far = rand(0.4, 1)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.5, 2600), n = randi(3, 6); let tt = t;
+  for (let i = 0; i < n; i++) { sNoise(out, tt, { type: 'bandpass', f: rand(350, 700), q: 4, dur: 0.03, gain: 0.12 }); tt += rand(0.04, 0.09); } sTone(out, t, { f: 140, f2: 118, dur: 0.25, gain: 0.03, attack: 0.04 });
+}
+function ambDrip(pan = rand(-0.9, 0.9), far = rand(0.4, 1)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.4 * far, 0.7); sTone(out, t, { f: rand(1300, 1700), f2: rand(2300, 2900), dur: 0.035, gain: 0.07 }); if (Math.random() < 0.4) sTone(out, t + rand(0.1, 0.16), { f: rand(1500, 1900), f2: rand(2500, 3000), dur: 0.03, gain: 0.04 });
+}
+function ambSteam(pan = rand(-0.9, 0.9), far = rand(0.4, 1)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5 * far, 0.4), d = rand(1.0, 2.0); sNoise(out, t, { type: 'highpass', f: 4800, dur: d, gain: 0.07, attack: 0.12 }); sNoise(out, t, { type: 'bandpass', f: 2200, q: 1, dur: d * 0.8, gain: 0.03, attack: 0.15 });
+}
+function ambClock(tock, k = 1) { const t = AU.ctx.currentTime + 0.02, out = sOut(0.3, 0.11 * k, 0.3); sNoise(out, t, { type: 'bandpass', f: tock ? 2100 : 2700, q: 6, dur: 0.012, gain: 0.25 }); }
+function ambFlag(pan = rand(-0.9, 0.9), far = rand(0.4, 1)) { const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.32 * far, 0.1), n = randi(3, 6); let tt = t; for (let i = 0; i < n; i++) { sNoise(out, tt, { type: 'lowpass', f: 480, dur: 0.07, gain: 0.25, attack: 0.012 }); tt += rand(0.16, 0.24); } }
+function ambBell(pan = rand(-0.6, 0.6)) {
+  const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.5, 0.9, 2400), n = randi(2, 3);
+  for (let i = 0; i < n; i++) for (const [k, a] of [[1, 1], [2.41, 0.5], [3.0, 0.35], [4.52, 0.2]]) sTone(out, t + i * 2.4, { f: 196 * k, dur: 3.2 / Math.sqrt(k), gain: 0.05 * a, attack: 0.006 });
+}
+// thunder: a crack if it is close, then the long roll (near: 0 far off, 1 overhead)
+function sfxThunder(near = 0.5, pan = rand(-0.7, 0.7)) {
+  if (!AU.ctx) return; const t = AU.ctx.currentTime + 0.02, out = sOut(pan, 0.4 + 0.45 * near, 0.7, 900 + near * 5000);
+  if (near > 0.55) { sNoise(out, t, { type: 'highpass', f: 1500, dur: 0.16, gain: 0.8 * near }); sNoise(out, t + 0.05, { type: 'bandpass', f: 900, f2: 300, q: 0.6, dur: 0.4, gain: 0.7 * near }); }
+  sNoise(out, t + 0.08, { type: 'lowpass', f: 420, f2: 70, dur: 2.6 + near, gain: 1.1, attack: 0.12 }); sTone(out, t + 0.1, { f: 62, f2: 30, dur: 2.2, gain: 0.8, attack: 0.1 });
+  for (let i = 0; i < 4; i++) sNoise(out, t + 0.5 + i * rand(0.35, 0.6), { type: 'lowpass', f: rand(160, 300), f2: 60, dur: rand(0.6, 1.1), gain: rand(0.25, 0.5), attack: 0.08 });          // …rolling on
+}
+// each frame: the beds follow the wind, the weather and whether you are under a roof; the rest are thrown in now and then
+function ambTick(dt, A = SND.amb, id) {
+  if (!A) return; const now = A.ctx.currentTime, P = AMB[id || (MAP && MAP.id)] || AMB.depot, W = SND.wx || {}, inK = clamp((AU.indoorMix - 0.38) / 0.62, 0, 1), outK = 1 - 0.78 * inK;
+  const live = SND.on && settings.ambient !== false, play = live && (A.force || gameState === 'playing');
+  const set = (k, v, tc) => { if (Math.abs(v - (A.last[k] || 0)) > 0.03 * Math.max(v, A.last[k] || 0, 0.0004)) { A.last[k] = v; A[k].gain.setTargetAtTime(v, now, tc); } };
+  const lvl = !live ? 0 : PV.on && PV.mode !== 'coop' && !A.force ? 0.6 : 1;          // (in a versus match the map steps back: steps and reloads are worth hearing)
+  if (lvl !== A.on) { A.on = lvl; A.out.gain.setTargetAtTime(lvl, now, 0.8); }
+  A.gustT -= dt; if (A.gustT <= 0) { A.gustT = rand(2.5, 6); A.gust = rand(0.25, 1); A.windF.frequency.setTargetAtTime(300 + 380 * A.gust, now, 1.5); if (play && P.flag && A.gust > 0.6 && Math.random() < P.flag) ambFlag(undefined, rand(0.4, 1) * (1 - 0.6 * inK)); }
+  const wind = (P.wind || 0) * (W.storm ? 1.5 : 1) + (W.storm ? 0.25 : 0);
+  set('windG', 0.042 * wind * (0.35 + 0.65 * A.gust) * outK, 1.3); set('wind2G', 0.08 * wind * (0.5 + 0.5 * A.gust) * outK, 1.6); set('leafG', 0.014 * ((P.leaves || 0) * (W.storm ? 1.5 : 1)) * (0.2 + 0.8 * A.gust) * outK, 1.0);
+  set('humG', 0.013 * (P.hum || 0) * (0.25 + 0.75 * inK), 1.5); set('machG', 0.034 * (P.machine || 0) * (0.3 + 0.7 * inK), 1.5);
+  set('rainG', W.storm ? 0.022 * (1 - 0.7 * inK) : 0, 1.2); set('roofG', W.storm ? 0.035 * inK : 0, 1.2); set('crickG', W.night && !W.storm && (P.leaves || P.birds) ? 0.006 * outK : 0, 2);
+  if (!play) return;
+  const due = (k, lo, hi, lvl) => { if (!(lvl > 0)) return false; if (A.t[k] === undefined) A.t[k] = rand(lo, hi) * 0.6 / lvl; A.t[k] -= dt; if (A.t[k] > 0) return false; A.t[k] = rand(lo, hi) / lvl; return true; };
+  const far = (lo, hi) => rand(lo, hi) * (1 - 0.6 * inK) * (A.on || 1), day = !W.night, dry = !W.storm;
+  if (day && dry && due('birds', 2.5, 7, P.birds)) ambBird(undefined, undefined, far(0.35, 1));
+  if (day && due('crows', 14, 38, P.crows)) ambCrow(undefined, far(0.3, 0.9));
+  if (day && dry && due('pecker', 25, 60, P.pecker)) ambPecker(undefined, far(0.3, 0.8));
+  if (day && dry && due('eagle', 40, 90, P.eagle)) ambEagle(undefined, far(0.3, 0.7));
+  if (!day && dry && due('owl', 18, 45, P.leaves || P.birds ? 1 : 0)) ambOwl(undefined, far(0.3, 0.8));
+  if (due('creak', 12, 30, P.creak)) ambCreak(undefined, rand(0.4, 1) * (0.4 + 0.6 * inK));
+  if (due('wood', 14, 34, (P.wood || 0) * (W.storm ? 1.6 : 1))) ambWood(undefined, rand(0.4, 1) * (0.3 + 0.7 * inK));
+  if (inK > 0.5 && due('drip', 3, 9, (P.drip || 0) * (W.storm ? 2 : 1))) ambDrip();
+  if (due('steam', 15, 35, P.steam)) ambSteam(undefined, rand(0.4, 1) * (0.4 + 0.6 * inK));
+  if (due('bell', 70, 130, P.bell)) ambBell();
+  if (P.clock && inK > 0.4) { A.clockT -= dt; if (A.clockT <= 0) { A.clockT += 1; if (A.clockT < -1) A.clockT = 1; A.tick ^= 1; ambClock(A.tick, inK); } }
+}
+function sndTick(dt) {
+  sndHeatTick(dt); if (!SND.on) return;
+  if (!SND.amb && AU.ctx && AU.bedBus && AU.noise) SND.amb = ambBuild();
+  ambTick(dt);
+}
+// the settings rows: GUN SOUND and MAP SOUNDS
+function sndUiInit() {
+  const gs = $('gunS'); if (gs) { gs.value = settings.gunSound === 'classic' ? 'classic' : 'heavy'; gs.onchange = () => { settings.gunSound = gs.value === 'classic' ? 'classic' : 'heavy'; saveSettings(); initAudio(); sfxShot('rifle', { pan: 0.06, mine: 1 }); }; }
+  const am = $('ambS'); if (am) { am.value = settings.ambient === false ? 'off' : 'on'; am.onchange = () => { settings.ambient = am.value !== 'off'; saveSettings(); }; }
+}
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -14346,7 +14584,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
