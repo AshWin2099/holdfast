@@ -690,7 +690,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
     <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
     <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
-    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
+    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS · MULTIPLAYER</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
     <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
     <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
     <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
@@ -15745,7 +15745,8 @@ function ksClear() { for (const T of KS.turs) scene.remove(T.g); KS.turs.length 
 function ksReset() { ksClear(); KS.pts = 0; KS.have = [0, 0, 0]; KS.used = 0; KS.up = true; }
 // a kill of mine (see czKill): a player is a whole kill, a hostile the computer plays a third of one
 function ksKill(o) {
-  if (gameState !== 'playing' || player.dead) return; const was = KS.pts; KS.pts += o.pvp ? 1 : KS.ai;
+  if (!NET.on || gameState !== 'playing' || player.dead) return;          // (multiplayer only: nothing is earned in single player)
+  const was = KS.pts; KS.pts += o.pvp ? 1 : KS.ai;
   for (let i = 0; i < 3; i++) if (was < KS.need[i] - 1e-6 && KS.pts >= KS.need[i] - 1e-6) ksEarn(i);
   if (KS.pts >= KS.need[2] - 1e-6) KS.pts = 0;          // (after the last one the count starts again, in the same life)
 }
@@ -15867,7 +15868,7 @@ function ksTick(dt) {
 }
 function ksHud() {
   const el = KS.el || (KS.el = $('ksHud')); if (!el) return;
-  const show = gameState === 'playing' && (KS.pts > 0 || KS.have[0] || KS.have[1] || KS.have[2] || KS.used > 0 || PV.on), key = show ? Math.round(KS.pts * 3) + '|' + KS.have.join('') + (PV.on ? 'p' : 'a') : '';
+  const show = NET.on && gameState === 'playing' && (KS.pts > 0 || KS.have[0] || KS.have[1] || KS.have[2] || KS.used > 0 || PV.on), key = show ? Math.round(KS.pts * 3) + '|' + KS.have.join('') + (PV.on ? 'p' : 'a') : '';
   if (key === KS.key) return; KS.key = key; el.classList.toggle('hidden', !show); if (!show) return;
   const top = KS.need[2];
   el.innerHTML = `<div class="ksP"><i style="width:${Math.round(Math.min(1, KS.pts / top) * 100)}%"></i>${KS.need.slice(0, 2).map(n => `<u style="left:${n / top * 100}%"></u>`).join('')}</div>` +
