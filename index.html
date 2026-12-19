@@ -391,6 +391,24 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #smith.lk #smCamos{grid-template-columns:repeat(3,1fr);gap:.5em;max-height:none;overflow:visible;padding:0}
 #smith.lk .smC{padding:0 0 .55em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#smith.lk .smC:hover{background:rgba(233,237,232,.1)}
 #smith.lk .smC i{height:4.3em;background-size:7em 7em;margin-bottom:.45em}#smith.lk .smC b{font-size:.78em;letter-spacing:.07em;padding:0 .6em}#smith.lk .smC em{font-size:.72em;letter-spacing:.07em;padding:.2em .6em 0}
+#ksHud{position:absolute;right:1.4em;top:38%;width:10.6em;white-space:nowrap;font-size:.82em;letter-spacing:.07em;pointer-events:none}
+#ksHud .ksP{position:relative;height:4px;background:rgba(233,237,232,.18);margin-bottom:.45em}#ksHud .ksP i{display:block;height:100%;background:var(--plate)}#ksHud .ksP u{position:absolute;top:-2px;width:2px;height:8px;background:rgba(233,237,232,.6)}
+#ksHud .ksC{display:grid;grid-template-columns:1.5em 1fr;column-gap:.5em;align-items:center;padding:.28em .5em;margin-bottom:.25em;background:rgba(8,10,11,.5);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);opacity:.55}
+#ksHud .ksC b{grid-row:1/3;text-align:center;font-size:1.15em;box-shadow:inset 0 0 0 1px rgba(233,237,232,.4);line-height:1.5em}#ksHud .ksC span{font-size:.86em}#ksHud .ksC em{font-style:normal;font-size:.72em;opacity:.75}
+#ksHud .ksC.on{opacity:1;box-shadow:inset 0 0 0 2px var(--plate);background:rgba(40,30,4,.6)}#ksHud .ksC.on b{background:var(--plate);color:#0b0c0e;box-shadow:none}#ksHud .ksC.on em{color:var(--plate);opacity:1}
+.czC.dy{box-shadow:inset 3px 0 0 var(--plate),inset 0 0 0 1px rgba(233,237,232,.2)}
+#crOv{position:absolute;z-index:6;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,6,7,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#crOv.hidden{display:none}
+#crTitle{font-size:1.5em;letter-spacing:.3em;margin-bottom:.9em}
+#crWin{position:relative;width:min(62em,86vw);height:9.6em;overflow:hidden;background:rgba(8,10,11,.85);box-shadow:inset 0 0 0 1px rgba(233,237,232,.2)}
+#crWin::before,#crWin::after{content:'';position:absolute;z-index:2;top:0;bottom:0;width:9em;pointer-events:none}#crWin::before{left:0;background:linear-gradient(90deg,#08090a,transparent)}#crWin::after{right:0;background:linear-gradient(270deg,#08090a,transparent)}
+#crStrip{position:absolute;left:0;top:.8em;display:flex;gap:.5em;will-change:transform}
+.crC{flex:0 0 7.4em;height:8em;box-sizing:border-box;border-bottom:4px solid;background:rgba(233,237,232,.06);display:flex;flex-direction:column}.crC i{display:block;height:4.6em}.crC b{font-size:.78em;letter-spacing:.05em;padding:.4em .5em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crC u{text-decoration:none;font-size:.66em;letter-spacing:.08em;padding:.1em .6em 0}
+.crC.won{box-shadow:0 0 0 2px #fff,0 0 2.4em rgba(240,180,41,.55);transform:scale(1.06);transition:transform .25s,box-shadow .25s;position:relative;z-index:3}
+#crMark{position:absolute;z-index:4;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--plate);box-shadow:0 0 .8em var(--plate)}
+#crGot{display:grid;grid-template-columns:6em 1fr auto;gap:.9em;align-items:center;padding:.7em;margin-bottom:.8em;background:rgba(233,237,232,.05);border-left:4px solid}#crGot i{display:block;height:4.4em}#crGot u{display:block;text-decoration:none;font-size:.72em;letter-spacing:.1em}#crGot b{display:block;font-size:1.25em;letter-spacing:.08em;margin:.1em 0}#crGot em{font-style:normal;font-size:.74em;opacity:.8}
+#smith.lk #smTabs button{font-size:1.05em;letter-spacing:.14em;padding:.62em .85em .5em 1em}#smith.lk #lkTitle{margin-right:.3em}#smith.lk #lkTop{gap:.8em}#smith.lk #lkBank{margin-right:.2em}
+#crList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}.crB{min-width:0;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);padding:0 0 .7em;display:flex;flex-direction:column}.crB i{display:block;height:5.2em;margin-bottom:.55em}.crB b{font-size:1em;letter-spacing:.12em;padding:0 .7em}
+.crO{display:flex;flex-wrap:wrap;gap:.1em .7em;padding:.35em .7em .6em;font-size:.7em;letter-spacing:.06em}.crB .lkBuy{margin:auto .7em 0;font-size:.84em;letter-spacing:.07em;padding:.7em .3em .56em}
 #smith.lk .smC.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smC.pick{box-shadow:inset 0 0 0 2px rgba(233,237,232,.75)}#smith.lk .smC u{display:block;text-decoration:none;font-size:.68em;letter-spacing:.06em;color:var(--plate);padding:.18em .6em 0}#smith.lk #smCamos.sk{grid-template-columns:repeat(4,1fr);gap:.3em}#smith.lk #smCamos.sk .smC i{height:1.5em;margin-bottom:.3em}#smith.lk #smCamos.sk .smC{padding-bottom:.4em}#smith.lk #smCamos.sk .smC b{font-size:.66em;letter-spacing:.03em;padding:0 .45em}#smith.lk #smCamos.sk .smC u{font-size:.6em;padding:.12em .5em 0}#smith.lk #smCamos.sk .smC em{font-size:.66em;padding:.12em .5em 0}#smith.lk .smC.on em{color:var(--plate)}#smith.lk .smC.ask{box-shadow:inset 0 0 0 2px var(--fg)}
 #smith.lk .smNote{font-size:.72em;margin-top:.9em}#smith.lk .smNote .btn{font-size:1em;padding:.5em .9em .4em;margin:.4em 0 .2em}
 #smith.lk .smTone{width:1.7em;height:1.7em;margin:0 0 0 .6em}
@@ -535,7 +553,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <canvas id="gl"></canvas>
 
 <div id="hud" class="hidden">
-<div id="noCap">MOUSE NOT CAPTURED · CLICK THE GAME</div>
+<div id="ksHud" class="hidden"></div><div id="noCap">MOUSE NOT CAPTURED · CLICK THE GAME</div>
 <div id="lyHud" class="hidden"></div><div id="lyBoard" class="hidden"><div id="lyClk">0.00</div><h6>FASTEST LAPS</h6><div id="lyRows"></div></div><div id="sgShop" class="hidden"></div><div id="sgSide" class="hidden"></div>
   <canvas id="compass" width="1040" height="84"></canvas>
   <div id="tl"><div class="lbl"><span id="mapName">DEPOT</span> · <span id="waveLbl">WAVE</span></div><div id="waveNum">01</div><div class="row">HOSTILES<b id="enemiesLeft">0</b></div><div id="phaseInfo"></div><div id="summary"><div id="sumTitle"></div><div id="sumBody"></div></div></div>
@@ -609,7 +627,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 <div id="chase" class="overlay hidden"><div class="wrap">
   <h2>CHALLENGES + MASTERY</h2>
-  <div class="sub">THREE CHALLENGES A WEEK · EVERY GUN CLIMBS FIVE TIERS, EACH WITH ITS OWN FINISH</div>
+  <div class="sub">THREE CHALLENGES A DAY, THREE A WEEK · EVERY GUN CLIMBS FIVE TIERS</div>
   <div id="czCols"><div id="czWeek"></div><div id="czGuns"></div></div>
   <div id="czFoes"></div>
   <div><button id="czBack" class="btn ghost">BACK</button><button id="czStore" class="btn ghost">LOCKER</button><button id="czFin" class="btn ghost">MASTERY FINISHES · ON</button></div>
@@ -672,7 +690,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
     <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
     <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
-    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
+    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
     <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
     <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
     <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
@@ -5250,6 +5268,7 @@ function nadeOff(g) { g.on = false; g.m.visible = false; g.smoke = false; if (g.
 function nadeSmoke(g) { g.smoke = true; g.m.visible = false; for (const c of SMOKE.cans) if (!c.used) { c.used = true; c.g.visible = true; c.g.position.copy(g.p); g.can = c; break; } }
 
 function updateGrenades(dt) {
+  ksTick(dt);          // (killstreak rewards: what is on its way, sentry guns, the smoke that marks a strike)
   let nearest = 99;
   for (const g of grenades) {
     if (!g.on) continue;
@@ -6328,7 +6347,7 @@ const bankInt = v => { v = Math.floor(+v); return v > 0 ? Math.min(v, 1e9) : 0; 
 const BANK = (() => {
   let b = null; try { b = JSON.parse(localStorage.getItem('holdfast_bank') || 'null'); } catch (e) { }
   if (!b || typeof b !== 'object') b = {}; const own = {};
-  if (b.own && typeof b.own === 'object' && !Array.isArray(b.own)) for (const k of Object.keys(b.own).slice(0, 80)) if (/^[a-z_]{1,24}$/.test(k) && b.own[k]) own[k] = 1;
+  if (b.own && typeof b.own === 'object' && !Array.isArray(b.own)) for (const k of Object.keys(b.own).slice(0, 240)) if (/^[a-z_]{1,24}$/.test(k) && b.own[k]) own[k] = 1;
   return { hb: bankInt(b.hb), all: bankInt(b.all), own, grant: b.grant ? 1 : 0 };
 })();
 function bankSave() { try { localStorage.setItem('holdfast_bank', JSON.stringify({ hb: BANK.hb, all: BANK.all, own: BANK.own, grant: BANK.grant })); } catch (e) { } }
@@ -7626,6 +7645,7 @@ function onKeyDown(e) {
   else if (c === 'KeyG') throwPlayerNade();
   else if (c === 'KeyH') throwSmoke();
   else if (c === 'KeyX') beamFire();
+  else if (c === 'Digit4') ksUse(0); else if (c === 'Digit5') ksUse(1); else if (c === 'Digit6') ksUse(2);
   else if (c === PING.key) pingPress();
   else if (c === 'KeyF') onAimPress();
   else if (c === 'KeyV') meleeStrike();
@@ -8495,6 +8515,7 @@ function netHostRx(c, d) {
     case 'sgm': { const i = clamp(d.i | 0, 0, 3); if (p.inRun && sgOn() && sgDefender(p.id) && (PV.sg.bits & SGMG[i]) && PV.sg.mgBy[i] < 0 && Math.hypot(p.view.pos.x - CAS.mounts[i].x, p.view.pos.z - CAS.mounts[i].z) < 2.4) PV.sg.mgBy[i] = p.id; break; }
     case 'sc': sbIn(p, d); break;
     case 'gb': beamAsk(p); break;
+    case 'ks': ksAsk(p, d); break;
     case 'sk': if (pvpSmokeOk(p, d)) { const m = { t: 'sk', n: d.n | 0, x: +d.x, y: +d.y, z: +d.z, s: +d.s >>> 0, by: p.id }; pvpSmokeIn(m); netAll(m, false, p.id); } break;
     case 'use': { const u = USES[d.i | 0]; if (u && !u.local && p.inRun && u.label()[0] !== '!') u.act(); break; }
     case 'mx': if (MAP.netMsg && p.inRun) MAP.netMsg(d, p); break;          // something a map keeps for itself (the Manor's traps)
@@ -8561,6 +8582,7 @@ function netClientRx(d) {
     case 'se': sdShow(d); break;
     case 'sb': sbRowsIn(d); break;
     case 'gbx': if (live) beamIn(d); break;
+    case 'ksx': if (live) ksIn(d); break;
     case 'sk': if (live) pvpSmokeIn(d); break;
     case 'et': { const e = live && netEnemy(d.i); if (e && e.alive) e.throwT = 0.6; break; }
     case 'fi': if (live) addFire(d.x, d.z, d.r, d.d, undefined, d.y, d.s); break;
@@ -9922,7 +9944,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -13470,11 +13492,11 @@ function wkBump(id, v, isMax) {
     czSave(); czPaintMenu();
   }
 }
-const wkAdd = (id, n) => wkBump(id, n, false), wkMax = (id, v) => wkBump(id, v, true);
+const wkAdd = (id, n) => { dyBump(id, n, false); wkBump(id, n, false); }, wkMax = (id, v) => { dyBump(id, v, true); wkBump(id, v, true); };          // (the day's three count the same events)
 
 /* ---------- this match (my own game's view of it) ---------- */
 const MT = { kills: 0, hs: 0, far: 0, farW: '', run: 0, best: 0, nem: {}, vic: {}, gp: {}, up: [], wk: {}, wkDone: [], pay: {}, over: false };
-function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; }
+function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); }
 // a kill of mine: o = { w: gun key | 'melee' | 'blast' | 'fire' | '', head, dist (m, 0 if not a shot), pvp, boss, name (of a player killed) }
 function czKill(o) {
   const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
@@ -13490,7 +13512,7 @@ function czKill(o) {
   }
   if (o.head) wkAdd('hs', 1); if (o.w === 'melee') wkAdd('melee', 1); if (o.w === 'blast' || (S && S.launcher)) wkAdd('blast', 1); if (o.boss) wkAdd('boss', 1);
   if (o.pvp) { wkAdd('pvpk', 1); MT.run++; if (MT.run > MT.best) MT.best = MT.run; wkMax('streak5', MT.run); beamKill(MT.run); if (o.name) { MT.vic[o.name] = (MT.vic[o.name] || 0) + 1; CZ.vic[o.name] = (CZ.vic[o.name] || 0) + 1; } }
-  CZ.dirty = true;
+  dyBump('kills', 1, false); ksKill(o); CZ.dirty = true;
 }
 // a player killed me (name '' when nobody did)
 function czDied(name) { MT.run = 0; BEAM.charge = false; if (!name) return; MT.nem[name] = (MT.nem[name] || 0) + 1; CZ.nem[name] = (CZ.nem[name] || 0) + 1; CZ.dirty = true; }
@@ -13602,7 +13624,7 @@ function nemesisHtml() {
 const mastBar = k => { const t = mastTier(k), p = mastPts(k), lo = t ? MAST.tiers[t - 1][1] : 0, hi = t < MAST.tiers.length ? MAST.tiers[t][1] : 0; return { t, p, name: t ? MAST.tiers[t - 1][0] : 'UNRANKED', next: hi ? MAST.tiers[t][0] : '', hi, f: hi ? (p - lo) / (hi - lo) : 1 }; };
 // what this match moved: the guns that earned points and this week's challenges
 function progressHtml() {
-  const rows = [], paid = Object.values(MT.pay).reduce((a, b) => a + b, 0), PAYN = { kills: 'KILLS', waves: 'WAVES', match: 'MATCH', awards: 'AWARDS', weekly: 'WEEKLY', mastery: 'MASTERY', yard: 'PARKOUR' };
+  const rows = [], paid = Object.values(MT.pay).reduce((a, b) => a + b, 0), PAYN = { kills: 'KILLS', waves: 'WAVES', match: 'MATCH', awards: 'AWARDS', weekly: 'WEEKLY', daily: 'DAILY', mastery: 'MASTERY', yard: 'PARKOUR' };
   if (paid > 0) rows.push(`<div class="pg hb"><span>+${paid.toLocaleString('en-US')} ${COIN.name}</span><i style="visibility:hidden"></i><em>${Object.keys(PAYN).filter(k => MT.pay[k]).map(k => PAYN[k] + ' ' + MT.pay[k].toLocaleString('en-US')).join(' · ')} · YOU HAVE ${hbText(BANK.hb)}</em></div>`);
   for (const [k, pts] of Object.entries(MT.gp).sort((a, b) => b[1] - a[1]).slice(0, 3)) {
     const b = mastBar(k), up = MT.up.filter(u => u[0] === k).length;
@@ -13657,6 +13679,7 @@ function czPaint() {
   const el = $('chase'); if (!el || el.classList.contains('hidden')) return; const W = wkNow(), picks = wkPicks(), done = picks.filter(c => W.d[c[0]]).length;
   $('czWeek').innerHTML = `<div class="frH">THIS WEEK · ${done} OF 3 DONE · NEW ONES IN ${wkLeft()} · THE SAME THREE FOR EVERYONE</div>` + picks.map(c => { const p = W.p[c[0]] || 0, d = !!W.d[c[0]]; return `<div class="czC${d ? ' done' : ''}"><b>${escH(wkText(c))}</b><i><s style="width:${Math.round(Math.min(1, p / c[2]) * 100)}%"></s></i><em>${d ? 'DONE' : p.toLocaleString('en-US') + ' / ' + c[2].toLocaleString('en-US')}</em></div>`; }).join('') +
     `<div class="czS"><div><span>CHALLENGES DONE</span><b>${CZ.st}</b></div><div><span>WEEKS CLEARED</span><b>${CZ.wc}</b></div><div><span>WEEKS IN A ROW</span><b>${wkStreak()}</b></div><div><span>LONGEST SHOT</span><b>${CZ.far ? CZ.far + ' M' : '–'}</b></div></div>`;
+  $('czWeek').insertAdjacentHTML('afterbegin', dyHtml());
   $('czGuns').innerHTML = `<div class="frH">GUN MASTERY · ${mastSum()} OF ${Object.keys(WEAPONS).length * MAST.tiers.length} TIERS · A KILL IS ${MAST.kill} POINT, A PLAYER ${MAST.pvp}, A HEADSHOT ADDS ${MAST.head} OR ${MAST.pvpHead}</div><div id="czGrid">` + Object.keys(WEAPONS).map(k => { const b = mastBar(k); return `<div class="czG t${b.t}"><b>${escH(WEAPONS[k].name)}</b><span>${b.name}</span><i><s style="width:${Math.round(b.f * 100)}%"></s></i><em>${b.hi ? b.p.toLocaleString('en-US') + ' / ' + b.hi.toLocaleString('en-US') + ' · NEXT ' + b.next : b.p.toLocaleString('en-US') + ' · MASTERED'}</em></div>`; }).join('') + '</div>';
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, v]) => `<b>${escH(n)}</b> ${v.toLocaleString('en-US')}×`).join(' · ');
   $('czFoes').innerHTML = (Object.keys(CZ.nem).length ? 'KILLED YOU MOST · ' + top(CZ.nem) : 'NOBODY HAS KILLED YOU YET') + (Object.keys(CZ.vic).length ? '<br>YOU KILLED MOST · ' + top(CZ.vic) : '');
@@ -13665,7 +13688,7 @@ function czPaint() {
 // the line on the menus that opens the screen
 function czPaintMenu() {
   const W = wkNow(), n = wkPicks().filter(c => W.d[c[0]]).length, t = `THIS WEEK · ${n} / 3 CHALLENGES · MASTERY ${mastSum()}`;
-  { const b = $('czBtn'); if (b) b.innerHTML = `<b>CHALLENGES</b><span>${n} OF 3 THIS WEEK</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)}</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; }
+  { const b = $('czBtn'); if (b) b.innerHTML = `<b>CHALLENGES</b><span>${dyDone()} OF 3 TODAY · ${n} OF 3 THIS WEEK</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)}</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; }
 }
 function czOpen(from) { CZ.from = from; for (const id of ['menu', 'lobby', 'store']) $(id).classList.add('hidden'); $('chase').classList.remove('hidden'); czPaint(); }
 function czClose() { $('chase').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
@@ -14313,8 +14336,8 @@ const SM_SLOTS = [['optic', 'OPTIC'], ['muzzle', 'MUZZLE'], ['barrel', 'BARREL']
 const smWith = (mods, k) => { const m = {}; for (const o in mods) if (mods[o] && ATTACH[o] && ATTACH[o].slot !== ATTACH[k].slot) m[o] = true; m[k] = true; return m; };
 function smithSay(t, bad) { const m = $('smMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } }
 // the four parts of the locker, and which lists each holds
-const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['fx', 'EFFECTS'], ['perks', 'PERKS']], SM_TOP_OF = { att: 'guns', camo: 'guns', sk: 'char', tr: 'fx', kx: 'fx', pk: 'perks' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
-SM.last = { guns: 'att', char: 'sk', fx: 'tr', perks: 'pk' };
+const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['fx', 'EFFECTS'], ['perks', 'PERKS'], ['crates', 'CRATES']], SM_TOP_OF = { att: 'guns', camo: 'guns', sk: 'char', tr: 'fx', kx: 'fx', pk: 'perks', cr: 'crates' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
+SM.last = { guns: 'att', char: 'sk', fx: 'tr', perks: 'pk', crates: 'cr' };
 function smithOpen(from, tab) {
   CZ.from = from; for (const id of ['menu', 'lobby', 'chase', 'store']) $(id).classList.add('hidden'); $('smith').classList.remove('hidden');
   if (tab && SM_TOP_OF[tab]) SM.tab = tab; if (!SM.key || !WEAPONS[SM.key]) SM.key = (wp.cur && wp.cur.key) || Object.keys(WEAPONS)[0]; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(CZ.granted ? 'A STARTING GRANT OF ' + hbText(CZ.granted) + ' FOR THE KILLS ALREADY ON YOUR CAREER' : ''); CZ.granted = 0;
@@ -14333,7 +14356,7 @@ function smithView() {
   const hs = SM.hovCos || SM.pick, hv = hs ? hs.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
   GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, look = SM.hov !== undefined ? { camo: SM.hov } : SM.pickCamo !== undefined ? { camo: SM.pickCamo } : undefined;
-  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk') { GV.streak = null; gvShowSoldier(SM.tab === 'sk' && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
+  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk' || SM.tab === 'cr') { GV.streak = null; gvShowSoldier((SM.tab === 'sk' || SM.tab === 'cr') && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
   gvShow(SM.key, mods, look);
   GV.streak = SM.tab === 'tr' ? (TRACER_BY[hv && hv[0] === 't' ? hv[1] : cosMine()[0]] || { col: [5, 3.4, 1.6] }).col : null; GV.dirty = true;
 }
@@ -14360,7 +14383,7 @@ function smithPaint() {
     const sec = (k, title, none) => `<div><h3>${title}</h3>` + (L.filter(a => a[1] === k).map(card).join('') || `<div class="smNote">${none}</div>`) + '</div>', p = STORE.pay;
     h += '<div id="lkPerks">' + sec('perk', 'PERKS · SOLD ONLY HERE', '') + sec('early', 'SKIP THE WAIT · WHAT WAVES UNLOCK', 'EVERYTHING THE WAVES UNLOCK IS ALREADY YOURS') + '</div>';
     h += `<div class="smNote">HOW ${COIN.name} ARE EARNED · A HOSTILE ${p.kill} (HEADSHOT +${p.head}) · A PLAYER ${p.pvp} (HEADSHOT +${p.pvpHead}) · A WAVE CLEARED ${p.wave} + ${p.waveN} A WAVE · A MATCH FINISHED ${p.match} · A WIN AGAINST PLAYERS +${p.win} · EACH AWARD ${p.award} · A WEEKLY CHALLENGE ${p.weekly}, ALL THREE +${p.week} · A MASTERY TIER ${p.tier} TO ${p.tier * MAST.tiers.length} · ESCAPING THE COMPOUND +${p.extract}</div>`;
-  } else h += cosList(SM.tab);
+  } else if (SM.tab === 'cr') h += crateHtml(); else h += cosList(SM.tab);
   $('smList').innerHTML = h;
   // what the build does: the gun as it comes, and in colour what the attachments tried on would change
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, base = gunBars(S, calcStats({ S, mods: {}, lvl: 1 }, {}, 1)), pv = gunBars(S, calcStats({ S, mods, lvl: 1 }, mods, 1)); let b = '';
@@ -15652,6 +15675,280 @@ function uiInit() {
   const fit = () => { uiFitWrap('pause'); uiFitWrap('lobby'); uiFitWrap('sgHelp', 48, 20); uiFitWrap('buy', 70, 60, 1.3, 'buyPanel'); const m = $('menu'); if (m.classList.contains('sp')) uiFitWrap('menu', 60, 30); else m.firstElementChild.style.transform = ''; };          // (the front screen keeps its own size rule; the single-player screen is fitted like the rest)
   for (const id of ['menu', 'sgHelp']) new MutationObserver(fit).observe($(id), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(() => requestAnimationFrame(fit)).observe($('mapPick'), { childList: true }); new MutationObserver(fit).observe($('buy'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(fit).observe($('lobby'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(() => requestAnimationFrame(fit)).observe($('lbPlayers'), { childList: true }); new MutationObserver(fit).observe($('pause'), { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', fit);
 }
+/* =====================================================================
+   MORE TO DO
+     · killstreak rewards: kills in one life earn an airstrike, a sentry
+       gun and a gunship (a hostile the computer plays counts a third)
+     · loot crates: bought with the store's currency, they roll a
+       character, camo, tracer or kill effect by rarity
+     · three daily challenges beside the weekly three
+   ===================================================================== */
+
+/* ---------- what is kept (its own key, so the older saves are untouched) ---------- */
+const FUN = (() => {
+  let f = null; try { f = JSON.parse(localStorage.getItem('holdfast_fun') || 'null'); } catch (e) { }
+  if (!f || typeof f !== 'object') f = {};
+  const tally = (o, hi) => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o).slice(0, 12)) { const v = Math.min(hi, Math.floor(+o[k]) || 0); if (v > 0) r[String(k).slice(0, 16)] = v; } return r; };
+  return { d: Math.floor(+f.d) || 0, p: tally(f.p, 1e7), dn: tally(f.dn, 1), cr: Math.min(1e6, Math.floor(+f.cr) || 0), dc: Math.min(1e6, Math.floor(+f.dc) || 0) };
+})();
+function funSave() { try { localStorage.setItem('holdfast_fun', JSON.stringify({ d: FUN.d, p: FUN.p, dn: FUN.dn, cr: FUN.cr, dc: FUN.dc })); } catch (e) { } }
+
+/* =====================================================================
+   DAILY CHALLENGES
+   ===================================================================== */
+// [id, group, target, text]: one from each group a day. The ids are the weekly challenges' own events, with smaller targets.
+const DY = {
+  pay: 75, all: 75,
+  pool: [
+    ['k_ar', 0, 15, '# KILLS WITH AN ASSAULT OR BURST RIFLE'], ['k_smg', 0, 15, '# KILLS WITH AN SMG OR THE HORNET'], ['k_sg', 0, 10, '# KILLS WITH THE SHOTGUN'],
+    ['k_long', 0, 8, '# KILLS WITH THE DMR OR THE BOLT-ACTION'], ['k_lmg', 0, 15, '# KILLS WITH THE MACHINE GUN'], ['k_pistol', 0, 8, '# KILLS WITH THE SIDEARM'],
+    ['hs', 1, 12, '# HEADSHOT KILLS'], ['melee', 1, 2, '# MELEE KILLS'], ['blast', 1, 5, '# KILLS WITH GRENADES OR THE LAUNCHER'], ['far50', 1, 2, '# KILLS FROM 50 M OR MORE'], ['ksuse', 1, 1, 'CALL IN # KILLSTREAK REWARD'],
+    ['wave12', 2, 6, 'REACH WAVE # IN ONE RUN'], ['pvpk', 2, 6, 'KILL # PLAYERS'], ['runs', 2, 2, 'FINISH # MATCHES OF ANY KIND'], ['cash', 2, 4000, 'EARN $# IN WAVE RUNS'], ['kills', 2, 40, '# KILLS OF ANY KIND']
+  ],
+  max: { wave12: 1 }
+};
+const dyIdx = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5);          // (a day turns over at midnight where the player is)
+const dyText = c => c[3].replace('#', c[2].toLocaleString('en-US'));
+function dyPicks(d = dyIdx()) {
+  const rnd = mulberry32((Math.imul(d + 101, 2246822519) ^ 0x2545f491) >>> 0), out = [];
+  for (let g = 0; g < 3; g++) { const L = DY.pool.filter(c => c[1] === g); out.push(L[Math.floor(rnd() * L.length) % L.length]); }
+  return out;
+}
+function dyNow() { const d = dyIdx(); if (FUN.d !== d) { FUN.d = d; FUN.p = {}; FUN.dn = {}; funSave(); } return FUN; }
+function dyLeft() { const n = new Date(), ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n, h = Math.floor(ms / 36e5); return h > 0 ? h + 'H' : Math.max(1, Math.floor(ms / 6e4)) + 'M'; }
+const dyDone = () => { const F = dyNow(); return dyPicks().filter(c => F.dn[c[0]]).length; };
+function dyBump(id, v, isMax) {
+  const F = dyNow(), c = dyPicks().find(x => x[0] === id); if (!c || F.dn[id]) return;
+  const was = F.p[id] || 0, now = Math.min(c[2], isMax ? Math.max(was, v) : was + v); if (now <= was) return;
+  F.p[id] = now;
+  if (now >= c[2]) {
+    F.dn[id] = 1; FUN.dc++; const all = dyPicks().every(x => F.dn[x[0]]), paid = bankPay('daily', DY.pay + (all ? DY.all : 0));
+    if (gameState === 'playing') { hudBanner(all ? 'ALL THREE TODAY' : 'DAILY COMPLETE', dyText(c), 3); feed(`<b>DAILY</b><i>DONE</i><span>${escH(dyText(c))}</span><em>+${paid} ${COIN.tag}</em>`); sfxUI('buy'); }
+    bankSave(); czPaintMenu();
+  }
+  funSave();
+}
+function dyHtml() {
+  const F = dyNow(), picks = dyPicks(), done = picks.filter(c => F.dn[c[0]]).length;
+  return `<div class="frH">TODAY · ${done} OF 3 DONE · NEW ONES IN ${dyLeft()} · ${DY.pay} ${COIN.tag} EACH, +${DY.all} FOR ALL THREE</div>` + picks.map(c => { const p = F.p[c[0]] || 0, d = !!F.dn[c[0]];
+    return `<div class="czC dy${d ? ' done' : ''}"><b>${escH(dyText(c))}</b><i><s style="width:${Math.round(Math.min(1, p / c[2]) * 100)}%"></s></i><em>${d ? 'DONE' : p.toLocaleString('en-US') + ' / ' + c[2].toLocaleString('en-US')}</em></div>`; }).join('');
+}
+
+/* =====================================================================
+   KILLSTREAK REWARDS
+   ===================================================================== */
+const KS = { need: [5, 7, 9], ai: 1 / 3, pts: 0, have: [0, 0, 0], jobs: [], turs: [], marks: [], up: true, key: '', el: null, used: 0 };
+const KS_DEF = [['AIRSTRIKE', '4', 'Aim where it should land'], ['SENTRY GUN', '5', 'Set down where you stand'], ['GUNSHIP', '6', 'Shells fall on every enemy']];
+const KSX = { airN: 7, airGap: 3.2, airDelay: 1.9, airR: 7.5, airD: 260, turLife: 45, turRange: 42, turGap: 0.2, turAI: 18, turPvp: 16, turHit: 0.8, shipN: 12, shipGap: 0.8, shipDelay: 1.1, shipR: 5.5, shipD: 200 };
+const _ksA = new THREE.Vector3(), _ksB = new THREE.Vector3();
+function ksClear() { for (const T of KS.turs) scene.remove(T.g); KS.turs.length = 0; KS.jobs.length = 0; KS.marks.length = 0; }
+function ksReset() { ksClear(); KS.pts = 0; KS.have = [0, 0, 0]; KS.used = 0; KS.up = true; }
+// a kill of mine (see czKill): a player is a whole kill, a hostile the computer plays a third of one
+function ksKill(o) {
+  if (gameState !== 'playing' || player.dead) return; const was = KS.pts; KS.pts += o.pvp ? 1 : KS.ai;
+  for (let i = 0; i < 3; i++) if (was < KS.need[i] - 1e-6 && KS.pts >= KS.need[i] - 1e-6) ksEarn(i);
+  if (KS.pts >= KS.need[2] - 1e-6) KS.pts = 0;          // (after the last one the count starts again, in the same life)
+}
+function ksEarn(i) {
+  KS.have[i] = 1; const D = KS_DEF[i];
+  setTimeout(() => { if (KS.have[i] && gameState === 'playing') hudBanner(D[0] + ' READY', 'Press [' + D[1] + '] · ' + D[2], 3); }, PV.on ? 1300 : 0);          // (against players the game's own streak banner comes first)
+  feed(`<b>KILLSTREAK</b><i>${D[0]}</i><span>PRESS [${D[1]}]</span>`); sfxUI('buy');
+}
+const ksFoes = () => PV.on ? PV.foes : enemies;
+const ksAlive = e => e && e.alive !== false && !e.dying && e.pos;
+function ksSend(m) { m.by = NET.me; if (NET.on) { if (NET.host) netAll(Object.assign({}, m, { t: 'ksx' })); else netSend(Object.assign({}, m, { t: 'ks' })); } ksIn(m, true); }
+// host: a guest called something in. It is passed on to everyone, with his number on it
+function ksAsk(p, d) {
+  if (!p || !p.inRun) return; const n = v => clamp(+v || 0, -4000, 4000), k = clamp(d.k | 0, 0, 3), now = performance.now();
+  if (now - (p.ksT || 0) > 1000) { p.ksT = now; p.ksN = 0; } if (++p.ksN > 8) return;
+  const m = { t: 'ksx', by: p.id, k, x: n(d.x), y: n(d.y), z: n(d.z), dx: clamp(+d.dx || 0, -1, 1), dz: clamp(+d.dz || 0, -1, 1) }; ksIn(m); netAll(m, false, p.id);
+}
+function ksUse(i) {
+  if (!KS.have[i] || player.dead || player.down || gameState !== 'playing') { if (gameState === 'playing') sfxUI('deny'); return; }
+  camera.getWorldDirection(_ksA); const o = camera.position; let fx = _ksA.x, fz = _ksA.z; { const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l; }
+  if (i === 0) {
+    let x, y, z; if (rayWorld(o.x, o.y, o.z, _ksA.x, _ksA.y, _ksA.z, 160)) { x = hitRes.x; y = hitRes.y; z = hitRes.z; } else { x = o.x + fx * 60; z = o.z + fz * 60; y = groundH(x, z, player.pos.y); }
+    y = groundH(x, z, y + 0.5);
+    ksSend({ k: 0, x: r1(x), y: r1(y), z: r1(z), dx: r2(fx), dz: r2(fz) });
+    for (let n = 0; n < KSX.airN; n++) { const s = (n - (KSX.airN - 1) / 2) * KSX.airGap, bx = x + fx * s, bz = z + fz * s;
+      KS.jobs.push({ t: KSX.airDelay + n * 0.13, fn: () => explode(bx + rand(-0.8, 0.8), groundH(bx, bz, y + 0.5) + 0.35, bz + rand(-0.8, 0.8), { radius: KSX.airR, dmg: KSX.airD, owner: 'player', wkey: 'ks' }) }); }
+  } else if (i === 1) {
+    const x = player.pos.x + fx * 1.3, z = player.pos.z + fz * 1.3, y = groundH(x, z, player.pos.y + 0.5);
+    ksSend({ k: 1, x: r2(x), y: r2(y), z: r2(z), dx: r2(fx), dz: r2(fz) });
+  } else {
+    ksSend({ k: 2, x: 0, y: 0, z: 0, dx: 0, dz: 0 });
+    for (let n = 0; n < KSX.shipN; n++) KS.jobs.push({ t: 0.7 + n * KSX.shipGap, fn: ksShell });
+  }
+  KS.have[i] = 0; KS.used++; dyBump('ksuse', 1, false);
+}
+// the gunship picks someone and puts a shell on the spot where he stands now: it lands a moment later, so one who keeps moving gets clear
+function ksShell() {
+  const L = ksFoes().filter(ksAlive); if (!L.length || gameState !== 'playing' && gameState !== 'dead') return;
+  const e = L[Math.floor(Math.random() * L.length)], x = e.pos.x + rand(-1.2, 1.2), z = e.pos.z + rand(-1.2, 1.2), y = groundH(x, z, e.pos.y + 0.5);
+  ksSend({ k: 3, x: r1(x), y: r1(y), z: r1(z), dx: 0, dz: 0 });
+  KS.jobs.push({ t: KSX.shipDelay, fn: () => explode(x, y + 0.35, z, { radius: KSX.shipR, dmg: KSX.shipD, owner: 'player', wkey: 'ks' }) });
+}
+// everyone, the caller included: what is seen and heard of it
+function ksIn(d, mine) {
+  const k = d.k | 0, p = NET.on ? NET.players.get(d.by | 0) : null, foe = !mine && PV.on && pvpFoe(d.by | 0), who = mine ? 'YOU' : p ? escH(p.name) : 'A PLAYER', col = p && PV.on ? ` style="color:${pvpCol(p)}"` : '';
+  if (!mine && !(gameState === 'playing' || gameState === 'dead')) return;
+  if (k === 0) {
+    feed(`<b${col}>${who}</b><i>CALLED AN</i><u>AIRSTRIKE</u>`); KS.marks.push({ x: +d.x, y: +d.y, z: +d.z, t: KSX.airDelay + 0.9, big: 1 });
+    if (foe) { hudBanner('ENEMY AIRSTRIKE', 'Get clear of the red smoke', 2); sfxUI('warn'); }
+    KS.jobs.push({ t: KSX.airDelay - 1.0, fn: () => ksSnd('jet', +d.x, +d.y, +d.z) });
+  } else if (k === 1) {
+    feed(`<b${col}>${who}</b><i>SET DOWN A</i><u>SENTRY GUN</u>`); KS.turs.push(ksTurMake(d, !!mine, foe)); ksSnd('set', +d.x, +d.y, +d.z);
+  } else if (k === 2) {
+    feed(`<b${col}>${who}</b><i>CALLED IN A</i><u>GUNSHIP</u>`); ksSnd('drone', 0, 0, 0);
+    if (foe) { hudBanner('ENEMY GUNSHIP', 'Keep moving · a shell lands where the red light is', 2.6); sfxUI('warn'); }
+    else if (mine) hudBanner('GUNSHIP OVERHEAD', KSX.shipN + ' shells, one on an enemy every ' + KSX.shipGap + ' s', 2.4);
+  } else { KS.marks.push({ x: +d.x, y: +d.y, z: +d.z, t: KSX.shipDelay, big: 0 }); ksSnd('whistle', +d.x, +d.y, +d.z); }
+}
+function ksSnd(kind, x, y, z) {
+  if (!AU.ctx) return; const t = AU.ctx.currentTime, s = kind === 'drone' ? { pan: 0, dist: 20 } : spat(x, y, z), out = sOut(s.pan, clamp(2.2 / (1 + s.dist * 0.035), 0.12, 1), 0.3);
+  if (kind === 'jet') { sNoise(out, t, { type: 'bandpass', f: 260, f2: 2600, q: 1.1, attack: 0.55, dur: 0.75, gain: 0.95 }); sTone(out, t, { type: 'sawtooth', f: 80, f2: 250, attack: 0.55, dur: 0.75, gain: 0.22 }); }
+  else if (kind === 'whistle') { sTone(out, t, { type: 'sine', f: 2300, f2: 640, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.16 }); sNoise(out, t, { type: 'bandpass', f: 3200, f2: 900, q: 3, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.12 }); }
+  else if (kind === 'drone') { sTone(out, t, { type: 'sawtooth', f: 58, f2: 50, attack: 0.6, dur: 3.2, gain: 0.2 }); sNoise(out, t, { type: 'lowpass', f: 300, attack: 0.6, dur: 3.2, gain: 0.3 }); }
+  else if (kind === 'set') { sNoise(out, t, { f: 1800, q: 1.4, dur: 0.05, gain: 0.5 }); sTone(out, t + 0.06, { type: 'triangle', f: 420, f2: 880, dur: 0.16, gain: 0.3 }); }
+}
+// a sentry gun: three legs, a post, a head that turns with a barrel, a drum, a light in its owner's colour
+function ksTurMake(d, mine, foe) {
+  const g = new THREE.Group(), M = new THREE.MeshStandardMaterial({ color: 0x2c3036, metalness: 0.75, roughness: 0.45 }), M2 = new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: 0.6, roughness: 0.55 }),
+    L = new THREE.MeshBasicMaterial({ color: foe ? 0xff3b2e : 0x4de07a });
+  const add = (par, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; par.add(o); return o; };
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.5, leg = add(g, new THREE.CylinderGeometry(0.03, 0.036, 0.74, 6), M, Math.sin(a) * 0.2, 0.33, Math.cos(a) * 0.2); leg.rotation.set(Math.cos(a) * 0.58, 0, -Math.sin(a) * 0.58); add(g, new THREE.SphereGeometry(0.04, 6, 5), M2, Math.sin(a) * 0.4, 0.03, Math.cos(a) * 0.4); }
+  add(g, new THREE.CylinderGeometry(0.05, 0.065, 0.22, 8), M2, 0, 0.7, 0);
+  const head = new THREE.Group(); head.position.set(0, 0.9, 0); head.rotation.order = 'YXZ'; g.add(head);
+  add(head, new THREE.BoxGeometry(0.2, 0.19, 0.4), M, 0, 0, 0.02); add(head, new THREE.BoxGeometry(0.24, 0.05, 0.2), M2, 0, 0.115, -0.04);
+  add(head, new THREE.CylinderGeometry(0.03, 0.03, 0.52, 8), M2, 0, 0.01, 0.46, Math.PI / 2); add(head, new THREE.CylinderGeometry(0.045, 0.045, 0.1, 8), M, 0, 0.01, 0.72, Math.PI / 2);
+  add(head, new THREE.CylinderGeometry(0.1, 0.1, 0.09, 12), M2, -0.15, -0.02, 0, 0, 0, Math.PI / 2); add(head, new THREE.BoxGeometry(0.05, 0.03, 0.05), L, 0, 0.155, -0.09);
+  const x = +d.x, y = +d.y, z = +d.z, yaw = Math.atan2(+d.dx || 0, +d.dz || 1); g.position.set(x, y, z); head.rotation.y = yaw; scene.add(g);
+  return { g, head, x, y, z, yaw, pit: 0, life: KSX.turLife, cool: 0.6, look: 0, tgt: null, mine, foe, by: d.by | 0 };
+}
+// who a sentry gun may fire at, as this game sees it: its owner's enemies. One an opponent set down fires at me and at my side
+function ksTurFoes(T) {
+  if (!T.foe) return ksFoes();
+  const L = [player]; if (NET.on) for (const p of NET.players.values()) if (p.id !== NET.me && p.av && !p.dead && !pvpFoe(p.id)) L.push(p.av); return L;
+}
+function ksTurTick(T, dt) {
+  T.life -= dt; if (T.life <= 0) { for (let i = 0; i < 8; i++) smokePuff(T.x, T.y + 0.7, T.z, rand(-1, 1), rand(0.5, 2), rand(-1, 1), rand(0.8, 1.6), 0.4, 1.6, 0.5); scene.remove(T.g); return false; }
+  T.look -= dt;
+  if (T.look <= 0 || !ksAlive(T.tgt) || (T.tgt === player && player.dead)) {
+    T.look = 0.25; T.tgt = null; let best = KSX.turRange;
+    for (const e of ksTurFoes(T)) { if (!ksAlive(e) || (e === player && (player.dead || gameState !== 'playing'))) continue; const dd = Math.hypot(e.pos.x - T.x, e.pos.z - T.z); if (dd >= best) continue;
+      if (!losClear(T.x, T.y + 0.95, T.z, e.pos.x, e.pos.y + 1.1, e.pos.z)) continue; best = dd; T.tgt = e; }
+  }
+  T.cool -= dt; const e = T.tgt;
+  if (!e) { T.yaw += dt * 0.5; T.pit += (0 - T.pit) * Math.min(1, dt * 4); }          // (nothing in sight: it sweeps slowly)
+  else {
+    const dx = e.pos.x - T.x, dy = e.pos.y + 1.05 - (T.y + 0.9), dz = e.pos.z - T.z, want = Math.atan2(dx, dz); let dif = want - T.yaw; while (dif > Math.PI) dif -= TAU; while (dif < -Math.PI) dif += TAU;
+    T.yaw += clamp(dif, -dt * 6, dt * 6); T.pit += (-Math.atan2(dy, Math.hypot(dx, dz)) - T.pit) * Math.min(1, dt * 10);
+    if (T.cool <= 0 && Math.abs(dif) < 0.12) {
+      T.cool = KSX.turGap; const sy = Math.sin(T.yaw), cy = Math.cos(T.yaw), mx = T.x + sy * 0.78, my = T.y + 0.91 - Math.sin(T.pit) * 0.78, mz = T.z + cy * 0.78, hit = Math.random() < KSX.turHit, sp = hit ? 0.15 : 0.9;
+      spawnTracer(mx, my, mz, e.pos.x + rand(-sp, sp), e.pos.y + 1.05 + rand(-sp, sp), e.pos.z + rand(-sp, sp), !!T.foe); enemyFlash(mx, my, mz, 0.9);
+      if (AU.ctx) { const s = spat(mx, my, mz); sfxShot(WEAPONS.lmg.snd || 'rifle', { pan: s.pan, vol: clamp(1.1 / (1 + s.dist * 0.07), 0.05, 0.6), lp: clamp(11000 - s.dist * 170, 1200, 11000), send: 0.3, noTail: true }); }
+      if (T.mine && hit) {
+        if (e.sg || !PV.on) damageEnemy(e, KSX.turAI, { byPlayer: true, dir: _ksB.set(dx, 0, dz).normalize(), ap: 0.3, wkey: '' });
+        else { const m = { t: 'ph', to: -1 - e.id, a: KSX.turPvp, h: 0, w: 'sentry', x: r1(T.x), z: r1(T.z) }; if (NET.host) { m.by = 0; pvpDeliver(m); } else netSend(m); }
+      }
+    }
+  }
+  T.head.rotation.y = T.yaw; T.head.rotation.x = T.pit; return true;
+}
+function ksTick(dt) {
+  const live = gameState === 'playing' || gameState === 'dead';
+  if (!live) { if (KS.turs.length || KS.jobs.length || KS.marks.length) ksClear(); ksHud(); return; }
+  const up = !(player.dead || player.down || gameState === 'dead'); if (KS.up && !up) KS.pts = 0; KS.up = up;          // (the count ends with the life; what was earned is kept)
+  for (let i = KS.jobs.length - 1; i >= 0; i--) { const j = KS.jobs[i]; j.t -= dt; if (j.t <= 0) { KS.jobs.splice(i, 1); try { j.fn(); } catch (e) { } } }
+  for (let i = KS.turs.length - 1; i >= 0; i--) if (!ksTurTick(KS.turs[i], dt)) KS.turs.splice(i, 1);
+  for (let i = KS.marks.length - 1; i >= 0; i--) { const m = KS.marks[i]; m.t -= dt; if (m.t <= 0) { KS.marks.splice(i, 1); continue; }
+    const n = m.big ? 3 : 2; for (let k = 0; k < n; k++) partAdd.spawn(m.x + rand(-0.15, 0.15), m.y + 0.15, m.z + rand(-0.15, 0.15), rand(-0.5, 0.5), rand(2.5, m.big ? 7 : 4.5), rand(-0.5, 0.5), rand(0.5, m.big ? 1.3 : 0.8), 0.22, m.big ? 1.1 : 0.6, 4.2, 0.22, 0.12, 0.85, -0.6, 0.9); }
+  ksHud();
+}
+function ksHud() {
+  const el = KS.el || (KS.el = $('ksHud')); if (!el) return;
+  const show = gameState === 'playing' && (KS.pts > 0 || KS.have[0] || KS.have[1] || KS.have[2] || KS.used > 0 || PV.on), key = show ? Math.round(KS.pts * 3) + '|' + KS.have.join('') + (PV.on ? 'p' : 'a') : '';
+  if (key === KS.key) return; KS.key = key; el.classList.toggle('hidden', !show); if (!show) return;
+  const top = KS.need[2];
+  el.innerHTML = `<div class="ksP"><i style="width:${Math.round(Math.min(1, KS.pts / top) * 100)}%"></i>${KS.need.slice(0, 2).map(n => `<u style="left:${n / top * 100}%"></u>`).join('')}</div>` +
+    KS_DEF.map((D, i) => `<div class="ksC${KS.have[i] ? ' on' : ''}"><b>${D[1]}</b><span>${D[0]}</span><em>${KS.have[i] ? 'READY' : Math.round(KS.need[i] / (PV.on ? 1 : KS.ai)) + ' KILLS'}</em></div>`).join('');
+}
+
+/* =====================================================================
+   LOOT CRATES
+   ===================================================================== */
+const CRATES = {
+  supply: { name: 'SUPPLY CRATE', price: 1000, odds: [['common', 50], ['rare', 32], ['epic', 14], ['legend', 4]], sw: 'background:linear-gradient(135deg,#5b6238 0 46%,#2c3020 46% 54%,#5b6238 54%)' },
+  elite: { name: 'ELITE CRATE', price: 3000, odds: [['epic', 72], ['legend', 28]], sw: 'background:linear-gradient(135deg,#3a2a52 0 46%,#f0b429 46% 54%,#3a2a52 54%)' }
+};
+const CR = { busy: false, last: null, dur: 4300, back: 0.25, el: null, raf: 0 };
+const CR_KIND = { s: 'CHARACTER', c: 'CAMO', t: 'TRACER', k: 'KILL EFFECT' };
+const crRar = price => price >= 3000 ? 'legend' : price >= 2000 ? 'epic' : price >= 1000 ? 'rare' : 'common';
+const crKey = it => it.kind + '_' + it.id;
+const crOwned = it => it.kind === 'c' ? camoOwned(it.id) : cosOwned(it.kind, it.id);
+// everything a crate can hold
+function crPool() {
+  const L = [];
+  for (const s of SKINS) L.push({ kind: 's', id: s.id, name: s.name, rar: s.rar || crRar(s.price), price: s.price, sw: s.sw });
+  for (const c of CAMOS) L.push({ kind: 'c', id: c.id, name: c.name, rar: crRar(c.price), price: c.price, camo: c });
+  for (const t of TRACERS) L.push({ kind: 't', id: t.id, name: t.name, rar: crRar(t.price), price: t.price, sw: t.sw });
+  for (const k of KILLFX) L.push({ kind: 'k', id: k.id, name: k.name, rar: crRar(k.price), price: k.price, sw: k.sw });
+  return L;
+}
+const crSw = it => it.camo ? `background-image:url(${camoTex(it.camo).thumb});background-size:cover` : it.sw;
+function crPickRar(odds, r) { let tot = 0; for (const o of odds) tot += o[1]; let v = r * tot; for (const o of odds) { v -= o[1]; if (v < 0) return o[0]; } return odds[odds.length - 1][0]; }
+// open one: the rarity by the crate's odds, then something of that rarity you do not have; when you have it all, one you have, and part of its price back
+function crRoll(id, rnd = Math.random) {
+  const C = CRATES[id], pool = crPool(); let rar = crPickRar(C.odds, rnd()), L = pool.filter(it => it.rar === rar);
+  if (!L.length) { L = pool; }
+  const fresh = L.filter(it => !crOwned(it)), dup = !fresh.length, from = dup ? L : fresh, it = from[Math.floor(rnd() * from.length) % from.length], refund = dup ? Math.round(it.price * CR.back) : 0;
+  if (dup) BANK.hb += refund; else BANK.own[crKey(it)] = 1;
+  FUN.cr++; funSave(); bankSave(); return { it, dup, refund, crate: id };
+}
+function crOpen(id) {
+  const C = CRATES[id]; if (!C || CR.busy) return;
+  if (BANK.hb < C.price) { smithSay('NOT ENOUGH · THE ' + C.name + ' IS ' + hbText(C.price) + ', YOU HAVE ' + hbText(BANK.hb), true); sfxUI('deny'); return; }
+  BANK.hb -= C.price; const win = crRoll(id); CR.busy = true; CR.last = null; SM.pick = ''; smithSay(''); sfxUI('go'); smithPaint(); crSpin(C, win);
+}
+// the reel: cards run past a marker and slow to a stop on what was won
+function crSpin(C, win) {
+  const pool = crPool(), N = 44, at = 37, el = CR.el || (CR.el = (() => { const d = document.createElement('div'); d.id = 'crOv'; $('smith').appendChild(d); return d; })());
+  const cards = []; for (let i = 0; i < N; i++) { if (i === at) { cards.push(win.it); continue; } const rar = crPickRar(C.odds, Math.random()), L = pool.filter(it => it.rar === rar); cards.push(L[Math.floor(Math.random() * L.length)] || win.it); }
+  el.className = ''; el.innerHTML = `<div id="crTitle">${C.name}</div><div id="crWin"><div id="crStrip">${cards.map(it => `<div class="crC" style="border-color:${RARITY[it.rar][1]}"><i style="${crSw(it)}"></i><b>${escH(it.name)}</b><u style="color:${RARITY[it.rar][1]}">${RARITY[it.rar][0]}</u></div>`).join('')}</div><div id="crMark"></div></div>`;
+  const strip = $('crStrip'), w = $('crWin').clientWidth, c = strip.children[at], cw = c.offsetWidth || 1, x1 = c.offsetLeft + cw / 2 - w / 2 + (Math.random() - 0.5) * cw * 0.7;
+  strip.style.transition = 'none'; strip.style.transform = 'translateX(0px)'; void strip.offsetWidth;
+  strip.style.transition = `transform ${CR.dur}ms cubic-bezier(.1,.72,.1,1)`; strip.style.transform = `translateX(${-x1}px)`;
+  let lastI = -1; const t0 = performance.now(), step = () => {          // a tick each time a card passes the marker
+    if (!CR.busy) return; const m = new DOMMatrixReadOnly(getComputedStyle(strip).transform), px = -m.m41 + w / 2; let idx = 0; for (let i = 0; i < strip.children.length; i++) if (strip.children[i].offsetLeft <= px) idx = i;
+    if (idx !== lastI) { lastI = idx; crTick(); } if (performance.now() - t0 < CR.dur) CR.raf = requestAnimationFrame(step); };
+  CR.raf = requestAnimationFrame(step);
+  setTimeout(() => { c.classList.add('won'); crFan(win); }, CR.dur + 60);
+  setTimeout(() => { CR.busy = false; CR.last = win; el.className = 'hidden'; el.innerHTML = ''; if (win.it.kind === 's' && SM.tab === 'cr') SM.pick = 's:' + win.it.id; smithPaint(); czPaintMenu(); }, CR.dur + 1150);
+}
+function crTick() { if (!AU.ctx) return; const t = AU.ctx.currentTime, out = sOut(0, 0.35, 0); sTone(out, t, { type: 'triangle', f: 1150, f2: 820, dur: 0.028, gain: 0.3 }); sNoise(out, t, { f: 3200, q: 2, dur: 0.012, gain: 0.2 }); }
+function crFan(win) {
+  if (!AU.ctx) return; const t = AU.ctx.currentTime, out = sOut(0, 0.5, 0.25), r = win.it.rar, n = r === 'legend' ? 5 : r === 'epic' ? 4 : r === 'rare' ? 3 : 2, base = win.dup ? 330 : 440;
+  for (let i = 0; i < n; i++) sTone(out, t + i * 0.085, { type: 'triangle', f: base * [1, 1.26, 1.5, 2, 2.52][i], dur: i === n - 1 ? 0.5 : 0.12, gain: 0.3 });
+  if (r === 'legend') sNoise(out, t + 0.3, { type: 'highpass', f: 5000, attack: 0.05, dur: 0.9, gain: 0.18 });
+}
+// put on what the last crate gave
+function crWear() {
+  const w = CR.last; if (!w) return; const it = w.it;
+  if (it.kind === 'c') { settings.camo = settings.camo || {}; settings.camo[SM.key] = it.id; saveSettings(); czFinish(); smithSay(it.name + ' · ON THE ' + WEAPONS[SM.key].name); sfxUI('buy'); smithPaint(); }
+  else cosClick(it.kind + ':' + it.id);
+}
+function crClick(v) { if (v === 'wear') { crWear(); smithPaint(); } else crOpen(v); }
+// the CRATES tab of the locker
+function crateHtml() {
+  const pool = crPool(), cnt = r => { const L = pool.filter(it => it.rar === r); return L.filter(crOwned).length + ' OF ' + L.length; }; let h = '';
+  if (CR.last) { const w = CR.last, it = w.it, R = RARITY[it.rar];
+    h += `<div id="crGot" style="border-color:${R[1]}"><i style="${crSw(it)}"></i><div><u style="color:${R[1]}">${R[0]} · ${CR_KIND[it.kind]}</u><b>${escH(it.name)}</b><em>${w.dup ? 'YOU HAVE THIS ONE · ' + hbText(w.refund) + ' BACK' : 'NEW · WORTH ' + hbText(it.price)}</em></div><button class="lkBuy" data-crate="wear">WEAR IT</button></div>`; }
+  h += '<div id="crList">' + Object.keys(CRATES).map(id => { const C = CRATES[id], tot = C.odds.reduce((a, o) => a + o[1], 0);
+    return `<div class="crB"><i style="${C.sw}"></i><b>${C.name}</b><div class="crO">${C.odds.map(o => `<span style="color:${RARITY[o[0]][1]}">${RARITY[o[0]][0]} ${Math.round(o[1] / tot * 100)}%</span>`).join('')}</div><button class="lkBuy${BANK.hb < C.price ? ' poor' : ''}" data-crate="${id}"${CR.busy ? ' disabled' : ''}>OPEN · ${hbText(C.price)}</button></div>`; }).join('') + '</div>';
+  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER OR KILL EFFECT. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
+  return h;
+}
+document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target.closest('[data-crate]') : null; if (t && !t.disabled) crClick(t.dataset.crate); });
 
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
@@ -15664,7 +15961,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KS, KSX, KS_DEF, ksKill, ksUse, ksTick, ksIn, ksReset, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
