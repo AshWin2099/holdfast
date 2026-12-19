@@ -391,7 +391,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #smith.lk #smCamos{grid-template-columns:repeat(3,1fr);gap:.5em;max-height:none;overflow:visible;padding:0}
 #smith.lk .smC{padding:0 0 .55em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#smith.lk .smC:hover{background:rgba(233,237,232,.1)}
 #smith.lk .smC i{height:4.3em;background-size:7em 7em;margin-bottom:.45em}#smith.lk .smC b{font-size:.78em;letter-spacing:.07em;padding:0 .6em}#smith.lk .smC em{font-size:.72em;letter-spacing:.07em;padding:.2em .6em 0}
-#smith.lk .smC.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smC.pick{box-shadow:inset 0 0 0 2px rgba(233,237,232,.75)}#smith.lk .smC u{display:block;text-decoration:none;font-size:.68em;letter-spacing:.06em;color:var(--plate);padding:.18em .6em 0}#smith.lk .smC.on em{color:var(--plate)}#smith.lk .smC.ask{box-shadow:inset 0 0 0 2px var(--fg)}
+#smith.lk .smC.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smC.pick{box-shadow:inset 0 0 0 2px rgba(233,237,232,.75)}#smith.lk .smC u{display:block;text-decoration:none;font-size:.68em;letter-spacing:.06em;color:var(--plate);padding:.18em .6em 0}#smith.lk #smCamos.sk{grid-template-columns:repeat(4,1fr);gap:.3em}#smith.lk #smCamos.sk .smC i{height:1.5em;margin-bottom:.3em}#smith.lk #smCamos.sk .smC{padding-bottom:.4em}#smith.lk #smCamos.sk .smC b{font-size:.66em;letter-spacing:.03em;padding:0 .45em}#smith.lk #smCamos.sk .smC u{font-size:.6em;padding:.12em .5em 0}#smith.lk #smCamos.sk .smC em{font-size:.66em;padding:.12em .5em 0}#smith.lk .smC.on em{color:var(--plate)}#smith.lk .smC.ask{box-shadow:inset 0 0 0 2px var(--fg)}
 #smith.lk .smNote{font-size:.72em;margin-top:.9em}#smith.lk .smNote .btn{font-size:1em;padding:.5em .9em .4em;margin:.4em 0 .2em}
 #smith.lk .smTone{width:1.7em;height:1.7em;margin:0 0 0 .6em}
 #lkPerks{display:grid;grid-template-columns:1fr 1fr;gap:0 1.3em;align-items:start}
@@ -14423,25 +14423,28 @@ const KILLFX = [
   { id: 'inferno', name: 'INFERNO', price: 2500, sw: 'background:radial-gradient(ellipse at 50% 100%,#fff3b0 0,#ff9a1f 28%,#c2300c 55%,#120807 82%)' }
 ];
 const SKINS = [
-  { id: 'knight', name: 'KNIGHT', price: 3000, char: 'knight', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#aab2bc 0 48%,#1d3f86 48% 76%,#d2a232 76%)' },
-  { id: 'samurai', name: 'SAMURAI', price: 3000, char: 'samurai', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#8c1212 0 55%,#131417 55% 80%,#c49a30 80%)' },
-  { id: 'ninja', name: 'NINJA', price: 2500, char: 'ninja', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#17191e 0 70%,#a81d1a 70%)' },
-  { id: 'viking', name: 'VIKING', price: 2500, char: 'viking', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#4d3d2e 0 40%,#2e4c63 40% 75%,#b0602a 75%)' },
-  { id: 'robot', name: 'ROBOT', price: 3500, char: 'robot', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#d6dadf 0 55%,#24272c 55% 82%,#e0711c 82%)' },
-  { id: 'astronaut', name: 'ASTRONAUT', price: 3500, char: 'astronaut', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#e4e6e8 0 60%,#d6a02a 60% 85%,#c0271f 85%)' },
-  { id: 'reaper', name: 'REAPER', price: 3000, char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
-  { id: 'santa', name: 'SANTA', price: 2000, char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
-  { id: 'chicken', name: 'CHICKEN SUIT', price: 2000, char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
-  { id: 'street', name: 'STREETWEAR', price: 2500, char: 'street', tones: 5, tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121316 0 52%,#e0ad24 52% 64%,#8c1f1f 64% 82%,#22304a 82%)' },
-  { id: 'hasid', name: 'JEW', price: 2500, char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
-  { id: 'arctic', name: 'ARCTIC', price: 800, char: 'arctic', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#eef2f4 0 55%,#8a7f6c 55% 82%,#e07a1a 82%)' },
-  { id: 'desert', name: 'DESERT', price: 800, char: 'desert', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#cdb88e 0 50%,#8c4a2a 50% 80%,#b08a3a 80%)' },
-  { id: 'night', name: 'NIGHT OPS', price: 1200, char: 'night', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#2a2e38,#0d0f13 70%,#49e06a 71% 78%,#0d0f13 79%)' },
-  { id: 'ranger', name: 'RANGER', price: 1200, char: 'ranger', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#6c7d3f 0 35%,#39472a 35% 70%,#7a6a40 70%)' },
-  { id: 'crimson', name: 'CRIMSON GUARD', price: 2000, char: 'crimson', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#0b0b0c 0 30%,#b3141c 30% 78%,#d2a232 78%)' },
-  { id: 'jugg', name: 'JUGGERNAUT', price: 2500, char: 'jugg', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#565c3e 0 55%,#3c4030 55% 80%,#ffb347 80%)' },
-  { id: 'gold', name: 'GOLD PLATED', price: 4000, char: 'gold', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f3d36a 0 60%,#b0841c 60% 82%,#5a1f7a 82%)' }
+  { id: 'gold', name: 'GOLD PLATED', price: 4000, rar: 'legend', char: 'gold', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f3d36a 0 60%,#b0841c 60% 82%,#5a1f7a 82%)' },
+  { id: 'hasid', name: 'JEW', price: 4000, rar: 'legend', char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
+  { id: 'chicken', name: 'CHICKEN SUIT', price: 4000, rar: 'legend', char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
+  { id: 'knight', name: 'KNIGHT', price: 2500, rar: 'epic', char: 'knight', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#aab2bc 0 48%,#1d3f86 48% 76%,#d2a232 76%)' },
+  { id: 'samurai', name: 'SAMURAI', price: 2500, rar: 'epic', char: 'samurai', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#8c1212 0 55%,#131417 55% 80%,#c49a30 80%)' },
+  { id: 'robot', name: 'ROBOT', price: 2500, rar: 'epic', char: 'robot', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#d6dadf 0 55%,#24272c 55% 82%,#e0711c 82%)' },
+  { id: 'astronaut', name: 'ASTRONAUT', price: 2500, rar: 'epic', char: 'astronaut', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#e4e6e8 0 60%,#d6a02a 60% 85%,#c0271f 85%)' },
+  { id: 'reaper', name: 'REAPER', price: 2500, rar: 'epic', char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
+  { id: 'krampus', name: 'KRAMPUS', price: 2500, rar: 'epic', char: 'krampus', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#2c1d14 0 50%,#cfc3a4 50% 68%,#b3141c 68% 84%,#7c838c 84%)' },
+  { id: 'ninja', name: 'NINJA', price: 2500, rar: 'epic', char: 'ninja', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#17191e 0 70%,#a81d1a 70%)' },
+  { id: 'viking', name: 'VIKING', price: 2500, rar: 'epic', char: 'viking', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#4d3d2e 0 40%,#2e4c63 40% 75%,#b0602a 75%)' },
+  { id: 'santa', name: 'SANTA', price: 2500, rar: 'epic', char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
+  { id: 'street', name: 'STREETWEAR', price: 2500, rar: 'epic', char: 'street', tones: 5, tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121316 0 52%,#e0ad24 52% 64%,#8c1f1f 64% 82%,#22304a 82%)' },
+  { id: 'jugg', name: 'JUGGERNAUT', price: 1500, rar: 'rare', char: 'jugg', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#565c3e 0 55%,#3c4030 55% 80%,#ffb347 80%)' },
+  { id: 'crimson', name: 'CRIMSON GUARD', price: 1500, rar: 'rare', char: 'crimson', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#0b0b0c 0 30%,#b3141c 30% 78%,#d2a232 78%)' },
+  { id: 'big', name: 'BIG FELLA', price: 1500, rar: 'rare', char: 'big', tones: 5, tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#2f7478 0 55%,#eeeeee 55% 62%,#2b3f63 62% 86%,#1c2a44 86%)' },
+  { id: 'night', name: 'NIGHT OPS', price: 1500, rar: 'rare', char: 'night', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#2a2e38,#0d0f13 70%,#49e06a 71% 78%,#0d0f13 79%)' },
+  { id: 'ranger', name: 'RANGER', price: 1500, rar: 'rare', char: 'ranger', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#6c7d3f 0 35%,#39472a 35% 70%,#7a6a40 70%)' },
+  { id: 'arctic', name: 'ARCTIC', price: 800, rar: 'common', char: 'arctic', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#eef2f4 0 55%,#8a7f6c 55% 82%,#e07a1a 82%)' },
+  { id: 'desert', name: 'DESERT', price: 800, rar: 'common', char: 'desert', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#cdb88e 0 50%,#8c4a2a 50% 80%,#b08a3a 80%)' }
 ];
+const RARITY = { legend: ['LEGENDARY', '#f0b429'], epic: ['EPIC', '#b06cf0'], rare: ['RARE', '#4aa3f0'], common: ['COMMON', '#9aa3a8'] };
 const TRACER_BY = {}, KILLFX_BY = {}, SKIN_BY = {}; for (const t of TRACERS) { TRACER_BY[t.id] = t; const m = Math.max(t.col[0], t.col[1], t.col[2]), c = t.col.map(v => Math.round(255 * v / m)); t.sw = `background:linear-gradient(100deg,transparent 4%,rgb(${c}) 30%,#fff 62%,rgb(${c}) 80%,transparent 96%),#0b0c0e`; } for (const k of KILLFX) KILLFX_BY[k.id] = k; for (const s of SKINS) { SKIN_BY[s.id] = s; for (let i = 0; i < (s.tones || 0); i++) SKIN_BY[s.id + '_t' + i] = { ...s, id: s.id + '_t' + i, char: s.char + '_t' + i, of: s.id, tones: 0 }; }          // (a skin with tones: each tone is a look of its own, owned with the skin and not listed)
 const COS = { t: '', k: '', s: '' }, TR_MAT = {};
 const cosOwned = (kind, id) => { const b = (kind === 's' && SKIN_BY[id] && SKIN_BY[id].of) || id; return !!BANK.own[kind + '_' + b] || (kind === 's' && b === 'street' && !!BANK.own.s_sergeant); };          // (the Civilian became Streetwear: whoever bought him has it)
@@ -14556,13 +14559,13 @@ function gvShowSoldier(skin, key, mods, look) {
 const COS_TABS = {
   tr: ['t', TRACERS, 'STANDARD', 'THE STREAKS YOUR BULLETS LEAVE, AND YOUR MUZZLE FLASH TO MATCH. FRIENDS SEE THE STREAKS.'],
   kx: ['k', KILLFX, 'NO EFFECT', 'SET OFF WHERE AN ENEMY YOU KILL FALLS. EVERYONE IN THE MATCH SEES IT.'],
-  sk: ['s', SKINS, 'STANDARD ISSUE', 'WHO OTHER PLAYERS SEE WHEN THEY LOOK AT YOU. A LOOK ONLY: THE SAME SIZE TO HIT, NO EXTRA ARMOUR. TEAMMATES STILL SEE YOUR NAME, AND TEAM LIGHTS ON YOUR ARMS AND BACK.']
+  sk: ['s', SKINS, 'STANDARD ISSUE', 'WHO OTHER PLAYERS SEE WHEN THEY LOOK AT YOU. RARER COSTS MORE: COMMON 800, RARE 1,500, EPIC 2,500, LEGENDARY 4,000 GB. A LOOK ONLY: THE SAME SIZE TO HIT, NO EXTRA ARMOUR. TEAMMATES STILL SEE YOUR NAME, AND TEAM LIGHTS ON YOUR ARMS AND BACK.']
 };
 function cosList(tab) {
   const [kind, list, none, note] = COS_TABS[tab], worn0 = cosMine()[kind === 't' ? 0 : kind === 'k' ? 1 : 2], worn = (kind === 's' && SKIN_BY[worn0] && SKIN_BY[worn0].of) || worn0, wb = kind === 's' && SKIN_BY[worn];
   const tones = wb && wb.tones ? '<div class="smNote">SKIN TONE ' + CH_TONES.slice(0, wb.tones).map((t, i) => `<button class="smTone${worn0 === worn + '_t' + i || (worn0 === worn && i === CH_TONE_BASE) ? ' on' : ''}" data-cos="s:${worn}_t${i}" style="background:#${t.toString(16).padStart(6, '0')}"></button>`).join('') + '</div>' : '';
-  const card = (id, name, state, cls, bg, tag) => `<button class="smC${cls}${SM.pick === kind + ':' + id && worn !== id ? ' pick' : ''}" data-cos="${kind}:${id}"><i style="${bg}"></i><b>${name}</b>${tag ? `<u>${tag}</u>` : ''}<em>${state}</em></button>`;
-  return '<div id="smCamos">' + card('', none, worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + list.map(c => { const own = cosOwned(kind, c.id), ask = SM.ask === kind + ':' + c.id; return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : ask ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (ask ? ' ask' : ''), c.sw, c.tag); }).join('') + `</div>${tones}<div class="smNote">${note}</div>`;
+  const card = (id, name, state, cls, bg, tag, rar) => `<button class="smC${cls}${SM.pick === kind + ':' + id && worn !== id ? ' pick' : ''}" data-cos="${kind}:${id}"${rar ? ` style="border-top:3px solid ${RARITY[rar][1]}"` : ''}><i style="${bg}"></i><b>${name}</b>${rar ? `<u style="color:${RARITY[rar][1]}">${RARITY[rar][0]}</u>` : ''}${tag ? `<u>${tag}</u>` : ''}<em>${state}</em></button>`;
+  return '<div id="smCamos"' + (kind === 's' ? ' class="sk"' : '') + '>' + card('', none, worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + list.map(c => { const own = cosOwned(kind, c.id), ask = SM.ask === kind + ':' + c.id; return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : ask ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (ask ? ' ask' : ''), c.sw, c.tag, c.rar); }).join('') + `</div>${tones}<div class="smNote">${note}</div>`;
 }
 function cosClick(v) {
   const [kind, id] = v.split(':'), c = (kind === 't' ? TRACER_BY : kind === 'k' ? KILLFX_BY : SKIN_BY)[id]; settings.cos = settings.cos || {};
@@ -15570,6 +15573,73 @@ function chStreet(tone) {
 }
 const CH_TONE_BASE = 3;          // (the tone he wears unless another is picked: one step darker than the middle)
 CHX.street = chStreet(CH_TONES[CH_TONE_BASE]); CH_TONES.forEach((t, i) => { CHX['street_t' + i] = chStreet(t); });
+
+/* KRAMPUS: the horned Christmas demon of Alpine folklore. Shaggy dark fur, two long ridged horns curling back, a pale goat face with burning eyes, fangs and a long red tongue, chains and a bell across the chest, a wicker basket of birch switches on the back, cloven hooves. */
+CHX.krampus = { env: 0.3, glow: [5.4, 1.0, 0.15], torso: { cz: 0.006, rx: 0.208, rf: 0.168, rb: 0.152, wx: 0.182, wf: 0.142, wb: 0.13 },
+  arms: { seed: 71, pattern: 'plain', pal: [[0.075, 0.045, 0.028]], glove: [0.05, 0.04, 0.035], knuckle: [0.72, 0.68, 0.56] },
+  paint: { all: chFlat(0x2c1d14, 0, 1), hand: chFlat(0x17110d, 0, 0.8), cuff: chFlat(0x3d2a1c, 0, 1), boot: chFlat(0x0d0b0a, 0, 0.45), collar: chFlat(0x3d2a1c, 0, 1) },
+  gear(k) {
+    const FR = k.C(0x2c1d14, 0, 1), F2 = k.C(0x3d2a1c, 0, 1), FC = k.C(0x8f8474, 0, 0.8), HN = k.C(0xcfc3a4, 0, 0.6), H2 = k.C(0x8a7d62, 0, 0.7), SH = k.C(0x060505, 0, 1), EY = k.C(0xffffff, 0, 0.5), TG = k.C(0xb3141c, 0, 0.45), TH = k.C(0xe9e2cf, 0, 0.5),
+      ST = k.C(0x7c838c, 1, 0.42), GD = k.C(0xc79a2c, 1, 0.35), WK = k.C(0x8a6a3c, 0, 0.95), W2 = k.C(0x5e4526, 0, 0.95), BR = k.C(0xd8d2c2, 0, 0.9), HF = k.C(0x0d0b0a, 0, 0.4), T = CHX.krampus.torso;
+    // the head: fur over the skull, a long pale face, a muzzle, sunken eyes that burn, heavy brows
+    k.cyl('Neck', FR, 0.075, 0.066, 0.13, 0, 1.52, -0.02, 'y', 10); k.ball('Head', FR, 0.098, 0.112, 0.108, 0, 1.675, 0.004, 16); k.ball('Head', FC, 0.07, 0.092, 0.06, 0, 1.652, 0.068, 14); k.ball('Head', FC, 0.046, 0.04, 0.06, 0, 1.612, 0.1, 12);
+    k.ball('Head', SH, 0.014, 0.008, 0.01, 0, 1.628, 0.157, 6);
+    k.pair(s => { k.ball('Head', SH, 0.022, 0.018, 0.014, s * 0.034, 1.682, 0.112, 10); k.glow(k.ball('Head', EY, 0.0095, 0.0075, 0.006, s * 0.034, 1.68, 0.124, 8)); k.box('Head', FR, 0.05, 0.016, 0.022, s * 0.036, 1.706, 0.112, 0, 0, -s * 0.34);
+      k.cyl('Head', FC, 0.024, 0.002, 0.11, s * 0.135, 1.69, -0.005, 'x', 6).rotation.set(0, s * 0.35, s * 0.5 + (s < 0 ? Math.PI : 0));
+      // horns: up from the brow, out and back in a long curl, with ridges
+      const hp = [[s * 0.05, 1.755, 0.03], [s * 0.085, 1.86, 0.035], [s * 0.135, 1.955, -0.01], [s * 0.165, 2.005, -0.1], [s * 0.15, 1.99, -0.2], [s * 0.115, 1.93, -0.26]]; k.rod('Head', HN, hp, 0.034, 0.006, 8);
+      for (let i = 0; i < 4; i++) { const a = hp[i], b = hp[i + 1], u = 0.5; k.ball('Head', H2, 0.034 - i * 0.006, 0.012, 0.034 - i * 0.006, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, 8, -0.5 - i * 0.35, 0, -s * 0.3); } });
+    // the mouth: dark, four fangs, the tongue hanging to the chest; a goat's beard
+    k.box('Head', SH, 0.062, 0.016, 0.02, 0, 1.596, 0.138); for (const [x, h] of [[-0.024, 0.024], [-0.009, 0.014], [0.009, 0.014], [0.024, 0.024]]) k.cyl('Head', TH, 0.0008, 0.006, h, x, 1.6 - h / 2, 0.15, 'y', 5);
+    k.rod('Head', TG, [[0, 1.592, 0.135], [0.006, 1.555, 0.158], [0.012, 1.5, 0.156], [0.008, 1.452, 0.165]], 0.016, 0.007, 6); k.rod('Head', F2, [[0, 1.575, 0.1], [0, 1.52, 0.11], [0, 1.455, 0.1]], 0.03, 0.006, 6);
+    // a mane over the shoulders with a ragged edge; tufts at the elbows, hips and shins
+    k.arc('Spine2', F2, [[0.08, 1.57], [0.17, 1.545], [0.255, 1.48], [0.275, 1.4], [0.268, 1.33]], 0.5, TAU - 1.0, 0, 0, -0.02, 18, 1, 0.92);
+    for (let i = 0; i < 17; i++) { const a = 0.6 + i / 16 * (TAU - 1.2); chStrip(k, 'Spine2', i % 2 ? FR : F2, Math.sin(a) * 0.268, 1.336, -0.02 + Math.cos(a) * 0.268 * 0.92, a, 0.036, 0.085 + 0.05 * chRnd(i + 3), i); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; chStrip(k, 'Hips', i % 2 ? FR : F2, Math.sin(a) * 0.19, 1.09, 0.004 + Math.cos(a) * 0.15, a, 0.045, 0.13 + 0.07 * chRnd(i + 31), i + 20); }
+    k.pair((s, L) => { for (let i = 0; i < 5; i++) { const a = i * 1.257; k.slab(L + 'ForeArm', i % 2 ? FR : F2, [[-0.03, 0], [0.03, 0], [0.006, -0.075 - 0.03 * (i % 2)]], 0.008, s * 0.47, 1.392 + Math.cos(a) * 0.05, -0.044 + Math.sin(a) * 0.05, a + Math.PI / 2, 0, s * Math.PI / 2); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; chStrip(k, L + 'Leg', i % 2 ? FR : F2, s * 0.138 + Math.sin(a) * 0.072, 0.36, -0.005 + Math.cos(a) * 0.072, a, 0.034, 0.1 + 0.05 * chRnd(i + 50), i + 40); }
+      // cloven hooves
+      k.ball(L + 'ToeBase', HF, 0.03, 0.036, 0.07, s * 0.16 - 0.026, 0.036, 0.15, 8); k.ball(L + 'ToeBase', HF, 0.03, 0.036, 0.07, s * 0.16 + 0.026, 0.036, 0.15, 8);
+      // a shackle at each wrist
+      k.ring(L + 'ForeArm', ST, 0.05, 0.012, s * 0.64, 1.381, -0.04, 0, Math.PI / 2, 0, 10); });
+    // chains: two across the chest, link by link, with a bell where they cross
+    const f = y => chTz(T, y) + 0.014;
+    for (const d of [1, -1]) for (let i = 0; i < 11; i++) { const u = i / 10, x = d * (-0.15 + u * 0.3), y = 1.47 - u * 0.27; k.ring('Spine2', ST, 0.017, 0.0052, x, y, chTzx(T, x, y) + 0.016, i % 2 ? 0 : Math.PI / 2, 0, d * 0.75, 8); }
+    k.ball('Spine2', GD, 0.032, 0.034, 0.03, 0, 1.3, f(1.3) + 0.03, 10); k.cyl('Spine2', GD, 0.04, 0.034, 0.012, 0, 1.278, f(1.3) + 0.03, 'y', 10); k.ball('Spine2', SH, 0.009, 0.009, 0.009, 0, 1.268, f(1.3) + 0.03, 6);
+    // the basket on the back, two straps, a bundle of birch switches standing out of it
+    const bz = chTz(T, 1.3, 1) - 0.115; k.lathe('Spine2', WK, [[0.085, 1.08], [0.115, 1.2], [0.14, 1.36], [0.15, 1.47], [0.142, 1.475]], 0, 0, bz, 14, 1, 0.82); k.ball('Spine2', W2, 0.086, 0.01, 0.07, 0, 1.085, bz, 10);
+    for (const y of [1.14, 1.22, 1.3, 1.38, 1.455]) k.ring('Spine2', W2, 0.092 + (y - 1.08) * 0.155, 0.007, 0, y, bz, Math.PI / 2, 0, 0, 14, 1, 0.82);
+    k.pair(s => k.rod('Spine2', W2, [[s * 0.1, 1.44, bz + 0.09], [s * 0.125, 1.53, -0.03], [s * 0.115, 1.5, 0.1], [s * 0.1, 1.38, chTz(T, 1.38) + 0.006]], 0.011, 0.011, 5));
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.02 + 0.05 * chRnd(i + 70), x = Math.cos(a) * r, z = bz + Math.sin(a) * r * 0.8; k.rod('Spine2', i % 3 ? BR : W2, [[x, 1.42, z], [x * 1.8 + 0.02, 1.66, z - 0.02], [x * 3.2 + 0.05, 1.86 + 0.08 * chRnd(i + 80), z - 0.07]], 0.006, 0.002, 4); }
+  }
+};
+
+/* BIG FELLA: a heavyset man in everyday clothes. A round face under a ball cap, a wide tee shirt over a full belly, bare forearms, jeans, white trainers. The skin is one of the five tones. */
+function chBig(tone) {
+  const sk = [(tone >> 16 & 255) / 255, (tone >> 8 & 255) / 255, (tone & 255) / 255], T = { cz: 0.012, rx: 0.246, rf: 0.196, rb: 0.162, wx: 0.262, wf: 0.238, wb: 0.168, bf: 0.042, bb: 0.01 };
+  return { env: 0.3, torso: T,
+    arms: { seed: 72, pattern: 'plain', pal: [sk], glove: sk, fingerless: true, skin: sk, knuckle: sk.map(v => v * 0.85) },
+    paint: { all: chFlat(0x2f7478, 0, 0.92), trousers: chFlat(0x2b3f63, 0, 0.9), fore: chFlat(tone, 0, 0.75), hand: chFlat(tone, 0, 0.75), cuff: chFlat(tone, 0, 0.75), boot: chFlat(0xe6e6e6, 0, 0.55), collar: chFlat(0x245c60, 0, 0.92) },
+    gear(k) {
+      const TE = k.C(0x2f7478, 0, 0.92), T2 = k.C(0x245c60, 0, 0.92), WH = k.C(0xeeeeee, 0, 0.9), JN = k.C(0x2b3f63, 0, 0.9), J2 = k.C(0x1f2e4a, 0, 0.9), SK = k.C(tone, 0, 0.75), CP = k.C(0x1c2a44, 0, 0.9), HR = k.C(0x1e1712, 0, 1), BT = k.C(0x3a2a1c, 0, 0.7), BK = k.C(0xb9bec6, 1, 0.4), SO = k.C(0x8a8f96, 0, 0.7),
+        sz = (T.wf + T.wb) / 2 / T.wx, zc = T.cz + (T.wf - T.wb) / 2;
+      // the face: fuller cheeks and a soft chin on a thick neck; a short beard line; a ball cap with its peak
+      chFace(k, tone); k.cyl('Neck', SK, 0.082, 0.07, 0.13, 0, 1.52, -0.02, 'y', 12); k.ball('Head', SK, 0.094, 0.07, 0.085, 0, 1.612, 0.03, 14); k.ball('Head', SK, 0.078, 0.04, 0.066, 0, 1.566, 0.036, 12);
+      k.pair(s => k.ball('Head', SK, 0.04, 0.042, 0.04, s * 0.052, 1.628, 0.066, 10)); k.arc('Head', HR, [[0.094, 1.71], [0.094, 1.64], [0.086, 1.6]], Math.PI - 1.3, 2.6, 0, 0, 0.012, 10, 1, 1.12);
+      k.cap('Head', CP, 0.098, 0.088, 0.11, 0, 1.706, 0.012, 0.5, 14); k.rbox('Head', CP, 0.15, 0.012, 0.1, 0, 1.712, 0.145, 0.006, 0.12); k.ball('Head', WH, 0.012, 0.008, 0.012, 0, 1.795, 0.012, 6); k.rbox('Head', WH, 0.05, 0.03, 0.006, 0, 1.745, 0.116, 0.004, -0.35);
+      // the tee: a ribbed collar, two chest stripes, its hem hanging over the belt; the belt and buckle just showing
+      k.ring('Neck', T2, 0.088, 0.014, 0, 1.49, -0.004, Math.PI / 2, 0, 0, 14, 1, 1.05);
+      for (const y of [1.385, 1.355]) k.ring('Spine2', WH, T.rx * 0.985 + (1.42 - y) * 0.05, 0.007, 0, y, T.cz + (chTz(T, y) - T.cz - (T.cz - chTz(T, y, 1))) / 2, Math.PI / 2, 0, 0, 20, 1, ((chTz(T, y) - T.cz) + (T.cz - chTz(T, y, 1))) / 2 / (T.rx * 0.985 + (1.42 - y) * 0.05) * 1.01);
+      k.lathe('Spine', TE, [[T.wx * 1.0, 1.2], [T.wx * 1.015, 1.1], [T.wx * 0.985, 1.02], [T.wx * 0.95, 1.0]], 0, 0, zc, 20, 1, sz); k.lathe('Hips', JN, [[T.wx * 0.94, 1.06], [T.wx * 0.9, 0.96], [0.17, 0.86]], 0, 0, zc - 0.012, 18, 1, sz * 0.92);
+      k.rbox('Hips', BT, 0.07, 0.03, 0.012, 0, 0.985, zc + T.wx * 0.93 * sz * 0.92, 0.004); k.rbox('Hips', BK, 0.034, 0.034, 0.014, 0, 0.985, zc + T.wx * 0.93 * sz * 0.92 + 0.002, 0.005);
+      // heavier arms: short sleeves, bare forearms; heavier thighs in denim with a turn-up at the ankle; trainers
+      k.pair((s, L) => { k.ball(L + 'Arm', TE, 0.1, 0.098, 0.098, s * 0.25, 1.412, -0.044, 12); k.cyl(L + 'Arm', TE, s > 0 ? 0.094 : 0.084, s > 0 ? 0.084 : 0.094, 0.18, s * 0.335, 1.407, -0.046, 'x', 12); k.ring(L + 'Arm', T2, 0.084, 0.008, s * 0.425, 1.405, -0.046, 0, Math.PI / 2, 0, 12);
+        k.cyl(L + 'Arm', SK, s > 0 ? 0.074 : 0.066, s > 0 ? 0.066 : 0.074, 0.06, s * 0.455, 1.4, -0.045, 'x', 12); k.cyl(L + 'ForeArm', SK, s > 0 ? 0.068 : 0.05, s > 0 ? 0.05 : 0.068, 0.2, s * 0.575, 1.388, -0.043, 'x', 12);
+        k.cyl(L + 'UpLeg', JN, 0.09, 0.128, 0.44, s * 0.118, 0.78, 0.006, 'y', 12); k.ball(L + 'UpLeg', JN, 0.128, 0.1, 0.125, s * 0.115, 0.99, 0.0, 12); k.cyl(L + 'Leg', JN, 0.062, 0.074, 0.36, s * 0.136, 0.34, -0.012, 'y', 12); k.ring(L + 'Leg', J2, 0.068, 0.012, s * 0.138, 0.165, -0.014, Math.PI / 2, 0, 0, 12);
+        k.box(L + 'Foot', SO, 0.105, 0.022, 0.2, s * 0.155, 0.012, 0.035); k.box(L + 'ToeBase', SO, 0.1, 0.022, 0.1, s * 0.16, 0.012, 0.15); });
+    } };
+}
+CHX.big = chBig(CH_TONES[CH_TONE_BASE]); CH_TONES.forEach((t, i) => { CHX['big_t' + i] = chBig(t); });
 
 /* ---------- your own arms, in first person: the sleeves and gloves of the character you wear ---------- */
 const CH_ARMS = {};
