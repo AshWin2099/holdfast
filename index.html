@@ -399,6 +399,63 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #smith.lk .stI b{font-size:1em;letter-spacing:.12em}#smith.lk .stI em{font-size:.76em}#smith.lk .stI span{font-size:.72em;line-height:1.45}
 #lkFoot{position:absolute;left:1.6em;right:1.6em;bottom:1.05em;z-index:2;display:flex;align-items:baseline;gap:2.4em;pointer-events:none}
 #lkHint{font-size:.7em;letter-spacing:.26em;color:var(--dim);white-space:nowrap}
+/* one look for every menu: the yellow plate is the main button and marks what is picked */
+.btn{background:var(--plate)}.btn:hover,.btn.hover{background:var(--fg)}
+.mapCard.on,.chip.on,.wxB.on{background:rgba(242,185,15,.14);box-shadow:inset 0 0 0 2px var(--plate)}
+#frSet{display:none}#menu.front #frSet{display:block}
+#menu.front #czRow .btn{flex:1 1 0;min-width:0}
+#menu.front #czRow #storeBtn{order:0}#menu.front #czRow #czBtn{order:0}#menu.front #czRow #frSet{order:0}
+#menu.front #musBtn,#menu.sp #musBtn,#menu.front #wxPick{display:none}
+#menu.front #czRow #savBtn{margin-left:0}
+/* single player: a heading, the maps, the weather, then one big button */
+#menu.sp{background:radial-gradient(ellipse at center,rgba(6,8,9,.72),rgba(3,4,5,.94))}
+#menu.sp .hfMark svg{width:250px}
+#menu.sp .sub{margin:26px 0 8px;padding:0;letter-spacing:0}
+#menu.sp .sub .sp b{display:block;font-size:46px;font-weight:600;letter-spacing:.3em;padding-left:.3em;color:var(--fg);line-height:1}
+#menu.sp .sub .sp i{display:block;font-style:normal;font-size:14px;letter-spacing:.34em;padding-left:.34em;color:var(--acc);margin-top:12px}
+#menu.sp #czRow,#menu.sp #verTag,#menu.sp #frCount{display:none}
+#menu.sp .wrap>*{order:5}#menu.sp .hfMark{order:0}#menu.sp .sub{order:1}#menu.sp #mapPick{order:2}#menu.sp #wxPick{order:3}#menu.sp #menuLo{order:4}#menu.sp #menuBest{order:6}
+#menu.sp #mapPick{zoom:1.22;margin:22px 0 0}#menu.sp #wxPick{zoom:1.3;margin:12px 0 0}
+#menu.sp #menuLo{margin-top:20px;font-size:13px}
+#menu.sp #spRow{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px}#menu.sp #spRow .btn{margin:0;font-size:17px;padding:13px 26px 11px 30px}
+#menu.sp #spRow #startBtn{font-size:26px;font-weight:600;padding:17px 64px 14px 72px;margin-right:14px}
+#menu.sp #loadMsg{margin-top:26px}
+/* the lobby: three columns under one heading */
+#lobby{background:radial-gradient(ellipse at center,rgba(6,8,9,.74),rgba(3,4,5,.95))}
+#lobby .lbWrap{align-items:stretch;text-align:left}
+#lbHead{display:flex;align-items:baseline;gap:30px;margin:0 0 18px;box-shadow:inset 0 -1px 0 rgba(233,237,232,.14);padding-bottom:12px}#lbHead h2{margin:0;padding:0}#lbHead #lbCode{margin:0}
+#lbGrid{display:grid;grid-template-columns:600px 624px 310px;gap:0 30px;align-items:start}
+.lbH{font-size:13px;font-weight:600;letter-spacing:.32em;color:var(--plate);margin:0 0 10px}#lbColB .lbH:not(:first-child){margin-top:18px}
+#lobby #lbPlayers{width:auto;margin:0 0 12px}#lobby .lbP{grid-template-columns:22px 150px 1fr auto 70px;margin:0 0 5px;padding:8px 12px 6px}#lobby #lbPlayers.pvp .lbP{grid-template-columns:22px 150px 110px 1fr 130px;font-size:13px}
+#lobby .lbP.me{box-shadow:inset 0 0 0 2px var(--plate)}
+#lobby #lbMode,#lobby #lbRules,#lobby #lbGun{justify-content:flex-start;max-width:none;margin:0 0 8px}#lobby #lbMode .chip{font-size:13px;padding:8px 12px 6px}
+#lobby #lbMaps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}#lobby #lbMaps .mapCard{width:auto}
+#lobby #lbWx{justify-content:flex-start;margin:0}
+#lobby .lbSide{position:static;width:auto;transform:none}#lobby #lbFriends{margin-top:6px}#lobby #lbChatLog{height:340px}#lobby #lbSay{width:100%;box-sizing:border-box}
+#lobby #lbMsg{text-align:center;margin:16px 0 8px}
+#lobby #lbBtns{display:flex;justify-content:center;align-items:center;gap:8px}#lobby #lbBtns .btn{margin:0;font-size:15px;padding:11px 18px 9px 22px}#lobby #lbBtns #lbGo{font-size:24px;font-weight:600;padding:15px 54px 12px 62px;margin-left:14px}
+/* multiplayer: the same dark stage as the lobby */
+#mp{background:radial-gradient(ellipse at center,rgba(6,8,9,.74),rgba(3,4,5,.95))}
+#lobby .frH{font-size:13px;font-weight:600;letter-spacing:.32em;color:var(--plate);margin:0 0 10px}
+/* the armory between waves */
+#buyPanel{background:rgba(8,10,11,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(233,237,232,.16);padding:22px 26px 20px}
+#buyHead{border-bottom-color:rgba(233,237,232,.16)}#buyCash{color:var(--plate);font-weight:600}
+#buyGrid h3{font-size:13px;font-weight:600;letter-spacing:.3em;color:var(--plate)}#buyGrid h3 small{color:var(--dim);font-weight:400}
+.item{background:rgba(233,237,232,.05);box-shadow:inset 2px 0 0 rgba(233,237,232,.28)}.item em{color:var(--plate)}
+.item.hover{background:rgba(242,185,15,.15);box-shadow:inset 3px 0 0 var(--plate)}
+.tab.on{background:var(--plate);color:#0b0c0c}.tab.on.hover{background:var(--fg)}
+/* the HUD: a little shade in the corners so it reads on a bright map; the plate colour for money and the gun in hand */
+#hud::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 30% at 0 0,rgba(0,0,0,.42),transparent 72%),radial-gradient(ellipse 30% 26% at 100% 0,rgba(0,0,0,.38),transparent 72%),radial-gradient(ellipse 34% 34% at 0 100%,rgba(0,0,0,.46),transparent 72%),radial-gradient(ellipse 36% 36% at 100% 100%,rgba(0,0,0,.46),transparent 72%)}
+#tl{border-left:3px solid var(--plate)}#cash{color:var(--plate);font-weight:600}
+#bl .bar{height:7px}#bl .bar+.bar{height:4px}
+#slots span{display:inline-block;margin-left:5px;padding:4px 9px 2px;background:rgba(8,10,10,.5)}#slots span.on{color:#0b0c0c;background:var(--plate);border-bottom:0;font-weight:600}
+/* settings: four groups side by side */
+#pause .wrap{transform:scale(var(--ui2))}
+.opts.optsG{display:grid;grid-template-columns:repeat(3,390px);gap:0 44px;align-items:start;margin:22px 0 26px;font-size:13.5px}.optsG section:last-child{grid-column:1/-1;margin-top:24px}
+.optsG h4{margin:0 0 13px;padding:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.32em;color:var(--plate);box-shadow:inset 0 -1px 0 rgba(233,237,232,.18)}.optsG .optR+h4{margin-top:26px}
+.optR{display:grid;grid-template-columns:150px 1fr 50px;gap:12px;align-items:center;min-height:33px;margin:0 0 7px}
+.optR>:nth-child(3){color:var(--dim);font-size:12px;white-space:nowrap}.optR select{width:100%}
+.optsG .keys{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:5px 12px;margin:0;font-size:11.5px;letter-spacing:.12em}.optsG .keys span:nth-child(n){font-size:11.5px;color:var(--dim)}
 #smith.lk #smMsg{min-height:0;margin:0;font-size:.95em;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gvBench{height:150px;margin-bottom:5px;background:radial-gradient(ellipse at 50% 46%,rgba(58,63,70,.9),rgba(12,13,15,.9) 76%);box-shadow:inset 0 0 0 1px rgba(233,237,232,.12);overflow:hidden}
 #stCols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;width:100%;margin:18px 0 8px;text-align:left}
@@ -513,26 +570,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="menu" class="overlay boot front"><div class="wrap">
   <h1 class="hfMark" aria-label="Holdfast"><svg viewBox="0 0 700 172" aria-hidden="true"><defs><mask id="hfCut" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="172"><rect width="700" height="172" fill="#fff"/><g fill="#000"><path d="M-8 172h20L52 0H32z"/><path d="M30 172h20L90 0H70z"/><path d="M68 172h20L128 0h-20z"/><text x="150" y="141" font-family="HF Stencil,Impact,sans-serif" font-weight="900" font-size="152" textLength="522" lengthAdjust="spacingAndGlyphs">HOLDFAST</text></g></mask></defs><rect width="700" height="172" fill="#f2b90f" mask="url(#hfCut)"/></svg></h1>
   <div id="bootBar"><i></i></div>
-  <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp">SINGLE PLAYER · WAVE DEFENSE ON FIVE MAPS · CAMPAIGN</span></div>
+  <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp"><b>SINGLE PLAYER</b><i>PICK A MAP AND THE WEATHER, THEN DEPLOY</i></span></div>
   <div id="frontRow"><button id="spBtn" class="btn big"><b>SINGLE PLAYER</b><span>Waves on five maps, and the campaign.</span></button><button id="mpBtn" class="btn big"><b>MULTIPLAYER</b><span>Co-op for six, versus for eight, and the castle siege.</span></button></div>
-  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
+  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="frSet" class="btn ghost"><b>SETTINGS</b><span>SOUND · CONTROLS</span></button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
   <div id="frCount" class="lbl hidden"></div>
   <div id="loadMsg" class="lbl">BUILDING THE MAP…</div>
   <div id="verTag"></div>
   <div id="spRow" style="white-space:nowrap"><button id="startBtn" class="btn hidden">DEPLOY</button><button id="campBtn" class="btn ghost hidden">CAMPAIGN</button><button id="boardBtn" class="btn ghost">LEADERBOARD</button><button id="setBtn" class="btn ghost hidden">SETTINGS</button><button id="spBack" class="btn ghost">BACK</button></div>
   <div id="mapPick"></div>
   <div id="wxPick" class="wxRow"></div>
-  <div class="keys">
-    <b>W A S D</b><span>MOVE</span><b>MOUSE</b><span>LOOK</span>
-    <b>LEFT CLICK</b><span>FIRE</span><b>RIGHT CLICK / F</b><span>AIM</span>
-    <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
-    <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
-    <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
-    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
-    <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
-    <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
-    <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
-  </div>
+  
   <div class="small" id="menuLo"></div>
   <div class="small" id="menuBest" style="margin-top:8px"></div>
 </div></div>
@@ -549,21 +596,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="small" id="mpNote">The host's browser runs the hostiles. Everyone needs the same version of the game and an internet connection.<br>At zero health you go down: crawl to a teammate, who holds E on you for 3 seconds. ENTER when you are ready for the next wave.<br>Each character has a team job: Breacher revives fast, Quartermaster drops an ammo box (T), Scout marks hostiles, Marksman exposes them.</div>
 </div></div>
 
-<div id="lobby" class="overlay hidden"><div class="wrap">
-  <h2 id="lbTitle">LOBBY</h2>
-  <div id="lbCode"></div>
-  <div id="lbMode"></div>
-  <div id="lbRules" class="hidden"></div>
-  <div id="lbPlayers"></div>
-  <div id="lbGun" class="hidden"></div>
-  <div id="lbMaps"></div>
-  <div id="lbWx" class="wxRow"></div>
+<div id="lobby" class="overlay hidden"><div class="wrap lbWrap">
+  <div id="lbHead"><h2 id="lbTitle">LOBBY</h2><div id="lbCode"></div></div>
+  <div id="lbGrid">
+    <div id="lbColA"><div class="lbH">PLAYERS</div><div id="lbPlayers"></div><div id="lbGun" class="hidden"></div><div id="lbFriends" class="lbSide"></div></div>
+    <div id="lbColB"><div class="lbH">MODE</div><div id="lbMode"></div><div id="lbRules" class="hidden"></div><div class="lbH">MAP</div><div id="lbMaps"></div><div id="lbWx" class="wxRow"></div></div>
+    <div id="lbColC"><div id="lbChat" class="lbSide"><div class="frH">CHAT</div><div id="lbChatLog"></div><input id="lbSay" maxlength="120" spellcheck="false" autocomplete="off" placeholder="SAY SOMETHING · ENTER SENDS"></div></div>
+  </div>
   <div id="lbMsg"></div>
   <div id="lbBtns"><button id="lbLeave" class="btn ghost">LEAVE</button><button id="lbBoard" class="btn ghost">LEADERBOARD</button><button id="lbLoadout" class="btn ghost">LOADOUT</button><button id="lbChase" class="btn ghost">STORE</button><button id="lbYard" class="btn ghost">PARKOUR YARD</button><button id="lbGo" class="btn">START</button></div>
-</div>
-<div id="lbFriends" class="lbSide"></div>
-<div id="lbChat" class="lbSide"><div class="frH">CHAT</div><div id="lbChatLog"></div><input id="lbSay" maxlength="120" spellcheck="false" autocomplete="off" placeholder="SAY SOMETHING · ENTER SENDS"></div>
-</div>
+</div></div>
 
 <div id="chase" class="overlay hidden"><div class="wrap">
   <h2>CHALLENGES + MASTERY</h2>
@@ -624,24 +666,17 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 <div id="pause" class="overlay hidden"><div class="wrap">
   <h2 id="pauseTitle">PAUSED</h2>
-  <div class="opts">
-    <span>SENSITIVITY</span><input id="sens" type="range" min="0.2" max="3" step="0.05"><span id="sensV"></span>
-    <span>AIM SENSITIVITY</span><input id="adsSens" type="range" min="0.3" max="1.5" step="0.05"><span id="adsSensV"></span>
-    <span>FIELD OF VIEW</span><input id="fov" type="range" min="60" max="100" step="1"><span id="fovV"></span>
-    <span>AIM</span><select id="aimMode"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select><span></span>
-    <span>CROUCH</span><select id="crouchMode"><option value="toggle">TOGGLE</option><option value="hold">HOLD</option></select><span></span>
-    <span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span>
-    <span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span>
-    <span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span>
-    <span>THEME</span><select id="musT"></select><span></span>
-    <span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span>
-    <span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span>
-    <span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span>
-    <span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span>
-    <span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span>
-    <span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span>
-    <span>UNLOCK ALL (TESTING)</span><select id="unlockAll"><option value="off">OFF</option><option value="on">ON</option></select><span></span>
-    <span>PROGRESS</span><span><button id="resetProg" class="btn ghost">RESET PROGRESS</button></span><span id="progV"></span>
+  <div class="opts optsG"><section><h4>CONTROLS</h4><div class="optR"><span>SENSITIVITY</span><input id="sens" type="range" min="0.2" max="3" step="0.05"><span id="sensV"></span></div><div class="optR"><span>AIM SENSITIVITY</span><input id="adsSens" type="range" min="0.3" max="1.5" step="0.05"><span id="adsSensV"></span></div><div class="optR"><span>FIELD OF VIEW</span><input id="fov" type="range" min="60" max="100" step="1"><span id="fovV"></span></div><div class="optR"><span>AIM</span><select id="aimMode"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select><span></span></div><div class="optR"><span>CROUCH</span><select id="crouchMode"><option value="toggle">TOGGLE</option><option value="hold">HOLD</option></select><span></span></div></section><section><h4>SOUND</h4><div class="optR"><span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span></div><div class="optR"><span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span></div><div class="optR"><span>THEME</span><select id="musT"></select><span></span></div><div class="optR"><span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span></div><div class="optR"><span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span></div><div class="optR"><span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span></div></section><section><h4>GRAPHICS</h4><div class="optR"><span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span></div><div class="optR"><span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span></div><div class="optR"><span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span></div><h4>GAME</h4><div class="optR"><span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span></div><div class="optR"><span>UNLOCK ALL (TESTING)</span><select id="unlockAll"><option value="off">OFF</option><option value="on">ON</option></select><span></span></div><div class="optR"><span>PROGRESS</span><span><button id="resetProg" class="btn ghost">RESET PROGRESS</button></span><span id="progV"></span></div></section><section><h4>KEYS</h4><div class="keys">
+    <b>W A S D</b><span>MOVE</span><b>MOUSE</b><span>LOOK</span>
+    <b>LEFT CLICK</b><span>FIRE</span><b>RIGHT CLICK / F</b><span>AIM</span>
+    <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
+    <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
+    <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
+    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
+    <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
+    <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
+    <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
+  </div></section>
   </div>
   <div class="ingame"><button id="resumeBtn" class="btn">RESUME</button><button id="restartBtn" class="btn ghost">RESTART</button><button id="quitBtn" class="btn ghost">MAIN MENU</button><button id="pauseHelp" class="btn ghost hidden">HOW TO PLAY</button></div>
   <div class="inmenu"><button id="backBtn" class="btn">BACK</button></div>
@@ -13596,7 +13631,7 @@ function czPaint() {
 // the line on the menus that opens the screen
 function czPaintMenu() {
   const W = wkNow(), n = wkPicks().filter(c => W.d[c[0]]).length, t = `THIS WEEK · ${n} / 3 CHALLENGES · MASTERY ${mastSum()}`;
-  { const b = $('czBtn'); if (b) b.innerHTML = `<b>${n} OF 3</b><span>THIS WEEK · MASTERY ${mastSum()}</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)} · GUNS · SKINS · PERKS</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; }
+  { const b = $('czBtn'); if (b) b.innerHTML = `<b>CHALLENGES</b><span>${n} OF 3 THIS WEEK</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)}</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; }
 }
 function czOpen(from) { CZ.from = from; for (const id of ['menu', 'lobby', 'store']) $(id).classList.add('hidden'); $('chase').classList.remove('hidden'); czPaint(); }
 function czClose() { $('chase').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
@@ -13661,7 +13696,7 @@ function savLoad() {
   savSay('LOADED · STARTING AGAIN WITH IT'); setTimeout(() => location.reload(), 500);
 }
 function initChaseUi() {
-  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit();
+  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit(); uiInit();
   { const v = $('verTag'); v.textContent = 'VERSION ' + PROTO; $('czRow').appendChild(v); }          // (it sits at the end of the row under the menu)
   $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => smithOpen('lobby'); $('czBack').onclick = czClose;
   $('storeBtn').onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
@@ -15447,6 +15482,14 @@ CHX.street = chStreet(CH_TONES[2]); CH_TONES.forEach((t, i) => { CHX['street_t' 
 /* ---------- your own arms, in first person: the sleeves and gloves of the character you wear ---------- */
 const CH_ARMS = {};
 function chArms() { const s = SKIN_BY[COS.s], D = s && s.char && CHX[s.char]; if (!D || !D.arms) return null; return CH_ARMS[s.char] || (CH_ARMS[s.char] = texArms(D.arms)); }
+/* ---------- the interface pass: small pieces of behaviour for the cleaner menus ---------- */
+// a screen whose panel can be wider or taller than the window is shrunk to fit it
+function uiFitWrap(id, padW = 48, padH = 28, max = 1, el) { const ov = $(id); if (!ov || ov.classList.contains('hidden')) return; const w = el ? $(el) : ov.firstElementChild; w.style.transform = 'none'; const s = Math.min(max, (innerWidth - padW) / Math.max(1, w.offsetWidth), (innerHeight - padH) / Math.max(1, w.offsetHeight)); w.style.transform = s !== 1 ? `scale(${s.toFixed(3)})` : 'none'; }
+function uiInit() {
+  const fs = $('frSet'); if (fs) fs.onclick = () => { if (gameState === 'menu') $('setBtn').click(); };          // (settings from the front screen: the same door as on the single-player screen)
+  const fit = () => { uiFitWrap('pause'); uiFitWrap('lobby'); uiFitWrap('sgHelp', 48, 20); uiFitWrap('buy', 70, 60, 1.3, 'buyPanel'); const m = $('menu'); if (m.classList.contains('sp')) uiFitWrap('menu', 60, 30); else m.firstElementChild.style.transform = ''; };          // (the front screen keeps its own size rule; the single-player screen is fitted like the rest)
+  for (const id of ['menu', 'sgHelp']) new MutationObserver(fit).observe($(id), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(() => requestAnimationFrame(fit)).observe($('mapPick'), { childList: true }); new MutationObserver(fit).observe($('buy'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(fit).observe($('lobby'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(() => requestAnimationFrame(fit)).observe($('lbPlayers'), { childList: true }); new MutationObserver(fit).observe($('pause'), { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', fit);
+}
 
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
@@ -15459,7 +15502,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
