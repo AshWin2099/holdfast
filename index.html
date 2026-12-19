@@ -353,6 +353,53 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .smNote .btn{font-size:11px;padding:5px 9px 4px;margin:4px 0 2px}
 .smTone{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.18);margin:0 0 0 8px;cursor:pointer;vertical-align:middle;padding:0}.smTone.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 #smMsg{min-height:20px;font-size:13px;letter-spacing:.16em;color:var(--acc);margin-bottom:8px}#smMsg.bad{color:var(--red)}
+/* the locker: the model fills the window, the panels float over it; every size is in em off one number (--lk) */
+#smith.lk{display:block;text-align:left;font-size:calc(16px*var(--lk,1));background:radial-gradient(ellipse 46% 58% at var(--cx,46%) var(--cy,52%),rgba(74,80,88,.62),rgba(16,18,21,.94) 68%,rgba(4,5,6,.985))}
+#smith.lk #smView{position:absolute;inset:0;width:auto;height:auto;background:none;box-shadow:none;overflow:hidden;z-index:1}
+#smith.lk #smMarks button{font-size:.7em;padding:.36em .7em .26em}
+#lkTop{position:absolute;left:0;right:0;top:0;height:4.5em;display:flex;align-items:center;gap:1.1em;padding:0 1.6em;z-index:3;background:linear-gradient(rgba(4,5,6,.94),rgba(4,5,6,.66));box-shadow:inset 0 -1px 0 rgba(233,237,232,.12)}
+#lkTitle{font-size:1.75em;font-weight:600;letter-spacing:.3em;margin-right:1.1em}
+#smith.lk #smTabs{display:flex;gap:.45em;margin:0}
+#smith.lk #smTabs button{flex:none;font:inherit;font-size:1.2em;letter-spacing:.2em;white-space:nowrap;color:var(--dim);background:rgba(233,237,232,.05);border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.16);padding:.62em 1.25em .5em 1.45em;cursor:pointer;pointer-events:auto}
+#smith.lk #smTabs button:hover{color:var(--fg);background:rgba(233,237,232,.12)}
+#smith.lk #smTabs button.on{color:#0b0c0c;background:var(--plate);box-shadow:none;font-weight:600}
+#lkRight{margin-left:auto;display:flex;align-items:center;gap:.8em}
+#lkBank{display:flex;align-items:baseline;gap:.45em;margin-right:.7em;white-space:nowrap}#lkBank b{font-size:1.7em;font-weight:600;letter-spacing:.05em;color:var(--plate)}#lkBank span{font-size:.74em;letter-spacing:.22em;color:var(--dim)}
+.lkBtn{font:inherit;font-size:1em;letter-spacing:.22em;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.4);padding:.62em 1.1em .5em 1.3em;cursor:pointer;pointer-events:auto;white-space:nowrap}.lkBtn:hover{background:rgba(233,237,232,.12)}
+#smith.lk #smGuns{position:absolute;left:1.6em;top:6em;width:17em;z-index:2}
+#smith.lk #smGuns::before{content:"IN HAND";display:block;font-size:.72em;letter-spacing:.28em;color:var(--dim);margin:0 0 .7em}
+#smith.lk #smGuns button{font-size:1.02em;letter-spacing:.14em;padding:.66em .85em .54em;margin:0 0 .22em;color:var(--dim);background:rgba(8,10,11,.6);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#smith.lk #smGuns button:hover{color:var(--fg);background:rgba(233,237,232,.1)}
+#smith.lk #smGuns button.on{color:var(--fg);background:rgba(242,185,15,.13);box-shadow:inset 3px 0 0 var(--plate)}
+#smith.lk #smGuns button em{font-size:.64em}#smith.lk #smGuns button.buy em{color:var(--acc)}
+#smith[data-top="perks"] #smGuns{display:none}
+#smith.lk #smBars{position:absolute;z-index:2;left:20.2em;right:29.2em;bottom:3.4em;margin:0;padding:.8em 1.1em .95em;background:rgba(8,10,11,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;grid-template-columns:repeat(3,1fr);gap:.4em 1.5em}
+#smith.lk #smBars>b{grid-column:1/-1;font-size:1.2em;letter-spacing:.16em;margin:0 0 .1em;display:flex;align-items:baseline;gap:.9em}#smBars>b em{font-style:normal;font-weight:400;font-size:.6em;letter-spacing:.22em;color:var(--acc)}
+#smith.lk .gsb{grid-template-columns:5.4em 1fr;gap:.6em;margin:0}#smith.lk .gsb label{font-size:.66em}#smith.lk .gsb i{height:.34em}
+#smith.lk #smSide{position:absolute;z-index:2;right:1.6em;top:6em;bottom:3.4em;width:26em;display:flex;flex-direction:column;padding:1em 1.1em .9em;background:rgba(8,10,11,.76);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(233,237,232,.13)}
+#smith[data-top="perks"] #smSide{width:54em}#smith[data-top="char"] #smSide{width:34em}#smith.lk[data-top="char"] #smCamos{grid-template-columns:repeat(4,1fr)}
+#lkSub{display:flex;gap:1.7em;box-shadow:inset 0 -1px 0 rgba(233,237,232,.16);margin-bottom:.9em}#lkSub:empty{display:none}
+#lkSub button{font:inherit;font-size:1.08em;letter-spacing:.22em;color:var(--dim);background:none;border:0;padding:.2em 0 .55em;cursor:pointer;pointer-events:auto}#lkSub button:hover{color:var(--fg)}#lkSub button.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--plate)}
+#lkHead:empty{display:none}#lkHead{margin-bottom:.8em}
+.lkLine{font-size:.74em;letter-spacing:.2em;color:var(--dim);line-height:1.6}.lkLine b{color:var(--fg);font-weight:600}
+.lkSell{display:flex;align-items:center;gap:1em;padding:.8em .9em;background:rgba(242,185,15,.09);box-shadow:inset 0 0 0 1px rgba(242,185,15,.4)}.lkSell div{flex:1;min-width:0}.lkSell{flex-wrap:wrap}.lkSell b{display:block;font-size:1.1em;letter-spacing:.14em}.lkSell span{display:block;font-size:.72em;letter-spacing:.1em;color:var(--dim);line-height:1.5;margin-top:.2em}
+.lkBuy{font:inherit;font-size:1em;font-weight:600;letter-spacing:.16em;color:#0b0c0c;background:var(--plate);border:0;padding:.7em 1em .56em 1.1em;cursor:pointer;pointer-events:auto;white-space:nowrap}.lkBuy:hover{background:var(--fg)}.lkBuy.ask{background:var(--fg)}.lkBuy.poor{background:rgba(233,237,232,.16);color:var(--red)}
+#smith.lk #smList{flex:1;min-height:0;max-height:none;overflow-y:auto;padding-right:.4em;scrollbar-width:thin;scrollbar-color:rgba(233,237,232,.3) transparent}#smith.lk #smList::-webkit-scrollbar{width:6px}#smith.lk #smList::-webkit-scrollbar-thumb{background:rgba(233,237,232,.3)}
+#smith.lk #smList h3{font-size:.76em;margin:.9em 0 .55em}#smith.lk #smList h3:first-child,#lkPerks h3{margin-top:0}
+#smith.lk .smI{padding:.6em .8em .46em;margin:0 0 .36em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#smith.lk .smI:hover{background:rgba(233,237,232,.1)}
+#smith.lk .smI b{font-size:1em}#smith.lk .smI em{font-size:.72em}#smith.lk .smI span{font-size:.74em}#smith.lk .smI.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smI.on em{color:var(--plate)}
+#smith.lk #smCamos{grid-template-columns:repeat(3,1fr);gap:.5em;max-height:none;overflow:visible;padding:0}
+#smith.lk .smC{padding:0 0 .55em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#smith.lk .smC:hover{background:rgba(233,237,232,.1)}
+#smith.lk .smC i{height:4.3em;background-size:7em 7em;margin-bottom:.45em}#smith.lk .smC b{font-size:.78em;letter-spacing:.07em;padding:0 .6em}#smith.lk .smC em{font-size:.72em;letter-spacing:.07em;padding:.2em .6em 0}
+#smith.lk .smC.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smC.on em{color:var(--plate)}#smith.lk .smC.ask{box-shadow:inset 0 0 0 2px var(--fg)}
+#smith.lk .smNote{font-size:.72em;margin-top:.9em}#smith.lk .smNote .btn{font-size:1em;padding:.5em .9em .4em;margin:.4em 0 .2em}
+#smith.lk .smTone{width:1.7em;height:1.7em;margin:0 0 0 .6em}
+#lkPerks{display:grid;grid-template-columns:1fr 1fr;gap:0 1.3em;align-items:start}
+#smith.lk .stI{padding:.62em .85em .5em;margin:0 0 .4em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);gap:.1em .8em}#smith.lk .stI:hover{background:rgba(233,237,232,.1)}
+#smith.lk .stI b{font-size:1em;letter-spacing:.12em}#smith.lk .stI em{font-size:.76em}#smith.lk .stI span{font-size:.72em;line-height:1.45}
+#lkFoot{position:absolute;left:1.6em;right:1.6em;bottom:1.05em;z-index:2;display:flex;align-items:baseline;gap:2.4em;pointer-events:none}
+#lkHint{font-size:.7em;letter-spacing:.26em;color:var(--dim);white-space:nowrap}
+#smith.lk #smMsg{min-height:0;margin:0;font-size:.95em;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gvBench{height:150px;margin-bottom:5px;background:radial-gradient(ellipse at 50% 46%,rgba(58,63,70,.9),rgba(12,13,15,.9) 76%);box-shadow:inset 0 0 0 1px rgba(233,237,232,.12);overflow:hidden}
 #stCols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;width:100%;margin:18px 0 8px;text-align:left}
 #stCols h3{margin:0 0 8px;font-size:12px;letter-spacing:.26em;color:var(--dim);font-weight:400}
@@ -523,20 +570,17 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="sub">THREE CHALLENGES A WEEK · EVERY GUN CLIMBS FIVE TIERS, EACH WITH ITS OWN FINISH</div>
   <div id="czCols"><div id="czWeek"></div><div id="czGuns"></div></div>
   <div id="czFoes"></div>
-  <div><button id="czBack" class="btn ghost">BACK</button><button id="czStore" class="btn ghost">STORE</button><button id="czFin" class="btn ghost">MASTERY FINISHES · ON</button></div>
+  <div><button id="czBack" class="btn ghost">BACK</button><button id="czStore" class="btn ghost">LOCKER</button><button id="czFin" class="btn ghost">MASTERY FINISHES · ON</button></div>
 </div></div>
 
-<div id="smith" class="overlay hidden"><div class="wrap">
-  <h2>GUNSMITH</h2>
-  <div class="sub" id="smSub"></div>
-  <div id="smCols">
-    <div id="smGuns"></div>
-    <div id="smMid"><div id="smView"><div id="smMarks"><button data-slot="optic">OPTIC</button><button data-slot="muzzle">MUZZLE</button><button data-slot="barrel">BARREL</button><button data-slot="under">UNDERBARREL</button><button data-slot="mag">MAGAZINE</button><button data-slot="ammo">AMMO</button></div></div><div id="smBars"></div></div>
-    <div id="smSide"><div id="smTabs"></div><div id="smList"></div></div>
-  </div>
-  <div id="smMsg"></div>
-  <div><button id="smBack" class="btn ghost">BACK</button><button id="smStore" class="btn ghost">STORE</button></div>
-</div></div>
+<div id="smith" class="overlay hidden lk">
+  <div id="smView"><div id="smMarks"><button data-slot="optic">OPTIC</button><button data-slot="muzzle">MUZZLE</button><button data-slot="barrel">BARREL</button><button data-slot="under">UNDERBARREL</button><button data-slot="mag">MAGAZINE</button><button data-slot="ammo">AMMO</button></div></div>
+  <div id="lkTop"><div id="lkTitle">LOCKER</div><div id="smTabs"></div><div id="lkRight"><div id="lkBank"></div><button id="lkWeek" class="lkBtn">CHALLENGES</button><button id="smBack" class="lkBtn">BACK</button></div></div>
+  <div id="smGuns"></div>
+  <div id="smBars"></div>
+  <div id="smSide"><div id="lkSub"></div><div id="lkHead"></div><div id="smList"></div></div>
+  <div id="lkFoot"><span id="lkHint">DRAG TO TURN · SCROLL TO ZOOM</span><span id="smMsg"></span></div>
+</div>
 
 <div id="store" class="overlay hidden"><div class="wrap">
   <h2>STORE</h2>
@@ -6341,7 +6385,7 @@ try { localStorage.setItem('holdfast_probe', '1'); localStorage.removeItem('hold
 function saveProgress() { try { localStorage.setItem('holdfast_progress', JSON.stringify({ wave: PROG.wave })); } catch (e) { PROG.stored = false; } }
 const unlocked = id => !!BANK.own[id] || (UNLOCK_AT[id] !== undefined && (settings.unlockAll || PROG.wave >= UNLOCK_AT[id]));          // (bought in the store, or reached by waves; UNLOCK ALL opens what waves open, not what the store sells)
 const storePrice = id => PERK_BY[id] && PERK_BY[id].store ? PERK_BY[id].store : UNLOCK_AT[id] > 0 ? UNLOCK_AT[id] * STORE_EARLY : 0;
-const lockLine = id => UNLOCK_AT[id] === undefined ? 'STORE · ' + storePrice(id).toLocaleString('en-US') + ' ' + COIN.tag : 'WAVE ' + UNLOCK_AT[id] + ' OR ' + storePrice(id).toLocaleString('en-US') + ' ' + COIN.tag;
+const lockLine = id => UNLOCK_AT[id] === undefined ? 'LOCKER · ' + storePrice(id).toLocaleString('en-US') + ' ' + COIN.tag : 'WAVE ' + UNLOCK_AT[id] + ' OR ' + storePrice(id).toLocaleString('en-US') + ' ' + COIN.tag;
 const tierNames = u => (u.char ? [CHAR_BY[u.char].name] : []).concat(u.perks.map(p => PERK_BY[p].name));
 // called when a wave starts: records the new best and returns the names that just opened up
 function reachWave(n) {
@@ -7436,7 +7480,7 @@ function itemState(id) {
   else if (id === 'nade') { if (player.nades >= MOD.nadeMax) return 'FULL'; }
   else if (id === 'gl') { const w = owned('launcher'); if (!w) return 'N/A'; if (w.reserve >= w.E.reserveMax) return 'FULL'; }
   else if (id === 'lvl') { if (wp.cur.lvl >= 3) return 'MAX'; }
-  else if (id[0] === 'w') { if (owned(id.slice(2))) return 'OWNED'; if (!gunOpen(id.slice(2))) return 'STORE'; }
+  else if (id[0] === 'w') { if (owned(id.slice(2))) return 'OWNED'; if (!gunOpen(id.slice(2))) return 'LOCKER'; }
   else if (id[0] === 'm') { const k = id.slice(2); if (!canFit(wp.cur.S, k)) return 'N/A'; if (wp.cur.mods[k]) return 'FITTED'; }
   return '';
 }
@@ -9508,7 +9552,7 @@ function pvpCycle(what) {
 // a player waiting to go into a match already on may change sides if the side he moves to has no more players than the one he leaves
 function pvpCanSwitch(p) { let a = 0, b = 0; for (const q of NET.players.values()) if (q !== p) { if ((q.team ? 1 : 0) === (p.team ? 1 : 0)) a++; else b++; } return b <= a; }
 function pvpSwitch() { if (!pvpTeams() || NET.inRun) return; if (NET.host) { const me = NET.players.get(0); me.team = me.team ? 0 : 1; netLobbySync(); } else netSend({ t: 'tm' }); }
-function pvpPickGun(k) { if (GUN_SHOP.indexOf(k) < 0) return; if (!gunOpen(k)) { netMsg('THE ' + WEAPONS[k].name.split(' ')[0] + ' IS SOLD IN THE STORE · ' + STORE_GUNS[k].toLocaleString('en-US') + ' ' + COIN.tag); sfxUI('deny'); return; } settings.pvpGun = k; saveSettings(); pvpPaintLobby(); sfxUI('hover'); }
+function pvpPickGun(k) { if (GUN_SHOP.indexOf(k) < 0) return; if (!gunOpen(k)) { netMsg('THE ' + WEAPONS[k].name.split(' ')[0] + ' IS SOLD IN THE LOCKER · ' + STORE_GUNS[k].toLocaleString('en-US') + ' ' + COIN.tag); sfxUI('deny'); return; } settings.pvpGun = k; saveSettings(); pvpPaintLobby(); sfxUI('hover'); }
 function pvpPaintLobby() {
   const M = pvpMode(), host = NET.host && !NET.run, el = $('lbMode'); if (!el) return;
   el.innerHTML = [['coop', 'CO-OP WAVES']].concat(Object.keys(PVP.modes).map(k => [k, PVP.modes[k].chip || PVP.modes[k].name])).map(a => `<button class="chip${a[0] === PV.mode ? ' on' : ''}" data-mode="${a[0]}">${a[1]}</button>`).join('');
@@ -9520,7 +9564,7 @@ function pvpPaintLobby() {
   if (M && PV.mode === 'siege' && !settings.sgHelp && gameState === 'menu' && !$('lobby').classList.contains('hidden')) sgHelpOpen();          // (the first time I am in a siege lobby, the card opens by itself)
   const g = $('lbGun'); g.classList.toggle('hidden', !M);
   if (M && PV.mode === 'gun') g.innerHTML = '<span>THE LADDER</span>' + PVP.ladder.map((k, i) => `<span class="chip fix">${i + 1} ${pvpLadderName(k)}</span>`).join('');
-  else if (M) g.innerHTML = '<span>YOUR PRIMARY</span>' + GUN_SHOP.map(k => `<button class="chip${k === pvpGun() ? ' on' : ''}${gunOpen(k) ? '' : ' shut'}" data-gun="${k}"${gunOpen(k) ? '' : ' title="SOLD IN THE STORE"'}>${WEAPONS[k].name.split(' ')[0]}${gunOpen(k) ? '' : ' · STORE'}</button>`).join('') + '<span>+ M11 · ' + PVP.nades + ' GRENADES' + (hasPerk('smoke') ? ' · ' + PVP.smokes + ' SMOKES' : '') + ' · FREE</span>';
+  else if (M) g.innerHTML = '<span>YOUR PRIMARY</span>' + GUN_SHOP.map(k => `<button class="chip${k === pvpGun() ? ' on' : ''}${gunOpen(k) ? '' : ' shut'}" data-gun="${k}"${gunOpen(k) ? '' : ' title="SOLD IN THE LOCKER"'}>${WEAPONS[k].name.split(' ')[0]}${gunOpen(k) ? '' : ' · LOCKER'}</button>`).join('') + '<span>+ M11 · ' + PVP.nades + ' GRENADES' + (hasPerk('smoke') ? ' · ' + PVP.smokes + ' SMOKES' : '') + ' · FREE</span>';
   // the perks for PvP are their own saved set: shown here, changed on the loadout screen
   if (M) g.innerHTML += `<button class="chip lo" data-lo="1">YOUR PERKS · <b>${[LO.g, LO.r, LO.b, LO.y].filter(Boolean).map(id => PERK_BY[id].name).join(' / ')}</b> · CHANGE</button>`;
   $('lbPlayers').classList.toggle('pvp', !!M); $('lbTitle').textContent = M ? 'LOBBY · ' + M.name : 'LOBBY';
@@ -13521,16 +13565,8 @@ function storeItems() {
   for (const u of UNLOCKS) if (u.wave > 0) for (const id of (u.char ? [u.char] : []).concat(u.perks)) { if (unlocked(id)) continue; const p = PERK_BY[id], ch = CHAR_BY[id]; L.push([id, 'early', ch ? ch.name : p.name, (ch ? 'CHARACTER · ' + ch.tag : PERK_COLS[p.col].split(' · ')[0] + ' PERK · ' + p.desc) + ' · or reach wave ' + u.wave, storePrice(id), false]); }
   return L;
 }
-function storeSay(t, bad) { const m = $('stMsg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); }
-function storePaint() {
-  const el = $('store'); if (!el || el.classList.contains('hidden')) return; const L = storeItems();
-  const card = a => `<button class="stI${a[5] ? ' own' : BANK.hb < a[4] ? ' poor' : ''}${CZ.stAsk === a[0] ? ' ask' : ''}" data-buy="${a[0]}"><b>${escH(a[2])}</b><em>${a[5] ? 'OWNED' : CZ.stAsk === a[0] ? 'CLICK AGAIN TO BUY' : hbText(a[4])}</em><span>${escH(a[3])}</span></button>`;
-  const sec = (k, title, none) => `<h3>${title}</h3>` + (L.filter(a => a[1] === k).map(card).join('') || `<div class="lbl" style="line-height:1.8">${none}</div>`);
-  $('stSub').textContent = `YOU HAVE ${hbText(BANK.hb)} · ${COIN.name} ARE EARNED BY PLAYING`;
-  $('stGuns').innerHTML = sec('gun', 'GUNS · ONLY SOLD HERE', ''); $('stPerks').innerHTML = sec('perk', 'PERKS · ONLY SOLD HERE', '');
-  $('stEarly').innerHTML = sec('early', 'SKIP THE WAIT · WHAT WAVES UNLOCK', 'EVERYTHING THE WAVES UNLOCK IS ALREADY YOURS');
-  const p = STORE.pay; $('stHow').textContent = `WHAT PAYS · A HOSTILE ${p.kill} (HEADSHOT +${p.head}) · A PLAYER ${p.pvp} (HEADSHOT +${p.pvpHead}) · A WAVE CLEARED ${p.wave} + ${p.waveN} A WAVE · A MATCH FINISHED ${p.match} · A WIN AGAINST PLAYERS +${p.win} · EACH AWARD ${p.award} · A WEEKLY CHALLENGE ${p.weekly}, ALL THREE +${p.week} · A MASTERY TIER ${p.tier} TO ${p.tier * MAST.tiers.length} · ESCAPING THE COMPOUND +${p.extract}`;
-}
+function storeSay(t, bad) { smithSay(t, bad); }          // (the store is a part of the locker now)
+function storePaint() { smithPaint(); }
 // a click on something for sale: the first asks, the second buys
 function storeBuy(id) {
   const a = storeItems().find(x => x[0] === id); if (!a) return false;
@@ -13538,11 +13574,11 @@ function storeBuy(id) {
   if (BANK.hb < a[4]) { CZ.stAsk = ''; storeSay('NOT ENOUGH · ' + a[2] + ' IS ' + hbText(a[4]) + ', YOU HAVE ' + hbText(BANK.hb), true); sfxUI('deny'); storePaint(); return false; }
   if (CZ.stAsk !== id) { CZ.stAsk = id; storeSay(''); sfxUI('hover'); storePaint(); return false; }
   CZ.stAsk = ''; BANK.hb -= a[4]; BANK.own[id] = 1; bankSave(); sfxUI('buy');
-  storeSay('BOUGHT · ' + a[2] + (a[1] === 'gun' ? ' · IN THE ARMORY AND THE PVP GUN LIST FROM NOW ON' : ' · PICK IT ON THE LOADOUT SCREEN'));
+  storeSay('BOUGHT · ' + a[2] + (a[1] === 'gun' ? ' · IN THE ARMORY BETWEEN WAVES AND THE PVP GUN LIST FROM NOW ON' : ' · PICK IT ON THE LOADOUT SCREEN'));
   storePaint(); czPaintMenu(); if (NET.on) pvpPaintLobby(); return true;
 }
-function storeOpen(from) { CZ.from = from; CZ.stAsk = ''; for (const id of ['menu', 'lobby', 'chase']) $(id).classList.add('hidden'); $('store').classList.remove('hidden'); storeSay(CZ.granted ? 'A STARTING GRANT OF ' + hbText(CZ.granted) + ' FOR THE KILLS ALREADY ON YOUR CAREER' : ''); CZ.granted = 0; storePaint(); }
-function storeClose() { $('store').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
+function storeOpen(from) { smithOpen(from, 'pk'); }
+function storeClose() { smithClose(); }
 // the end screen can be taller than the window now: it is shrunk to fit
 function fitTall(ov, v) { const w = ov.firstElementChild; w.style.transform = ''; const base = +getComputedStyle(document.documentElement).getPropertyValue(v) || 1, need = (innerHeight - 16) / Math.max(1, w.offsetHeight); w.style.transform = need < base ? `scale(${Math.max(0.3, need).toFixed(3)})` : ''; }
 function fitOver() { requestAnimationFrame(() => fitTall(H.over, '--ui2')); }
@@ -13560,7 +13596,7 @@ function czPaint() {
 // the line on the menus that opens the screen
 function czPaintMenu() {
   const W = wkNow(), n = wkPicks().filter(c => W.d[c[0]]).length, t = `THIS WEEK · ${n} / 3 CHALLENGES · MASTERY ${mastSum()}`;
-  { const b = $('czBtn'); if (b) b.innerHTML = `<b>${n} OF 3</b><span>THIS WEEK · MASTERY ${mastSum()}</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>${hbText(BANK.hb)}</b><span>STORE</span>`; const l = $('lbChase'); if (l) l.textContent = 'STORE + WEEKLY'; }
+  { const b = $('czBtn'); if (b) b.innerHTML = `<b>${n} OF 3</b><span>THIS WEEK · MASTERY ${mastSum()}</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)} · GUNS · SKINS · PERKS</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; }
 }
 function czOpen(from) { CZ.from = from; for (const id of ['menu', 'lobby', 'store']) $(id).classList.add('hidden'); $('chase').classList.remove('hidden'); czPaint(); }
 function czClose() { $('chase').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
@@ -13627,8 +13663,8 @@ function savLoad() {
 function initChaseUi() {
   mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit();
   { const v = $('verTag'); v.textContent = 'VERSION ' + PROTO; $('czRow').appendChild(v); }          // (it sits at the end of the row under the menu)
-  $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => storeOpen('lobby'); $('czBack').onclick = czClose;
-  $('storeBtn').onclick = () => { if (gameState === 'menu') storeOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
+  $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => smithOpen('lobby'); $('czBack').onclick = czClose;
+  $('storeBtn').onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
   $('stCols').onclick = e => { const b = e.target.closest('[data-buy]'); if (b) storeBuy(b.dataset.buy); };
   $('czFin').onclick = () => { settings.finish = settings.finish === false; saveSettings(); czFinish(); czPaint(); };
   $('savBtn').onclick = () => { if (gameState === 'menu') savOpen('menu'); }; $('savBack').onclick = savClose; $('savLoad').onclick = savLoad;
@@ -14061,6 +14097,7 @@ function gunLook(M, key, o) {
    the gun in the hand. */
 const GV = { cv: null, ctx: null, W: 0, H: 0, cw: 0, ch: 0, rt: null, rt2: null, scene: null, tilt: null, pivot: null, cam: null, fsq: null, mats: null, models: {}, cur: null, key: '', mods: {}, yaw: 0.5, pitch: 0.13, zoom: 1, idle: 9, dirty: true, raf: 0, last: 0, lastT: 0, buf: null, img: null, drag: null, marks: null, box: null };
 const _gvc = new THREE.Color(), _gvv = new THREE.Vector3(), _gvw = new THREE.Vector3();
+const GV_FULL = { x0: 0, x1: 1, y0: 0, y1: 1 };          // (the part of the canvas the model is fitted into: all of it, unless a screen's panels cover some)
 const GV_OFF = { optic: [10, -62], muzzle: [6, -48], barrel: [0, -70], under: [-4, 56], mag: [36, 48], ammo: [84, -40] };          // where each label stands from the part it names (page pixels)
 function gvMats() {
   const V = {}; for (const k in GM) { const m = GM[k]; if (m && m.isMaterial && !m.isShaderMaterial) { const c = m.clone(); c.userData = {}; c.onBeforeCompile = () => { }; c.customProgramCacheKey = () => 'gv'; V[k] = c; } }
@@ -14083,20 +14120,42 @@ function gvInit() {
   cv.addEventListener('wheel', e => { GV.zoom = clamp(GV.zoom * (e.deltaY > 0 ? 0.9 : 1.11), 0.7, 2.4); GV.idle = 0; GV.dirty = true; e.preventDefault(); }, { passive: false });
 }
 function gvSize(w, h) {
-  const px = Math.min(2, window.devicePixelRatio || 1), W = Math.max(8, Math.round(w * px)), H = Math.max(8, Math.round(h * px)); GV.cw = w; GV.ch = h; if (W === GV.W && H === GV.H) return;
+  const px = Math.min(2, window.devicePixelRatio || 1, 1500 / w), W = Math.max(8, Math.round(w * px)), H = Math.max(8, Math.round(h * px)); GV.cw = w; GV.ch = h; if (W === GV.W && H === GV.H) return;
   GV.W = W; GV.H = H; const cv = GV.cv; cv.width = W; cv.height = H; cv.style.width = w + 'px'; cv.style.height = h + 'px';
   if (GV.rt) { GV.rt.dispose(); GV.rt2.dispose(); }
   GV.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true }); GV.rt2 = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
   GV.buf = new Uint8Array(W * H * 4); GV.img = GV.ctx.createImageData(W, H); GV.cam.aspect = W / H; GV.cam.updateProjectionMatrix(); GV.dirty = true;
 }
-// one gun for the view: built once by the game's own builder, without its hands
-function gvModel(key) {
-  if (GV.models[key]) return GV.models[key];
+// a gun for the view: built by the game's own builder with the view's materials, without its hands
+function gvBuild(key) {
   const V = GV.mats || (GV.mats = gvMats()), keep = {}, nW = ARM_WATCH.length; for (const k in V) if (k in GM) { keep[k] = GM[k]; GM[k] = V[k]; }
   let m; try { m = GUN_BUILDERS[key](); } finally { for (const k in keep) GM[k] = keep[k]; ARM_WATCH.length = nW; }
   const arm = new Set([V.arm, V.sleeve, V.glove, V.finger, V.knuckle, V.strap, V.skin, V.watch, V.watchFace]);
   m.g.traverse(o => { if (o.isSprite) { o.visible = false; return; } if (!o.isMesh) return; o.frustumCulled = false; if (arm.has(o.material)) o.visible = false; else if (o.material.isShaderMaterial) { o.material = V.lensG; o.renderOrder = 5; } });
-  m.g.visible = true; m.g.position.set(0, 0, 0); m.g.rotation.set(0, 0, 0); m.g.scale.setScalar(1); m.key = key; m.S = WEAPONS[key]; m.hold = new THREE.Group(); m.hold.add(m.g); m.hold.visible = false; GV.pivot.add(m.hold);
+  m.key = key; m.S = WEAPONS[key]; return m;
+}
+// which attachments show on it
+function gvDress(m, mods) {
+  const P = m.P, S = m.S, on = k => !!mods[k] && canFit(S, k);
+  for (const k in P.att) P.att[k].visible = on(k);
+  const ext = on('long') ? 0.1 : 0; if (P.att.comp) P.att.comp.position.z = P.tipZ - ext; if (P.att.supp) P.att.supp.position.z = P.tipZ - ext;
+  let kind = 'base'; if (on('scope') && P.optics.scope) kind = 'scope'; else if (on('cqb') && P.optics.cqb) kind = 'cqb';
+  for (const k in P.optics) if (P.optics[k].g) P.optics[k].g.visible = k === kind;
+  if (P.mag && !S.launcher) P.mag.scale.y = on('ext') ? 1.3 : 1;
+}
+// the same gun again, for the soldier of the view to hold
+const GV_HOLD = { x: 0, y: 0.012, z: 0.02, s: 1, butt: 0.14, long: 0.5 };          // (a long gun's butt goes to the shoulder, this far behind the hand; a short one stays in the hand)
+function gvHeld(key) {
+  const ck = 'held:' + key; if (GV.models[ck]) return GV.models[ck]; const m = gvBuild(key); m.g.visible = true; m.g.position.set(0, 0, 0); m.g.rotation.set(0, 0, 0); m.g.scale.setScalar(1); m.g.userData.held = true;
+  const P = m.P; for (const k in P.att) P.att[k].visible = false; m.g.updateMatrixWorld(true); const bb = new THREE.Box3(), b1 = new THREE.Box3(), shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  m.g.traverse(o => { if (o.isMesh && shown(o)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); bb.union(b1); } });
+  m.len = bb.max.z - bb.min.z; m.holdZ = m.len >= GV_HOLD.long ? bb.max.z - GV_HOLD.butt : -GV_HOLD.z; return GV.models[ck] = m;          // (the soldier's hand holds a gun that points along +z; these guns point along -z, so they are turned round in it)
+}
+// one gun for the view: built once, turned by hand
+function gvModel(key) {
+  if (GV.models[key]) return GV.models[key];
+  const m = gvBuild(key);
+  m.g.visible = true; m.g.position.set(0, 0, 0); m.g.rotation.set(0, 0, 0); m.g.scale.setScalar(1); m.hold = new THREE.Group(); m.hold.add(m.g); m.hold.visible = false; GV.pivot.add(m.hold);
   // measured as it comes (no attachments, its own sight): its middle goes to the middle of the view
   const P = m.P; for (const k in P.att) P.att[k].visible = false; for (const k in P.optics) if (P.optics[k].g) P.optics[k].g.visible = k === 'base';
   m.g.updateMatrixWorld(true); const bb = new THREE.Box3(), b1 = new THREE.Box3(), shown = o => { for (let p = o; p && p !== m.hold; p = p.parent) if (!p.visible) return false; return true; };
@@ -14110,18 +14169,13 @@ function gvModel(key) {
 // which gun, with which attachments, dressed how (look: { camo, tier }, or nothing for what it wears)
 function gvShow(key, mods, look) {
   if (!GV.scene || !WEAPONS[key]) return; const m = gvModel(key); if (GV.cur && GV.cur !== m) GV.cur.hold.visible = false; m.hold.visible = true; GV.cur = m; GV.key = key; GV.mods = mods || {};
-  const P = m.P, S = m.S, on = k => !!GV.mods[k] && canFit(S, k);
-  for (const k in P.att) P.att[k].visible = on(k);
-  const ext = on('long') ? 0.1 : 0; if (P.att.comp) P.att.comp.position.z = P.tipZ - ext; if (P.att.supp) P.att.supp.position.z = P.tipZ - ext;
-  let kind = 'base'; if (on('scope') && P.optics.scope) kind = 'scope'; else if (on('cqb') && P.optics.cqb) kind = 'cqb';
-  for (const k in P.optics) if (P.optics[k].g) P.optics[k].g.visible = k === kind;
-  if (P.mag && !S.launcher) P.mag.scale.y = on('ext') ? 1.3 : 1;
+  gvDress(m, GV.mods);
   gunLook(GV.mats, key, look); GV.dirty = true;
 }
 function gvDraw() {
   const R = renderer, m = GV.cur; if (!m || !GV.rt) return;
-  GV.tilt.rotation.x = GV.pitch; GV.pivot.rotation.y = Math.PI / 2 + GV.yaw; GV.tilt.position.x = GV.streak ? m.len * 0.28 : 0; GV.fsq.material.uniforms.ex.value = m.sol ? 2.3 : 1.15;
-  const cam = GV.cam, th = Math.tan(cam.fov * DEG / 2), d = Math.max(m.len * (GV.streak ? 0.74 : 0.56) / (th * cam.aspect), (m.tall * 0.5 + 0.06) / th) / GV.zoom; cam.position.set(0, 0, d + 0.02); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
+  GV.tilt.rotation.x = GV.pitch; GV.pivot.rotation.y = Math.PI / 2 + GV.yaw; GV.fsq.material.uniforms.ex.value = 1.15; const F = GV.fit || GV_FULL, fw = F.x1 - F.x0, fh = F.y1 - F.y0;
+  const cam = GV.cam, th = Math.tan(cam.fov * DEG / 2), d = Math.max(m.len * (GV.streak ? 0.74 : 0.56) / (th * cam.aspect * fw), (m.tall * 0.5 + 0.06) / (th * fh)) / GV.zoom; GV.tilt.position.set((GV.streak ? m.len * 0.28 : 0) + (F.x0 + F.x1 - 1) * d * th * cam.aspect, (1 - F.y0 - F.y1) * d * th, 0); cam.position.set(0, 0, d + 0.02); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
   const rt0 = R.getRenderTarget(), auto = R.autoClear, ca = R.getClearAlpha(), k = VMK.value; R.getClearColor(_gvc);
   GV.scene.environment = scene.environment; VMK.value = 1; R.autoClear = true; R.setClearColor(0x000000, 0);
   try {
@@ -14140,7 +14194,7 @@ function gvDraw() {
   if (GV.kx) gvBurst2d(GV.ctx, W, H, W / GV.cw, GV.kx, performance.now() / 1000);
   if (GV.marks && !GV.marks.classList.contains('hidden')) { const c = GV.ctx, px = W / GV.cw; c.lineWidth = px; c.strokeStyle = 'rgba(233,237,232,.5)'; c.fillStyle = '#ffb347';
     for (const el of GV.marks.children) { const a = m.at[el.dataset.slot]; if (!a || el.classList.contains('hidden')) continue; _gvv.copy(a); m.g.localToWorld(_gvv); _gvv.project(cam);
-      const x = (_gvv.x * 0.5 + 0.5) * GV.cw, y = (0.5 - _gvv.y * 0.5) * GV.ch, o = GV_OFF[el.dataset.slot] || [0, -40], lx = clamp(x + o[0], 44, GV.cw - 44), ly = clamp(y + o[1], 14, GV.ch - 14);
+      const x = (_gvv.x * 0.5 + 0.5) * GV.cw, y = (0.5 - _gvv.y * 0.5) * GV.ch, o = GV_OFF[el.dataset.slot] || [0, -40], ok = clamp(GV.cw * (GV.fit ? GV.fit.x1 - GV.fit.x0 : 1) / 600, 1, 1.9), lx = clamp(x + o[0] * ok, 44, GV.cw - 44), ly = clamp(y + o[1] * ok, 14, GV.ch - 14);
       c.beginPath(); c.moveTo(x * px, y * px); c.lineTo(lx * px, ly * px); c.stroke(); c.beginPath(); c.arc(x * px, y * px, 2.6 * px, 0, TAU); c.fill(); el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) translate(-50%, -50%)`; } }
 }
 function gvLoop(t) {
@@ -14152,7 +14206,7 @@ function gvLoop(t) {
 }
 // put the view in a box on a screen: w x h in the page's own pixels; marks: the labels that point at the gun's parts (or none)
 function gvAttach(host, w, h, marks) {
-  gvInit(); gvSize(w, h); if (GV.cv.parentNode !== host) host.insertBefore(GV.cv, host.firstChild); GV.marks = marks || null; GV.dirty = true; GV.lastT = performance.now(); if (!GV.raf) GV.raf = requestAnimationFrame(gvLoop);
+  gvInit(); gvSize(w, h); GV.fit = null; if (GV.cv.parentNode !== host) host.insertBefore(GV.cv, host.firstChild); GV.marks = marks || null; GV.dirty = true; GV.lastT = performance.now(); if (!GV.raf) GV.raf = requestAnimationFrame(gvLoop);
 }
 
 /* ---------- the gunsmith screen (front menu): every gun, every attachment tried on, camos bought and worn ---------- */
@@ -14160,46 +14214,68 @@ const SM = { key: '', tab: 'att', mods: {}, slot: '', ask: '', hov: undefined, h
 const SM_SLOTS = [['optic', 'OPTIC'], ['muzzle', 'MUZZLE'], ['barrel', 'BARREL'], ['under', 'UNDERBARREL'], ['mag', 'MAGAZINE'], ['ammo', 'AMMUNITION']];
 const smWith = (mods, k) => { const m = {}; for (const o in mods) if (mods[o] && ATTACH[o] && ATTACH[o].slot !== ATTACH[k].slot) m[o] = true; m[k] = true; return m; };
 function smithSay(t, bad) { const m = $('smMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } }
-function smithOpen(from) {
+// the four parts of the locker, and which lists each holds
+const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['fx', 'EFFECTS'], ['perks', 'PERKS']], SM_TOP_OF = { att: 'guns', camo: 'guns', sk: 'char', tr: 'fx', kx: 'fx', pk: 'perks' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
+SM.last = { guns: 'att', char: 'sk', fx: 'tr', perks: 'pk' };
+function smithOpen(from, tab) {
   CZ.from = from; for (const id of ['menu', 'lobby', 'chase', 'store']) $(id).classList.add('hidden'); $('smith').classList.remove('hidden');
-  if (!SM.key || !WEAPONS[SM.key]) SM.key = (wp.cur && wp.cur.key) || Object.keys(WEAPONS)[0]; SM.ask = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay('');
-  gvAttach($('smView'), 600, 340, $('smMarks')); smithPaint();
+  if (tab && SM_TOP_OF[tab]) SM.tab = tab; if (!SM.key || !WEAPONS[SM.key]) SM.key = (wp.cur && wp.cur.key) || Object.keys(WEAPONS)[0]; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(CZ.granted ? 'A STARTING GRANT OF ' + hbText(CZ.granted) + ' FOR THE KILLS ALREADY ON YOUR CAREER' : ''); CZ.granted = 0;
+  smithFit(); smithPaint();
+}
+// the whole window is the view; everything else is sized off the window
+function smithFit() { const el = $('smith'); el.style.setProperty('--lk', clamp(Math.min(innerWidth / 1440, innerHeight / 820), 0.6, 1.25).toFixed(3)); gvAttach($('smView'), innerWidth, innerHeight, $('smMarks')); }
+// where the model goes: the part of the window no panel covers
+function smithRegion() {
+  const W = innerWidth, H = innerHeight, r = id => { const e = $(id); return e && e.offsetParent !== null ? e.getBoundingClientRect() : null; }, gr = r('smGuns'), sr = r('smSide'), tr = r('lkTop'), br = r('smBars'), fr = r('lkFoot');
+  const x0 = gr ? gr.right + 12 : 24, x1 = sr ? sr.left - 12 : W - 24, y0 = (tr ? tr.bottom : 0) + 10, y1 = (br ? br.top : fr ? fr.top : H) - 10;
+  GV.fit = { x0: x0 / W, x1: Math.max(x0 + 80, x1) / W, y0: y0 / H, y1: Math.max(y0 + 80, y1) / H }; const el = $('smith'); el.style.setProperty('--cx', ((x0 + x1) / 2 / W * 100).toFixed(1) + '%'); el.style.setProperty('--cy', ((y0 + y1) / 2 / H * 100).toFixed(1) + '%'); GV.dirty = true;
 }
 function smithClose() { $('smith').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); czPaintMenu(); }
 function smithView() {
-  const hv = SM.hovCos ? SM.hovCos.split(':') : null; $('smMarks').classList.toggle('hidden', SM.tab === 'sk' || SM.tab === 'tr' || SM.tab === 'kx');
-  $('smBars').classList.toggle('hidden', SM.tab === 'sk' || SM.tab === 'kx'); GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
-  if (SM.tab === 'sk' || SM.tab === 'kx') { GV.streak = null; gvShowSoldier(SM.tab === 'sk' && hv && hv[0] === 's' ? hv[1] : cosMine()[2]); return; }
-  const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods; gvShow(SM.key, mods, SM.hov !== undefined ? { camo: SM.hov } : undefined);
+  const hv = SM.hovCos ? SM.hovCos.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
+  GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
+  const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, look = SM.hov !== undefined ? { camo: SM.hov } : undefined;
+  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk') { GV.streak = null; gvShowSoldier(SM.tab === 'sk' && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
+  gvShow(SM.key, mods, look);
   GV.streak = SM.tab === 'tr' ? (TRACER_BY[hv && hv[0] === 't' ? hv[1] : cosMine()[0]] || { col: [5, 3.4, 1.6] }).col : null; GV.dirty = true;
 }
 function smithPaint() {
-  const el = $('smith'); if (!el || el.classList.contains('hidden')) return; const S = WEAPONS[SM.key], worn = camoId(SM.key), tier = mastTier(SM.key);
-  $('smSub').textContent = `DRAG TO TURN IT · SCROLL TO ZOOM · YOU HAVE ${hbText(BANK.hb)}`;
-  $('smGuns').innerHTML = Object.keys(WEAPONS).map(k => `<button data-gun="${k}" class="${k === SM.key ? 'on' : ''}"><span>${escH(WEAPONS[k].name)}</span><em>${gunOpen(k) ? (camoId(k) ? CAMO_BY[camoId(k)].name : '') : 'STORE'}</em></button>`).join('');
-  $('smTabs').innerHTML = [['att', 'PARTS'], ['camo', 'CAMOS'], ['tr', 'TRACERS'], ['kx', 'KILL FX'], ['sk', 'SKINS']].map(a => `<button data-tab="${a[0]}" class="${SM.tab === a[0] ? 'on' : ''}">${a[1]}</button>`).join('');
-  let h = '';
+  const el = $('smith'); if (!el || el.classList.contains('hidden')) return; const S = WEAPONS[SM.key], worn = camoId(SM.key), tier = mastTier(SM.key), top = SM_TOP_OF[SM.tab] || 'guns'; SM.last[top] = SM.tab; el.dataset.top = top; el.dataset.tab = SM.tab;
+  $('lkBank').innerHTML = `<b>${BANK.hb.toLocaleString('en-US')}</b><span>${COIN.name}</span>`;
+  $('smTabs').innerHTML = SM_TOPS.map(a => `<button data-tab="${SM.last[a[0]]}" data-top="${a[0]}" class="${top === a[0] ? 'on' : ''}">${a[1]}</button>`).join('');
+  $('lkSub').innerHTML = (SM_SUBS[top] || []).map(a => `<button data-tab="${a[0]}" class="${SM.tab === a[0] ? 'on' : ''}">${a[1]}</button>`).join('');
+  $('smGuns').innerHTML = Object.keys(WEAPONS).map(k => { const open = gunOpen(k); return `<button data-gun="${k}" class="${k === SM.key ? 'on' : ''}${open ? '' : ' buy'}"><span>${escH(WEAPONS[k].name)}</span><em>${open ? (camoId(k) ? CAMO_BY[camoId(k)].name : '') : hbText(STORE_GUNS[k])}</em></button>`; }).join('');
+  let h = '', hd = '';
+  if (top === 'guns' && !gunOpen(SM.key)) { const id = 'w_' + SM.key, pr = STORE_GUNS[SM.key], ask = CZ.stAsk === id; hd = `<div class="lkSell"><div><b>${escH(S.name)}</b><span>${escH(GUN_DESC[SM.key] || '')} · SOLD ONLY HERE</span></div><button class="lkBuy${ask ? ' ask' : BANK.hb < pr ? ' poor' : ''}" data-buy="${id}">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(pr)}</button></div>`; }
+  else if (top === 'char' || SM.tab === 'kx') hd = `<div class="lkLine">IN HAND · <b>${escH(S.name)}</b>${worn ? ' · ' + CAMO_BY[worn].name : ''} · PICK ANOTHER ON THE LEFT</div>`;
+  $('lkHead').innerHTML = hd;
   if (SM.tab === 'att') {
     for (const [slot, title] of SM_SLOTS) { const ks = ATTACH_KEYS.filter(k => ATTACH[k].slot === slot); if (!ks.some(k => canFit(S, k))) continue;
       h += `<h3 data-h="${slot}" class="${SM.slot === slot ? 'on' : ''}">${title}</h3>` + ks.map(k => { const a = ATTACH[k], fit = canFit(S, k); return `<button class="smI${SM.mods[k] ? ' on' : ''}${fit ? '' : ' no'}" data-att="${k}"><b>${a.name}</b><em>${fit ? (SM.mods[k] ? 'ON THE GUN' : '$' + a.cost + ' IN A MATCH') : 'DOES NOT FIT'}</em><span><u>${a.up}</u> · <s>${a.down}</s></span></button>`; }).join(''); }
-    h += '<div class="smNote">ATTACHMENTS ARE BOUGHT DURING A MATCH. HERE YOU SEE THEM ON THE GUN AND WHAT THEY CHANGE.</div>';
+    h += '<div class="smNote">PARTS ARE BOUGHT DURING A MATCH. HERE YOU TRY THEM ON THE GUN AND SEE WHAT THEY CHANGE.</div>';
   } else if (SM.tab === 'camo') {
     const card = (id, name, state, cls, bg) => `<button class="smC${cls}" data-camo="${id}"><i style="${bg}"></i><b>${name}</b><em>${state}</em></button>`;
     h += '<div id="smCamos">' + card('', 'NO CAMO', worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + CAMOS.map(c => { const own = camoOwned(c.id); return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : SM.ask === c.id ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (SM.ask === c.id ? ' ask' : ''), `background-image:url(${camoTex(c).thumb})`); }).join('') + '</div>';
     h += `<div class="smNote">A CAMO IS BOUGHT ONCE AND WORKS ON EVERY GUN.${worn ? ' <button data-all="1" class="btn ghost">WEAR ' + CAMO_BY[worn].name + ' ON EVERY GUN</button>' : ''}<br>WITH NO CAMO THE GUN SHOWS ITS MASTERY FINISH${tier ? ' (TIER ' + tier + ')' : ''}.</div>`;
+  } else if (SM.tab === 'pk') {
+    const L = storeItems(), card = a => `<button class="stI${a[5] ? ' own' : BANK.hb < a[4] ? ' poor' : ''}${CZ.stAsk === a[0] ? ' ask' : ''}" data-buy="${a[0]}"><b>${escH(a[2])}</b><em>${a[5] ? 'OWNED' : CZ.stAsk === a[0] ? 'CLICK AGAIN TO BUY' : hbText(a[4])}</em><span>${escH(a[3])}</span></button>`;
+    const sec = (k, title, none) => `<div><h3>${title}</h3>` + (L.filter(a => a[1] === k).map(card).join('') || `<div class="smNote">${none}</div>`) + '</div>', p = STORE.pay;
+    h += '<div id="lkPerks">' + sec('perk', 'PERKS · SOLD ONLY HERE', '') + sec('early', 'SKIP THE WAIT · WHAT WAVES UNLOCK', 'EVERYTHING THE WAVES UNLOCK IS ALREADY YOURS') + '</div>';
+    h += `<div class="smNote">HOW ${COIN.name} ARE EARNED · A HOSTILE ${p.kill} (HEADSHOT +${p.head}) · A PLAYER ${p.pvp} (HEADSHOT +${p.pvpHead}) · A WAVE CLEARED ${p.wave} + ${p.waveN} A WAVE · A MATCH FINISHED ${p.match} · A WIN AGAINST PLAYERS +${p.win} · EACH AWARD ${p.award} · A WEEKLY CHALLENGE ${p.weekly}, ALL THREE +${p.week} · A MASTERY TIER ${p.tier} TO ${p.tier * MAST.tiers.length} · ESCAPING THE COMPOUND +${p.extract}</div>`;
   } else h += cosList(SM.tab);
   $('smList').innerHTML = h;
   // what the build does: the gun as it comes, and in colour what the attachments tried on would change
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, base = gunBars(S, calcStats({ S, mods: {}, lvl: 1 }, {}, 1)), pv = gunBars(S, calcStats({ S, mods, lvl: 1 }, mods, 1)); let b = '';
   for (let i = 0; i < base.length; i++) { const a = base[i] * 100, c = pv[i] * 100, lo = Math.min(a, c), d = Math.abs(c - a); b += `<div class="gsb"><label>${BAR_NAMES[i]}</label><i><u style="width:${lo.toFixed(1)}%"></u>${d > 0.4 ? `<s class="${c > a ? 'up' : 'dn'}" style="left:${lo.toFixed(1)}%;width:${d.toFixed(1)}%"></s>` : ''}</i></div>`; }
-  $('smBars').innerHTML = `<b>${escH(S.name)}</b>` + b;
+  $('smBars').innerHTML = `<b>${escH(S.name)}${tier ? '<em>MASTERY TIER ' + tier + '</em>' : ''}</b>` + b; $('smBars').classList.toggle('hidden', top !== 'guns');
   for (const m of $('smMarks').children) { const s = m.dataset.slot; m.classList.toggle('hidden', !ATTACH_KEYS.some(k => ATTACH[k].slot === s && canFit(S, k))); m.classList.toggle('on', SM.tab === 'att' && SM.slot === s); }
-  smithView();
+  smithRegion(); smithView();
 }
 function smithClick(e) {
-  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos]'); if (!t) return; const d = t.dataset;
-  if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(gunOpen(d.gun) ? '' : WEAPONS[d.gun].name + ' IS SOLD IN THE STORE · YOU CAN STILL LOOK IT OVER HERE'); }
-  else if (d.tab) { SM.tab = d.tab; SM.ask = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; }
+  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy]'); if (!t) return; const d = t.dataset;
+  if (d.buy) { storeBuy(d.buy); return; }          // (the store's own two clicks; it repaints)
+  if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(''); }
+  else if (d.tab) { SM.tab = d.tab; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; smithSay(''); }
   else if (d.cos !== undefined) cosClick(d.cos);
   else if (d.slot) { SM.tab = 'att'; SM.slot = d.slot; SM.hov = undefined; }
   else if (d.att) { const k = d.att; if (!canFit(WEAPONS[SM.key], k)) { sfxUI('deny'); return; } if (SM.mods[k]) delete SM.mods[k]; else SM.mods = smWith(SM.mods, k); SM.hovAtt = ''; SM.slot = ATTACH[k].slot; }
@@ -14224,11 +14300,12 @@ function gvBench(id) {
   gvShow(key, mods);
 }
 function gfxUiInit() {
-  const b = $('smBtn'); if (!b) return; b.innerHTML = '<b>GUNSMITH</b><span>CAMOS · TRACERS · SKINS</span>';
-  cosApply(); b.onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('smBack').onclick = smithClose; $('smStore').onclick = () => { $('smith').classList.add('hidden'); storeOpen(CZ.from); };
+  const b = $('smBtn'); if (!b) return; b.classList.add('hidden');          // (the gunsmith and the store are one screen now: the store's button opens it)
+  cosApply(); $('smBack').onclick = smithClose; $('lkWeek').onclick = () => { $('smith').classList.add('hidden'); czOpen(CZ.from); };
+  addEventListener('resize', () => { if (!$('smith').classList.contains('hidden')) { smithFit(); smithPaint(); } });
   const sm = $('smith'); sm.addEventListener('click', smithClick);
   sm.addEventListener('mouseover', e => { const c = e.target.closest('[data-camo]'), a = e.target.closest('[data-att]'), x = e.target.closest('[data-cos]'); if (x) { if (SM.hovCos !== x.dataset.cos) { SM.hovCos = x.dataset.cos; smithView(); } } else if (c) { if (SM.hov !== c.dataset.camo) { SM.hov = c.dataset.camo; smithView(); } } else if (a && canFit(WEAPONS[SM.key], a.dataset.att) && !SM.mods[a.dataset.att]) { if (SM.hovAtt !== a.dataset.att) { SM.hovAtt = a.dataset.att; smithView(); } } });
-  $('smList').addEventListener('mouseleave', () => { if (SM.hov !== undefined || SM.hovAtt || SM.hovCos) { SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; smithView(); } });
+  $('smSide').addEventListener('mouseleave', () => { if (SM.hov !== undefined || SM.hovAtt || SM.hovCos) { SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; smithView(); } });
   document.addEventListener('keydown', e => { if (e.code === 'Escape' && !sm.classList.contains('hidden')) smithClose(); });
 }
 
@@ -14346,7 +14423,7 @@ function skinLook(base, id) {
 // the soldier in the gunsmith's view, wearing a skin (as an opponent sees him)
 function gvSoldier(skin) {
   const key = skinLook('rifle', skin), ck = 'sol:' + key; if (GV.models[ck]) return GV.models[ck];
-  const root = newSoldier(key), rig = root.userData.rig, plain = m => { const c = m.clone(); c.userData = {}; c.onBeforeCompile = () => { }; c.customProgramCacheKey = () => 'gvs'; return c; }, mat = plain(LOOK[key].matNear); if (LOOK[key].char) chSurf(mat, 'g');
+  const root = newSoldier(key), rig = root.userData.rig, plain = m => { const c = m.clone(); c.userData = {}; c.onBeforeCompile = () => { }; c.customProgramCacheKey = () => 'gvs'; return c; }, mat = plain(LOOK[key].matNear); if (LOOK[key].char) chSurf(mat, 'g'); mat.color.multiplyScalar(1.8); mat.envMapIntensity *= 1.5; if (mat.emissive) mat.emissiveIntensity *= 2;          // (the soldier's cloth is dark beside gun steel: he is lit up here, not the whole picture)
   rig.lods.forEach((m, i) => { m.visible = i === 0; m.material = mat; m.frustumCulled = false; m.castShadow = m.receiveShadow = false; });
   rig.gun.traverse(o => { if (o.isMesh) { o.material = GV.gunMat || (GV.gunMat = plain(EM.gunMat)); o.frustumCulled = false; } });
   if (root.userData.shield) root.userData.shield.visible = false;
@@ -14368,7 +14445,12 @@ function gvBurst2d(c, W, H, px, fx, t) {
   }
   c.restore();
 }
-function gvShowSoldier(skin) { if (!GV.scene) return; const m = gvSoldier(skin); if (GV.cur && GV.cur !== m) GV.cur.hold.visible = false; m.hold.visible = true; GV.cur = m; GV.key = ''; GV.dirty = true; }
+function gvShowSoldier(skin, key, mods, look) {
+  if (!GV.scene) return; const m = gvSoldier(skin); if (GV.cur && GV.cur !== m) GV.cur.hold.visible = false; m.hold.visible = true; GV.cur = m; GV.key = ''; GV.dirty = true;
+  const gun = m.g.userData.rig.gun, own = gun.children[0]; let h = null;
+  if (key && WEAPONS[key]) { h = gvHeld(key); if (h.g.parent !== gun) gun.add(h.g); h.g.position.set(GV_HOLD.x, GV_HOLD.y, h.holdZ); h.g.rotation.set(0, Math.PI, 0); h.g.scale.setScalar(GV_HOLD.s); gvDress(h, mods || {}); gunLook(GV.mats, key, look); }
+  for (const c of gun.children) if (c.userData.held) c.visible = !!h && c === h.g; if (own && own.isMesh) own.visible = !h;
+}
 // the tabs of the gunsmith for these three
 const COS_TABS = {
   tr: ['t', TRACERS, 'STANDARD', 'THE STREAKS YOUR BULLETS LEAVE, AND YOUR MUZZLE FLASH TO MATCH. FRIENDS SEE THE STREAKS.'],
@@ -15347,7 +15429,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
