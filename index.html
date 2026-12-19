@@ -14256,7 +14256,6 @@ const SKINS = [
   { id: 'reaper', name: 'REAPER', price: 4000, char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
   { id: 'santa', name: 'SANTA', price: 2000, char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
   { id: 'chicken', name: 'CHICKEN SUIT', price: 2000, char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
-  { id: 'sergeant', name: 'CIVILIAN', price: 2500, char: 'sergeant', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#3a3d42 0 50%,#3a5578 50% 78%,#4c2f20 78%)' },
   { id: 'street', name: 'STREETWEAR', price: 2500, char: 'street', tones: 5, tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121316 0 52%,#e0ad24 52% 64%,#8c1f1f 64% 82%,#22304a 82%)' },
   { id: 'hasid', name: 'JEW', price: 2500, char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
   { id: 'arctic', name: 'ARCTIC', price: 800, char: 'arctic', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#eef2f4 0 55%,#8a7f6c 55% 82%,#e07a1a 82%)' },
@@ -14269,7 +14268,7 @@ const SKINS = [
 ];
 const TRACER_BY = {}, KILLFX_BY = {}, SKIN_BY = {}; for (const t of TRACERS) { TRACER_BY[t.id] = t; const m = Math.max(t.col[0], t.col[1], t.col[2]), c = t.col.map(v => Math.round(255 * v / m)); t.sw = `background:linear-gradient(100deg,transparent 4%,rgb(${c}) 30%,#fff 62%,rgb(${c}) 80%,transparent 96%),#0b0c0e`; } for (const k of KILLFX) KILLFX_BY[k.id] = k; for (const s of SKINS) { SKIN_BY[s.id] = s; for (let i = 0; i < (s.tones || 0); i++) SKIN_BY[s.id + '_t' + i] = { ...s, id: s.id + '_t' + i, char: s.char + '_t' + i, of: s.id, tones: 0 }; }          // (a skin with tones: each tone is a look of its own, owned with the skin and not listed)
 const COS = { t: '', k: '', s: '' }, TR_MAT = {};
-const cosOwned = (kind, id) => !!BANK.own[kind + '_' + ((kind === 's' && SKIN_BY[id] && SKIN_BY[id].of) || id)];
+const cosOwned = (kind, id) => { const b = (kind === 's' && SKIN_BY[id] && SKIN_BY[id].of) || id; return !!BANK.own[kind + '_' + b] || (kind === 's' && b === 'street' && !!BANK.own.s_sergeant); };          // (the Civilian became Streetwear: whoever bought him has it)
 function cosMine() { const c = settings.cos || {}; return [c.t && TRACER_BY[c.t] && cosOwned('t', c.t) ? c.t : '', c.k && KILLFX_BY[c.k] && cosOwned('k', c.k) ? c.k : '', c.s && SKIN_BY[c.s] && cosOwned('s', c.s) ? c.s : '']; }
 function cosClean(x) { return Array.isArray(x) ? [TRACER_BY[x[0]] ? x[0] : '', KILLFX_BY[x[1]] ? x[1] : '', SKIN_BY[x[2]] ? x[2] : ''] : ['', '', '']; }          // (what another player says he wears: anything not on the lists is nothing)
 const cosOf = id => { const p = NET.players.get(id); return (p && p.cos) || ['', '', '']; };
@@ -15291,22 +15290,6 @@ CHX.gold = { env: 1.0, glow: [3, 2.2, 0.5], torso: { cz: 0.006, rx: 0.198, rf: 0
   }
 };
 
-
-/* CIVILIAN: an ordinary man in ordinary clothes. A zip jacket over a grey T-shirt, jeans, white trainers, a watch. */
-CHX.sergeant = { env: 0.3, torso: { cz: 0.005, rx: 0.192, rf: 0.15, rb: 0.134, wx: 0.176, wf: 0.136, wb: 0.12 },
-  arms: { seed: 61, pattern: 'plain', pal: [[0.07, 0.075, 0.085]], glove: [0.3, 0.185, 0.125], fingerless: true, skin: [0.3, 0.185, 0.125], knuckle: [0.25, 0.15, 0.1], band: { t0: 0.05, t1: 0.14, c: [0.03, 0.032, 0.036] } },
-  paint: { all: chFlat(0x3a3d42, 0, 0.85), trousers: chFlat(0x3a5578, 0, 0.9), hand: chFlat(0x4c2f20, 0, 0.75), cuff: chFlat(0x232528, 0, 0.9), boot: chFlat(0xcfcfcf, 0, 0.6), collar: chFlat(0x8d9096, 0, 0.9) },
-  gear(k) {
-    const HR = k.C(0x0e0c0b, 0, 0.95), JK = k.C(0x3a3d42, 0, 0.85), RB = k.C(0x232528, 0, 0.9), TE = k.C(0x8d9096, 0, 0.9), ZP = k.C(0x9aa0a8, 1, 0.4), BK = k.C(0x15171a, 0, 0.6), WH = k.C(0xd8d8d8, 0, 0.6), T = CHX.sergeant.torso;
-    chFace(k, 0x4c2f20);
-    k.cap('Head', HR, 0.091, 0.068, 0.103, 0, 1.718, 0.012, 0.5, 14); k.arc('Head', HR, [[0.092, 1.719], [0.091, 1.66], [0.082, 1.615]], Math.PI - 1.7, 3.4, 0, 0, 0.012, 12, 1, 1.12);
-    k.slab('Spine2', TE, [[-0.055, 0], [0.055, 0], [0, -0.17]], 0.012, 0, 1.5, 0.152); k.pair(s => k.box('Spine2', RB, 0.03, 0.19, 0.012, s * 0.045, 1.41, 0.164, 0, 0, s * 0.27));
-    k.box('Spine2', ZP, 0.007, 0.2, 0.008, 0, 1.23, chTz(T, 1.23) + 0.001); k.cyl('Neck', RB, 0.074, 0.066, 0.035, 0, 1.5, -0.014, 'y', 12);
-    k.ring('Hips', RB, 0.176, 0.024, 0, 1.1, 0.005, Math.PI / 2, 0, 0, 16, 1, 0.78); k.pair(s => k.box('Spine', RB, 0.07, 0.01, 0.012, s * 0.1, 1.17, chTzx(T, s * 0.1, 1.17) + 0.002, 0, s * 0.5, s * 0.5));
-    k.cyl('LeftForeArm', BK, 0.046, 0.046, 0.02, 0.64, 1.381, -0.04, 'x', 10);
-    k.pair((s, L) => { k.ring(L + 'ForeArm', RB, 0.046, 0.013, s * 0.655, 1.38, -0.04, 0, Math.PI / 2, 0, 10); k.box(L + 'Foot', WH, 0.105, 0.022, 0.2, s * 0.155, 0.012, 0.035); k.box(L + 'ToeBase', WH, 0.1, 0.022, 0.1, s * 0.16, 0.012, 0.15); k.ring(L + 'Leg', k.C(0x2f4766, 0, 0.9), 0.066, 0.012, s * 0.147, 0.13, -0.025, Math.PI / 2, 0, 0, 10); });
-  }
-};
 
 /* HASID: black hat, long black coat over a white shirt, a full beard and sidelocks, fringes at the hips. */
 CHX.hasid = { env: 0.25, torso: { cz: 0.006, rx: 0.196, rf: 0.158, rb: 0.136, wx: 0.185, wf: 0.15, wb: 0.128 },
