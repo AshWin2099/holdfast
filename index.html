@@ -391,7 +391,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #smith.lk #smCamos{grid-template-columns:repeat(3,1fr);gap:.5em;max-height:none;overflow:visible;padding:0}
 #smith.lk .smC{padding:0 0 .55em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#smith.lk .smC:hover{background:rgba(233,237,232,.1)}
 #smith.lk .smC i{height:4.3em;background-size:7em 7em;margin-bottom:.45em}#smith.lk .smC b{font-size:.78em;letter-spacing:.07em;padding:0 .6em}#smith.lk .smC em{font-size:.72em;letter-spacing:.07em;padding:.2em .6em 0}
-#smith.lk .smC.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smC.on em{color:var(--plate)}#smith.lk .smC.ask{box-shadow:inset 0 0 0 2px var(--fg)}
+#smith.lk .smC.on{box-shadow:inset 0 0 0 2px var(--plate)}#smith.lk .smC.pick{box-shadow:inset 0 0 0 2px rgba(233,237,232,.75)}#smith.lk .smC u{display:block;text-decoration:none;font-size:.68em;letter-spacing:.06em;color:var(--plate);padding:.18em .6em 0}#smith.lk .smC.on em{color:var(--plate)}#smith.lk .smC.ask{box-shadow:inset 0 0 0 2px var(--fg)}
 #smith.lk .smNote{font-size:.72em;margin-top:.9em}#smith.lk .smNote .btn{font-size:1em;padding:.5em .9em .4em;margin:.4em 0 .2em}
 #smith.lk .smTone{width:1.7em;height:1.7em;margin:0 0 0 .6em}
 #lkPerks{display:grid;grid-template-columns:1fr 1fr;gap:0 1.3em;align-items:start}
@@ -4767,7 +4767,7 @@ function initAudio() {
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
   // bus compressor -> brick-wall limiter -> soft clipper, so a crowded firefight can never hard-clip the output
   const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.09;
-  const shaper = ctx.createWaveShaper(), curve = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1; curve[i] = Math.tanh(x * 1.6) / Math.tanh(1.6) * 0.97; } shaper.curve = curve; shaper.oversample = '2x';
+  const shaper = ctx.createWaveShaper(), curve = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1; curve[i] = Math.tanh(x * 1.6) / Math.tanh(1.6) * 0.97; } shaper.curve = curve; shaper.oversample = 'none';          // (the curve is gentle; working it at twice the rate cost the sound thread more than it was worth)
   AU.master.connect(comp); comp.connect(lim); lim.connect(shaper); shaper.connect(ctx.destination);
   AU.sfx = ctx.createGain(); AU.sfx.gain.value = 0.72; AU.lp = ctx.createBiquadFilter(); AU.lp.type = 'lowpass'; AU.lp.frequency.value = 20000; AU.sfx.connect(AU.lp); AU.lp.connect(AU.master);
   const sr8 = ctx.sampleRate, n = Math.floor(sr8 * 1.8), ir = ctx.createBuffer(2, n, sr8);
@@ -5036,7 +5036,7 @@ class Particles {
 }
 let partAdd, partNorm, UNEVEN = false, FLOOR_Y = 0;      // UNEVEN: the map has hills or raised decks; FLOOR_Y: the highest the ground gets
 let decalMesh, decalTile, decalHead = 0; const DECALS = 180, decalOwner = new Array(DECALS).fill(null);
-const tracers = []; let tracerMatP, tracerMatE;
+const tracers = []; let tracerMatP, tracerMatE, TG_HOT, TG_COL;
 let casingMesh, casingHead = 0; const CASINGS = 64, casings = [];
 let debrisMesh, debrisHead = 0; const DEBRIS = 150, debris = [];
 const scorches = []; let scorchHead = 0;
@@ -5057,10 +5057,12 @@ function initFx() {
   decalMesh.frustumCulled = false; decalMesh.renderOrder = 2; _dummy.scale.set(0, 0, 0); _dummy.updateMatrix();
   for (let i = 0; i < DECALS; i++) decalMesh.setMatrixAt(i, _dummy.matrix); scene.add(decalMesh);
 
-  tracerMatP = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.4, 1.6), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
-  tracerMatE = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.9, 0.9), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
-  const tg = new THREE.BoxGeometry(1, 1, 1); tg.translate(0, 0, 0.5);
-  for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(tg, tracerMatP); m.visible = false; m.frustumCulled = false; m.renderOrder = 7; scene.add(m); tracers.push({ m, on: false, from: new THREE.Vector3(), dir: new THREE.Vector3(), len: 0, pos: 0, speed: 0, seg: 0, w: 0.02 }); }
+  tracerMatP = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6.2, 3.2), vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });          // (the standard streak: hotter than it was)
+  tracerMatE = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.9, 0.9), vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false });
+  const strk = (head, tail) => { const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0, 0.5); const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...(p.getZ(i) > 0.5 ? head : tail)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
+  TG_HOT = strk([1, 1, 1], [0.32, 0.075, 0.012]); TG_COL = strk([1, 1, 1], [0.05, 0.05, 0.05]); const tg = TG_HOT;          // (a streak is brightest at its head; the standard one runs white-hot to a red-orange tail, a bought colour stays its colour as it fades)
+  const tt = new THREE.BoxGeometry(1, 1, 1); tt.translate(0, 0, 0.5);
+  for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(tg, tracerMatP), tr = new THREE.Mesh(tt, tracerMatP); for (const x of [m, tr]) { x.visible = false; x.frustumCulled = false; x.renderOrder = 7; scene.add(x); } tracers.push({ m, tr, tk: false, tf: 0, tw: 0, on: false, from: new THREE.Vector3(), dir: new THREE.Vector3(), len: 0, pos: 0, speed: 0, seg: 0, w: 0.02 }); }
 
   casingMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.024, 6), new THREE.MeshStandardMaterial({ color: 0xc79a3c, roughness: 0.3, metalness: 1, envMapIntensity: 1.2 }), CASINGS);
   casingMesh.frustumCulled = false; for (let i = 0; i < CASINGS; i++) { casingMesh.setMatrixAt(i, _dummy.matrix); casings.push({ on: false, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), av: new THREE.Vector3(), life: 0, gy: 0, hit: false, s: 1 }); } scene.add(casingMesh);
@@ -5087,7 +5089,7 @@ function resetFx() {
   for (let i = 0; i < CASINGS; i++) { casings[i].on = false; casingMesh.setMatrixAt(i, _dummy.matrix); } casingMesh.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < DEBRIS; i++) { debris[i].on = false; debrisMesh.setMatrixAt(i, _dummy.matrix); } debrisMesh.instanceMatrix.needsUpdate = true;
   _dummy.scale.set(1, 1, 1);
-  for (const t of tracers) { t.on = false; t.m.visible = false; } for (const s of scorches) s.visible = false; for (const g of grenades) nadeOff(g); smokeClear();
+  for (const t of tracers) { t.on = false; t.m.visible = false; t.tr.visible = false; t.tf = 0; } for (const s of scorches) s.visible = false; for (const g of grenades) nadeOff(g); smokeClear();
   for (const f of eflashes) { f.s.visible = false; f.t = 0; } for (const r of rings) { r.m.visible = false; r.t = 0; } fxShake = 0; muzzleLight.intensity = blastLight.intensity = enemyLight.intensity = 0; syncDynLights();
 }
 function addDecal(x, y, z, nx, ny, nz, size, col) {
@@ -5126,8 +5128,9 @@ function impactFx(x, y, z, nx, ny, nz, mat) {
 function spawnTracer(ax, ay, az, bx, by, bz, enemy, col) {
   let t = null; for (const k of tracers) if (!k.on) { t = k; break; } if (!t) return;
   t.from.set(ax, ay, az); t.dir.set(bx - ax, by - ay, bz - az); t.len = t.dir.length(); if (t.len < 2) return; t.dir.divideScalar(t.len);
-  t.on = true; t.pos = enemy ? 0 : 1.2; t.speed = enemy ? 170 : 300; t.seg = Math.min(t.len, enemy ? 5 : 8);
-  t.m.material = enemy ? tracerMatE : (col && trMat(col)) || tracerMatP; t.wk = !enemy && col && trMat(col) ? 1.7 : 1; t.m.quaternion.setFromUnitVectors(Z_AXIS, t.dir); t.m.visible = true;
+  t.on = true; t.pos = enemy ? 0 : 1.2; t.speed = enemy ? 170 : 300; t.seg = Math.min(t.len, enemy ? 5 : 9);
+  t.m.material = enemy ? tracerMatE : (col && trMat(col)) || tracerMatP; t.wk = enemy ? 1 : col && trMat(col) ? 1.7 : 1.25; t.m.quaternion.setFromUnitVectors(Z_AXIS, t.dir); t.m.visible = true;
+  const tm = !enemy && col && trTrail(col); t.tk = !!tm; t.m.geometry = tm ? TG_COL : TG_HOT; if (tm) { t.tr.material = tm; t.tr.quaternion.copy(t.m.quaternion); }
 }
 function spawnCasing(pos, vel, scale = 1) {
   const i = casingHead; casingHead = (i + 1) % CASINGS; const c = casings[i];
@@ -5290,10 +5293,12 @@ function updateGrenades(dt) {
 function updateFx(dt) {
   partAdd.update(dt); partNorm.update(dt); updateSmoke(dt); gfxFxStep(dt);
   for (const t of tracers) {
+    if (t.tf > 0) { t.tf -= dt; if (t.tf <= 0) t.tr.visible = false; else { const k = t.tf / 0.4; t.tr.scale.x = t.tr.scale.y = t.tw * k; } }          // (the trail thins away once the round has gone)
     if (!t.on) continue; t.pos += t.speed * dt; const head = Math.min(t.pos, t.len), tail = Math.max(0, t.pos - t.seg);
     if (tail >= t.len) { t.on = false; t.m.visible = false; continue; }
     t.m.position.copy(t.from).addScaledVector(t.dir, tail);
     const w = (0.007 + t.m.position.distanceTo(camera.position) * 0.001) * (t.wk || 1); t.m.scale.set(w, w, Math.max(0.05, head - tail));      // a bought colour is drawn a little fatter, so it reads as a colour
+    if (t.tk) { const a = Math.min(t.pos, 1.2); t.tr.position.copy(t.from).addScaledVector(t.dir, a); t.tw = w * 0.45; t.tr.scale.set(t.tw, t.tw, Math.max(0.05, head - a)); t.tr.visible = true; t.tf = 0.4; }
   }
   let any = false;
   for (let i = 0; i < CASINGS; i++) {
@@ -5525,7 +5530,7 @@ function fireWeapon() {
   for (let k = 0; k < 2; k++) partAdd.spawn(_muz.x, _muz.y, _muz.z, _fwd.x * rand(8, 20) + rand(-3, 3), _fwd.y * rand(8, 20) + rand(-3, 3), _fwd.z * rand(8, 20) + rand(-3, 3), rand(0.05, 0.12), 0.03, 0.01, 3.2, 2, 0.8, 1, 4, 2);
   smokePuff(_muz.x + _fwd.x * 0.15, _muz.y + _fwd.y * 0.15 + 0.01, _muz.z + _fwd.z * 0.15, _fwd.x * 1.6 + rand(-0.3, 0.3), 0.35, _fwd.z * 1.6 + rand(-0.3, 0.3), rand(0.5, 0.9), 0.07, 0.45, 0.2);
   if (!S.pump && !S.launcher) { _v2.copy(w.model.P.eject); w.model.g.localToWorld(_v2); vmSeen(_v2); _v3.copy(_right).multiplyScalar(rand(1.5, 2.6)).addScaledVector(_up, rand(0.9, 1.9)).addScaledVector(_fwd, rand(-0.6, 0.2)).add(player.vel); spawnCasing(_v2, _v3, S.snd === 'pistol' || S.snd === 'smg' ? 0.75 : 1); }
-  sfxShot(S.snd, E.quiet ? { pan: 0.06, vol: 0.5, lp: 2600, mine: 1, quiet: 1 } : { pan: 0.06, mine: 1 });
+  sfxShot(S.snd, E.quiet ? { pan: 0.06, vol: 0.5, lp: 2600, mine: 1, quiet: 1 } : { pan: 0.06, mine: 1 }); if (COS.t === 'gold') sfxWhip(0.06, E.quiet ? 0.5 : 1);
   if (w.mag > 0 && w.mag <= magSize(w) * 0.25) sfxClick('low');
   fxShake = Math.max(fxShake, 0.045 * kk);
 }
@@ -8718,7 +8723,8 @@ function netShots(p, arr) {
   a.muzzle.getWorldPosition(_v4);
   for (let i = 0; i + 2 < arr.length && i < 27; i += 3) spawnTracer(_v4.x, _v4.y, _v4.z, arr[i], arr[i + 1], arr[i + 2], false, p.cos && p.cos[0]);
   { const c = camera.position; if (!smokeBlocks(c.x, c.y, c.z, _v4.x, _v4.y, _v4.z)) enemyFlash(_v4.x, _v4.y, _v4.z, quiet ? 0.4 : 1); } a.recoil = 1; a.lastShot = timeNow;
-  const s = spat(_v4.x, _v4.y, _v4.z); sfxShot(W.snd, { pan: s.pan, vol: clamp(1.1 / (1 + s.dist * 0.07), 0.05, 0.7) * (quiet ? 0.5 : 1), lp: clamp(11000 - s.dist * 170, 1200, 11000), send: 0.4 });
+  if (AU.ctx) { const now = AU.ctx.currentTime, gap = now - (AU.lastOther === undefined ? -9 : AU.lastOther); if (gap >= 0.03) { AU.oDense = (AU.oDense || 0) * Math.exp(-Math.max(0, gap) / 0.35) + 1; AU.lastOther = now; const duck = 1 / Math.sqrt(Math.max(1, AU.oDense * 0.55)), s = spat(_v4.x, _v4.y, _v4.z);          // (many friends firing at once: each new shot gets quieter and loses its tail, and shots closer together than 30 ms are one, as with the enemies)
+    sfxShot(W.snd, { pan: s.pan, vol: clamp(1.1 / (1 + s.dist * 0.07), 0.05, 0.7) * (quiet ? 0.5 : 1) * duck, lp: clamp(11000 - s.dist * 170, 1200, 11000), send: 0.4 * duck, noTail: AU.oDense > 4 }); if (p.cos && p.cos[0] === 'gold') sfxWhip(s.pan, clamp(1.1 / (1 + s.dist * 0.07), 0.05, 0.7) * duck, true); } }
 }
 function netAvatars(dt) {
   const show = NET.inRun && (gameState === 'playing' || gameState === 'dead'), idt = 1 / Math.max(dt, 1e-4);
@@ -13045,7 +13051,7 @@ window.addEventListener('error', e => { if (gameState === 'loading') showFatal(e
    They play in the menus, the lobby and on the end screen, and fade out
    when a match begins. By default they take turns.
    ===================================================================== */
-const MUS = { vol: 0.8, look: 0.45, turns: 2, inMatch: 0.5, mix: 1, ctx: null, bus: null, send: null, noise: null, cur: null, ti: -1, ev: null, loopI: 0, i: 0, t0: 0, laps: 0, timer: 0, on: false, quiet: 0, set: -1, hold: 0, drive: null };
+const MUS = { vol: 0.8, turns: 2, inMatch: 0.5, mix: 1, ctx: null, bus: null, send: null, noise: null, cur: null, ti: -1, ev: null, loopI: 0, i: 0, t0: 0, laps: 0, timer: 0, on: false, quiet: 0, set: -1, hold: 0, drive: null };
 const musSet = () => settings.music === undefined ? 0.7 : clamp(+settings.music || 0, 0, 1);          // the MUSIC setting (0 is off)
 const musHz = (() => { const N = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }; return s => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return 440 * Math.pow(2, (N[m[1]] + (+m[2] - 4) * 12 - 9) / 12); }; })();
 // a line of notes on a grid of semiquavers: 'F5' plays, '-' holds it on, '.' is a rest, 'Ab2/F2' slides from the first note to the second
@@ -13190,19 +13196,19 @@ const musScore = id => { const t = musTheme(id) || MUS_THEMES[0]; return t.ev ||
 function musVoice(M, t, d, v, cut, parts, o = {}) {
   const c = M.ctx, g = c.createGain(), lp = c.createBiquadFilter(), at = o.attack || 0.015, rel = o.release || 0.07; lp.type = 'lowpass'; lp.Q.value = o.q || 0.7;
   lp.frequency.setValueAtTime(cut[0], t); lp.frequency.linearRampToValueAtTime(cut[1], t + at + 0.03); lp.frequency.setTargetAtTime(cut[2], t + at + 0.03, o.settle || 0.2);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setTargetAtTime(v * (o.sustain === undefined ? 0.7 : o.sustain), t + at, o.decay || 0.12); g.gain.setTargetAtTime(0.0001, t + Math.max(at, d - rel), rel / 2.5);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setTargetAtTime(v * (o.sustain === undefined ? 0.7 : o.sustain), t + at, o.decay || 0.12); g.gain.setTargetAtTime(0.0001, t + Math.max(at, d - rel), rel / 2.5);
   let lg = null; if (o.vib) { const lfo = c.createOscillator(); lg = c.createGain(); lfo.frequency.value = 5.3; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(o.vib, t + Math.min(0.5, d * 0.6)); lfo.connect(lg); lfo.start(t); lfo.stop(t + d + rel * 2 + 0.1); }          // (a waver that comes in on a held note)
   for (const [type, f, det, k] of parts) { const osc = c.createOscillator(), og = c.createGain(); osc.type = type; osc.frequency.value = f; osc.detune.value = det; og.gain.value = k; if (lg) lg.connect(osc.detune); osc.connect(og); og.connect(lp); osc.start(t); osc.stop(t + d + rel * 2 + 0.1); }
   lp.connect(g); g.connect(M.bus); if (o.send) { const s = c.createGain(); s.gain.value = o.send; g.connect(s); s.connect(M.send); }
 }
 function musHit(M, t, type, f, q, dur, v) {          // a burst of noise through a filter: snare, hat
   const c = M.ctx, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); src.buffer = M.noise; src.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(fl); fl.connect(g); g.connect(M.bus); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
 }
 function musDrum(M, t, f0, f1, drop, dur, v, type = 'sine') {          // a tone that falls: kick, kettle drum, the body of the snare
   const c = M.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + drop);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(M.bus); o.start(t); o.stop(t + dur + 0.05);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(M.bus); o.start(t); o.stop(t + dur + 0.05);
 }
 // the 808: a sine that drops onto its note, pushed through a soft clipper so that small speakers still hear it; it can slide to another note
 function mus808(M, t, f, d, v, slide) {
@@ -13210,23 +13216,23 @@ function mus808(M, t, f, d, v, slide) {
   if (!MUS.drive) { MUS.drive = new Float32Array(1025); for (let i = 0; i < 1025; i++) MUS.drive[i] = Math.tanh((i / 512 - 1) * 3.2); }
   o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.035); if (slide) { o.frequency.setValueAtTime(f, t + d * 0.45); o.frequency.exponentialRampToValueAtTime(slide, t + d * 0.85); }
   pre.gain.value = 0.9; sh.curve = MUS.drive; lp.type = 'lowpass'; lp.frequency.value = 1500;
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setTargetAtTime(v * 0.8, t + 0.01, 0.15); g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, d - 0.03), 0.03);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setTargetAtTime(v * 0.8, t + 0.01, 0.15); g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, d - 0.03), 0.03);
   o.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(g); g.connect(M.bus); o.start(t); o.stop(t + d + 0.25);
 }
 // a cowbell at a pitch: two square waves a fifth apart through a narrow filter, struck and gone
 function musBell(M, t, f, v) {
   const c = M.ctx, bp = c.createBiquadFilter(), g = c.createGain(), s = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 1.5;
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(v * 0.3, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(v * 0.3, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
   for (const [mul, k] of [[1, 0.6], [1.498, 0.45]]) { const o = c.createOscillator(), og = c.createGain(); o.type = 'square'; o.frequency.value = f * mul; og.gain.value = k; o.connect(og); og.connect(bp); o.start(t); o.stop(t + 0.36); }
   bp.connect(g); g.connect(M.bus); s.gain.value = 0.25; g.connect(s); s.connect(M.send);
 }
 function musRiser(M, t, d, v) {          // a hiss that climbs, before a drop
   const c = M.ctx, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); src.buffer = M.noise; src.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(9000, t + d);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * 0.96); g.gain.linearRampToValueAtTime(0.0001, t + d); src.connect(fl); fl.connect(g); g.connect(M.bus); src.start(t); src.stop(t + d + 0.05);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * 0.96); g.gain.linearRampToValueAtTime(0.0001, t + d); src.connect(fl); fl.connect(g); g.connect(M.bus); src.start(t); src.stop(t + d + 0.05);
 }
 function musGate(M, t, v) {          // the snare of the 1980s: a burst that is held and then cut off
   const c = M.ctx, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), s = c.createGain(); src.buffer = M.noise; src.loop = true; fl.type = 'bandpass'; fl.frequency.value = 1700; fl.Q.value = 0.5;
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(v * 0.55, t + 0.01, 0.04); g.gain.setValueAtTime(v * 0.5, t + 0.16); g.gain.linearRampToValueAtTime(0.0001, t + 0.19);
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(v * 0.55, t + 0.01, 0.04); g.gain.setValueAtTime(v * 0.5, t + 0.16); g.gain.linearRampToValueAtTime(0.0001, t + 0.19);
   src.connect(fl); fl.connect(g); g.connect(M.bus); s.gain.value = 0.5; g.connect(s); s.connect(M.send); src.start(t, Math.random() * 1.5); src.stop(t + 0.25);
 }
 // one entry of the score, at time t (spb: seconds a beat)
@@ -13258,17 +13264,22 @@ function musPlay(M, e, t, spb) {
   else if (e.k === 'tom') musDrum(M, t, e.a * 1.5, e.a, 0.08, 0.3, 0.42 * e.c);
 }
 
-/* ---------- playing them ---------- */
+/* ---------- playing them ----------
+   The notes are not played live any more. A few seconds of the piece at a time are made ahead in an offline sound context
+   (on a thread of its own, with no deadline to meet) as six tracks: the four parts of the band, and two echo sends (the
+   held chords; everything else). Those recordings are what play: one source every few seconds, whatever the game is doing.
+   A slow frame cannot make the music stumble, and the sound thread only mixes. */
 const musPinned = () => musTheme(settings.theme);          // the THEME setting: one piece by name, or (anything else) taking turns
-function musUse(th) { MUS.cur = th; MUS.ev = musScore(th.id); MUS.loopI = MUS.ev.findIndex(e => e.b >= th.intro); MUS.i = 0; MUS.laps = 0; musNow(); }
-// which piece next: the pinned one, or the one after the last (the first time, any of them)
-function musNext() { const p = musPinned(); if (p) return p; MUS.ti = MUS.ti < 0 ? Math.floor(Math.random() * MUS_THEMES.length) : (MUS.ti + 1) % MUS_THEMES.length; return MUS_THEMES[MUS.ti]; }
+const MUS_TRK = { d: 0, b: 1, l: 2, p: 3 };          // (the tracks of a recording: 0–3 the parts, 4 the chords' echo, 5 the rest's echo)
+Object.assign(MUS, { chunk: 2.5, first: 1, ahead: 4.5, w1: 0, gen: 0, busy: false, srcs: [], late: 0, made: 0, playing: null, shown: 0 });
 function musReady() {
   const c = AU.ctx; if (MUS.bus || !c) return !!MUS.bus; MUS.ctx = c; MUS.noise = AU.noise;
   MUS.bus = c.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(AU.master); MUS.send = c.createGain(); MUS.send.gain.value = 0; MUS.send.connect(AU.rev);
-  // each part of the band has a fader of its own (and its own way to the room's echo), then all pass one filter: that is how the music follows a fight
+  // each part of the band has a fader of its own, then all pass one filter: that is how the music follows a fight
   MUS.filt = c.createBiquadFilter(); MUS.filt.type = 'lowpass'; MUS.filt.frequency.value = 20000; MUS.filt.Q.value = 0.5; MUS.filt.connect(MUS.bus); MUS.cut = 20000; MUS.stems = {};
-  for (const k of 'dblp') { const g = c.createGain(), sd = c.createGain(); g.connect(MUS.filt); sd.connect(MUS.send); MUS.stems[k] = { ctx: c, bus: g, send: sd, noise: MUS.noise, lvl: 1 }; }
+  MUS.split = c.createChannelSplitter(6);
+  for (const k of 'dblp') { const g = c.createGain(); g.connect(MUS.filt); MUS.split.connect(g, MUS_TRK[k]); MUS.stems[k] = { bus: g, lvl: 1 }; }
+  MUS.sendP = c.createGain(); MUS.sendL = c.createGain(); MUS.split.connect(MUS.sendP, 4); MUS.split.connect(MUS.sendL, 5); MUS.sendP.connect(MUS.send); MUS.sendL.connect(MUS.send); MUS.sendLvl = [1, 1];
   return true;
 }
 // the band follows the fight (h from 0, nothing going on, to 1, the thick of it; null: play everything). Calm: the chords and a quiet bass, muffled. As shooting starts the drums come in, then the tune, and all of it gets louder.
@@ -13278,50 +13289,73 @@ function musMixFor(h) {
 }
 function musShape(h, now) {
   const S = MUS.stems; if (!S) return; const L = musMixFor(h);
-  for (const id in S) { const st = S[id]; if (Math.abs(st.lvl - L[id]) > 0.012) { st.lvl = L[id]; st.bus.gain.setTargetAtTime(L[id], now, 0.45); st.send.gain.setTargetAtTime(L[id], now, 0.45); } }
+  for (const id in S) { const st = S[id]; if (Math.abs(st.lvl - L[id]) > 0.012) { st.lvl = L[id]; st.bus.gain.setTargetAtTime(L[id], now, 0.45); } }
+  const sp = L.p, sl = Math.max(L.l, L.d); if (Math.abs(MUS.sendLvl[0] - sp) > 0.012) { MUS.sendLvl[0] = sp; MUS.sendP.gain.setTargetAtTime(sp, now, 0.45); } if (Math.abs(MUS.sendLvl[1] - sl) > 0.012) { MUS.sendLvl[1] = sl; MUS.sendL.gain.setTargetAtTime(sl, now, 0.45); }
   if (Math.abs(L.cut - MUS.cut) > MUS.cut * 0.05) { MUS.cut = L.cut; MUS.filt.frequency.setTargetAtTime(L.cut, now, 0.35); }
 }
 const musFollows = () => SND.on && settings.musicFollow !== false;
-const musLevel = () => MUS.vol * musSet() * (MUS.cur ? MUS.cur.gain : 1) * (MUS.mix == null ? 1 : MUS.mix);
-function musStart() { if (MUS.timer || !musReady()) return; musUse(musNext()); MUS.t0 = MUS.ctx.currentTime + 0.15; MUS.timer = setInterval(musPump, 110); musPump(); }
-function musStop() { clearInterval(MUS.timer); MUS.timer = 0; }
-// what is due in the next moment is handed to the sound system. At the end of a piece it goes round again from after its opening; when the pieces take turns, the next one starts after two rounds.
-function musPump() {
-  const c = MUS.ctx, until = c.currentTime + MUS.look; let n = 0;
-  while (n++ < 600) {
-    const th = MUS.cur, spb = 60 / th.bpm, e = MUS.ev[MUS.i], t = MUS.t0 + e.b * spb; if (t > until) break;
-    if (t > c.currentTime - 0.03) musPlay(MUS, e, t, spb);
+const musLevel = () => MUS.vol * musSet() * (MUS.mix == null ? 1 : MUS.mix);          // (each piece's own level is in its recordings)
+function musUse(th) { MUS.cur = th; MUS.ev = musScore(th.id); MUS.loopI = MUS.ev.findIndex(e => e.b >= th.intro); MUS.i = 0; MUS.laps = 0; }
+function musNext() { const p = musPinned(); if (p) return p; MUS.ti = MUS.ti < 0 ? Math.floor(Math.random() * MUS_THEMES.length) : (MUS.ti + 1) % MUS_THEMES.length; return MUS_THEMES[MUS.ti]; }
+// a piece that starts later than now is named when it is heard, not when it is made
+function musShowAt(th, at) { const ms = Math.max(0, (at - MUS.ctx.currentTime) * 1000), g = MUS.gen; clearTimeout(MUS.shown); MUS.shown = setTimeout(() => { if (g === MUS.gen) { MUS.playing = th; musNow(); } }, ms); }
+function musStart() { if (MUS.timer || !musReady()) return; MUS.gen++; musUse(musNext()); MUS.playing = MUS.cur; MUS.t0 = MUS.ctx.currentTime + 0.25; MUS.w1 = 0; MUS.made = 0; MUS.busy = false; MUS.timer = setInterval(musFeed, 200); musFeed(); musNow(); }
+function musStop(fade = 0.3) { clearInterval(MUS.timer); MUS.timer = 0; MUS.gen++; MUS.busy = false; clearTimeout(MUS.shown); const at = MUS.ctx ? MUS.ctx.currentTime + fade : 0; for (const s of MUS.srcs.splice(0)) try { s.stop(at); } catch (e) { } }
+// the next stretch of the piece, from where the last one ended: the walk through the score (at the end of a piece it goes round again from after its opening; when the pieces take turns, the next one starts after two rounds), made into a recording
+function musFeed() {
+  if (!MUS.timer || MUS.busy || !MUS.cur) return; const c = MUS.ctx, now = c.currentTime; if (MUS.w1 - now > MUS.ahead) return;
+  const sr = c.sampleRate, w0 = Math.max(MUS.w1, now + 0.12), w1 = w0 + Math.round((MUS.made ? MUS.chunk : MUS.first) * sr) / sr, notes = []; let n = 0;          // (whole sample frames, so every recording sits on the same grid as the one before it)
+  while (n++ < 5000) {
+    const th = MUS.cur, spb = 60 / th.bpm, e = MUS.ev[MUS.i], t = MUS.t0 + e.b * spb; if (t >= w1) break;
+    if (t >= w0 - 1e-4) notes.push([e, Math.max(0, t - w0), spb, th]); else MUS.skip = (MUS.skip || 0) + 1;          // (a note whose moment passed before it could be made: counted, so a test can see the music stutter)
     if (++MUS.i >= MUS.ev.length) {
       const end = MUS.t0 + (th.intro + th.loop) * spb;
-      if (!musPinned() && ++MUS.laps >= MUS.turns) { musUse(musNext()); MUS.t0 = end; MUS.bus.gain.setTargetAtTime(musLevel(), end, 0.2); }
+      if (!musPinned() && ++MUS.laps >= MUS.turns) { const nx = musNext(); musUse(nx); MUS.t0 = end; musShowAt(nx, end); }
       else { MUS.i = MUS.loopI; MUS.t0 += th.loop * spb; }
     }
   }
+  MUS.w1 = w1; MUS.made++; let len = w1 - w0; for (const [e, dt, spb] of notes) len = Math.max(len, dt + (e.c || 0) * spb + 1.7);          // (the recording runs on to the end of the longest note that starts in it)
+  musBake(notes, Math.min(len, w1 - w0 + 14), w0, MUS.gen);
+}
+function musBake(notes, len, w0, gen) {
+  const sr = MUS.ctx.sampleRate, oc = new OfflineAudioContext(6, Math.max(128, Math.ceil(len * sr)), sr), mg = oc.createChannelMerger(6), sP = oc.createGain(), sL = oc.createGain(), by = new Map();
+  mg.connect(oc.destination); sP.connect(mg, 0, 4); sL.connect(mg, 0, 5);
+  const stemsOf = th => { let M = by.get(th); if (M) return M; M = { stems: {} }; for (const k of 'dblp') { const g = oc.createGain(); g.gain.value = th.gain; g.connect(mg, 0, MUS_TRK[k]); M.stems[k] = { ctx: oc, bus: g, send: k === 'p' ? sP : sL, noise: MUS.noise }; } by.set(th, M); return M; };
+  try { for (const [e, dt, spb, th] of notes) musPlay(stemsOf(th), e, dt, spb); } catch (err) { console.warn('music', err); }
+  MUS.busy = true;
+  oc.startRendering().then(buf => { if (gen !== MUS.gen) return; MUS.busy = false; musHear(buf, w0); musFeed(); }, err => { if (gen === MUS.gen) MUS.busy = false; console.warn('music', err); });
+}
+// a recording goes on at its moment by the sound clock; if it is late, it joins at the place it should have reached
+function musHear(buf, w0) {
+  const c = MUS.ctx, at = Math.max(w0, c.currentTime + 0.02), off = at - w0; if (off >= buf.duration) { MUS.late += buf.duration; return; } if (off > 0.03) MUS.late += off;
+  const src = c.createBufferSource(); src.buffer = buf; src.connect(MUS.split); src.start(at, off); MUS.srcs.push(src);
+  src.onended = () => { const i = MUS.srcs.indexOf(src); if (i >= 0) MUS.srcs.splice(i, 1); src.disconnect(); };
 }
 // a few times a second: should it be playing? In the menus, the lobby and on an end screen, yes; in a match, or with the window hidden, no. The low rumble of the maps steps back while it plays.
 function musTick() {
   if (!AU.ctx || AU.ctx.state !== 'running' || !musReady() || performance.now() < MUS.hold) return; const now = AU.ctx.currentTime, set = musSet();
   // in the menus it plays at its full level; in a round it plays on, quieter so that steps and shots stay clear, unless that is turned off
   const front = gameState === 'menu' || gameState === 'loading' || ((gameState === 'dead' || gameState === 'won') && overShown && !(NET.on && NET.inRun));
-  const follow = !front && musFollows(), want = set > 0 && !document.hidden && (front || settings.musicMatch !== false), mix = front ? 1 : follow ? Math.round(musMixFor(SND.heat).mix * 50) / 50 : MUS.inMatch;
+  const follow = !front && musFollows(), want = set > 0 && !document.hidden && (front || settings.musicMatch !== false), mix = front ? 1 : follow ? Math.round(musMixFor(SND.heat).mix * 25) / 25 : MUS.inMatch;
   if (MUS.stems) musShape(follow ? SND.heat : null, now);
   if (want !== MUS.on || (want && (set !== MUS.set || mix !== MUS.mix))) {
-    MUS.on = want; MUS.set = set; MUS.mix = mix; if (want) { MUS.quiet = 0; musStart(); }
-    MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(want ? musLevel() : 0, now, want ? 0.45 : 0.3); MUS.send.gain.setTargetAtTime(want ? 1 : 0, now, 0.3);
-    if (AU.bedBus) AU.bedBus.gain.setTargetAtTime(want && front ? 0.18 : 1, now, 0.6);
+    const flip = want !== MUS.on; MUS.on = want; MUS.set = set; MUS.mix = mix; if (want) { MUS.quiet = 0; musStart(); }
+    MUS.bus.gain.setTargetAtTime(want ? musLevel() : 0, now, want ? 0.45 : 0.3);          // (no cancelling: each change carries on from wherever the last one had got to)
+    if (flip) { MUS.send.gain.setTargetAtTime(want ? 1 : 0, now, 0.3); if (AU.bedBus) AU.bedBus.gain.setTargetAtTime(want && front ? 0.18 : 1, now, 0.6); }
   }
+  if (AU.bedBus && want && MUS.front !== front) AU.bedBus.gain.setTargetAtTime(front ? 0.18 : 1, now, 0.6); MUS.front = front;
   if (!want && MUS.timer && (MUS.quiet += 0.2) > 2.4) musStop();
 }
 // the piece is changed by hand: what is playing is cut short and the choice starts from its opening
 function musChange(id) {
   settings.theme = musTheme(id) ? id : 'turns'; saveSettings(); if (musTheme(id)) MUS.ti = MUS_THEMES.indexOf(musTheme(id)) - 1;
-  if (MUS.bus) { const now = AU.ctx.currentTime; musStop(); MUS.on = false; MUS.bus.gain.cancelScheduledValues(now); MUS.bus.gain.setTargetAtTime(0, now, 0.06); MUS.hold = performance.now() + 420; }
+  if (MUS.bus) { const now = AU.ctx.currentTime; musStop(0.25); MUS.on = false; MUS.bus.gain.setTargetAtTime(0, now, 0.06); MUS.hold = performance.now() + 420; }
   musNow();
 }
 // the name of what is playing, on the front screen and in the settings
 function musNow() {
   const p = musPinned(), b = $('musBtn'), s = $('musT'); if (s) s.value = p ? p.id : 'turns';
-  if (b) b.textContent = musSet() <= 0 ? 'MUSIC · OFF' : 'MUSIC · ' + (MUS.cur ? MUS.cur.name : p ? p.name : 'THREE THEMES') + (p ? '' : ' · TAKING TURNS');
+  const cur = MUS.playing || MUS.cur; if (b) b.textContent = musSet() <= 0 ? 'MUSIC · OFF' : 'MUSIC · ' + (cur ? cur.name : p ? p.name : 'THREE THEMES') + (p ? '' : ' · TAKING TURNS');
 }
 // for checking: a piece played into a buffer instead of the speakers (secs of it), without the room's echo
 async function musRender(secs = 20, rate = 44100, id = 'march') {
@@ -14274,7 +14308,7 @@ function gvAttach(host, w, h, marks) {
 }
 
 /* ---------- the gunsmith screen (front menu): every gun, every attachment tried on, camos bought and worn ---------- */
-const SM = { key: '', tab: 'att', mods: {}, slot: '', ask: '', hov: undefined, hovAtt: '', hovCos: '' };
+const SM = { key: '', tab: 'att', mods: {}, slot: '', ask: '', hov: undefined, hovAtt: '', hovCos: '', pick: '', pickCamo: undefined };          // (pick, pickCamo: the last thing clicked, shown when the mouse is not over another)
 const SM_SLOTS = [['optic', 'OPTIC'], ['muzzle', 'MUZZLE'], ['barrel', 'BARREL'], ['under', 'UNDERBARREL'], ['mag', 'MAGAZINE'], ['ammo', 'AMMUNITION']];
 const smWith = (mods, k) => { const m = {}; for (const o in mods) if (mods[o] && ATTACH[o] && ATTACH[o].slot !== ATTACH[k].slot) m[o] = true; m[k] = true; return m; };
 function smithSay(t, bad) { const m = $('smMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } }
@@ -14296,9 +14330,9 @@ function smithRegion() {
 }
 function smithClose() { $('smith').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); czPaintMenu(); }
 function smithView() {
-  const hv = SM.hovCos ? SM.hovCos.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
+  const hs = SM.hovCos || SM.pick, hv = hs ? hs.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
   GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
-  const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, look = SM.hov !== undefined ? { camo: SM.hov } : undefined;
+  const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, look = SM.hov !== undefined ? { camo: SM.hov } : SM.pickCamo !== undefined ? { camo: SM.pickCamo } : undefined;
   if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk') { GV.streak = null; gvShowSoldier(SM.tab === 'sk' && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
   gvShow(SM.key, mods, look);
   GV.streak = SM.tab === 'tr' ? (TRACER_BY[hv && hv[0] === 't' ? hv[1] : cosMine()[0]] || { col: [5, 3.4, 1.6] }).col : null; GV.dirty = true;
@@ -14318,7 +14352,7 @@ function smithPaint() {
       h += `<h3 data-h="${slot}" class="${SM.slot === slot ? 'on' : ''}">${title}</h3>` + ks.map(k => { const a = ATTACH[k], fit = canFit(S, k); return `<button class="smI${SM.mods[k] ? ' on' : ''}${fit ? '' : ' no'}" data-att="${k}"><b>${a.name}</b><em>${fit ? (SM.mods[k] ? 'ON THE GUN' : '$' + a.cost + ' IN A MATCH') : 'DOES NOT FIT'}</em><span><u>${a.up}</u> · <s>${a.down}</s></span></button>`; }).join(''); }
     h += '<div class="smNote">PARTS ARE BOUGHT DURING A MATCH. HERE YOU TRY THEM ON THE GUN AND SEE WHAT THEY CHANGE.</div>';
   } else if (SM.tab === 'camo') {
-    const card = (id, name, state, cls, bg) => `<button class="smC${cls}" data-camo="${id}"><i style="${bg}"></i><b>${name}</b><em>${state}</em></button>`;
+    const card = (id, name, state, cls, bg) => `<button class="smC${cls}${SM.pickCamo === id && worn !== id ? ' pick' : ''}" data-camo="${id}"><i style="${bg}"></i><b>${name}</b><em>${state}</em></button>`;
     h += '<div id="smCamos">' + card('', 'NO CAMO', worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + CAMOS.map(c => { const own = camoOwned(c.id); return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : SM.ask === c.id ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (SM.ask === c.id ? ' ask' : ''), `background-image:url(${camoTex(c).thumb})`); }).join('') + '</div>';
     h += `<div class="smNote">A CAMO IS BOUGHT ONCE AND WORKS ON EVERY GUN.${worn ? ' <button data-all="1" class="btn ghost">WEAR ' + CAMO_BY[worn].name + ' ON EVERY GUN</button>' : ''}<br>WITH NO CAMO THE GUN SHOWS ITS MASTERY FINISH${tier ? ' (TIER ' + tier + ')' : ''}.</div>`;
   } else if (SM.tab === 'pk') {
@@ -14336,16 +14370,16 @@ function smithPaint() {
   smithRegion(); smithView();
 }
 function smithClick(e) {
-  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy]'); if (!t || t.id === 'smith') return; const d = t.dataset;          // (the locker itself carries the tab it is on, for its looks: a click on empty space, or at the end of turning the model, is not a click on a tab)
   if (d.buy) { storeBuy(d.buy); return; }          // (the store's own two clicks; it repaints)
-  if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(''); }
-  else if (d.tab) { SM.tab = d.tab; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; smithSay(''); }
+  if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.pickCamo = undefined; smithSay(''); }
+  else if (d.tab) { SM.tab = d.tab; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; SM.pick = ''; SM.pickCamo = undefined; smithSay(''); }
   else if (d.cos !== undefined) cosClick(d.cos);
   else if (d.slot) { SM.tab = 'att'; SM.slot = d.slot; SM.hov = undefined; }
   else if (d.att) { const k = d.att; if (!canFit(WEAPONS[SM.key], k)) { sfxUI('deny'); return; } if (SM.mods[k]) delete SM.mods[k]; else SM.mods = smWith(SM.mods, k); SM.hovAtt = ''; SM.slot = ATTACH[k].slot; }
   else if (d.all) { const id = camoId(SM.key); if (id) { settings.camo = settings.camo || {}; for (const k in WEAPONS) settings.camo[k] = id; saveSettings(); czFinish(); smithSay(CAMO_BY[id].name + ' IS ON EVERY GUN'); } }
   else if (d.camo !== undefined) {
-    const id = d.camo, c = CAMO_BY[id]; settings.camo = settings.camo || {};
+    const id = d.camo, c = CAMO_BY[id]; settings.camo = settings.camo || {}; SM.pickCamo = id; SM.hov = undefined;
     if (!c) { delete settings.camo[SM.key]; saveSettings(); czFinish(); SM.ask = ''; smithSay(''); }
     else if (camoOwned(id)) { settings.camo[SM.key] = id; saveSettings(); czFinish(); SM.ask = ''; smithSay(c.name + ' · ON YOUR ' + WEAPONS[SM.key].name); }
     else if (BANK.hb < c.price) { SM.ask = ''; smithSay('NOT ENOUGH · ' + c.name + ' IS ' + hbText(c.price) + ', YOU HAVE ' + hbText(BANK.hb), true); sfxUI('deny'); }
@@ -14379,7 +14413,7 @@ function gfxUiInit() {
    loadout, so friends see your tracers, the burst where your kill falls, and your soldier. */
 const TRACERS = [
   { id: 'red', name: 'RED', price: 400, col: [6, 0.42, 0.3] }, { id: 'green', name: 'GREEN', price: 400, col: [0.45, 5.6, 0.7] }, { id: 'ice', name: 'ICE BLUE', price: 600, col: [0.4, 2.0, 6.2] },
-  { id: 'purple', name: 'PURPLE', price: 600, col: [3.0, 0.6, 6.2] }, { id: 'pink', name: 'HOT PINK', price: 800, col: [6.2, 0.5, 2.9] }, { id: 'white', name: 'WHITE HOT', price: 800, col: [6, 6.2, 6.6] }, { id: 'gold', name: 'GOLD', price: 1200, col: [6.2, 3.1, 0.3] }
+  { id: 'purple', name: 'PURPLE', price: 600, col: [3.0, 0.6, 6.2] }, { id: 'pink', name: 'HOT PINK', price: 800, col: [6.2, 0.5, 2.9] }, { id: 'white', name: 'WHITE HOT', price: 800, col: [6, 6.2, 6.6] }, { id: 'gold', name: 'GOLD', price: 2000, col: [6.2, 3.1, 0.3], tag: '+ WHIP-CRACK SOUND' }
 ];
 const KILLFX = [
   { id: 'sparks', name: 'SPARK BURST', price: 800, sw: 'background:radial-gradient(circle at 50% 60%,#fff 0,#ffc64a 18%,#b5560c 42%,#0b0c0e 70%)' },
@@ -14395,7 +14429,7 @@ const SKINS = [
   { id: 'viking', name: 'VIKING', price: 2500, char: 'viking', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#4d3d2e 0 40%,#2e4c63 40% 75%,#b0602a 75%)' },
   { id: 'robot', name: 'ROBOT', price: 3500, char: 'robot', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#d6dadf 0 55%,#24272c 55% 82%,#e0711c 82%)' },
   { id: 'astronaut', name: 'ASTRONAUT', price: 3500, char: 'astronaut', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#e4e6e8 0 60%,#d6a02a 60% 85%,#c0271f 85%)' },
-  { id: 'reaper', name: 'REAPER', price: 4000, char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
+  { id: 'reaper', name: 'REAPER', price: 3000, char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
   { id: 'santa', name: 'SANTA', price: 2000, char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
   { id: 'chicken', name: 'CHICKEN SUIT', price: 2000, char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
   { id: 'street', name: 'STREETWEAR', price: 2500, char: 'street', tones: 5, tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121316 0 52%,#e0ad24 52% 64%,#8c1f1f 64% 82%,#22304a 82%)' },
@@ -14414,6 +14448,8 @@ const cosOwned = (kind, id) => { const b = (kind === 's' && SKIN_BY[id] && SKIN_
 function cosMine() { const c = settings.cos || {}; return [c.t && TRACER_BY[c.t] && cosOwned('t', c.t) ? c.t : '', c.k && KILLFX_BY[c.k] && cosOwned('k', c.k) ? c.k : '', c.s && SKIN_BY[c.s] && cosOwned('s', c.s) ? c.s : '']; }
 function cosClean(x) { return Array.isArray(x) ? [TRACER_BY[x[0]] ? x[0] : '', KILLFX_BY[x[1]] ? x[1] : '', SKIN_BY[x[2]] ? x[2] : ''] : ['', '', '']; }          // (what another player says he wears: anything not on the lists is nothing)
 const cosOf = id => { const p = NET.players.get(id); return (p && p.cos) || ['', '', '']; };
+// the trail a bought colour leaves hanging in the air for a moment after the round has gone: a faint line of the same colour
+const TR_TRAIL = {}; function trTrail(id) { const t = TRACER_BY[id]; if (!t || !tracerMatP) return null; return TR_TRAIL[id] || (TR_TRAIL[id] = new THREE.MeshBasicMaterial({ color: new THREE.Color(t.col[0] * 0.14, t.col[1] * 0.14, t.col[2] * 0.14), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); }
 function trMat(id) { const t = TRACER_BY[id]; if (!t || !tracerMatP) return null; let m = TR_MAT[id]; if (!m) { m = TR_MAT[id] = tracerMatP.clone(); m.color.setRGB(t.col[0], t.col[1], t.col[2]); } return m; }
 // what I wear, put to use: my tracers, and my muzzle flash tinted to match
 function cosApply() {
@@ -14524,9 +14560,9 @@ const COS_TABS = {
 };
 function cosList(tab) {
   const [kind, list, none, note] = COS_TABS[tab], worn0 = cosMine()[kind === 't' ? 0 : kind === 'k' ? 1 : 2], worn = (kind === 's' && SKIN_BY[worn0] && SKIN_BY[worn0].of) || worn0, wb = kind === 's' && SKIN_BY[worn];
-  const tones = wb && wb.tones ? '<div class="smNote">SKIN TONE ' + CH_TONES.slice(0, wb.tones).map((t, i) => `<button class="smTone${worn0 === worn + '_t' + i || (worn0 === worn && i === 2) ? ' on' : ''}" data-cos="s:${worn}_t${i}" style="background:#${t.toString(16).padStart(6, '0')}"></button>`).join('') + '</div>' : '';
-  const card = (id, name, state, cls, bg) => `<button class="smC${cls}" data-cos="${kind}:${id}"><i style="${bg}"></i><b>${name}</b><em>${state}</em></button>`;
-  return '<div id="smCamos">' + card('', none, worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + list.map(c => { const own = cosOwned(kind, c.id), ask = SM.ask === kind + ':' + c.id; return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : ask ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (ask ? ' ask' : ''), c.sw); }).join('') + `</div>${tones}<div class="smNote">${note}</div>`;
+  const tones = wb && wb.tones ? '<div class="smNote">SKIN TONE ' + CH_TONES.slice(0, wb.tones).map((t, i) => `<button class="smTone${worn0 === worn + '_t' + i || (worn0 === worn && i === CH_TONE_BASE) ? ' on' : ''}" data-cos="s:${worn}_t${i}" style="background:#${t.toString(16).padStart(6, '0')}"></button>`).join('') + '</div>' : '';
+  const card = (id, name, state, cls, bg, tag) => `<button class="smC${cls}${SM.pick === kind + ':' + id && worn !== id ? ' pick' : ''}" data-cos="${kind}:${id}"><i style="${bg}"></i><b>${name}</b>${tag ? `<u>${tag}</u>` : ''}<em>${state}</em></button>`;
+  return '<div id="smCamos">' + card('', none, worn ? 'WEAR' : 'WORN', worn ? '' : ' on', 'background:linear-gradient(135deg,#2b2d31,#15161a)') + list.map(c => { const own = cosOwned(kind, c.id), ask = SM.ask === kind + ':' + c.id; return card(c.id, c.name, own ? (worn === c.id ? 'WORN' : 'WEAR') : ask ? 'CLICK AGAIN TO BUY' : hbText(c.price), (worn === c.id ? ' on' : '') + (own ? '' : BANK.hb < c.price ? ' poor' : '') + (ask ? ' ask' : ''), c.sw, c.tag); }).join('') + `</div>${tones}<div class="smNote">${note}</div>`;
 }
 function cosClick(v) {
   const [kind, id] = v.split(':'), c = (kind === 't' ? TRACER_BY : kind === 'k' ? KILLFX_BY : SKIN_BY)[id]; settings.cos = settings.cos || {};
@@ -14536,7 +14572,7 @@ function cosClick(v) {
   else if (BANK.hb < c.price) { SM.ask = ''; smithSay('NOT ENOUGH · ' + c.name + ' IS ' + hbText(c.price) + ', YOU HAVE ' + hbText(BANK.hb), true); sfxUI('deny'); }
   else if (SM.ask !== v) { SM.ask = v; smithSay(''); }
   else { SM.ask = ''; BANK.hb -= c.price; BANK.own[kind + '_' + id] = 1; bankSave(); wear(id); sfxUI('buy'); smithSay('BOUGHT · ' + c.name); }
-  SM.hovCos = '';
+  SM.hovCos = ''; SM.pick = v; if (kind === 't' && id === 'gold') sfxWhip(0, 1);          // (the gold tracer is heard when it is picked)
 }
 
 /* =====================================================================
@@ -14555,16 +14591,16 @@ const SHOT_X = {
 };
 let SHOT_CURVE = null;
 function shotCurve() { if (!SHOT_CURVE) { SHOT_CURVE = new Float32Array(2049); for (let i = 0; i < 2049; i++) SHOT_CURVE[i] = Math.tanh((i / 1024 - 1) * 3); } return SHOT_CURVE; }
-// o.mine: my own gun (the action is heard, and the hills answer); o.quiet: a suppressor; the rest as before (pan, vol, lp, send, noTail)
-function sfxShot(k, o = {}) {
-  sndKick(o.mine ? 0.045 : 0.03 * Math.min(1, o.vol === undefined ? 1 : o.vol));          // (shooting, mine or theirs, heats the fight up)
-  if (!SND.on || settings.gunSound === 'classic') return sfxShot0(k, o);
-  if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime, P = SHOTS[k], X = SHOT_X[k] || SHOT_X.rifle, quiet = !!o.quiet;
-  const out = sOut(o.pan || 0, (o.vol === undefined ? 1 : o.vol) * P.g, o.send === undefined ? 0.3 : o.send, o.lp || 0), det = 1 + rand(-0.05, 0.05);
-  // how fast the shots are coming: on automatic fire the low end and the echoes step back so the burst stays a row of shots, not a rumble
-  let fast = 0; if (o.mine) { const gap = t - SND.lastMine; SND.lastMine = t; SND.dense = gap >= 0 && gap < 0.16 ? Math.min(SND.dense + 1, 12) : 0; fast = SND.dense; }
-  const thin = o.noTail || fast > 1, far = !o.mine, inK = clamp((AU.indoorMix - 0.38) / 0.62, 0, 1), sub = X.sub * (quiet ? 0.45 : 1) * (fast > 1 ? 0.55 : 1), low = X.low * (fast > 1 ? 0.8 : 1);
-  // the shot itself, pressed through a soft clipper: denser and harder than its parts
+/* ---------- gunshots, made once and played back ----------
+   A shot made live is some thirty-five sound nodes and a dozen sources. Each kind of shot (the gun, whose it is, suppressed, on full auto,
+   with or without its tail) is made once instead, three ways (a little higher, as it is, a little lower), in an offline context, and
+   from then on a shot is one recording through its pan and level, plus the place answering (two more). A firefight with friends no longer
+   swamps the sound thread. Until a recording is ready the shot is made live, as before. */
+const SHOT_REC = new Map(), SHOT_Q = [], SHOT_DET = [0.965, 1, 1.035]; let shotBusy = false;
+const shotLive = () => !!AU.ctx && AU.ctx === SND.live;          // (recordings are only used in the game's own sound context, not in a test's offline one)
+// the shot itself: the parts pressed through a soft clipper, the thump under it, the action, the tail (f: 1 mine, 2 quiet, 4 fast, 8 no tail)
+function shotDry(out, t, k, f, det) {
+  const ctx = AU.ctx, P = SHOTS[k], X = SHOT_X[k] || SHOT_X.rifle, quiet = !!(f & 2), fast = !!(f & 4), sub = X.sub * (quiet ? 0.45 : 1) * (fast ? 0.55 : 1), low = X.low * (fast ? 0.8 : 1);
   const pre = ctx.createGain(), sh = ctx.createWaveShaper(), post = ctx.createGain(), shelf = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter();
   pre.gain.value = X.drive / 3; sh.curve = shotCurve(); sh.oversample = '2x'; post.gain.value = 0.92;
   shelf.type = 'lowshelf'; shelf.frequency.value = 150; shelf.gain.value = quiet ? 1 : 2; pk.type = 'peaking'; pk.frequency.value = 2900; pk.Q.value = 0.9; pk.gain.value = quiet ? 0 : 2.5;
@@ -14578,14 +14614,68 @@ function sfxShot(k, o = {}) {
   // the thump under it, kept clean
   sTone(out, t, { f: Math.max(60, P.th * 0.62) * det, f2: 36, dur: Math.min(0.5, P.len * 2.0), gain: 0.3 * sub, attack: 0.004 });
   // the action: bolt back, bolt home (my own gun, and not one worked by hand)
-  if (o.mine && X.mech && !quiet) { sNoise(out, t + 0.028, { type: 'bandpass', f: 3400 * det, q: 5, dur: 0.022, gain: 0.15 }); sNoise(out, t + 0.052, { type: 'bandpass', f: 1900 * det, q: 6, dur: 0.03, gain: 0.09 }); }
-  if (o.mine && X.mech && quiet) sNoise(out, t + 0.03, { type: 'bandpass', f: 2600 * det, q: 4, dur: 0.03, gain: 0.2 });
-  if (!o.noTail) sNoise(out, t + 0.02, { type: 'lowpass', f: P.tail, f2: 240, dur: P.tailLen, gain: 0.3, attack: 0.012 });
+  if ((f & 1) && X.mech && !quiet) { sNoise(out, t + 0.028, { type: 'bandpass', f: 3400 * det, q: 5, dur: 0.022, gain: 0.15 }); sNoise(out, t + 0.052, { type: 'bandpass', f: 1900 * det, q: 6, dur: 0.03, gain: 0.09 }); }
+  if ((f & 1) && X.mech && quiet) sNoise(out, t + 0.03, { type: 'bandpass', f: 2600 * det, q: 4, dur: 0.03, gain: 0.2 });
+  if (!(f & 8)) sNoise(out, t + 0.02, { type: 'lowpass', f: P.tail, f2: 240, dur: P.tailLen, gain: 0.3, attack: 0.012 });
+}
+const shotDryLen = (k, f) => { const P = SHOTS[k]; return Math.max(P.len * 1.4, Math.min(0.5, P.len * 2) + 0.004, f & 8 ? 0 : 0.032 + P.tailLen, 0.09) + 0.1; };
+// the place answering, at full strength (scaled when it plays): indoors a quick slap off the walls; outdoors the report rolling back from further off (d1: when the first roll comes)
+function shotPlace(out, t, k, kind, d1) {
+  const P = SHOTS[k], X = SHOT_X[k] || SHOT_X.rifle;
+  if (kind === 'in') { sNoise(out, t + 0.031, { type: 'bandpass', f: 950, q: 0.7, dur: 0.09, gain: 0.2 * X.low, attack: 0.004 }); sNoise(out, t + 0.064, { type: 'bandpass', f: 620, q: 0.7, dur: 0.13, gain: 0.13 * X.low, attack: 0.006 }); }
+  else { sNoise(out, t + d1, { type: 'lowpass', f: 1100, f2: 260, dur: 0.32 + P.tailLen * 0.35, gain: 0.17 * X.low, attack: 0.03 }); sNoise(out, t + d1 * 2.15, { type: 'lowpass', f: 700, f2: 190, dur: 0.5 + P.tailLen * 0.4, gain: 0.085 * X.low, attack: 0.05 }); }
+}
+const shotPlaceLen = (k, kind, d1) => kind === 'in' ? 0.3 : d1 * 2.15 + 0.62 + SHOTS[k].tailLen * 0.4;
+// the recordings of one kind of shot (three of them), or null while they are being made (and the making is asked for)
+function shotRecs(key, mk) { const r = SHOT_REC.get(key); if (r) return r === 1 ? null : r; SHOT_REC.set(key, 1); SHOT_Q.push([key, mk]); shotPump(); return null; }
+function shotPump() {
+  if (shotBusy || !SHOT_Q.length || !shotLive()) return; const [key, mk] = SHOT_Q.shift(); shotBusy = true; const sr = AU.ctx.sampleRate, keep = AU.ctx, jobs = [];
+  try { for (const [len, build] of mk()) { const c = new OfflineAudioContext(1, Math.ceil(len * sr), sr), o = c.createGain(); o.connect(c.destination); AU.ctx = c; try { build(o, 0.003); } finally { AU.ctx = keep; } jobs.push(c.startRendering()); } }
+  catch (e) { AU.ctx = keep; console.warn('shot', key, e); }
+  Promise.all(jobs).then(bs => { SHOT_REC.set(key, bs.length ? bs : 1); }, e => { console.warn('shot', key, e); }).finally(() => { shotBusy = false; shotPump(); });
+}
+const shotDryRecs = (k, f) => shotRecs('d|' + k + '|' + f, () => SHOT_DET.map(det => [shotDryLen(k, f), (o, t) => shotDry(o, t, k, f, det)]));
+const shotPlaceRecs = (k, kind) => shotRecs('p|' + k + '|' + kind, () => (kind === 'in' ? [0] : [0.16, 0.2]).map(d1 => [shotPlaceLen(k, kind, d1), (o, t) => shotPlace(o, t, k, kind, d1)]));
+// one recording, played into out at t (a touch faster or slower each time), at a level
+function shotPlay(out, t, buf, gain = 1) {
+  const c = AU.ctx, s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = 1 + rand(-0.025, 0.025); let to = out;
+  if (gain !== 1) { to = c.createGain(); to.gain.value = gain; to.connect(out); } s.connect(to); s.start(t, 0); s.onended = () => { s.disconnect(); if (to !== out) to.disconnect(); };
+}
+/* ---------- the gold tracer's whip: a swish that climbs, then the crack as the round leaves (made once, played back) ---------- */
+let WHIP = null, whipMaking = false;
+function whipBuild(out, t) {
+  sNoise(out, t, { type: 'bandpass', f: 650, f2: 4600, q: 1.6, dur: 0.06, gain: 0.46, attack: 0.09 });          // the swish, rising
+  sNoise(out, t + 0.095, { type: 'highpass', f: 3600, dur: 0.008, gain: 1.6 });          // the crack
+  sNoise(out, t + 0.095, { type: 'bandpass', f: 2100, q: 2.2, dur: 0.035, gain: 0.5 });          // its body
+  sTone(out, t + 0.095, { type: 'square', f: 3200, f2: 1100, dur: 0.006, gain: 0.16 });          // a snap
+  sNoise(out, t + 0.102, { type: 'bandpass', f: 2600, f2: 1300, q: 1.2, dur: 0.14, gain: 0.12, attack: 0.004 });          // the air ringing after it
+}
+function whipMake() { if (WHIP || whipMaking || !shotLive()) return; whipMaking = true; const sr = AU.ctx.sampleRate, keep = AU.ctx, c = new OfflineAudioContext(1, Math.ceil(0.36 * sr), sr), o = c.createGain(); o.connect(c.destination); AU.ctx = c; try { whipBuild(o, 0.004); } finally { AU.ctx = keep; } c.startRendering().then(b => { WHIP = b; }, () => { }).finally(() => { whipMaking = false; }); }
+// heard with each of my shots while I wear the gold tracer (and from a friend who wears it): no more often than every 75 ms, so full auto stays a row of cracks
+function sfxWhip(pan = 0, vol = 1, other) {
+  if (!AU.ctx || !SND.on) return; const t = AU.ctx.currentTime, k = other ? 'lastWhipO' : 'lastWhip'; if (t - (SND[k] === undefined ? -9 : SND[k]) < 0.075) return; SND[k] = t;
+  const out = sOut(pan, 0.62 * vol, 0.25); if (WHIP && shotLive()) shotPlay(out, t + 0.01, WHIP); else { whipMake(); whipBuild(out, t + 0.01); }
+}
+// the guns about to be heard are made before the first shot: mine, my teammates' and the enemies'
+
+function shotWarm(keys) { if (!shotLive()) return; for (const [k, f] of keys) if (SHOTS[k]) { shotDryRecs(k, f); if (!(f & 2) && !(f & 4)) { shotPlaceRecs(k, 'in'); shotPlaceRecs(k, 'out'); } } }
+// o.mine: my own gun (the action is heard, and the hills answer); o.quiet: a suppressor; the rest as before (pan, vol, lp, send, noTail)
+function sfxShot(k, o = {}) {
+  sndKick(o.mine ? 0.045 : 0.03 * Math.min(1, o.vol === undefined ? 1 : o.vol));          // (shooting, mine or theirs, heats the fight up)
+  if (!SND.on || settings.gunSound === 'classic') return sfxShot0(k, o);
+  if (!AU.ctx || !SHOTS[k]) return; const ctx = AU.ctx, t = ctx.currentTime, P = SHOTS[k], X = SHOT_X[k] || SHOT_X.rifle, quiet = !!o.quiet;
+  // how fast the shots are coming: on automatic fire the low end and the echoes step back so the burst stays a row of shots, not a rumble
+  let fast = 0; if (o.mine) { const gap = t - SND.lastMine; SND.lastMine = t; SND.dense = gap >= 0 && gap < 0.16 ? Math.min(SND.dense + 1, 12) : 0; fast = SND.dense; }
+  const thin = o.noTail || fast > 1, far = !o.mine, inK = clamp((AU.indoorMix - 0.38) / 0.62, 0, 1);
+  const out = sOut(o.pan || 0, (o.vol === undefined ? 1 : o.vol) * P.g, o.send === undefined ? 0.3 : o.send, o.lp || 0);
+  const f = (o.mine ? 1 : 0) | (quiet ? 2 : 0) | (fast > 1 ? 4 : 0) | (o.noTail ? 8 : 0), rec = shotLive() && shotDryRecs(k, f);
+  if (rec) shotPlay(out, t, rec[(Math.random() * rec.length) | 0]); else shotDry(out, t, k, f, 1 + rand(-0.05, 0.05));
   if (thin || quiet) return;
   // the place answering: indoors a quick slap off the walls, outdoors the report rolling back from further off
-  if (inK > 0.05) { sNoise(out, t + 0.031, { type: 'bandpass', f: 950, q: 0.7, dur: 0.09, gain: 0.2 * inK * X.low, attack: 0.004 }); sNoise(out, t + 0.064, { type: 'bandpass', f: 620, q: 0.7, dur: 0.13, gain: 0.13 * inK * X.low, attack: 0.006 }); }
-  if (inK < 0.95) { const oK = (1 - inK) * X.low * (far ? 0.8 : 1), d1 = rand(0.15, 0.21);
-    sNoise(out, t + d1, { type: 'lowpass', f: 1100, f2: 260, dur: 0.32 + P.tailLen * 0.35, gain: 0.17 * oK, attack: 0.03 }); sNoise(out, t + d1 * 2.15, { type: 'lowpass', f: 700, f2: 190, dur: 0.5 + P.tailLen * 0.4, gain: 0.085 * oK, attack: 0.05 }); }
+  if (inK > 0.05) { const r = shotLive() && shotPlaceRecs(k, 'in'); if (r) shotPlay(out, t, r[0], inK); else { sNoise(out, t + 0.031, { type: 'bandpass', f: 950, q: 0.7, dur: 0.09, gain: 0.2 * inK * X.low, attack: 0.004 }); sNoise(out, t + 0.064, { type: 'bandpass', f: 620, q: 0.7, dur: 0.13, gain: 0.13 * inK * X.low, attack: 0.006 }); } }
+  if (inK < 0.95) { const oK = (1 - inK) * (far ? 0.8 : 1), r = shotLive() && shotPlaceRecs(k, 'out');
+    if (r) shotPlay(out, t, r[(Math.random() * r.length) | 0], oK);
+    else { const d1 = rand(0.15, 0.21), g = oK * X.low; sNoise(out, t + d1, { type: 'lowpass', f: 1100, f2: 260, dur: 0.32 + P.tailLen * 0.35, gain: 0.17 * g, attack: 0.03 }); sNoise(out, t + d1 * 2.15, { type: 'lowpass', f: 700, f2: 190, dur: 0.5 + P.tailLen * 0.4, gain: 0.085 * g, attack: 0.05 }); } }
 }
 
 /* ---------- for checking: sounds played into a buffer instead of the speakers, through a copy of the game's own output chain ---------- */
@@ -14734,6 +14824,7 @@ function ambTick(dt, A = SND.amb, id) {
   if (P.clock && inK > 0.4) { A.clockT -= dt; if (A.clockT <= 0) { A.clockT += 1; if (A.clockT < -1) A.clockT = 1; A.tick ^= 1; ambClock(A.tick, inK); } }
 }
 function sndTick(dt) {
+  if (AU.ctx && !SND.live) { SND.live = AU.ctx; shotWarm([['enemy', 0], ['enemyHeavy', 0], ['enemy', 8], ['enemyHeavy', 8]]); }          // (the game's own sound context: the one shot recordings are made for)
   sndHeatTick(dt); if (!SND.on) return;
   if (!SND.amb && AU.ctx && AU.bedBus && AU.noise) SND.amb = ambBuild();
   ambTick(dt);
@@ -15477,7 +15568,8 @@ function chStreet(tone) {
         k.ring(L + 'ForeArm', HD, 0.05, 0.016, s * 0.65, 1.38, -0.04, 0, Math.PI / 2, 0, 10); k.box(L + 'Foot', RD, 0.105, 0.022, 0.2, s * 0.155, 0.012, 0.035); k.box(L + 'ToeBase', RD, 0.1, 0.022, 0.1, s * 0.16, 0.012, 0.15); });
     } };
 }
-CHX.street = chStreet(CH_TONES[2]); CH_TONES.forEach((t, i) => { CHX['street_t' + i] = chStreet(t); });
+const CH_TONE_BASE = 3;          // (the tone he wears unless another is picked: one step darker than the middle)
+CHX.street = chStreet(CH_TONES[CH_TONE_BASE]); CH_TONES.forEach((t, i) => { CHX['street_t' + i] = chStreet(t); });
 
 /* ---------- your own arms, in first person: the sleeves and gloves of the character you wear ---------- */
 const CH_ARMS = {};
@@ -15502,7 +15594,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
