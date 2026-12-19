@@ -14255,6 +14255,8 @@ const SKINS = [
   { id: 'reaper', name: 'REAPER', price: 4000, char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
   { id: 'santa', name: 'SANTA', price: 2000, char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
   { id: 'chicken', name: 'CHICKEN SUIT', price: 2000, char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
+  { id: 'sergeant', name: 'SERGEANT', price: 2500, char: 'sergeant', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#7c7a52 0 50%,#2c4a34 50% 78%,#6b4630 78%)' },
+  { id: 'hasid', name: 'HASID', price: 2500, char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
   { id: 'arctic', name: 'ARCTIC', price: 800, char: 'arctic', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#eef2f4 0 55%,#8a7f6c 55% 82%,#e07a1a 82%)' },
   { id: 'desert', name: 'DESERT', price: 800, char: 'desert', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#cdb88e 0 50%,#8c4a2a 50% 80%,#b08a3a 80%)' },
   { id: 'night', name: 'NIGHT OPS', price: 1200, char: 'night', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#2a2e38,#0d0f13 70%,#49e06a 71% 78%,#0d0f13 79%)' },
@@ -15283,6 +15285,42 @@ CHX.gold = { env: 1.0, glow: [3, 2.2, 0.5], torso: { cz: 0.006, rx: 0.198, rf: 0
       k.ball(L + 'UpLeg', GD, 0.1, 0.17, 0.105, s * 0.134, 0.72, 0.012, 12); k.ball(L + 'Leg', G2, 0.062, 0.066, 0.05, s * 0.137, 0.475, 0.06, 10); k.cyl(L + 'Leg', GD, 0.062, 0.084, 0.3, s * 0.142, 0.28, -0.02, 'y', 12);
       k.rbox(L + 'Foot', GD, 0.115, 0.07, 0.2, s * 0.155, 0.045, 0.03, 0.02); k.rbox(L + 'ToeBase', G2, 0.105, 0.05, 0.09, s * 0.16, 0.03, 0.15, 0.016);
     });
+  }
+};
+
+
+/* SERGEANT: a modern infantry sergeant, bare-faced under a beret. Sleeves rolled to the elbow, a plate carrier and pouches, a radio at the shoulder, a pack. */
+CHX.sergeant = { env: 0.3, torso: CH_T,
+  arms: { seed: 61, pattern: 'camo', pal: [[0.2, 0.22, 0.13], [0.28, 0.27, 0.17], [0.13, 0.15, 0.09], [0.33, 0.3, 0.2]], glove: [0.05, 0.05, 0.045], fingerless: true, skin: [0.3, 0.185, 0.125], knuckle: [0.12, 0.12, 0.1], rolled: true },
+  paint: { all: chDyed(0x7c7a52), fore: chFlat(0x4c2f20, 0, 0.75), hand: chFlat(0x4c2f20, 0, 0.75), cuff: chFlat(0x15171a, 0, 0.6), boot: chFlat(0x4a3a28, 0, 0.85), collar: chDyed(0x7c7a52) },
+  gear(k) {
+    const HR = k.C(0x0e0c0b, 0, 0.95), BT = k.C(0x2c4a34, 0, 0.9), BK = k.C(0x15171a, 0, 0.6), PM = k.C(0x4f4f35, 0, 0.9), CM = k.C(0x66643f, 0, 0.95), GD = k.C(0xc9a43a, 1, 0.4), T = CH_T;
+    chFace(k, 0x4c2f20);
+    k.cap('Head', HR, 0.091, 0.075, 0.103, 0, 1.715, 0.012, 0.5, 14); k.arc('Head', HR, [[0.092, 1.716], [0.091, 1.66], [0.082, 1.615]], Math.PI - 1.7, 3.4, 0, 0, 0.012, 12, 1, 1.12);
+    k.ball('Head', BT, 0.108, 0.03, 0.112, -0.018, 1.782, 0.008, 14, 0, 0, 0.2); k.ring('Head', BK, 0.092, 0.011, 0, 1.752, 0.012, Math.PI / 2, 0, 0, 16, 1, 1.12); k.rbox('Head', GD, 0.028, 0.032, 0.008, 0.04, 1.776, 0.106, 0.005);
+    chRig(k, T, PM); const bz = chTz(T, 1.33, 1); k.rbox('Spine2', PM, 0.24, 0.26, 0.09, 0, 1.33, bz - 0.04, 0.03); k.rbox('Spine2', PM, 0.16, 0.09, 0.03, 0, 1.3, bz - 0.095, 0.01);
+    k.rbox('Spine2', BK, 0.04, 0.075, 0.03, 0.11, 1.43, chTzx(T, 0.11, 1.43) + 0.012, 0.008); k.rod('Spine2', BK, [[0.122, 1.46, chTzx(T, 0.11, 1.43) + 0.012], [0.128, 1.56, chTzx(T, 0.11, 1.43)]], 0.004, 0.003, 4);
+    k.ring('Hips', BK, 0.172, 0.02, 0, 1.09, 0.005, Math.PI / 2, 0, 0, 16, 1, 0.8); k.rbox('RightUpLeg', BK, 0.04, 0.14, 0.075, -0.215, 0.74, 0.01, 0.01); k.cyl('LeftForeArm', BK, 0.046, 0.046, 0.02, 0.635, 1.381, -0.04, 'x', 10);
+    k.pair((s, L) => { k.ring(L + 'ForeArm', CM, 0.054, 0.017, s * 0.468, 1.392, -0.046, 0, Math.PI / 2, 0, 12); k.ball(L + 'Leg', PM, 0.055, 0.06, 0.03, s * 0.136, 0.47, 0.07, 10); });
+  }
+};
+
+/* HASID: black hat, long black coat over a white shirt, a full beard and sidelocks, fringes at the hips. */
+CHX.hasid = { env: 0.25, torso: { cz: 0.006, rx: 0.196, rf: 0.158, rb: 0.136, wx: 0.185, wf: 0.15, wb: 0.128 },
+  arms: { seed: 62, pattern: 'plain', pal: [[0.03, 0.03, 0.035]], glove: [0.52, 0.38, 0.3], fingerless: true, skin: [0.52, 0.38, 0.3], knuckle: [0.46, 0.33, 0.26], band: { t0: 0.05, t1: 0.13, c: [0.5, 0.5, 0.5] } },
+  paint: { all: chFlat(0x141416, 0, 0.9), hand: chFlat(0xd8a98a, 0, 0.75), cuff: chFlat(0xd0d0d0, 0, 0.85), boot: chFlat(0x0c0c0d, 0, 0.35), collar: chFlat(0xd0d0d0, 0, 0.85) },
+  gear(k) {
+    const BK = k.C(0x141416, 0, 0.9), HT = k.C(0x0b0b0c, 0, 0.8), RB = k.C(0x1c1c1f, 0, 0.45), WH = k.C(0xcfcfcf, 0, 0.85), BD = k.C(0x2a1f18, 0, 1), LP = k.C(0x1d1d20, 0, 0.7), T = CHX.hasid.torso;
+    chFace(k, 0xd8a98a);
+    k.ball('Head', BD, 0.086, 0.06, 0.058, 0, 1.598, 0.058, 14); k.ball('Head', BD, 0.066, 0.075, 0.046, 0, 1.535, 0.085, 12); k.ball('Head', BD, 0.04, 0.045, 0.03, 0, 1.48, 0.105, 10);
+    k.arc('Head', BD, [[0.092, 1.75], [0.091, 1.66], [0.084, 1.62]], Math.PI - 1.4, 2.8, 0, 0, 0.012, 10, 1, 1.12);
+    k.pair(s => { k.rod('Head', BD, [[s * 0.006, 1.628, 0.118], [s * 0.04, 1.622, 0.108], [s * 0.066, 1.605, 0.088]], 0.012, 0.008, 6); k.ball('Head', BD, 0.022, 0.05, 0.035, s * 0.084, 1.63, 0.045, 8);
+      const p = []; for (let i = 0; i <= 12; i++) { const t = i / 12, a = t * TAU * 2.5; p.push([s * (0.094 + Math.cos(a) * 0.012), 1.7 - t * 0.15, 0.062 + Math.sin(a) * 0.012]); } k.rod('Head', BD, p, 0.008, 0.006, 5); });
+    k.cyl('Head', HT, 0.165, 0.165, 0.01, 0, 1.752, 0.014, 'y', 20); k.cyl('Head', HT, 0.1, 0.092, 0.11, 0, 1.81, 0.014, 'y', 16); k.ball('Head', HT, 0.092, 0.02, 0.092, 0, 1.865, 0.014, 12); k.cyl('Head', RB, 0.1015, 0.1005, 0.028, 0, 1.772, 0.014, 'y', 16);
+    k.slab('Spine2', WH, [[-0.05, 0], [0.05, 0], [0, -0.2]], 0.012, 0, 1.5, 0.156); k.pair(s => k.box('Spine2', LP, 0.035, 0.21, 0.012, s * 0.047, 1.4, 0.168, 0, 0, s * 0.23));
+    for (const y of [1.26, 1.2, 1.14]) k.ball('Spine2', k.C(0x2a2a2e, 0.3, 0.4), 0.009, 0.009, 0.006, 0.012, y, chTz(T, y) + 0.003, 6);
+    k.arc('Hips', BK, [[0.186, 1.12], [0.205, 0.95], [0.215, 0.78], [0.22, 0.62]], 0.1, TAU - 0.2, 0, 0, 0.008, 18, 1, 0.86);
+    k.pair((s, L) => { for (let j = 0; j < 3; j++) k.rod('Hips', WH, [[s * (0.09 + j * 0.011), 1.04, 0.192], [s * (0.094 + j * 0.012), 0.95, 0.198], [s * (0.09 + j * 0.014), 0.87, 0.196]], 0.003, 0.003, 4); k.ring(L + 'ForeArm', WH, 0.044, 0.01, s * 0.655, 1.38, -0.04, 0, Math.PI / 2, 0, 10); });
   }
 };
 
