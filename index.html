@@ -391,6 +391,21 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #smith.lk #smCamos{grid-template-columns:repeat(3,1fr);gap:.5em;max-height:none;overflow:visible;padding:0}
 #smith.lk .smC{padding:0 0 .55em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#smith.lk .smC:hover{background:rgba(233,237,232,.1)}
 #smith.lk .smC i{height:4.3em;background-size:7em 7em;margin-bottom:.45em}#smith.lk .smC b{font-size:.78em;letter-spacing:.07em;padding:0 .6em}#smith.lk .smC em{font-size:.72em;letter-spacing:.07em;padding:.2em .6em 0}
+#ksMap{position:absolute;left:0;right:0;top:0;bottom:0;z-index:8;pointer-events:none;perspective:1400px;overflow:hidden}#ksMap.hidden{display:none}
+#ksTab{position:absolute;left:50%;bottom:3vh;transform-origin:50% 100%;transform:translate(-50%,114%) rotateX(40deg) rotateZ(-4deg);transition:transform .3s cubic-bezier(.2,.8,.25,1);padding:.7em .8em .75em;background:linear-gradient(#1c2023,#0f1214);border-radius:.9em;box-shadow:0 0 0 2px #2d3439,0 0 0 5px #090b0c,0 1.4em 3em rgba(0,0,0,.65)}
+#ksMap.on #ksTab{transform:translate(-50%,0) rotateX(4deg)}
+#ksTab{display:flex;gap:.9em;align-items:stretch}
+#ksCv{display:block;flex:none;background:#0c1114;box-shadow:0 0 0 1px rgba(233,237,232,.18)}
+#ksSide{flex:none;width:11.6em;display:flex;flex-direction:column;padding:.25em .2em .1em 0;letter-spacing:.1em;white-space:nowrap}
+#ksSide>b{font-size:1.25em;letter-spacing:.24em;color:var(--plate)}#ksSide>span{font-size:.76em;opacity:.7;margin:.15em 0 1.1em}
+#ksSide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35em .9em;align-items:baseline}#ksSide dt{font-size:.7em;opacity:.65}#ksSide dd{margin:0;font-size:1.15em;font-weight:600}#ksSide dd#ksTabB{font-size:.82em;letter-spacing:.06em}#ksSide dd.bad{color:#ffb14a}
+#ksTabK{margin:.9em 0 0;font-size:.64em;letter-spacing:.07em;line-height:1.25}#ksTabK span{display:grid;grid-template-columns:1.9em 1fr;column-gap:.7em;margin-bottom:.6em;opacity:.9}#ksTabK b{font-weight:600}#ksTabK i{grid-row:1/3;align-self:center;width:1.9em;height:1.9em;box-shadow:inset 0 0 0 1px rgba(233,237,232,.3)}#ksTabK i.thin{background:#25323a}#ksTabK i.solid{background:repeating-linear-gradient(135deg,#1e2432 0 3px,#6d7fa6 3px 4px)}
+#ksTabW{visibility:hidden;font-style:normal;font-weight:600;font-size:.86em;letter-spacing:.16em;color:#0b0c0e;background:#ff5a3c;padding:.3em .55em .2em;margin-top:.9em;align-self:flex-start}#ksTabW.on{visibility:visible;animation:ksBlink .7s steps(2) infinite}
+@keyframes ksBlink{50%{opacity:.35}}
+#ksSide ul{list-style:none;margin:auto 0 0;padding:.8em 0 0;box-shadow:inset 0 1px 0 rgba(233,237,232,.16);font-size:.7em;line-height:1.25}#ksSide li{margin-bottom:.6em}#ksSide li b{display:block;color:var(--plate);font-weight:600}
+.ksThumb{position:absolute;z-index:2;bottom:-3.4em;width:3.7em;height:9.6em;border-radius:1.85em 1.85em 1.2em 1.2em;background:linear-gradient(100deg,#383c3f,#1c1f21 58%,#0f1112);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 .3em .9em rgba(0,0,0,.6)}
+.ksThumb::after{content:'';position:absolute;left:16%;right:16%;top:2.5em;height:2px;background:rgba(0,0,0,.45);box-shadow:0 .55em 0 rgba(0,0,0,.3)}
+.ksThumb.l{left:-1.7em;transform:rotate(25deg)}.ksThumb.r{right:-1.7em;transform:rotate(-25deg) scaleX(-1)}
 #ksHud{position:absolute;right:1.4em;top:38%;width:10.6em;white-space:nowrap;font-size:.82em;letter-spacing:.07em;pointer-events:none}
 #ksHud .ksP{position:relative;height:4px;background:rgba(233,237,232,.18);margin-bottom:.45em}#ksHud .ksP i{display:block;height:100%;background:var(--plate)}#ksHud .ksP u{position:absolute;top:-2px;width:2px;height:8px;background:rgba(233,237,232,.6)}
 #ksHud .ksC{display:grid;grid-template-columns:1.5em 1fr;column-gap:.5em;align-items:center;padding:.28em .5em;margin-bottom:.25em;background:rgba(8,10,11,.5);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);opacity:.55}
@@ -690,7 +705,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
     <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
     <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
-    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS · MULTIPLAYER</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
+    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS · AGAINST PLAYERS</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
     <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
     <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
     <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
@@ -813,13 +828,14 @@ document.addEventListener('keyup', e => { keys[e.code] = false; onKeyUp(e); });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; fl.nx = 0.5; if (freeLook && gameState === 'playing' && !paused) setPausedFree(true); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden || gameState !== 'playing' || paused) return; if (freeLook || NOLOCK) setPausedFree(true); else if (document.pointerLockElement) document.exitPointerLock(); });
 let wheelT = 0;
-document.addEventListener('wheel', e => { if (!locked || paused || buyOpen || gameState !== 'playing') return; const n = performance.now(); if (n - wheelT < 220) return; wheelT = n; cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+document.addEventListener('wheel', e => { if (!locked || paused || buyOpen || gameState !== 'playing') return; if (KSM.open) { ksMapWheel(e.deltaY); return; } const n = performance.now(); if (n - wheelT < 220) return; wheelT = n; cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 document.addEventListener('mouseleave', () => { fl.nx = 0.5; });
 document.addEventListener('mousemove', e => {
   if (!locked) return;
   const mx = e.movementX || 0, my = e.movementY || 0;
   if (Math.abs(mx) > 500 || Math.abs(my) > 500) return;      // discard warp spikes
   if (paused) return;
+  if (KSM.open) { if (freeLook) { fl.nx = 0.5; fl.ny = 0.5; } ksMapMove(mx, my); return; }
   if (freeLook) { fl.nx = e.clientX / innerWidth; fl.ny = e.clientY / innerHeight; if (mx || my) fl.mt = performance.now(); if (buyOpen) { vc.x = e.clientX; vc.y = e.clientY; vcursorMove(0, 0); return; } }
   if (buyOpen) { vcursorMove(mx, my); return; }
   mouse.dx += mx; mouse.dy += my;
@@ -827,6 +843,7 @@ document.addEventListener('mousemove', e => {
 document.addEventListener('mousedown', e => {
   if (freeLook && gameState === 'playing') relock();          // preview mode is not for good: every click asks for the mouse again
   if (!locked || paused || gameState !== 'playing') return;
+  if (KSM.open) { ksMapClick(e.button); return; }
   if (buyOpen) { if (e.button === 0) vcursorClick(); return; }
   if (e.button === 0) { mouse.l = true; mouse.lPressed = true; }
   if (e.button === 2) { mouse.r = true; onAimPress(); }
@@ -2680,7 +2697,7 @@ function pineMeshes(trees, logs) {
     _dummy.position.set(t.x, y - 0.5, t.z); _dummy.rotation.set(0, t.ry, 0); _dummy.scale.set(t.rt, t.H * 0.62 + 0.5, t.rt); _dummy.updateMatrix(); trunkM.setMatrixAt(i, _dummy.matrix);
     _dummy.position.set(t.x, c0, t.z); _dummy.scale.set(t.R, t.H * 0.66, t.R); _dummy.updateMatrix(); canM.setMatrixAt(i, _dummy.matrix); const v = sr(0.75, 1.2); canM.setColorAt(i, c3.setRGB(v * sr(0.9, 1.1), v, v * sr(0.85, 1.05)));
     addCol(t.x - t.rt * 0.85, y - 1, t.z - t.rt * 0.85, t.x + t.rt * 0.85, c0 + 1, t.z + t.rt * 0.85, 'wood');
-    addCol(t.x - t.R * 0.5, c0 + t.H * 0.06, t.z - t.R * 0.5, t.x + t.R * 0.5, c0 + t.H * 0.4, t.z + t.R * 0.5, 'wood', { noDecal: true });      // the thick middle of the crown stops shots and sight both ways
+    addCol(t.x - t.R * 0.5, c0 + t.H * 0.06, t.z - t.R * 0.5, t.x + t.R * 0.5, c0 + t.H * 0.4, t.z + t.R * 0.5, 'wood', { noDecal: true, crown: true });      // the thick middle of the crown stops shots and sight both ways
   });
   logs.forEach((l, i) => {
     const y = terrH(l.x, l.z) + l.r * 0.8; _dummy.position.set(l.x - (l.ax === 'x' ? l.len / 2 : 0), y, l.z - (l.ax === 'z' ? l.len / 2 : 0)); _dummy.rotation.set(l.ax === 'z' ? Math.PI / 2 : 0, 0, l.ax === 'x' ? -Math.PI / 2 : 0); _dummy.scale.set(l.r, l.len, l.r); _dummy.updateMatrix(); trunkM.setMatrixAt(trees.length + i, _dummy.matrix);
@@ -4926,6 +4943,7 @@ function sfxDoorDown(x, y, z) {
 }
 function sfxExplosion(x, y, z) {
   if (!AU.ctx) return; const t = AU.ctx.currentTime, s = spat(x, y, z); sndKick(0.3 * clamp(2 / (1 + s.dist * 0.08), 0, 1)); const out = sOut(s.pan * 0.6, clamp(3.2 / (1 + s.dist * 0.07), 0.25, 1.6), 0.6);
+  { const gap = t - (AU.exT === undefined ? -9 : AU.exT); AU.exT = t; AU.exN = gap < 0.3 ? (AU.exN || 0) + 1 : 0; if (AU.exN >= 2) { sNoise(out, t, { type: 'lowpass', f: 1200, f2: 70, dur: 1.0, gain: 1.25 }); sTone(out, t, { f: 90, f2: 26, dur: 0.6, gain: 1.35 }); return; } }
   sNoise(out, t, { type: 'lowpass', f: 1400, f2: 70, dur: 1.3, gain: 1.4 });
   sTone(out, t, { f: 95, f2: 26, dur: 0.8, gain: 1.6 });
   sNoise(out, t, { type: 'highpass', f: 1800, dur: 0.14, gain: 0.7 });
@@ -5252,7 +5270,7 @@ function explode(x, y, z, o = {}) {
     _v1.set(e.pos.x - x, 0, e.pos.z - z).normalize();
     damageEnemy(e, D * (1 - d / R) + 25, { byPlayer: (o.owner === 'player' || o.owner === 'ally') && o.by !== -1, by: o.by, explosive: true, dir: _v1, ap: true, weapon: o.weapon, wkey: o.wkey || '' });
   }
-  if (PV.on && o.owner === 'ally' && !o.world && gameState === 'playing' && pd < R && losClear(x, y + 0.25, z, player.pos.x, player.pos.y + 1, player.pos.z)) pvpBlast(o.by, D * (1 - pd / R), x, z);          // PvP: an opponent's grenade
+  if (PV.on && o.owner === 'ally' && !o.world && gameState === 'playing' && pd < R && losClear(x, y + 0.25, z, player.pos.x, player.pos.y + 1, player.pos.z)) pvpBlast(o.by, D * (1 - pd / R), x, z, o.wkey);          // PvP: an opponent's grenade
   // no friendly fire: nothing a teammate sets off hurts you, drums and tanks included. One a hostile sets off hurts whoever stands next to it.
   if (gameState === 'playing' && (o.owner !== 'ally' || o.world) && pd < R && losClear(x, y + 0.25, z, player.pos.x, player.pos.y + 1, player.pos.z)) damagePlayer(D * (1 - pd / R) * (o.owner === 'enemy' ? 0.6 : 0.45) * MOD.blastTaken, x, z);
   if (!NET.client) for (const d of destructibles) { if (!d.alive) continue; const dd = Math.hypot(d.x - x, d.y - y, d.z - z); if (dd < R * 0.75) damageDestructible(d, D * (1 - dd / (R * 0.75)) * 1.6, 'explosion', o.owner === 'enemy' ? -1 : o.by); }
@@ -7634,6 +7652,7 @@ function buyItem(id) {
 function onKeyDown(e) {
   if (gameState !== 'playing' || paused || player.down) return;
   const c = e.code;
+  if (KSM.open) { ksMapKey(c); return; }
   if (PV.on && PV.mode === 'siege' && sgKey(c)) return;          // (at the supply table the number keys buy)
   if (c === 'KeyB') { buyOpen ? closeBuy() : openBuy(); return; }
   if (c === 'Enter' && (phase === 'buy' || phase === 'prep')) { closeBuy(); if (NET.on) netReady(); else phaseT = Math.min(phaseT, 0.3); return; }
@@ -8622,12 +8641,12 @@ function netGrenadeIn(d) {
   const p = NET.players.get(d.by); if (p && p.av && !(d.k & 11)) p.av.throwT = 0.6;
 }
 function netExplode(x, y, z, R, D, o) {
-  const m = { t: 'ex', n: o.nid || 0, x: r2(x), y: r2(y), z: r2(z), r: R, d: D, o: o.world ? 2 : o.owner === 'enemy' ? 1 : 0, by: o.by !== undefined ? o.by : o.owner === 'enemy' ? -1 : NET.me, l: o.lite ? 1 : 0, w: o.weapon && o.weapon.key === 'launcher' ? 1 : 0 };
+  const m = { t: 'ex', n: o.nid || 0, x: r2(x), y: r2(y), z: r2(z), r: R, d: D, o: o.world ? 2 : o.owner === 'enemy' ? 1 : 0, by: o.by !== undefined ? o.by : o.owner === 'enemy' ? -1 : NET.me, l: o.lite ? 1 : 0, w: o.weapon && o.weapon.key === 'launcher' ? 1 : o.wkey === 'air' ? 2 : o.wkey === 'ship' ? 3 : 0 };
   if (NET.host) netAll(m); else netSend(m);
 }
 function netExplodeIn(d) {
   if (d.n) for (const g of grenades) if (g.on && g.nid === d.n) nadeOff(g);
-  explode(+d.x, +d.y, +d.z, { radius: clamp(+d.r || 7, 1, 14), dmg: clamp(+d.d || 150, 0, 400), owner: d.o === 1 ? 'enemy' : d.by === NET.me ? 'player' : 'ally', world: d.o === 2, by: d.by, lite: !!d.l, net: true, wkey: d.w ? 'launcher' : '' });
+  explode(+d.x, +d.y, +d.z, { radius: clamp(+d.r || 7, 1, 14), dmg: clamp(+d.d || 150, 0, 400), owner: d.o === 1 ? 'enemy' : d.by === NET.me ? 'player' : 'ally', world: d.o === 2, by: d.by, lite: !!d.l, net: true, wkey: d.w === 2 ? 'air' : d.w === 3 ? 'ship' : d.w ? 'launcher' : '' });
 }
 
 /* ---------- the world update: host sends, the others apply ---------- */
@@ -9882,7 +9901,7 @@ function pvpHurt(d) {
 // the Warden has many times a hunter's health: what hits him is divided by that many
 const pvpTough = () => PV.mode === 'warden' && PV.wd === NET.me ? Math.max(1, PV.wdK) : 1;
 // an opponent's grenade or launcher round went off near me
-function pvpBlast(by, amt, x, z) { if (!(pvpFoe(by) || sgAiFoe(by)) || timeNow < player.invT || (PV.mode === 'snd' && !sdLive())) return; PV.lastBy = by; PV.lastW = 'blast'; PV.lastH = false; PV.lastT = timeNow; damagePlayer(amt * PVP.blast * MOD.blastTaken / pvpTough(), x, z); }
+function pvpBlast(by, amt, x, z, wk) { if (!(pvpFoe(by) || sgAiFoe(by)) || timeNow < player.invT || (PV.mode === 'snd' && !sdLive())) return; PV.lastBy = by; PV.lastW = wk === 'air' || wk === 'ship' ? wk : 'blast'; PV.lastH = false; PV.lastT = timeNow; damagePlayer(amt * PVP.blast * MOD.blastTaken / pvpTough(), x, z); }
 // I died
 function pvpDied() {
   PV.respT = PV.mode === 'siege' ? sgRespawn() : PVP.respawn; PV.ks = 0; PV.sweepT = -9; const by = timeNow - PV.lastT < PVP.credit ? PV.lastBy : -1, k = NET.players.get(by);          // (a streak, and its sweep, end with the life)
@@ -9944,7 +9963,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -13435,7 +13454,7 @@ const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3,
 const mastPts = k => CZ.gk[k] || 0;
 function mastTier(k) { const p = mastPts(k); let t = 0; while (t < MAST.tiers.length && p >= MAST.tiers[t][1]) t++; return t; }
 const mastSum = () => { let n = 0; for (const k in WEAPONS) n += mastTier(k); return n; };
-const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? 'MELEE' : k === 'blast' ? 'FRAG' : 'KILL';
+const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? 'MELEE' : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'sentry' ? 'SENTRY' : 'KILL';
 
 /* ---------- weekly challenges ---------- */
 // [id, group, target, text]   one from each group every week; '#' in the text is the target. Group 0: a kind of gun. 1: a skill. 2: a way of playing.
@@ -15702,8 +15721,8 @@ const DY = {
   pool: [
     ['k_ar', 0, 15, '# KILLS WITH AN ASSAULT OR BURST RIFLE'], ['k_smg', 0, 15, '# KILLS WITH AN SMG OR THE HORNET'], ['k_sg', 0, 10, '# KILLS WITH THE SHOTGUN'],
     ['k_long', 0, 8, '# KILLS WITH THE DMR OR THE BOLT-ACTION'], ['k_lmg', 0, 15, '# KILLS WITH THE MACHINE GUN'], ['k_pistol', 0, 8, '# KILLS WITH THE SIDEARM'],
-    ['hs', 1, 12, '# HEADSHOT KILLS'], ['melee', 1, 2, '# MELEE KILLS'], ['blast', 1, 5, '# KILLS WITH GRENADES OR THE LAUNCHER'], ['far50', 1, 2, '# KILLS FROM 50 M OR MORE'], ['ksuse', 1, 1, 'CALL IN # KILLSTREAK REWARD'],
-    ['wave12', 2, 6, 'REACH WAVE # IN ONE RUN'], ['pvpk', 2, 6, 'KILL # PLAYERS'], ['runs', 2, 2, 'FINISH # MATCHES OF ANY KIND'], ['cash', 2, 4000, 'EARN $# IN WAVE RUNS'], ['kills', 2, 40, '# KILLS OF ANY KIND']
+    ['hs', 1, 12, '# HEADSHOT KILLS'], ['melee', 1, 2, '# MELEE KILLS'], ['blast', 1, 5, '# KILLS WITH GRENADES OR THE LAUNCHER'], ['far50', 1, 2, '# KILLS FROM 50 M OR MORE'],
+    ['wave12', 2, 6, 'REACH WAVE # IN ONE RUN'], ['pvpk', 2, 6, 'KILL # PLAYERS'], ['ksuse', 2, 1, 'CALL IN # KILLSTREAK REWARD'], ['runs', 2, 2, 'FINISH # MATCHES OF ANY KIND'], ['cash', 2, 4000, 'EARN $# IN WAVE RUNS'], ['kills', 2, 40, '# KILLS OF ANY KIND']
   ],
   max: { wave12: 1 }
 };
@@ -15736,23 +15755,30 @@ function dyHtml() {
 
 /* =====================================================================
    KILLSTREAK REWARDS
+   Only in matches against other players, and not in the castle siege.
    ===================================================================== */
-const KS = { need: [5, 7, 9], ai: 1 / 3, pts: 0, have: [0, 0, 0], jobs: [], turs: [], marks: [], up: true, key: '', el: null, used: 0 };
-const KS_DEF = [['AIRSTRIKE', '4', 'Aim where it should land'], ['SENTRY GUN', '5', 'Set down where you stand'], ['GUNSHIP', '6', 'Shells fall on every enemy']];
-const KSX = { airN: 7, airGap: 3.2, airDelay: 1.9, airR: 7.5, airD: 260, turLife: 45, turRange: 42, turGap: 0.2, turAI: 18, turPvp: 16, turHit: 0.8, shipN: 12, shipGap: 0.8, shipDelay: 1.1, shipR: 5.5, shipD: 200 };
-const _ksA = new THREE.Vector3(), _ksB = new THREE.Vector3();
-function ksClear() { for (const T of KS.turs) scene.remove(T.g); KS.turs.length = 0; KS.jobs.length = 0; KS.marks.length = 0; }
-function ksReset() { ksClear(); KS.pts = 0; KS.have = [0, 0, 0]; KS.used = 0; KS.up = true; }
-// a kill of mine (see czKill): a player is a whole kill, a hostile the computer plays a third of one
+const KS = { need: [5, 7, 9], pts: 0, have: [0, 0, 0], jobs: [], turs: [], marks: [], runs: [], up: true, key: '', el: null, used: 0, geo: null, top: null, baked: false, rate: 1 };          // (rate: how fast a strike's own clock runs; the tests hold it still)
+const KS_DEF = [['AIRSTRIKE', '4', 'Pick the spot on the map'], ['SENTRY GUN', '5', 'Set down where you stand'], ['GUNSHIP', '6', 'Shells fall on every enemy']];
+const KSX = {
+  // the airstrike: bombs in the stick, metres between them, the blast of each; the aircraft's speed and its height over the target; how hard a bomb falls;
+  // seconds from the call to the first bomb landing; the share of the aircraft's speed a bomb keeps (it falls a little behind)
+  airN: 7, airGap: 4, airR: 7.5, airD: 260, airV: 70, airAlt: 50, airG: 15, airIn: 4.2, airDrag: 0.9,
+  turLife: 45, turRange: 42, turGap: 0.2, turAI: 18, turPvp: 16, turHit: 0.8, shipN: 12, shipGap: 0.8, shipDelay: 1.1, shipR: 5.5, shipD: 200
+};
+const _ksA = new THREE.Vector3(), _ksB = new THREE.Vector3(), _ksZ = new THREE.Vector3(0, 0, 1);
+const ksOn = () => NET.on && PV.on && PV.mode !== 'siege';
+function ksClear() { for (const T of KS.turs) scene.remove(T.g); KS.turs.length = 0; for (const R of KS.runs) ksRunEnd(R); KS.runs.length = 0; KS.jobs.length = 0; KS.marks.length = 0; if (KS.warm) { camera.remove(KS.warm); KS.warm = null; } ksMapClose(); }
+function ksReset() { ksClear(); KS.pts = 0; KS.have = [0, 0, 0]; KS.used = 0; KS.up = true; KS.baked = false; }
+// a player killed by me (see czKill)
 function ksKill(o) {
-  if (!NET.on || gameState !== 'playing' || player.dead) return;          // (multiplayer only: nothing is earned in single player)
-  const was = KS.pts; KS.pts += o.pvp ? 1 : KS.ai;
-  for (let i = 0; i < 3; i++) if (was < KS.need[i] - 1e-6 && KS.pts >= KS.need[i] - 1e-6) ksEarn(i);
-  if (KS.pts >= KS.need[2] - 1e-6) KS.pts = 0;          // (after the last one the count starts again, in the same life)
+  if (!ksOn() || !o.pvp || gameState !== 'playing' || player.dead) return;
+  const was = KS.pts; KS.pts++;
+  for (let i = 0; i < 3; i++) if (was < KS.need[i] && KS.pts >= KS.need[i]) ksEarn(i);
+  if (KS.pts >= KS.need[2]) KS.pts = 0;          // (after the last one the count starts again, in the same life)
 }
 function ksEarn(i) {
   KS.have[i] = 1; const D = KS_DEF[i];
-  setTimeout(() => { if (KS.have[i] && gameState === 'playing') hudBanner(D[0] + ' READY', 'Press [' + D[1] + '] · ' + D[2], 3); }, PV.on ? 1300 : 0);          // (against players the game's own streak banner comes first)
+  setTimeout(() => { if (KS.have[i] && gameState === 'playing') hudBanner(D[0] + ' READY', 'Press [' + D[1] + '] · ' + D[2], 3); }, 1300);          // (the game's own streak banner comes first)
   feed(`<b>KILLSTREAK</b><i>${D[0]}</i><span>PRESS [${D[1]}]</span>`); sfxUI('buy');
 }
 const ksFoes = () => PV.on ? PV.foes : enemies;
@@ -15760,43 +15786,39 @@ const ksAlive = e => e && e.alive !== false && !e.dying && e.pos;
 function ksSend(m) { m.by = NET.me; if (NET.on) { if (NET.host) netAll(Object.assign({}, m, { t: 'ksx' })); else netSend(Object.assign({}, m, { t: 'ks' })); } ksIn(m, true); }
 // host: a guest called something in. It is passed on to everyone, with his number on it
 function ksAsk(p, d) {
-  if (!p || !p.inRun) return; const n = v => clamp(+v || 0, -4000, 4000), k = clamp(d.k | 0, 0, 3), now = performance.now();
+  if (!p || !p.inRun || !ksOn()) return; const n = v => clamp(+v || 0, -4000, 4000), k = clamp(d.k | 0, 0, 3), now = performance.now();
   if (now - (p.ksT || 0) > 1000) { p.ksT = now; p.ksN = 0; } if (++p.ksN > 8) return;
   const m = { t: 'ksx', by: p.id, k, x: n(d.x), y: n(d.y), z: n(d.z), dx: clamp(+d.dx || 0, -1, 1), dz: clamp(+d.dz || 0, -1, 1) }; ksIn(m); netAll(m, false, p.id);
 }
+const ksSpend = i => { KS.have[i] = 0; KS.used++; dyBump('ksuse', 1, false); };
 function ksUse(i) {
+  if (!ksOn()) return;
   if (!KS.have[i] || player.dead || player.down || gameState !== 'playing') { if (gameState === 'playing') sfxUI('deny'); return; }
-  camera.getWorldDirection(_ksA); const o = camera.position; let fx = _ksA.x, fz = _ksA.z; { const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l; }
-  if (i === 0) {
-    let x, y, z; if (rayWorld(o.x, o.y, o.z, _ksA.x, _ksA.y, _ksA.z, 160)) { x = hitRes.x; y = hitRes.y; z = hitRes.z; } else { x = o.x + fx * 60; z = o.z + fz * 60; y = groundH(x, z, player.pos.y); }
-    y = groundH(x, z, y + 0.5);
-    ksSend({ k: 0, x: r1(x), y: r1(y), z: r1(z), dx: r2(fx), dz: r2(fz) });
-    for (let n = 0; n < KSX.airN; n++) { const s = (n - (KSX.airN - 1) / 2) * KSX.airGap, bx = x + fx * s, bz = z + fz * s;
-      KS.jobs.push({ t: KSX.airDelay + n * 0.13, fn: () => explode(bx + rand(-0.8, 0.8), groundH(bx, bz, y + 0.5) + 0.35, bz + rand(-0.8, 0.8), { radius: KSX.airR, dmg: KSX.airD, owner: 'player', wkey: 'ks' }) }); }
-  } else if (i === 1) {
+  if (i === 0) { ksMapOpen(); return; }          // (the airstrike is spent when a spot is confirmed on the map)
+  camera.getWorldDirection(_ksA); let fx = _ksA.x, fz = _ksA.z; { const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l; }
+  if (i === 1) {
     const x = player.pos.x + fx * 1.3, z = player.pos.z + fz * 1.3, y = groundH(x, z, player.pos.y + 0.5);
     ksSend({ k: 1, x: r2(x), y: r2(y), z: r2(z), dx: r2(fx), dz: r2(fz) });
   } else {
     ksSend({ k: 2, x: 0, y: 0, z: 0, dx: 0, dz: 0 });
     for (let n = 0; n < KSX.shipN; n++) KS.jobs.push({ t: 0.7 + n * KSX.shipGap, fn: ksShell });
   }
-  KS.have[i] = 0; KS.used++; dyBump('ksuse', 1, false);
+  ksSpend(i);
 }
 // the gunship picks someone and puts a shell on the spot where he stands now: it lands a moment later, so one who keeps moving gets clear
 function ksShell() {
   const L = ksFoes().filter(ksAlive); if (!L.length || gameState !== 'playing' && gameState !== 'dead') return;
   const e = L[Math.floor(Math.random() * L.length)], x = e.pos.x + rand(-1.2, 1.2), z = e.pos.z + rand(-1.2, 1.2), y = groundH(x, z, e.pos.y + 0.5);
   ksSend({ k: 3, x: r1(x), y: r1(y), z: r1(z), dx: 0, dz: 0 });
-  KS.jobs.push({ t: KSX.shipDelay, fn: () => explode(x, y + 0.35, z, { radius: KSX.shipR, dmg: KSX.shipD, owner: 'player', wkey: 'ks' }) });
+  KS.jobs.push({ t: KSX.shipDelay, fn: () => explode(x, y + 0.35, z, { radius: KSX.shipR, dmg: KSX.shipD, owner: 'player', wkey: 'ship' }) });
 }
 // everyone, the caller included: what is seen and heard of it
 function ksIn(d, mine) {
   const k = d.k | 0, p = NET.on ? NET.players.get(d.by | 0) : null, foe = !mine && PV.on && pvpFoe(d.by | 0), who = mine ? 'YOU' : p ? escH(p.name) : 'A PLAYER', col = p && PV.on ? ` style="color:${pvpCol(p)}"` : '';
   if (!mine && !(gameState === 'playing' || gameState === 'dead')) return;
   if (k === 0) {
-    feed(`<b${col}>${who}</b><i>CALLED AN</i><u>AIRSTRIKE</u>`); KS.marks.push({ x: +d.x, y: +d.y, z: +d.z, t: KSX.airDelay + 0.9, big: 1 });
-    if (foe) { hudBanner('ENEMY AIRSTRIKE', 'Get clear of the red smoke', 2); sfxUI('warn'); }
-    KS.jobs.push({ t: KSX.airDelay - 1.0, fn: () => ksSnd('jet', +d.x, +d.y, +d.z) });
+    feed(`<b${col}>${who}</b><i>CALLED AN</i><u>AIRSTRIKE</u>`); KS.marks.push({ x: +d.x, y: +d.y, z: +d.z, t: KSX.airIn + 0.5, big: 1 }); KS.runs.push(ksRunMake(d, !!mine));
+    if (foe) { hudBanner('ENEMY AIRSTRIKE', 'Get clear of the red smoke', 2.6); sfxUI('warn'); }
   } else if (k === 1) {
     feed(`<b${col}>${who}</b><i>SET DOWN A</i><u>SENTRY GUN</u>`); KS.turs.push(ksTurMake(d, !!mine, foe)); ksSnd('set', +d.x, +d.y, +d.z);
   } else if (k === 2) {
@@ -15805,12 +15827,20 @@ function ksIn(d, mine) {
     else if (mine) hudBanner('GUNSHIP OVERHEAD', KSX.shipN + ' shells, one on an enemy every ' + KSX.shipGap + ' s', 2.4);
   } else { KS.marks.push({ x: +d.x, y: +d.y, z: +d.z, t: KSX.shipDelay, big: 0 }); ksSnd('whistle', +d.x, +d.y, +d.z); }
 }
-function ksSnd(kind, x, y, z) {
-  if (!AU.ctx) return; const t = AU.ctx.currentTime, s = kind === 'drone' ? { pan: 0, dist: 20 } : spat(x, y, z), out = sOut(s.pan, clamp(2.2 / (1 + s.dist * 0.035), 0.12, 1), 0.3);
-  if (kind === 'jet') { sNoise(out, t, { type: 'bandpass', f: 260, f2: 2600, q: 1.1, attack: 0.55, dur: 0.75, gain: 0.95 }); sTone(out, t, { type: 'sawtooth', f: 80, f2: 250, attack: 0.55, dur: 0.75, gain: 0.22 }); }
-  else if (kind === 'whistle') { sTone(out, t, { type: 'sine', f: 2300, f2: 640, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.16 }); sNoise(out, t, { type: 'bandpass', f: 3200, f2: 900, q: 3, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.12 }); }
+// kinds heard from a place: whistle (a gunship's shell), bombs (the stick falling: dur is how long they fall), roof (a bomb going through one), set (a sentry gun set down).
+// kinds heard in the ear: drone (the gunship), tab and tabOff (the map taken out and put away), turn (the run turned), radio (the strike called in)
+function ksSnd(kind, x, y, z, dur) {
+  if (!AU.ctx) return; const flat = kind === 'drone' || kind === 'tab' || kind === 'tabOff' || kind === 'turn' || kind === 'radio';
+  const t = AU.ctx.currentTime, s = flat ? { pan: 0, dist: kind === 'drone' ? 20 : 0 } : spat(x, y, z), out = sOut(s.pan, clamp(2.2 / (1 + s.dist * 0.035), 0.12, 1), flat && kind !== 'drone' ? 0 : 0.3);
+  if (kind === 'whistle') { sTone(out, t, { type: 'sine', f: 2300, f2: 640, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.16 }); sNoise(out, t, { type: 'bandpass', f: 3200, f2: 900, q: 3, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.12 }); }
+  else if (kind === 'bombs') { const D = Math.max(0.6, dur || 2.5); for (const [f, g] of [[1700, 0.22], [1765, 0.16], [1120, 0.09]]) sTone(out, t, { type: 'sine', f, f2: f * 0.3, attack: D * 0.94, dur: D * 0.06, gain: g }); sNoise(out, t, { type: 'bandpass', f: 2600, f2: 800, q: 4, attack: D * 0.94, dur: D * 0.06, gain: 0.12 }); }
+  else if (kind === 'roof') { sNoise(out, t, { type: 'highpass', f: 2400, dur: 0.12, gain: 0.7 }); sTone(out, t, { type: 'triangle', f: 520, f2: 170, dur: 0.22, gain: 0.4 }); sNoise(out, t, { f: 900, q: 2, dur: 0.3, gain: 0.4 }); }
   else if (kind === 'drone') { sTone(out, t, { type: 'sawtooth', f: 58, f2: 50, attack: 0.6, dur: 3.2, gain: 0.2 }); sNoise(out, t, { type: 'lowpass', f: 300, attack: 0.6, dur: 3.2, gain: 0.3 }); }
   else if (kind === 'set') { sNoise(out, t, { f: 1800, q: 1.4, dur: 0.05, gain: 0.5 }); sTone(out, t + 0.06, { type: 'triangle', f: 420, f2: 880, dur: 0.16, gain: 0.3 }); }
+  else if (kind === 'tab') { sNoise(out, t, { f: 650, q: 0.6, attack: 0.05, dur: 0.16, gain: 0.3 }); sNoise(out, t + 0.2, { f: 2400, q: 2, dur: 0.02, gain: 0.3 }); sTone(out, t + 0.24, { type: 'sine', f: 1320, dur: 0.07, gain: 0.08 }); }
+  else if (kind === 'tabOff') { sNoise(out, t, { f: 520, q: 0.6, attack: 0.03, dur: 0.14, gain: 0.26 }); }
+  else if (kind === 'turn') { sNoise(out, t, { f: 3000, q: 3, dur: 0.012, gain: 0.25 }); sTone(out, t, { type: 'triangle', f: 900, dur: 0.02, gain: 0.1 }); }
+  else if (kind === 'radio') { sTone(out, t, { type: 'square', f: 1040, dur: 0.06, gain: 0.07 }); sTone(out, t + 0.1, { type: 'square', f: 1040, dur: 0.06, gain: 0.07 }); sNoise(out, t + 0.2, { f: 1900, q: 1.1, attack: 0.02, dur: 0.3, gain: 0.14 }); sTone(out, t + 0.52, { type: 'square', f: 780, dur: 0.05, gain: 0.06 }); }
 }
 // a sentry gun: three legs, a post, a head that turns with a barrel, a drum, a light in its owner's colour
 function ksTurMake(d, mine, foe) {
@@ -15856,23 +15886,249 @@ function ksTurTick(T, dt) {
   }
   T.head.rotation.y = T.yaw; T.head.rotation.x = T.pit; return true;
 }
+
+/* ---------- the airstrike: an aircraft flies the run, lets its bombs go, and they fall and go off where they land ---------- */
+// the highest thing on the map (the aircraft flies well over it)
+function ksTopY() {
+  const T = KS.top; if (T && T.id === MAP.id && T.n === colliders.length) return T.y;
+  let y = TERR.on ? TERR.max : 0; for (const c of colliders) if (!c.dead && c.y1 > y && c.y1 < 70) y = c.y1;
+  KS.top = { id: MAP.id, n: colliders.length, y }; return y;
+}
+// where a bomb dropped over (x, z) goes off. Sheet metal with open space under it (a tin roof, a truss, a rack's shelf, a grating) it goes straight through,
+// three times at most, and the crown of a tree is nothing to it; it goes off on the first solid thing it meets: the ground, a floor, a timber or stone roof.
+// roof: the height of the first thing it went through, or null. col: what it went off on (null: the ground)
+function ksDrop(x, z, top = ksTopY() + 4) {
+  let from = top, roof = null;
+  for (let pass = 0; ; pass++) {
+    if (!rayWorld(x, from, z, 0, -1, 0, from + 80)) return { x, z, y: groundH(x, z, from), roof, col: null };
+    const y = hitRes.y, c = hitRes.col, solid = !c || c.ground || c.y1 === undefined; if (!solid && c.crown) { from = c.y0 - 0.05; pass--; continue; }
+    if (solid || pass === 3 || c.mat !== 'metal' || c.y1 - c.y0 > 0.8) return { x, z, y, roof, col: solid ? null : c };
+    const under = c.y0 - 0.05; if (rayWorld(x, under, z, 0, -1, 0, under + 80) && under - hitRes.y < 0.5) return { x, z, y, roof, col: c };          // (it lies on something: not cover)
+    if (roof === null) roof = y; from = under;
+  }
+}
+// did that bomb go off on a roof with a room under it (whoever is in the room is safe from it)?
+function ksOnRoof(D) { const c = D.col; if (!c) return false; const under = c.y0 - 0.05; return rayWorld(D.x, under, D.z, 0, -1, 0, under + 80) && under - hitRes.y >= 1.6; }
+// the aircraft: a twin-engined ground-attack jet, built once per strike from shared shapes. It faces along +z
+function ksGeo() {
+  if (KS.geo) return KS.geo;
+  const std = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  const G = { body: std(0x5d666e, 0.5, 0.55), dark: std(0x24282c, 0.6, 0.4), bomb: std(0x4d5330, 0.3, 0.7), tip: std(0xc9a227, 0.2, 0.6), red: new THREE.MeshBasicMaterial({ color: 0xff3030 }), green: new THREE.MeshBasicMaterial({ color: 0x30ff60 }) };
+  const z = (geo, flip) => { geo.rotateX(flip ? -Math.PI / 2 : Math.PI / 2); return geo; };
+  G.fus = z(new THREE.CylinderGeometry(0.85, 0.6, 10.5, 12)); G.nose = z(new THREE.ConeGeometry(0.85, 3, 12)); G.can = new THREE.SphereGeometry(0.62, 10, 8);
+  G.wing = new THREE.BoxGeometry(6.6, 0.18, 2.5); G.tail = new THREE.BoxGeometry(2.7, 0.12, 1.35); G.fin = new THREE.BoxGeometry(0.14, 1.9, 1.5); G.eng = z(new THREE.CylinderGeometry(0.52, 0.46, 2.9, 10)); G.lamp = new THREE.SphereGeometry(0.12, 6, 5);
+  G.pyl = new THREE.BoxGeometry(0.12, 0.3, 1.1);
+  G.bBody = z(new THREE.CylinderGeometry(0.2, 0.2, 1.3, 8)); G.bNose = z(new THREE.ConeGeometry(0.2, 0.5, 8)); G.bNose.translate(0, 0, 0.9); G.bTail = z(new THREE.ConeGeometry(0.2, 0.45, 8), true); G.bTail.translate(0, 0, -0.87);
+  G.bFin1 = new THREE.BoxGeometry(0.62, 0.03, 0.36); G.bFin1.translate(0, 0, -0.95); G.bFin2 = new THREE.BoxGeometry(0.03, 0.62, 0.36); G.bFin2.translate(0, 0, -0.95);
+  return KS.geo = G;
+}
+function ksWarm() {
+  const G = ksGeo(); if (KS.warm) camera.remove(KS.warm); const g = KS.warm = new THREE.Group(); [G.body, G.dark, G.bomb, G.tip, G.red, G.green].forEach((m, i) => { const o = new THREE.Mesh(G.lamp, m); o.position.set((i - 2.5) * 0.002, -0.02, -0.5); o.scale.setScalar(0.004); g.add(o); });
+  camera.add(g); KS.jobs.push({ t: 2.5, fn: () => { camera.remove(g); if (KS.warm === g) KS.warm = null; } });
+}
+const KS_LAT = [0, -1.9, 1.9, -3.3, 3.3, -4.7, 4.7];          // where the bombs hang: under the body, then out along each wing
+function ksPlaneMake() {
+  const G = ksGeo(), g = new THREE.Group(), add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+  add(G.fus, G.body, 0, 0, 0); add(G.nose, G.body, 0, 0, 6.75); add(G.can, G.dark, 0, 0.6, 3.5).scale.set(0.85, 0.8, 2.1);
+  for (const s of [-1, 1]) {
+    add(G.wing, G.body, s * 3.9, -0.1, 0.4, 0, -s * 0.16, 0); add(G.tail, G.body, s * 1.6, 0.25, -5.2, 0, -s * 0.2, 0); add(G.eng, G.dark, s * 1.45, 0.75, -2.6); add(G.fin, G.body, s * 2.75, 1.05, -5.4, 0.25, 0, 0);
+    add(G.lamp, s < 0 ? G.red : G.green, s * 7.15, -0.05, 0.1);
+  }
+  for (const l of KS_LAT) add(G.pyl, G.dark, l, -0.34, 0.35);
+  scene.add(g); return g;
+}
+function ksBombMake() { const G = ksGeo(), g = new THREE.Group(); for (const [geo, m] of [[G.bBody, G.bomb], [G.bNose, G.tip], [G.bTail, G.bomb], [G.bFin1, G.dark], [G.bFin2, G.dark]]) g.add(new THREE.Mesh(geo, m)); g.scale.setScalar(1.25); scene.add(g); return g; }
+// one strike, on everyone's screen: the aircraft, its bombs, where and when each lands. The caller's game sets the blasts off; the others see them when it does
+function ksRunMake(d, mine) {
+  let dx = +d.dx || 0, dz = +d.dz || 0; { const l = Math.hypot(dx, dz); if (l < 0.01) { dx = 0; dz = -1; } else { dx /= l; dz /= l; } }
+  const X = KSX, x = +d.x, z = +d.z, y0 = +d.y, alt = Math.max(y0 + X.airAlt, ksTopY() + 12), N = X.airN, V = X.airV, lead = (1 - X.airDrag) * V * Math.sqrt(2 * (alt - y0) / X.airG), s0 = -(N - 1) / 2 * X.airGap;
+  const R = { x, y: y0, z, dx, dz, t: 0, alt, mine, by: d.by | 0, s0, lead, bombs: [], g: ksPlaneMake(), snd: null, lastD: -1, whistle: false };
+  R.g.rotation.y = Math.atan2(dx, dz);
+  for (let n = 0; n < N; n++) {
+    const jit = k => { const v = Math.sin(x * 12.9898 + z * 78.233 + n * 37.719 + k * 11.13) * 43758.5453; return v - Math.floor(v) - 0.5; };          // (the same on every screen)
+    const s = s0 + n * X.airGap, ix = x + dx * s + jit(1) * 0.7, iz = z + dz * s + jit(2) * 0.7, D = ksDrop(ix, iz, alt), tf = Math.sqrt(2 * Math.max(1, alt - 0.8 - D.y) / X.airG), ti = X.airIn + n * X.airGap / V;
+    R.bombs.push({ n, ix, iy: D.y, iz, roof: D.roof, ti, tr: ti - tf, tf, lat: KS_LAT[n % KS_LAT.length], st: 0, hole: false, sr: 0, sImp: (ix - x) * dx + (iz - z) * dz, lImp: (ix - x) * -dz + (iz - z) * dx, m: ksBombMake() });
+  }
+  ksRunPose(R); return R;
+}
+const ksRunS = (R, t) => R.s0 + KSX.airV * (t - KSX.airIn) + R.lead;          // how far along the run the aircraft is (0: over the middle of the target)
+// put the aircraft and its bombs where they are at this moment
+function ksRunPose(R) {
+  const X = KSX, t = R.t, s = ksRunS(R, t), px = R.x + R.dx * s, pz = R.z + R.dz * s; R.g.position.set(px, R.alt, pz);
+  for (const b of R.bombs) {
+    if (b.st === 2) continue;
+    if (t < b.tr) { b.m.position.set(px - R.dz * b.lat, R.alt - 0.8, pz + R.dx * b.lat); b.m.quaternion.copy(R.g.quaternion); continue; }
+    if (b.st === 0) { b.st = 1; b.sr = ksRunS(R, b.tr); }
+    const tt = Math.min(t, b.ti) - b.tr, u = tt / b.tf, al = b.sr + (b.sImp - b.sr) * u, la = b.lat + (b.lImp - b.lat) * u, y = R.alt - 0.8 - 0.5 * X.airG * tt * tt, wx = R.x + R.dx * al - R.dz * la, wz = R.z + R.dz * al + R.dx * la;
+    b.m.position.set(wx, y, wz); const vh = (b.sImp - b.sr) / b.tf; b.m.quaternion.setFromUnitVectors(_ksZ, _ksB.set(R.dx * vh, -X.airG * tt, R.dz * vh).normalize());
+    if (b.roof !== null && !b.hole && y <= b.roof) { b.hole = true; ksRoofFx(wx, b.roof, wz); }
+    if (t >= b.ti) { b.st = 2; b.m.visible = false; ksBlastFx(b.ix, b.iy, b.iz); if (R.mine) explode(b.ix, b.iy + 0.35, b.iz, { radius: X.airR, dmg: X.airD, owner: 'player', wkey: 'air', lite: b.n % 2 === 1 }); }
+  }
+  return px;
+}
+function ksRunTick(R, dt) {
+  R.t += dt * KS.rate; ksRunPose(R);
+  if (!R.whistle && R.t >= R.bombs[0].tr) { R.whistle = true; ksSnd('bombs', R.x, R.y, R.z, R.bombs[0].ti - R.t); }
+  ksEngine(R, dt);
+  if (R.t > KSX.airIn + 6.5) { ksRunEnd(R); return false; } return true;
+}
+function ksRunEnd(R) {
+  scene.remove(R.g); for (const b of R.bombs) scene.remove(b.m);
+  if (R.snd && AU.ctx) { const now = AU.ctx.currentTime; try { R.snd.g.gain.setTargetAtTime(0, now, 0.08); for (const s of R.snd.src) s.stop(now + 0.5); } catch (e) { } } R.snd = null;
+}
+function ksBlastFx(x, y, z) {
+  const SL = smokeLight(x, y + 1, z), c = camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z);
+  for (let i = 0; i < 5; i++) smokePuff(x + rand(-0.9, 0.9), y + rand(0.3, 1.6), z + rand(-0.9, 0.9), rand(-1.3, 1.3), rand(6, 13), rand(-1.3, 1.3), rand(2.4, 4.4), 1.4, rand(5, 8), 0.8, 0.5, SL);
+  for (let i = 0; i < 8; i++) spawnDebris(x, y + 0.3, z, rand(-7, 7), rand(8, 17), rand(-7, 7), rand(0.06, 0.2), rand(0.04, 0.1), rand(0.06, 0.18), 0.2, 0.17, 0.13);
+  fxShake = Math.max(fxShake, clamp(16 / (d + 1), 0.1, 2.2));
+}
+// a bomb through a roof: sparks and scraps under the hole, and the bang of it
+function ksRoofFx(x, y, z) {
+  for (let i = 0; i < 12; i++) partAdd.spawn(x, y - 0.2, z, rand(-5, 5), rand(-7, 1), rand(-5, 5), rand(0.2, 0.5), 0.07, 0.02, 3.2, 2.2, 0.9, 1, 12, 0.6);
+  for (let i = 0; i < 5; i++) spawnDebris(x, y - 0.3, z, rand(-3, 3), rand(-4, 0), rand(-3, 3), rand(0.08, 0.2), rand(0.02, 0.05), rand(0.08, 0.2), 0.3, 0.3, 0.31);
+  ksSnd('roof', x, y, z);
+}
+// the engines, heard from where the listener is: louder as it comes, the pitch falling as it goes over and away, duller under a roof
+function ksEngine(R, dt) {
+  if (!AU.ctx) return; const ctx = AU.ctx, now = ctx.currentTime, c = camera.position, P = R.g.position, d = Math.hypot(P.x - c.x, P.y - c.y, P.z - c.z);
+  if (!R.snd) {
+    const g = ctx.createGain(); g.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const pan = ctx.createStereoPanner(); g.connect(lp); lp.connect(pan); pan.connect(AU.sfx);
+    const noise = (type, f, q, gain) => { const n = ctx.createBufferSource(); n.buffer = AU.noise; n.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gg = ctx.createGain(); gg.gain.value = gain; n.connect(fl); fl.connect(gg); gg.connect(g); n.start(now, Math.random()); return [n, fl]; };
+    const tone = (type, f, gain, cut) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const gg = ctx.createGain(); gg.gain.value = gain; if (cut) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); fl.connect(gg); } else o.connect(gg); gg.connect(g); o.start(now); return o; };
+    const [n1, roar] = noise('bandpass', 520, 0.6, 0.95), [n2] = noise('lowpass', 170, 0.7, 1.15), saw = tone('sawtooth', 96, 0.17, 700), whine = tone('sine', 1900, 0.022, 0);
+    R.snd = { g, lp, pan, roar, saw, whine, src: [n1, n2, saw, whine] };
+  }
+  const S = R.snd, vr = R.lastD < 0 ? -KSX.airV : (d - R.lastD) / Math.max(dt, 1e-3); R.lastD = d;
+  const dop = clamp(343 / (343 + vr), 0.62, 1.42), vol = Math.pow(clamp(55 / (d + 20), 0, 1), 1.25) * 1.25, inside = !!(MAP.indoor && MAP.indoor(c.x, c.z));
+  S.g.gain.setTargetAtTime(vol * (inside ? 0.7 : 1), now, 0.06); S.roar.frequency.setTargetAtTime(520 * dop, now, 0.06); S.saw.frequency.setTargetAtTime(96 * dop, now, 0.06); S.whine.frequency.setTargetAtTime(1900 * dop, now, 0.06);
+  S.lp.frequency.setTargetAtTime(inside ? 900 : 9000, now, 0.12); S.pan.pan.setTargetAtTime(spat(P.x, P.y, P.z).pan, now, 0.06);
+}
+// call the strike: the middle of the stick at (x, z), the aircraft flying on the bearing ang (0 north, a quarter turn east)
+function ksAir(x, z, ang) {
+  if (!KS.have[0] || !ksOn()) return false; const dx = Math.sin(ang), dz = -Math.cos(ang);
+  ksSend({ k: 0, x: r1(x), y: r1(ksDrop(x, z).y), z: r1(z), dx: r2(dx), dz: r2(dz) }); ksSpend(0); return true;
+}
+
+/* ---------- the map: taken out to pick where the airstrike goes ---------- */
+const KSM = { open: false, x: 0, z: 0, ang: 0, bake: null, el: null, cv: null, ctx: null, cssW: 1, t0: 0, drawn: 0, info: '', step: Math.PI / 12 };
+// the map as a drawing, made once for each map: the ground (lighter under a roof, shaded by height on hills), what stands on it, a grid, north and a scale
+function ksMapBake() {
+  const B0 = KSM.bake; if (B0 && B0.id === MAP.id && B0.n === colliders.length) return B0;
+  const bx = MAP.bounds.x + 6, bz = MAP.bounds.z + 6, x0 = Math.max(-bx, NAV.x0), x1 = Math.min(bx, NAV.x0 + NAV.w * NAV.cs), z0 = Math.max(-bz, NAV.z0), z1 = Math.min(bz, NAV.z0 + NAV.h0 * NAV.cs);
+  const s = Math.min(8, 960 / Math.max(x1 - x0, z1 - z0)), cv = document.createElement('canvas'); cv.width = Math.round((x1 - x0) * s); cv.height = Math.round((z1 - z0) * s); const c = cv.getContext('2d'), top = ksTopY() + 4;
+  const st = (x1 - x0) * (z1 - z0) > 12000 ? 2 : 1, gw = Math.ceil((x1 - x0) / st), gh = Math.ceil((z1 - z0) / st), hs = new Float32Array(gw * gh), rf = new Uint8Array(gw * gh); let lo = 1e9, hi = -1e9, thin = 0, solid = 0;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const x = x0 + (i + 0.5) * st, z = z0 + (j + 0.5) * st, h = TERR.on ? terrH(x, z) : 0, k = j * gw + i; hs[k] = h; if (h < lo) lo = h; if (h > hi) hi = h; const D = ksDrop(x, z, top); rf[k] = ksOnRoof(D) ? 2 : D.roof !== null || (MAP.indoor && MAP.indoor(x, z)) ? 1 : 0; if (rf[k] === 2) solid++; else if (rf[k]) thin++; }
+  const tmp = document.createElement('canvas'); tmp.width = gw; tmp.height = gh; const tc = tmp.getContext('2d'), img = tc.createImageData(gw, gh), span = Math.max(1, hi - lo);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const k = j * gw + i, u = (hs[k] - lo) / span; let r = 19 + u * 30, g = 27 + u * 36, b = 30 + u * 24;
+    if (TERR.on && ((i > 0 && Math.floor(hs[k] / 2) !== Math.floor(hs[k - 1] / 2)) || (j > 0 && Math.floor(hs[k] / 2) !== Math.floor(hs[k - gw] / 2)))) { r += 16; g += 18; b += 16; }
+    if (rf[k] === 1) { r = 37; g = 50; b = 57; } else if (rf[k] === 2) { r = 30; g = 36; b = 50; } img.data[k * 4] = r; img.data[k * 4 + 1] = g; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = 255; }
+  tc.putImageData(img, 0, 0); c.imageSmoothingEnabled = !!TERR.on; c.drawImage(tmp, 0, 0, gw, gh, 0, 0, gw * st * s, gh * st * s);
+  if (solid) {          // a solid roof is hatched: a bomb goes off on it, not under it
+    const hp = document.createElement('canvas'); hp.width = hp.height = 8; const hc = hp.getContext('2d'); hc.strokeStyle = 'rgba(150,170,215,.42)'; hc.lineWidth = 1.2; hc.beginPath(); hc.moveTo(-2, 10); hc.lineTo(10, -2); hc.moveTo(-6, 6); hc.lineTo(6, -6); hc.moveTo(2, 14); hc.lineTo(14, 2); hc.stroke();
+    c.fillStyle = c.createPattern(hp, 'repeat'); c.beginPath(); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (rf[j * gw + i] === 2) c.rect(i * st * s, j * st * s, st * s, st * s); c.fill(); }
+  // what stands on the ground: low things (cover) dim, tall things (walls, containers) bright, big solid blocks outlined. Floors, roofs and whatever hangs overhead are left out
+  const X = x => (x - x0) * s, Z = z => (z - z0) * s, low = [], tall = [], big = [];
+  for (const o of colliders) {
+    if (o.dead || o.x1 < x0 || o.x0 > x1 || o.z1 < z0 || o.z0 > z1) continue; const w = o.x1 - o.x0, d = o.z1 - o.z0, h = o.y1 - o.y0, g0 = TERR.on ? terrH((o.x0 + o.x1) / 2, (o.z0 + o.z1) / 2) : 0;
+    if (o.y1 < g0 + 0.35 || o.y0 > g0 + 2.4 || (h <= 0.8 && w * d >= 4) || w > 400 || d > 400) continue;
+    (o.y1 - g0 < 1.7 ? low : Math.min(w, d) > 3.2 ? big : tall).push(o);
+  }
+  const rect = o => c.rect(X(o.x0), Z(o.z0), Math.max(1.5, (o.x1 - o.x0) * s), Math.max(1.5, (o.z1 - o.z0) * s));
+  c.fillStyle = '#43545c'; c.beginPath(); low.forEach(rect); c.fill();
+  c.fillStyle = '#2c3b42'; c.strokeStyle = '#7f96a0'; c.lineWidth = 1.5; c.beginPath(); big.forEach(rect); c.fill(); c.stroke();
+  c.fillStyle = '#8aa1ab'; c.beginPath(); tall.forEach(rect); c.fill();
+  // a line every ten metres, the frame, north, and how long ten metres is
+  c.strokeStyle = 'rgba(233,237,232,.055)'; c.lineWidth = 1; c.beginPath();
+  for (let x = Math.ceil(x0 / 10) * 10; x < x1; x += 10) { c.moveTo(Math.round(X(x)) + 0.5, 0); c.lineTo(Math.round(X(x)) + 0.5, cv.height); } for (let z = Math.ceil(z0 / 10) * 10; z < z1; z += 10) { c.moveTo(0, Math.round(Z(z)) + 0.5); c.lineTo(cv.width, Math.round(Z(z)) + 0.5); } c.stroke();
+  { const u = cv.width / 640, nx = cv.width - 22 * u, ny = 26 * u; c.fillStyle = 'rgba(233,237,232,.8)'; c.beginPath(); c.moveTo(nx, ny - 12 * u); c.lineTo(nx + 5 * u, ny + 3 * u); c.lineTo(nx, ny); c.lineTo(nx - 5 * u, ny + 3 * u); c.closePath(); c.fill();
+    c.font = `600 ${Math.round(11 * u)}px sans-serif`; c.textAlign = 'center'; c.fillText('N', nx, ny + 16 * u);
+    const bx0 = 14 * u, by = cv.height - 14 * u; c.strokeStyle = 'rgba(233,237,232,.8)'; c.lineWidth = Math.max(1, 1.4 * u); c.beginPath(); c.moveTo(bx0, by - 4 * u); c.lineTo(bx0, by); c.lineTo(bx0 + 10 * s, by); c.lineTo(bx0 + 10 * s, by - 4 * u); c.stroke(); c.textAlign = 'left'; c.fillText('10 M', bx0 + 10 * s + 5 * u, by + 1 * u); }
+  return KSM.bake = { id: MAP.id, n: colliders.length, cv, x0, z0, x1, z1, s, thin, solid, cells: gw * gh };
+}
+function ksMapEl() {
+  if (KSM.el) return KSM.el; const el = document.createElement('div'); el.id = 'ksMap'; el.className = 'hidden';
+  el.innerHTML = '<div id="ksTab"><i class="ksThumb l"></i><i class="ksThumb r"></i><canvas id="ksCv"></canvas><div id="ksSide"><b>AIRSTRIKE</b><span id="ksTabN"></span>' +
+    '<dl><dt>RANGE</dt><dd id="ksTabR"></dd><dt>RUN</dt><dd id="ksTabA"></dd><dt>BOMBS</dt><dd id="ksTabB"></dd></dl><em id="ksTabW">DANGER CLOSE</em><p id="ksTabK"></p>' +
+    '<ul><li><b>MOUSE</b>PICK THE SPOT</li><li><b>SCROLL · Q E</b>TURN THE RUN</li><li><b>CLICK</b>SEND IT</li><li><b>RIGHT-CLICK · 4</b>PUT IT AWAY</li></ul></div></div>';
+  (H.hud || document.body).appendChild(el); KSM.el = el; KSM.cv = el.querySelector('#ksCv'); KSM.ctx = KSM.cv.getContext('2d'); return el;
+}
+function ksMapOpen() {
+  if (KSM.open) return; const B = ksMapBake(), el = ksMapEl(), o = camera.position; camera.getWorldDirection(_ksA); let x, z;
+  if (rayWorld(o.x, o.y, o.z, _ksA.x, _ksA.y, _ksA.z, 200)) { x = hitRes.x; z = hitRes.z; } else { const l = Math.hypot(_ksA.x, _ksA.z) || 1; x = o.x + _ksA.x / l * 40; z = o.z + _ksA.z / l * 40; }
+  KSM.x = clamp(x, B.x0 + 1, B.x1 - 1); KSM.z = clamp(z, B.z0 + 1, B.z1 - 1); KSM.ang = ((Math.round(Math.atan2(_ksA.x, -_ksA.z) / KSM.step) % 24) + 24) % 24 * KSM.step;
+  el.classList.remove('hidden'); el.querySelector('#ksTabN').textContent = MAP.title || MAP.name || '';
+  el.querySelector('#ksTabK').innerHTML = (B.thin > B.cells * 0.015 ? '<span><i class="thin"></i><b>TIN ROOF</b>BOMBS GO THROUGH</span>' : '') + (B.solid > B.cells * 0.015 ? '<span><i class="solid"></i><b>SOLID ROOF</b>BOMBS STOP ON IT</span>' : '');
+  const a = (B.x1 - B.x0) / (B.z1 - B.z0), side = el.querySelector('#ksSide').offsetWidth + 40, w = Math.max(120, Math.round(Math.min(innerWidth * 0.8 - side, innerHeight * 0.6 * a))), h = Math.round(w / a), dpr = Math.min(2, window.devicePixelRatio || 1);
+  KSM.cssW = w; KSM.cv.style.width = w + 'px'; KSM.cv.style.height = h + 'px'; KSM.cv.width = Math.round(w * dpr); KSM.cv.height = Math.round(h * dpr);
+  KSM.open = true; KSM.t0 = performance.now(); KSM.info = ''; mouse.l = mouse.r = false; mouse.lPressed = false; wp.aimLatch = false; wp.burstLeft = 0;
+  void el.offsetWidth; el.classList.add('on'); ksSnd('tab'); KSM.drawn = 0; ksMapDraw();
+}
+function ksMapClose() {
+  if (!KSM.open) return; KSM.open = false; mouse.l = mouse.r = false; mouse.lPressed = false; const el = KSM.el; if (!el) return;
+  el.classList.remove('on'); setTimeout(() => { if (!KSM.open) el.classList.add('hidden'); }, 330);
+}
+// the mouse moves the spot (a pixel of the mouse is a pixel on the map); the wheel, or Q and E, turn the run; a click sends it; a right-click, 4 or Backspace puts the map away
+function ksMapMove(mx, my) { const B = KSM.bake, m = KSM.cssW / (B.x1 - B.x0); KSM.x = clamp(KSM.x + mx / m, B.x0 + 1, B.x1 - 1); KSM.z = clamp(KSM.z + my / m, B.z0 + 1, B.z1 - 1); }
+function ksMapTurn(n) { KSM.ang = ((Math.round(KSM.ang / KSM.step) + n) % 24 + 24) % 24 * KSM.step; ksSnd('turn'); }
+function ksMapWheel(dy) { if (dy) ksMapTurn(dy > 0 ? 1 : -1); }
+function ksMapSend() {
+  if (performance.now() - KSM.t0 < 250) return;          // (not the click that was already on its way when the map came up)
+  const ok = ksAir(KSM.x, KSM.z, KSM.ang); ksMapClose(); if (ok) { ksSnd('radio'); hudBanner('AIRSTRIKE INBOUND', 'Bombs on the spot in ' + Math.round(KSX.airIn) + ' seconds', 2.4); } else ksSnd('tabOff');
+}
+function ksMapClick(button) { if (button === 0) ksMapSend(); else if (button === 2) { ksMapClose(); ksSnd('tabOff'); } }
+function ksMapKey(c) {
+  if (c === 'KeyQ') ksMapTurn(-1); else if (c === 'KeyE') ksMapTurn(1); else if (c === 'Enter' || c === 'NumpadEnter') ksMapSend();
+  else if (c === 'Digit4' || c === 'Backspace' || c === 'KeyX') { ksMapClose(); ksSnd('tabOff'); }
+}
+function ksMapDraw() {
+  const B = KSM.bake, cv = KSM.cv, c = KSM.ctx; if (!B || !c) return; { const now = performance.now(); if (now - KSM.drawn < 10) return; KSM.drawn = now; } const W = cv.width, Hh = cv.height, m = W / (B.x1 - B.x0), X = x => (x - B.x0) * m, Z = z => (z - B.z0) * m, u = W / 640;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(B.cv, 0, 0, W, Hh);
+  const mark = (x, z, col, txt) => { const px = X(x), pz = Z(z); c.strokeStyle = col; c.lineWidth = 1.6 * u; c.beginPath(); c.arc(px, pz, 7 * u, 0, TAU); c.stroke(); c.fillStyle = col; c.font = `600 ${Math.round(10 * u)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, px, pz + 0.5 * u); };
+  // what the match is about: the zone, the flags, the two sites
+  if (PV.mode === 'zone' && PV.zone.i >= 0) mark(PV.zone.x, PV.zone.z, '#f0b429', 'Z');
+  if (PV.mode === 'ctf') for (const f of PV.flags) mark(f.x, f.z, TEAM[f.t].col, 'F');
+  if (PV.mode === 'snd') PV.sites.forEach((s, i) => { if (s) mark(s[0], s[2], '#f0b429', i ? 'B' : 'A'); });
+  // my own side, and me
+  if (NET.on) for (const p of NET.players.values()) { if (p.id === NET.me || !p.inRun || p.dead || !p.view || pvpFoe(p.id)) continue; c.fillStyle = pvpCol(p); c.strokeStyle = '#0b0c0e'; c.lineWidth = 1 * u; c.beginPath(); c.arc(X(p.view.pos.x), Z(p.view.pos.z), 3.4 * u, 0, TAU); c.fill(); c.stroke(); }
+  camera.getWorldDirection(_ksA); c.save(); c.translate(X(player.pos.x), Z(player.pos.z)); c.strokeStyle = 'rgba(240,180,41,.55)'; c.lineWidth = 1.2 * u; c.beginPath(); c.arc(0, 0, 13 * u, 0, TAU); c.stroke(); c.rotate(Math.atan2(_ksA.x, -_ksA.z)); c.beginPath(); c.moveTo(0, -9.5 * u); c.lineTo(6.2 * u, 7.5 * u); c.lineTo(0, 3.6 * u); c.lineTo(-6.2 * u, 7.5 * u); c.closePath(); c.fillStyle = '#f0b429'; c.fill(); c.strokeStyle = '#0b0c0e'; c.lineWidth = 1.3 * u; c.stroke(); c.restore();
+  // the run: where each bomb lands and how far its blast reaches, the line the aircraft flies, and the way it is going
+  const tx = X(KSM.x), tz = Z(KSM.z), L = (KSX.airN - 1) * KSX.airGap * m, Rr = KSX.airR * m;
+  c.save(); c.translate(tx, tz); c.rotate(KSM.ang - Math.PI / 2);
+  c.beginPath(); c.moveTo(-L / 2, -Rr); c.lineTo(L / 2, -Rr); c.arc(L / 2, 0, Rr, -Math.PI / 2, Math.PI / 2); c.lineTo(-L / 2, Rr); c.arc(-L / 2, 0, Rr, Math.PI / 2, Math.PI * 1.5); c.closePath(); c.fillStyle = 'rgba(255,72,48,.24)'; c.fill(); c.strokeStyle = '#ff5a3c'; c.lineWidth = 1.6 * u; c.stroke();
+  const a0 = -L / 2 - Rr - 70 * u, a1 = L / 2 + Rr + 30 * u; c.setLineDash([6 * u, 5 * u]); c.strokeStyle = 'rgba(255,110,84,.7)'; c.lineWidth = 1.1 * u; c.beginPath(); c.moveTo(a0, 0); c.lineTo(-L / 2 - Rr, 0); c.moveTo(L / 2 + Rr, 0); c.lineTo(a1, 0); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#ff5a3c'; c.beginPath(); c.moveTo(a1 + 10 * u, 0); c.lineTo(a1 - 2 * u, -5.5 * u); c.lineTo(a1 - 2 * u, 5.5 * u); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(a0 + 9 * u, 0); c.lineTo(a0 + 2 * u, -2 * u); c.lineTo(a0 + 3 * u, -8 * u); c.lineTo(a0, -8 * u); c.lineTo(a0 - 4 * u, -2 * u); c.lineTo(a0 - 9 * u, -2 * u); c.lineTo(a0 - 11 * u, -5 * u); c.lineTo(a0 - 13 * u, -5 * u); c.lineTo(a0 - 12 * u, 0);          // (a little aircraft at the start of the line)
+  c.lineTo(a0 - 13 * u, 5 * u); c.lineTo(a0 - 11 * u, 5 * u); c.lineTo(a0 - 9 * u, 2 * u); c.lineTo(a0 - 4 * u, 2 * u); c.lineTo(a0, 8 * u); c.lineTo(a0 + 3 * u, 8 * u); c.lineTo(a0 + 2 * u, 2 * u); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; for (let n = 0; n < KSX.airN; n++) { c.beginPath(); c.arc(-L / 2 + n * KSX.airGap * m, 0, 1.6 * u, 0, TAU); c.fill(); }
+  c.restore();
+  c.strokeStyle = '#fff'; c.lineWidth = 1.3 * u; c.beginPath(); c.moveTo(tx - 10 * u, tz); c.lineTo(tx - 3.5 * u, tz); c.moveTo(tx + 3.5 * u, tz); c.lineTo(tx + 10 * u, tz); c.moveTo(tx, tz - 10 * u); c.lineTo(tx, tz - 3.5 * u); c.moveTo(tx, tz + 3.5 * u); c.lineTo(tx, tz + 10 * u); c.stroke();
+  // how far the spot is, which way the run goes, and a warning when the blast would reach me
+  const dx = Math.sin(KSM.ang), dz = -Math.cos(KSM.ang), rx = player.pos.x - KSM.x, rz = player.pos.z - KSM.z, half = (KSX.airN - 1) * KSX.airGap / 2, al = clamp(rx * dx + rz * dz, -half, half), near = Math.hypot(rx - dx * al, rz - dz * al);
+  const close = near < KSX.airR + 2.5, deg = Math.round(KSM.ang / Math.PI * 180) % 360, rng = Math.round(Math.hypot(rx, rz)) + ' M', run = String(deg).padStart(3, '0') + '° ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8], info = rng + run + close + Math.round(KSM.x * 2) + ',' + Math.round(KSM.z * 2);
+  if (info !== KSM.info) { KSM.info = info; const q = id => KSM.el.querySelector(id); q('#ksTabR').textContent = rng; q('#ksTabA').textContent = run; q('#ksTabW').classList.toggle('on', close);
+    let land = 0; for (let n = 0; n < KSX.airN; n++) { const s = (n - (KSX.airN - 1) / 2) * KSX.airGap; if (!ksOnRoof(ksDrop(KSM.x + dx * s, KSM.z + dz * s))) land++; }          // (how many of the stick get to where people are, and how many a solid roof stops)
+    const e = q('#ksTabB'); e.textContent = land === KSX.airN ? 'ALL ' + land + ' LAND' : land + ' LAND · ' + (KSX.airN - land) + ' ON A ROOF'; e.classList.toggle('bad', land < KSX.airN); }
+}
 function ksTick(dt) {
   const live = gameState === 'playing' || gameState === 'dead';
-  if (!live) { if (KS.turs.length || KS.jobs.length || KS.marks.length) ksClear(); ksHud(); return; }
+  if (!live) { if (KS.turs.length || KS.jobs.length || KS.marks.length || KS.runs.length || KSM.open) ksClear(); ksHud(); return; }
   const up = !(player.dead || player.down || gameState === 'dead'); if (KS.up && !up) KS.pts = 0; KS.up = up;          // (the count ends with the life; what was earned is kept)
+  if (!KS.baked && ksOn()) { KS.baked = true; try { ksMapBake(); ksWarm(); } catch (e) { } }          // (the map is drawn as the match starts, not when it is first taken out)
+  if (KSM.open) { if (!up || paused || !KS.have[0] || !ksOn()) ksMapClose(); else { wp.nadeDip = Math.max(wp.nadeDip, 2.4); ksMapDraw(); } }          // (the gun is held down out of the way while the map is up)
   for (let i = KS.jobs.length - 1; i >= 0; i--) { const j = KS.jobs[i]; j.t -= dt; if (j.t <= 0) { KS.jobs.splice(i, 1); try { j.fn(); } catch (e) { } } }
   for (let i = KS.turs.length - 1; i >= 0; i--) if (!ksTurTick(KS.turs[i], dt)) KS.turs.splice(i, 1);
+  for (let i = KS.runs.length - 1; i >= 0; i--) if (!ksRunTick(KS.runs[i], dt)) KS.runs.splice(i, 1);
   for (let i = KS.marks.length - 1; i >= 0; i--) { const m = KS.marks[i]; m.t -= dt; if (m.t <= 0) { KS.marks.splice(i, 1); continue; }
     const n = m.big ? 3 : 2; for (let k = 0; k < n; k++) partAdd.spawn(m.x + rand(-0.15, 0.15), m.y + 0.15, m.z + rand(-0.15, 0.15), rand(-0.5, 0.5), rand(2.5, m.big ? 7 : 4.5), rand(-0.5, 0.5), rand(0.5, m.big ? 1.3 : 0.8), 0.22, m.big ? 1.1 : 0.6, 4.2, 0.22, 0.12, 0.85, -0.6, 0.9); }
   ksHud();
 }
 function ksHud() {
   const el = KS.el || (KS.el = $('ksHud')); if (!el) return;
-  const show = NET.on && gameState === 'playing' && (KS.pts > 0 || KS.have[0] || KS.have[1] || KS.have[2] || KS.used > 0 || PV.on), key = show ? Math.round(KS.pts * 3) + '|' + KS.have.join('') + (PV.on ? 'p' : 'a') : '';
+  const show = ksOn() && gameState === 'playing', key = show ? KS.pts + '|' + KS.have.join('') : '';
   if (key === KS.key) return; KS.key = key; el.classList.toggle('hidden', !show); if (!show) return;
   const top = KS.need[2];
   el.innerHTML = `<div class="ksP"><i style="width:${Math.round(Math.min(1, KS.pts / top) * 100)}%"></i>${KS.need.slice(0, 2).map(n => `<u style="left:${n / top * 100}%"></u>`).join('')}</div>` +
-    KS_DEF.map((D, i) => `<div class="ksC${KS.have[i] ? ' on' : ''}"><b>${D[1]}</b><span>${D[0]}</span><em>${KS.have[i] ? 'READY' : Math.round(KS.need[i] / (PV.on ? 1 : KS.ai)) + ' KILLS'}</em></div>`).join('');
+    KS_DEF.map((D, i) => `<div class="ksC${KS.have[i] ? ' on' : ''}"><b>${D[1]}</b><span>${D[0]}</span><em>${KS.have[i] ? 'READY' : KS.need[i] + ' KILLS'}</em></div>`).join('');
 }
 
 /* =====================================================================
@@ -15962,7 +16218,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KS, KSX, KS_DEF, ksKill, ksUse, ksTick, ksIn, ksReset, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
