@@ -8065,14 +8065,14 @@ function netPlayer(id, name) {
   p.view = me ? player : { pos: new THREE.Vector3(), eyeCur: 1.65, speedH: 0, crouch: false, onGround: true, campT: 0, yaw: 0, pitch: 0, mod: { settle: 1, farAcc: 1 } };
   p.view.p = p; p.view.pid = id; NET.players.set(id, p); return p;
 }
-function netLoadoutMsg() { loUse(loKind()); sanitizeLoadout(); applyLoadout(); return { c: LO.char, p: [LO.g, LO.r, LO.b, LO.y].filter(Boolean), s: MOD.settle, f: MOD.farAcc, h: MOD.hpMax, x: cosMine() }; }
+function netLoadoutMsg() { loUse(loKind()); sanitizeLoadout(); applyLoadout(); return { c: LO.char, p: [LO.g, LO.r, LO.b, LO.y].filter(Boolean), s: MOD.settle, f: MOD.farAcc, h: MOD.hpMax, x: cosMine(), g: camoMap() }; }
 // the perks follow the kind of game the room is set to (one saved set for waves, one for PvP): when that changes, everyone is told what I now carry
 function netLoSync() {
   if (!loUse(loKind())) return; const lo = netLoadoutMsg(), me = NET.players.get(NET.me); if (me) netSetLoadout(me, lo);
   if (NET.on && !NET.host) netSend({ t: 'lo', lo }); paintLoadout();
 }
 function netSetLoadout(p, lo) {
-  if (!lo) return; p.cos = cosClean(lo.x); p.char = CHAR_BY[lo.c] ? lo.c : 'breacher'; p.perks = (Array.isArray(lo.p) ? lo.p : []).filter(id => PERK_BY[id]).slice(0, 4);
+  if (!lo) return; p.cos = cosClean(lo.x); p.camo = camoClean(lo.g); p.char = CHAR_BY[lo.c] ? lo.c : 'breacher'; p.perks = (Array.isArray(lo.p) ? lo.p : []).filter(id => PERK_BY[id]).slice(0, 4);
   p.hpMax = clamp(+lo.h || 100, 50, 250); if (p.view !== player) { p.view.mod.settle = clamp(+lo.s || 1, 0.4, 1.5); p.view.mod.farAcc = clamp(+lo.f || 1, 0.3, 1.5); }
 }
 function netViews() { VIEWS.length = 0; for (const p of NET.players.values()) if (p.inRun && pUp(p)) VIEWS.push(p.view); if (!VIEWS.length) VIEWS.push(player); }
@@ -8256,14 +8256,14 @@ function netInitAllies() {
 }
 function netLobbySync() {
   if (!NET.host) return; const P = [];
-  for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0]);
+  for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0, p.camo || 0]);
   netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery], map: NET.map, wx: WX.id, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
 }
 function netLobbyIn(d) {
   wxNet(d.wx); NET.map = d.map; NET.run = !!d.run; NET.lobW = d.w; NET.lobPh = d.ph; NET.lobVets = Array.isArray(d.v) ? d.v : []; NET.lobRid = d.rid || 0; const seen = new Set();
   if (Array.isArray(d.g)) { PV.mode = PVP.modes[d.g[0]] ? d.g[0] : 'coop'; PV.score = +d.g[1] || 30; PV.mins = +d.g[2] || PVP.mins; for (let k = 0; k < 5; k++) PV.sgW[k] = clamp(d.g[3 + k] | 0, 0, 9); PV.sgEvery = clamp(d.g[8] | 0 || PVP.sgWaveEvery, 1, 600); netLoSync(); }
   for (const a of d.p) {
-    let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
+    let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.camo = camoClean(a[11]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
     if (p.id !== NET.me) { p.inRun = !!a[4]; if (!p.inRun) p.dead = false; } seen.add(p.id);
   }
   for (const p of [...NET.players.values()]) if (!seen.has(p.id)) { netRemoveAvatar(p); NET.players.delete(p.id); if (gameState === 'playing' || gameState === 'dead') feed(`<b>${escH(p.name)}</b><span>LEFT THE GAME</span>`); }
@@ -8710,7 +8710,7 @@ function netAvatars(dt) {
     // a downed teammate carries a red marker with the seconds they have left
     const tx = p.down ? '+ ' + p.name + ' ' + p.downT : p.stale ? p.name + ' ...' : p.name; if (tx !== a.tagKey) { a.tagKey = tx; netTagDraw(a.tag.material.map.image, tx, p.down ? '#ff5a48' : p.stale ? '#9aa0a0' : pvpCol(p)); a.tag.material.map.needsUpdate = true; }
     const rl = !!(p.flags & 4); if (rl && !a.wasReload) a.reloadT = ALLY_T.reload; a.wasReload = rl; if (a.reloadT > 0) { a.reloadT -= dt; if (!rl) a.reloadT = 0; }
-    const gk = allyGuns[WKEYS[p.wk]] ? WKEYS[p.wk] : 'rifle'; if (gk !== a.gk) { a.gk = gk; a.gun.children[0].geometry = allyGuns[gk].geo; a.muzzle.position.z = allyGuns[gk].mz; }
+    const gk = WEAPONS[WKEYS[p.wk]] ? WKEYS[p.wk] : 'rifle', gc = (p.camo && p.camo[gk]) || '', gs = gk + '|' + gc; if (gs !== a.gk) { a.gk = gs; avGunSet(a, gk, gc); }
     a.dist = Math.hypot(v.pos.x - camera.position.x, v.pos.z - camera.position.z);
     animateSoldier(a, dt, !p.down, p.down ? 0 : clamp(v.pitch, -1.1, 1.1));
     const ts = clamp(a.dist * 0.075, 0.5, 5) * (p.down ? 1.5 : 1); a.tag.scale.set(1.5 * ts, 0.375 * ts, 1); a.tag.position.y = 2.0 - a.crouch * 0.45 + ts * 0.14;
@@ -14151,6 +14151,35 @@ function gvHeld(key) {
   m.g.traverse(o => { if (o.isMesh && shown(o)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); bb.union(b1); } });
   m.len = bb.max.z - bb.min.z; m.holdZ = m.len >= GV_HOLD.long ? bb.max.z - GV_HOLD.butt : -GV_HOLD.z; return GV.models[ck] = m;          // (the soldier's hand holds a gun that points along +z; these guns point along -z, so they are turned round in it)
 }
+/* ---------- the gun in another player's hands: the real one, as two merged meshes (the parts a camo covers, and the rest) ---------- */
+const AVG = { geo: {}, mats: {} };
+const camoMap = () => { const o = {}; for (const k in WEAPONS) { const id = camoId(k); if (id) o[k] = id; } return o; };          // (what my guns wear: told to the room with my loadout)
+const camoClean = x => { const o = {}; if (x && typeof x === 'object') for (const k in x) if (WEAPONS[k] && CAMO_BY[x[k]]) o[k] = x[k]; return o; };
+function avGunGeo(key) {
+  if (AVG.geo[key] !== undefined) return AVG.geo[key]; AVG.geo[key] = null; if (!GUN_BUILDERS[key] || !GM.metal) return null;
+  const m = gvBuild(key), V = GV.mats, P = m.P, L = MAST.look[0], own = new Map([[V.metal, L[0]], [V.poly, L[3]], [V.tan, 0x80694a]]), c0 = new THREE.Color();
+  m.g.position.set(0, 0, 0); m.g.rotation.set(0, 0, 0); m.g.scale.setScalar(1); for (const k in P.att) P.att[k].visible = false; for (const k in P.optics) if (P.optics[k].g) P.optics[k].g.visible = k === 'base'; m.g.updateMatrixWorld(true);
+  const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }, parts = []; let zMax = -9, zMin = 9;
+  m.g.traverse(o => { if (!o.isMesh || !shown(o)) return; let ge = o.geometry; if (ge.index) ge = ge.toNonIndexed(); ge = ge.clone().applyMatrix4(o.matrixWorld); ge.computeBoundingBox(); zMax = Math.max(zMax, ge.boundingBox.max.z); zMin = Math.min(zMin, ge.boundingBox.min.z); parts.push([o, ge]); });
+  if (!parts.length) return null; const holdZ = zMax - zMin >= GV_HOLD.long ? zMax - GV_HOLD.butt : -GV_HOLD.z, X = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(GV_HOLD.x, GV_HOLD.y, holdZ), acc = [{ p: [], n: [], u: [], c: [] }, { p: [], n: [], u: [], c: [] }];
+  for (const [o, ge] of parts) { ge.applyMatrix4(X); const skin = own.has(o.material), A = acc[skin ? 0 : 1], pa = ge.attributes.position, na = ge.attributes.normal, ua = ge.attributes.uv; if (skin) c0.setHex(own.get(o.material)); else if (o.material === V.lensG) c0.setHex(0x0c1218); else c0.copy(o.material.color);
+    for (let i = 0; i < pa.count; i++) { A.p.push(pa.getX(i), pa.getY(i), pa.getZ(i)); if (na) A.n.push(na.getX(i), na.getY(i), na.getZ(i)); else A.n.push(0, 1, 0); if (ua) A.u.push(ua.getX(i), ua.getY(i)); else A.u.push(0, 0); A.c.push(c0.r, c0.g, c0.b); } }
+  const mk = A => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(A.p, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(A.n, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(A.u, 2)); ge.setAttribute('color', new THREE.Float32BufferAttribute(A.c, 3)); ge.computeBoundingSphere(); return ge; };
+  const mz = P.muzzle ? P.muzzle.position : new THREE.Vector3(0, 0.02, zMin);
+  return AVG.geo[key] = { skin: mk(acc[0]), rest: mk(acc[1]), mz: holdZ - mz.z, my: GV_HOLD.y + mz.y, tris: (acc[0].p.length + acc[1].p.length) / 9 };
+}
+function avCamoMat(id) {
+  if (AVG.mats[id]) return AVG.mats[id]; const c = CAMO_BY[id], T = camoTex(c), m = new THREE.MeshStandardMaterial({ map: T.map, roughness: c.rough !== undefined ? c.rough : 0.6, metalness: c.metal !== undefined ? c.metal * 0.6 : 0.3, envMapIntensity: 0.5 });
+  if (T.em) { m.emissiveMap = T.em; m.emissive.setScalar(1); m.emissiveIntensity = c.glow || 1; } patchStd(m); return AVG.mats[id] = m;
+}
+// an avatar takes the gun its player carries (key) in the camo that gun wears (or none)
+function avGunSet(a, key, camo) {
+  let G = null; try { G = avGunGeo(key); } catch (e) { console.warn('avatar gun', key, e); AVG.geo[key] = null; } const gm = a.gun.children[0];
+  if (!G) { const k = allyGuns[key] ? key : 'rifle'; gm.geometry = allyGuns[k].geo; a.muzzle.position.set(0, 0.012, allyGuns[k].mz); if (a.gun2) a.gun2.visible = false; return; }
+  gm.geometry = G.rest; if (!a.gun2) { a.gun2 = new THREE.Mesh(G.skin, EM.gunMat); a.gun2.castShadow = true; a.gun.add(a.gun2); }
+  a.gun2.visible = true; a.gun2.geometry = G.skin; a.gun2.material = camo && CAMO_BY[camo] ? avCamoMat(camo) : EM.gunMat; a.muzzle.position.set(0, G.my, G.mz);
+}
+
 // one gun for the view: built once, turned by hand
 function gvModel(key) {
   if (GV.models[key]) return GV.models[key];
@@ -14289,6 +14318,7 @@ function smithClick(e) {
     else { SM.ask = ''; BANK.hb -= c.price; BANK.own['c_' + id] = 1; bankSave(); settings.camo[SM.key] = id; saveSettings(); czFinish(); sfxUI('buy'); smithSay('BOUGHT · ' + c.name + ' · YOURS ON EVERY GUN'); }
     SM.hov = undefined;
   }
+  if ((d.camo !== undefined || d.all) && NET.on) { netLoSync(); if (NET.host) netLobbySync(); }
   smithPaint(); if (d.slot || d.att) { const hd = $('smList').querySelector(`[data-h="${SM.slot}"]`); if (hd && d.slot) hd.scrollIntoView({ block: 'nearest' }); }
 }
 // in a match, on the armory's weapon bench: the gun in hand, and what the thing under the cursor would look like on it
@@ -15429,7 +15459,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
