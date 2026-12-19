@@ -4943,7 +4943,6 @@ function sfxDoorDown(x, y, z) {
 }
 function sfxExplosion(x, y, z) {
   if (!AU.ctx) return; const t = AU.ctx.currentTime, s = spat(x, y, z); sndKick(0.3 * clamp(2 / (1 + s.dist * 0.08), 0, 1)); const out = sOut(s.pan * 0.6, clamp(3.2 / (1 + s.dist * 0.07), 0.25, 1.6), 0.6);
-  { const gap = t - (AU.exT === undefined ? -9 : AU.exT); AU.exT = t; AU.exN = gap < 0.3 ? (AU.exN || 0) + 1 : 0; if (AU.exN >= 2) { sNoise(out, t, { type: 'lowpass', f: 1200, f2: 70, dur: 1.0, gain: 1.25 }); sTone(out, t, { f: 90, f2: 26, dur: 0.6, gain: 1.35 }); return; } }
   sNoise(out, t, { type: 'lowpass', f: 1400, f2: 70, dur: 1.3, gain: 1.4 });
   sTone(out, t, { f: 95, f2: 26, dur: 0.8, gain: 1.6 });
   sNoise(out, t, { type: 'highpass', f: 1800, dur: 0.14, gain: 0.7 });
@@ -5261,7 +5260,7 @@ function explode(x, y, z, o = {}) {
   { const r = rings[ringHead]; ringHead = (ringHead + 1) % rings.length; r.m.position.set(x, Math.max(gy0 + 0.04, y - 0.2), z); r.m.scale.set(1, 1, 1); r.m.visible = true; r.t = 0.38; }
   blastLight.color.setHex(0xffb26b); blastLight.position.set(x, y + 0.8, z); blastLight.intensity = 2300;      // (a kill effect may have borrowed the light and coloured it)
   if (y - gy0 < 1.5) { const s = scorches[scorchHead]; scorchHead = (scorchHead + 1) % scorches.length; s.position.set(x, gy0 + 0.012 + scorchHead * 0.0006, z); s.rotation.set(0, rand(TAU), 0); if (TERR.on) { terrNormal(x, z, hitRes); s.quaternion.premultiply(_q1.setFromUnitVectors(Y_AXIS, _v1.set(hitRes.nx, hitRes.ny, hitRes.nz))); s.position.y += 0.05; } const sc = rand(4.2, 5.6); s.scale.set(sc, 1, sc); s.visible = true; }
-  sfxExplosion(x, y, z);
+  if (o.wkey !== 'air') sfxExplosion(x, y, z);
   const pd = Math.hypot(x - player.pos.x, y - (player.pos.y + 1), z - player.pos.z);
   fxShake = Math.max(fxShake, clamp(9 / (pd + 1), 0.1, 1.6));
   if (!NET.client) for (const e of enemies) {
@@ -15762,7 +15761,7 @@ const KS_DEF = [['AIRSTRIKE', '4', 'Pick the spot on the map'], ['SENTRY GUN', '
 const KSX = {
   // the airstrike: bombs in the stick, metres between them, the blast of each; the aircraft's speed and its height over the target; how hard a bomb falls;
   // seconds from the call to the first bomb landing; the share of the aircraft's speed a bomb keeps (it falls a little behind)
-  airN: 7, airGap: 4, airR: 7.5, airD: 260, airV: 70, airAlt: 50, airG: 15, airIn: 4.2, airDrag: 0.9,
+  airN: 7, airGap: 4, airR: 7.5, airD: 260, airV: 70, airAlt: 50, airG: 15, airIn: 4.2, airDrag: 0.9, airOut: 8,          // (airOut: seconds after the first bomb that the aircraft is still heard going away)
   turLife: 45, turRange: 42, turGap: 0.2, turAI: 18, turPvp: 16, turHit: 0.8, shipN: 12, shipGap: 0.8, shipDelay: 1.1, shipR: 5.5, shipD: 200
 };
 const _ksA = new THREE.Vector3(), _ksB = new THREE.Vector3(), _ksZ = new THREE.Vector3(0, 0, 1);
@@ -15827,20 +15826,21 @@ function ksIn(d, mine) {
     else if (mine) hudBanner('GUNSHIP OVERHEAD', KSX.shipN + ' shells, one on an enemy every ' + KSX.shipGap + ' s', 2.4);
   } else { KS.marks.push({ x: +d.x, y: +d.y, z: +d.z, t: KSX.shipDelay, big: 0 }); ksSnd('whistle', +d.x, +d.y, +d.z); }
 }
-// kinds heard from a place: whistle (a gunship's shell), bombs (the stick falling: dur is how long they fall), roof (a bomb going through one), set (a sentry gun set down).
+// kinds heard from a place: whistle (a gunship's shell), roof (a bomb going through one), set (a sentry gun set down).
 // kinds heard in the ear: drone (the gunship), tab and tabOff (the map taken out and put away), turn (the run turned), radio (the strike called in)
 function ksSnd(kind, x, y, z, dur) {
   if (!AU.ctx) return; const flat = kind === 'drone' || kind === 'tab' || kind === 'tabOff' || kind === 'turn' || kind === 'radio';
   const t = AU.ctx.currentTime, s = flat ? { pan: 0, dist: kind === 'drone' ? 20 : 0 } : spat(x, y, z), out = sOut(s.pan, clamp(2.2 / (1 + s.dist * 0.035), 0.12, 1), flat && kind !== 'drone' ? 0 : 0.3);
   if (kind === 'whistle') { sTone(out, t, { type: 'sine', f: 2300, f2: 640, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.16 }); sNoise(out, t, { type: 'bandpass', f: 3200, f2: 900, q: 3, attack: 0.04, dur: KSX.shipDelay - 0.12, gain: 0.12 }); }
-  else if (kind === 'bombs') { const D = Math.max(0.6, dur || 2.5); for (const [f, g] of [[1700, 0.22], [1765, 0.16], [1120, 0.09]]) sTone(out, t, { type: 'sine', f, f2: f * 0.3, attack: D * 0.94, dur: D * 0.06, gain: g }); sNoise(out, t, { type: 'bandpass', f: 2600, f2: 800, q: 4, attack: D * 0.94, dur: D * 0.06, gain: 0.12 }); }
   else if (kind === 'roof') { sNoise(out, t, { type: 'highpass', f: 2400, dur: 0.12, gain: 0.7 }); sTone(out, t, { type: 'triangle', f: 520, f2: 170, dur: 0.22, gain: 0.4 }); sNoise(out, t, { f: 900, q: 2, dur: 0.3, gain: 0.4 }); }
   else if (kind === 'drone') { sTone(out, t, { type: 'sawtooth', f: 58, f2: 50, attack: 0.6, dur: 3.2, gain: 0.2 }); sNoise(out, t, { type: 'lowpass', f: 300, attack: 0.6, dur: 3.2, gain: 0.3 }); }
   else if (kind === 'set') { sNoise(out, t, { f: 1800, q: 1.4, dur: 0.05, gain: 0.5 }); sTone(out, t + 0.06, { type: 'triangle', f: 420, f2: 880, dur: 0.16, gain: 0.3 }); }
-  else if (kind === 'tab') { sNoise(out, t, { f: 650, q: 0.6, attack: 0.05, dur: 0.16, gain: 0.3 }); sNoise(out, t + 0.2, { f: 2400, q: 2, dur: 0.02, gain: 0.3 }); sTone(out, t + 0.24, { type: 'sine', f: 1320, dur: 0.07, gain: 0.08 }); }
-  else if (kind === 'tabOff') { sNoise(out, t, { f: 520, q: 0.6, attack: 0.03, dur: 0.14, gain: 0.26 }); }
-  else if (kind === 'turn') { sNoise(out, t, { f: 3000, q: 3, dur: 0.012, gain: 0.25 }); sTone(out, t, { type: 'triangle', f: 900, dur: 0.02, gain: 0.1 }); }
-  else if (kind === 'radio') { sTone(out, t, { type: 'square', f: 1040, dur: 0.06, gain: 0.07 }); sTone(out, t + 0.1, { type: 'square', f: 1040, dur: 0.06, gain: 0.07 }); sNoise(out, t + 0.2, { f: 1900, q: 1.1, attack: 0.02, dur: 0.3, gain: 0.14 }); sTone(out, t + 0.52, { type: 'square', f: 780, dur: 0.05, gain: 0.06 }); }
+  else if (kind === 'tab') { sNoise(out, t, { type: 'lowpass', f: 900, f2: 300, attack: 0.07, dur: 0.16, gain: 0.5 }); sNoise(out, t + 0.21, { f: 1900, q: 1.5, dur: 0.018, gain: 0.22 }); sTone(out, t + 0.26, { f: 880, dur: 0.05, gain: 0.05 }); sTone(out, t + 0.31, { f: 1320, dur: 0.08, gain: 0.05 }); }
+  else if (kind === 'tabOff') { sNoise(out, t, { type: 'lowpass', f: 700, f2: 250, attack: 0.04, dur: 0.14, gain: 0.45 }); }
+  else if (kind === 'turn') { sNoise(out, t, { f: 2600, q: 2.5, dur: 0.012, gain: 0.16 }); sTone(out, t, { type: 'triangle', f: 760, dur: 0.02, gain: 0.06 }); }
+  else if (kind === 'radio') {          // the handset keyed (a click and a breath of static), two soft tones, and let go
+    sNoise(out, t, { type: 'highpass', f: 2500, dur: 0.008, gain: 0.3 }); sNoise(out, t + 0.01, { f: 1700, q: 0.9, attack: 0.01, dur: 0.13, gain: 0.2 });
+    sTone(out, t + 0.17, { f: 1175, attack: 0.006, dur: 0.07, gain: 0.07 }); sTone(out, t + 0.27, { f: 1568, attack: 0.006, dur: 0.1, gain: 0.07 }); sNoise(out, t + 0.42, { f: 1700, q: 0.9, attack: 0.005, dur: 0.07, gain: 0.14 }); }
 }
 // a sentry gun: three legs, a post, a head that turns with a barrel, a drum, a light in its owner's colour
 function ksTurMake(d, mine, foe) {
@@ -15962,19 +15962,19 @@ function ksRunPose(R) {
     const tt = Math.min(t, b.ti) - b.tr, u = tt / b.tf, al = b.sr + (b.sImp - b.sr) * u, la = b.lat + (b.lImp - b.lat) * u, y = R.alt - 0.8 - 0.5 * X.airG * tt * tt, wx = R.x + R.dx * al - R.dz * la, wz = R.z + R.dz * al + R.dx * la;
     b.m.position.set(wx, y, wz); const vh = (b.sImp - b.sr) / b.tf; b.m.quaternion.setFromUnitVectors(_ksZ, _ksB.set(R.dx * vh, -X.airG * tt, R.dz * vh).normalize());
     if (b.roof !== null && !b.hole && y <= b.roof) { b.hole = true; ksRoofFx(wx, b.roof, wz); }
-    if (t >= b.ti) { b.st = 2; b.m.visible = false; ksBlastFx(b.ix, b.iy, b.iz); if (R.mine) explode(b.ix, b.iy + 0.35, b.iz, { radius: X.airR, dmg: X.airD, owner: 'player', wkey: 'air', lite: b.n % 2 === 1 }); }
+    if (t >= b.ti) { b.st = 2; b.m.visible = false; if (b.n === 0) ksSndStick(R); ksBlastFx(b.ix, b.iy, b.iz); if (R.mine) explode(b.ix, b.iy + 0.35, b.iz, { radius: X.airR, dmg: X.airD, owner: 'player', wkey: 'air', lite: b.n % 2 === 1 }); }
   }
   return px;
 }
 function ksRunTick(R, dt) {
   R.t += dt * KS.rate; ksRunPose(R);
-  if (!R.whistle && R.t >= R.bombs[0].tr) { R.whistle = true; ksSnd('bombs', R.x, R.y, R.z, R.bombs[0].ti - R.t); }
+  if (!R.whistle && R.t >= R.bombs[0].tr) { R.whistle = true; ksSndWhistle(R.x, R.y, R.z, R.bombs[0].ti - R.t); }
   ksEngine(R, dt);
-  if (R.t > KSX.airIn + 6.5) { ksRunEnd(R); return false; } return true;
+  if (R.t > KSX.airIn + KSX.airOut) { ksRunEnd(R); return false; } return true;
 }
 function ksRunEnd(R) {
   scene.remove(R.g); for (const b of R.bombs) scene.remove(b.m);
-  if (R.snd && AU.ctx) { const now = AU.ctx.currentTime; try { R.snd.g.gain.setTargetAtTime(0, now, 0.08); for (const s of R.snd.src) s.stop(now + 0.5); } catch (e) { } } R.snd = null;
+  if (R.snd && AU.ctx) { const now = AU.ctx.currentTime; try { R.snd.out.gain.setTargetAtTime(0, now, 0.08); for (const s of R.snd.src) s.stop(now + 0.5); } catch (e) { } } R.snd = null;
 }
 function ksBlastFx(x, y, z) {
   const SL = smokeLight(x, y + 1, z), c = camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z);
@@ -15988,20 +15988,61 @@ function ksRoofFx(x, y, z) {
   for (let i = 0; i < 5; i++) spawnDebris(x, y - 0.3, z, rand(-3, 3), rand(-4, 0), rand(-3, 3), rand(0.08, 0.2), rand(0.02, 0.05), rand(0.08, 0.2), 0.3, 0.3, 0.31);
   ksSnd('roof', x, y, z);
 }
-// the engines, heard from where the listener is: louder as it comes, the pitch falling as it goes over and away, duller under a roof
+// ----- the sound of it -----
+// The engines. What a jet throws backwards is its roar: deep, and by far the louder. What it throws forwards is thin: the whine of its fans and a hiss.
+// So it is heard coming as a rising whine, and as it goes over the roar opens up behind it. The sound takes its time to arrive (which is all the falling
+// pitch is: the time shortens as it comes and lengthens as it goes), and it arrives twice, the second time off the ground a moment later, which is the
+// hollow sweep of a jet passing. The air it comes through is never still, so the level wanders a little.
+function ksEngineMake(ctx, now) {
+  const band = (src, type, f, q, gain, to) => { const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = gain; src.connect(fl); fl.connect(g); g.connect(to); };
+  const noise = rate => { const n = ctx.createBufferSource(); n.buffer = AU.noise; n.loop = true; n.playbackRate.value = rate; n.start(now, Math.random() * 1.5); return n; };
+  const n1 = noise(1), n2 = noise(0.71), n3 = noise(0.93), lfo = noise(14 / ctx.sampleRate), tear = noise(150 / ctx.sampleRate), rough = ctx.createGain(), rear = ctx.createGain(), front = ctx.createGain(), mix = ctx.createGain();
+  band(n1, 'bandpass', 250, 0.45, 3.4, rough); band(n2, 'lowpass', 120, 0.7, 4.2, rough); band(n1, 'bandpass', 1250, 0.45, 1.7, rough); band(n2, 'highpass', 2600, 0.5, 0.16, rough); rough.connect(rear);
+  { const tf = ctx.createBiquadFilter(); tf.type = 'lowpass'; tf.frequency.value = 70; const tg = ctx.createGain(); tg.gain.value = 0.42; tear.connect(tf); tf.connect(tg); tg.connect(rough.gain); }          // (the tearing of it: the roar's level jumps about many times a second)
+  band(n3, 'bandpass', 2850, 26, 4.6, front); band(n3, 'bandpass', 4020, 30, 3.2, front); band(n2, 'highpass', 3600, 0.5, 0.3, front);
+  const dull = ctx.createBiquadFilter(); dull.type = 'lowpass'; dull.Q.value = 0.5; rear.connect(dull); dull.connect(mix); front.connect(mix);          // (the roar loses its top with distance much sooner than the whine does)
+  { const lf = ctx.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 9; const lg = ctx.createGain(); lg.gain.value = 0.24; lfo.connect(lf); lf.connect(lg); lg.connect(mix.gain); }
+  const air = ctx.createBiquadFilter(); air.type = 'lowpass'; air.Q.value = 0.5; const dist = ctx.createGain(), pan = ctx.createStereoPanner(), trip = ctx.createDelay(3), ground = ctx.createDelay(0.1), gg = ctx.createGain(), out = ctx.createGain();
+  gg.gain.value = 0.6; out.gain.value = 0.3; dist.gain.value = 0;
+  mix.connect(air); air.connect(dist); dist.connect(pan); pan.connect(trip); trip.connect(out); trip.connect(ground); ground.connect(gg); gg.connect(out); out.connect(AU.sfx);
+  return { rear, front, dull, air, dist, pan, trip, ground, out, first: true, src: [n1, n2, n3, lfo, tear] };
+}
 function ksEngine(R, dt) {
-  if (!AU.ctx) return; const ctx = AU.ctx, now = ctx.currentTime, c = camera.position, P = R.g.position, d = Math.hypot(P.x - c.x, P.y - c.y, P.z - c.z);
-  if (!R.snd) {
-    const g = ctx.createGain(); g.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; const pan = ctx.createStereoPanner(); g.connect(lp); lp.connect(pan); pan.connect(AU.sfx);
-    const noise = (type, f, q, gain) => { const n = ctx.createBufferSource(); n.buffer = AU.noise; n.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gg = ctx.createGain(); gg.gain.value = gain; n.connect(fl); fl.connect(gg); gg.connect(g); n.start(now, Math.random()); return [n, fl]; };
-    const tone = (type, f, gain, cut) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const gg = ctx.createGain(); gg.gain.value = gain; if (cut) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); fl.connect(gg); } else o.connect(gg); gg.connect(g); o.start(now); return o; };
-    const [n1, roar] = noise('bandpass', 520, 0.6, 0.95), [n2] = noise('lowpass', 170, 0.7, 1.15), saw = tone('sawtooth', 96, 0.17, 700), whine = tone('sine', 1900, 0.022, 0);
-    R.snd = { g, lp, pan, roar, saw, whine, src: [n1, n2, saw, whine] };
-  }
-  const S = R.snd, vr = R.lastD < 0 ? -KSX.airV : (d - R.lastD) / Math.max(dt, 1e-3); R.lastD = d;
-  const dop = clamp(343 / (343 + vr), 0.62, 1.42), vol = Math.pow(clamp(55 / (d + 20), 0, 1), 1.25) * 1.25, inside = !!(MAP.indoor && MAP.indoor(c.x, c.z));
-  S.g.gain.setTargetAtTime(vol * (inside ? 0.7 : 1), now, 0.06); S.roar.frequency.setTargetAtTime(520 * dop, now, 0.06); S.saw.frequency.setTargetAtTime(96 * dop, now, 0.06); S.whine.frequency.setTargetAtTime(1900 * dop, now, 0.06);
-  S.lp.frequency.setTargetAtTime(inside ? 900 : 9000, now, 0.12); S.pan.pan.setTargetAtTime(spat(P.x, P.y, P.z).pan, now, 0.06);
+  if (!AU.ctx) return; const ctx = AU.ctx, now = ctx.currentTime, c = camera.position, P = R.g.position, dx = c.x - P.x, dy = c.y - P.y, dz = c.z - P.z, d = Math.hypot(dx, dy, dz) || 1, S = R.snd || (R.snd = ksEngineMake(ctx, now));
+  const ahead = (dx * R.dx + dz * R.dz) / d, inside = !!(MAP.indoor && MAP.indoor(c.x, c.z));          // (ahead: 1 with the listener dead ahead of it, -1 dead astern)
+  const dh = Math.hypot(dx, dz), H = Math.max(2, P.y - (c.y - 1.6)), h = 0.8, echo = clamp((Math.hypot(dh, H + h) - Math.hypot(dh, H - h)) / 343, 0.0003, 0.03);
+  const v = { rear: 0.28 + 0.72 * clamp((0.4 - ahead) / 0.9, 0, 1), front: clamp((ahead + 0.2) / 0.8, 0, 1), dist: clamp(Math.pow(62 / d, 1.5), 0, 1.25) * (inside ? 0.7 : 1) * Math.pow(clamp(R.t / 1.4, 0, 1), 2), air: inside ? 750 : 16000 / (1 + d / 90), dull: 9000 / (1 + d / 40), trip: Math.min(2.9, d / 343), ground: echo, pan: spat(P.x, P.y, P.z).pan * 0.65 };
+  const set = (p, x) => { if (S.first) p.value = x; else p.setTargetAtTime(x, now, 0.05); };
+  set(S.rear.gain, v.rear); set(S.front.gain, v.front); set(S.dist.gain, v.dist); set(S.air.frequency, v.air); set(S.dull.frequency, v.dull); set(S.trip.delayTime, v.trip); set(S.ground.delayTime, v.ground); set(S.pan.pan, v.pan); S.first = false;
+  if (R.t > KSX.airIn + KSX.airOut - 1.6) S.out.gain.setTargetAtTime(0, now, 0.45);          // (it is let go quietly before it is taken away)
+}
+// The bombs on their way down: a whistle that falls in pitch and swells until they land. Two voices a hair apart (so it wavers, as several bombs do), one
+// a fourth lower, and the air they push through.
+function ksSndWhistle(x, y, z, dur) {
+  if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime, D = Math.max(0.6, dur || 2.5), s = spat(x, y, z), out = sOut(s.pan, clamp(2.4 / (1 + s.dist * 0.03), 0.15, 1), 0.25);
+  const swell = new Float32Array(48); for (let i = 0; i < 48; i++) swell[i] = Math.pow(i / 47, 1.8); const g = ctx.createGain(); g.gain.value = 0; g.gain.setValueCurveAtTime(swell, t, D * 0.985); g.gain.linearRampToValueAtTime(0, t + D + 0.02); g.connect(out);
+  for (const [f0, lvl] of [[2380, 0.11], [2389, 0.085], [1785, 0.05]]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 0.37, t + D); og.gain.value = lvl; o.connect(og); og.connect(g); o.start(t); o.stop(t + D + 0.05); }
+  for (const [q, lvl, k] of [[9, 0.95, 1], [0.8, 0.13, 0.6]]) { const n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), ng = ctx.createGain(); n.buffer = AU.noise; n.loop = true; fl.type = 'bandpass'; fl.Q.value = q; fl.frequency.setValueAtTime(2380 * k, t); fl.frequency.exponentialRampToValueAtTime(2380 * 0.37 * k, t + D); ng.gain.value = lvl; n.connect(fl); fl.connect(ng); ng.connect(g); n.start(t, Math.random() * 1.5); n.stop(t + D + 0.05); }
+}
+// The stick landing, as one sound and not seven grenades: for each bomb the crack of it, the thump in the chest and the roar of the blast, a moment apart,
+// then what they leave together: the ground still rumbling, the echo coming back off whatever stands around, earth and scraps raining down.
+// Near it, it is all there; far off, the crack is gone and what arrives is the boom.
+function ksSndStick(R) {
+  if (!AU.ctx) return; const ctx = AU.ctx, t0 = ctx.currentTime, s = spat(R.x, R.y, R.z), near = clamp(1 - s.dist / 140, 0, 1), N = R.bombs.length, gap = KSX.airGap / KSX.airV;
+  const bus = ctx.createGain(), lp = ctx.createBiquadFilter(), sh = ctx.createWaveShaper(), pan = ctx.createStereoPanner(), lvl = ctx.createGain(), send = ctx.createGain(), echo = ctx.createDelay(1), el = ctx.createBiquadFilter(), eg = ctx.createGain(), ep = ctx.createStereoPanner();
+  { const cv = new Float32Array(513); for (let i = 0; i < 513; i++) cv[i] = Math.tanh((i / 256 - 1) * 2.2) / Math.tanh(2.2); sh.curve = cv; }          // (pressed together, the way a blast is)
+  bus.gain.value = 0.5; lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = lerp(900, 15000, Math.pow(near, 1.4)); lvl.gain.value = 1.9 / (1 + Math.pow(s.dist / 38, 1.7)); pan.pan.value = s.pan * 0.55;
+  bus.connect(sh); sh.connect(lp); lp.connect(lvl); lvl.connect(pan); pan.connect(AU.sfx); send.gain.value = 0.5 * AU.indoorMix; lvl.connect(send); send.connect(AU.rev);
+  echo.delayTime.value = 0.29 + Math.random() * 0.08; el.type = 'lowpass'; el.frequency.value = 700; eg.gain.value = 0.34; ep.pan.value = -s.pan * 0.5; lvl.connect(echo); echo.connect(el); el.connect(eg); eg.connect(ep); ep.connect(AU.sfx);
+  for (let n = 0; n < N; n++) { const t = t0 + n * gap + (n ? (Math.random() - 0.5) * 0.024 : 0), k = 1 + (Math.random() - 0.5) * 0.26;
+    sNoise(bus, t, { type: 'highpass', f: 700 + Math.random() * 500, attack: 0.001, dur: 0.04 + Math.random() * 0.03, gain: 0.35 + Math.random() * 0.5 });
+    sTone(bus, t, { f: 150 * k, f2: 40 * k, attack: 0.003, dur: 0.4, gain: 1.0 });
+    sNoise(bus, t, { type: 'lowpass', f: 2600 * k, f2: 130, q: 0.6, attack: 0.004, dur: 0.6, gain: 2.6 }); }
+  sNoise(bus, t0 + 0.05, { type: 'lowpass', f: 380, f2: 55, q: 0.6, attack: 0.3, dur: 4.2, gain: 7 });
+  sNoise(bus, t0 + 0.3, { type: 'lowpass', f: 900, f2: 150, q: 0.5, attack: 0.25, dur: 2.2, gain: 1.6 });
+  sTone(bus, t0, { f: 54, f2: 26, attack: 0.02, dur: 2.8, gain: 0.9 });
+  for (let i = 0; i < 16; i++) { const dt = 0.4 + Math.random() * 2.1; sNoise(bus, t0 + dt, { f: 2200 + Math.random() * 3800, q: 2, dur: 0.03 + Math.random() * 0.05, gain: (0.1 + Math.random() * 0.22) * (1 - dt / 2.8) }); }
+  sndKick(0.6);
 }
 // call the strike: the middle of the stick at (x, z), the aircraft flying on the bearing ang (0 north, a quarter turn east)
 function ksAir(x, z, ang) {
@@ -16218,7 +16259,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
