@@ -14255,7 +14255,7 @@ const SKINS = [
   { id: 'reaper', name: 'REAPER', price: 4000, char: 'reaper', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121216 0 62%,#d9d3bf 62% 86%,#3bd45a 86%)' },
   { id: 'santa', name: 'SANTA', price: 2000, char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
   { id: 'chicken', name: 'CHICKEN SUIT', price: 2000, char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
-  { id: 'sergeant', name: 'SERGEANT', price: 2500, char: 'sergeant', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#7c7a52 0 50%,#2c4a34 50% 78%,#6b4630 78%)' },
+  { id: 'sergeant', name: 'CIVILIAN', price: 2500, char: 'sergeant', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#3a3d42 0 50%,#3a5578 50% 78%,#4c2f20 78%)' },
   { id: 'hasid', name: 'JEW', price: 2500, char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
   { id: 'arctic', name: 'ARCTIC', price: 800, char: 'arctic', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#eef2f4 0 55%,#8a7f6c 55% 82%,#e07a1a 82%)' },
   { id: 'desert', name: 'DESERT', price: 800, char: 'desert', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#cdb88e 0 50%,#8c4a2a 50% 80%,#b08a3a 80%)' },
@@ -15289,19 +15289,19 @@ CHX.gold = { env: 1.0, glow: [3, 2.2, 0.5], torso: { cz: 0.006, rx: 0.198, rf: 0
 };
 
 
-/* SERGEANT: a modern infantry sergeant, bare-faced under a beret. Sleeves rolled to the elbow, a plate carrier and pouches, a radio at the shoulder, a pack. */
-CHX.sergeant = { env: 0.3, torso: CH_T,
-  arms: { seed: 61, pattern: 'camo', pal: [[0.2, 0.22, 0.13], [0.28, 0.27, 0.17], [0.13, 0.15, 0.09], [0.33, 0.3, 0.2]], glove: [0.05, 0.05, 0.045], fingerless: true, skin: [0.3, 0.185, 0.125], knuckle: [0.12, 0.12, 0.1], rolled: true },
-  paint: { all: chDyed(0x7c7a52), fore: chFlat(0x4c2f20, 0, 0.75), hand: chFlat(0x4c2f20, 0, 0.75), cuff: chFlat(0x15171a, 0, 0.6), boot: chFlat(0x4a3a28, 0, 0.85), collar: chDyed(0x7c7a52) },
+/* CIVILIAN: an ordinary man in ordinary clothes. A zip jacket over a grey T-shirt, jeans, white trainers, a watch. */
+CHX.sergeant = { env: 0.3, torso: { cz: 0.005, rx: 0.192, rf: 0.15, rb: 0.134, wx: 0.176, wf: 0.136, wb: 0.12 },
+  arms: { seed: 61, pattern: 'plain', pal: [[0.07, 0.075, 0.085]], glove: [0.3, 0.185, 0.125], fingerless: true, skin: [0.3, 0.185, 0.125], knuckle: [0.25, 0.15, 0.1], band: { t0: 0.05, t1: 0.14, c: [0.03, 0.032, 0.036] } },
+  paint: { all: chFlat(0x3a3d42, 0, 0.85), trousers: chFlat(0x3a5578, 0, 0.9), hand: chFlat(0x4c2f20, 0, 0.75), cuff: chFlat(0x232528, 0, 0.9), boot: chFlat(0xcfcfcf, 0, 0.6), collar: chFlat(0x8d9096, 0, 0.9) },
   gear(k) {
-    const HR = k.C(0x0e0c0b, 0, 0.95), BT = k.C(0x2c4a34, 0, 0.9), BK = k.C(0x15171a, 0, 0.6), PM = k.C(0x4f4f35, 0, 0.9), CM = k.C(0x66643f, 0, 0.95), GD = k.C(0xc9a43a, 1, 0.4), T = CH_T;
+    const HR = k.C(0x0e0c0b, 0, 0.95), JK = k.C(0x3a3d42, 0, 0.85), RB = k.C(0x232528, 0, 0.9), TE = k.C(0x8d9096, 0, 0.9), ZP = k.C(0x9aa0a8, 1, 0.4), BK = k.C(0x15171a, 0, 0.6), WH = k.C(0xd8d8d8, 0, 0.6), T = CHX.sergeant.torso;
     chFace(k, 0x4c2f20);
-    k.cap('Head', HR, 0.091, 0.075, 0.103, 0, 1.715, 0.012, 0.5, 14); k.arc('Head', HR, [[0.092, 1.716], [0.091, 1.66], [0.082, 1.615]], Math.PI - 1.7, 3.4, 0, 0, 0.012, 12, 1, 1.12);
-    k.ball('Head', BT, 0.108, 0.03, 0.112, -0.018, 1.782, 0.008, 14, 0, 0, 0.2); k.ring('Head', BK, 0.092, 0.011, 0, 1.752, 0.012, Math.PI / 2, 0, 0, 16, 1, 1.12); k.rbox('Head', GD, 0.028, 0.032, 0.008, 0.04, 1.776, 0.106, 0.005);
-    chRig(k, T, PM); const bz = chTz(T, 1.33, 1); k.rbox('Spine2', PM, 0.24, 0.26, 0.09, 0, 1.33, bz - 0.04, 0.03); k.rbox('Spine2', PM, 0.16, 0.09, 0.03, 0, 1.3, bz - 0.095, 0.01);
-    k.rbox('Spine2', BK, 0.04, 0.075, 0.03, 0.11, 1.43, chTzx(T, 0.11, 1.43) + 0.012, 0.008); k.rod('Spine2', BK, [[0.122, 1.46, chTzx(T, 0.11, 1.43) + 0.012], [0.128, 1.56, chTzx(T, 0.11, 1.43)]], 0.004, 0.003, 4);
-    k.ring('Hips', BK, 0.172, 0.02, 0, 1.09, 0.005, Math.PI / 2, 0, 0, 16, 1, 0.8); k.rbox('RightUpLeg', BK, 0.04, 0.14, 0.075, -0.215, 0.74, 0.01, 0.01); k.cyl('LeftForeArm', BK, 0.046, 0.046, 0.02, 0.635, 1.381, -0.04, 'x', 10);
-    k.pair((s, L) => { k.ring(L + 'ForeArm', CM, 0.054, 0.017, s * 0.468, 1.392, -0.046, 0, Math.PI / 2, 0, 12); k.ball(L + 'Leg', PM, 0.055, 0.06, 0.03, s * 0.136, 0.47, 0.07, 10); });
+    k.cap('Head', HR, 0.091, 0.068, 0.103, 0, 1.718, 0.012, 0.5, 14); k.arc('Head', HR, [[0.092, 1.719], [0.091, 1.66], [0.082, 1.615]], Math.PI - 1.7, 3.4, 0, 0, 0.012, 12, 1, 1.12);
+    k.slab('Spine2', TE, [[-0.055, 0], [0.055, 0], [0, -0.17]], 0.012, 0, 1.5, 0.152); k.pair(s => k.box('Spine2', RB, 0.03, 0.19, 0.012, s * 0.045, 1.41, 0.164, 0, 0, s * 0.27));
+    k.box('Spine2', ZP, 0.007, 0.2, 0.008, 0, 1.23, chTz(T, 1.23) + 0.001); k.cyl('Neck', RB, 0.074, 0.066, 0.035, 0, 1.5, -0.014, 'y', 12);
+    k.ring('Hips', RB, 0.176, 0.024, 0, 1.1, 0.005, Math.PI / 2, 0, 0, 16, 1, 0.78); k.pair(s => k.box('Spine', RB, 0.07, 0.01, 0.012, s * 0.1, 1.17, chTzx(T, s * 0.1, 1.17) + 0.002, 0, s * 0.5, s * 0.5));
+    k.cyl('LeftForeArm', BK, 0.046, 0.046, 0.02, 0.64, 1.381, -0.04, 'x', 10);
+    k.pair((s, L) => { k.ring(L + 'ForeArm', RB, 0.046, 0.013, s * 0.655, 1.38, -0.04, 0, Math.PI / 2, 0, 10); k.box(L + 'Foot', WH, 0.105, 0.022, 0.2, s * 0.155, 0.012, 0.035); k.box(L + 'ToeBase', WH, 0.1, 0.022, 0.1, s * 0.16, 0.012, 0.15); k.ring(L + 'Leg', k.C(0x2f4766, 0, 0.9), 0.066, 0.012, s * 0.147, 0.13, -0.025, Math.PI / 2, 0, 0, 10); });
   }
 };
 
