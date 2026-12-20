@@ -406,6 +406,28 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ksThumb{position:absolute;z-index:2;bottom:-3.4em;width:3.7em;height:9.6em;border-radius:1.85em 1.85em 1.2em 1.2em;background:linear-gradient(100deg,#383c3f,#1c1f21 58%,#0f1112);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 .3em .9em rgba(0,0,0,.6)}
 .ksThumb::after{content:'';position:absolute;left:16%;right:16%;top:2.5em;height:2px;background:rgba(0,0,0,.45);box-shadow:0 .55em 0 rgba(0,0,0,.3)}
 .ksThumb.l{left:-1.7em;transform:rotate(25deg)}.ksThumb.r{right:-1.7em;transform:rotate(-25deg) scaleX(-1)}
+#emoWheel{position:absolute;left:0;right:0;top:0;bottom:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(5,6,7,.62) 0,rgba(5,6,7,.3) 36vh,transparent 62vh)}#emoWheel.hidden{display:none}
+#ewRing{position:absolute;left:50%;top:50%;width:min(74vh,60vw);height:min(74vh,60vw);transform:translate(-50%,-50%);font-size:min(1.9vh,1.55vw)}
+.ewS{position:absolute;width:8.6em;height:8.6em;margin:-4.3em 0 0 -4.3em;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,13,.82);box-shadow:inset 0 0 0 1px rgba(233,237,232,.2);border-top:3px solid rgba(233,237,232,.25);transition:transform .08s}
+.ewS img{width:4.6em;height:4.6em;display:block}.ewS b{font-size:.84em;font-weight:600;letter-spacing:.08em;margin-top:.15em;white-space:nowrap}.ewS em{font-style:normal;font-size:.8em;letter-spacing:.14em;opacity:.4}
+.ewS.none{background:rgba(10,12,13,.5)}.ewS.on{transform:scale(1.14);background:rgba(44,33,5,.92);box-shadow:inset 0 0 0 2px var(--plate),0 0 2em rgba(240,180,41,.3)}.ewS.on b{color:var(--plate)}
+#ewMid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}#ewMid b{display:block;font-size:1.7em;letter-spacing:.2em;padding-left:.2em}#ewMid span{display:block;font-size:.78em;letter-spacing:.14em;opacity:.7;margin-top:.3em}
+#ewDot{position:absolute;left:50%;top:50%;width:.7em;height:.7em;margin:-.35em 0 0 -.35em;border-radius:50%;background:var(--plate);box-shadow:0 0 .8em var(--plate);opacity:.85}
+#emoLine{position:absolute;left:50%;top:34%;transform:translateX(-50%) scale(var(--ui));transform-origin:50% 0;text-align:center;white-space:nowrap;opacity:0;pointer-events:none}
+#emoLine.show{animation:emoLn 3.8s ease-out forwards}#emoLine b{display:block;font-size:40px;letter-spacing:.14em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}#emoLine span{display:block;font-size:15px;letter-spacing:.3em;margin-top:4px}
+@keyframes emoLn{0%{opacity:0;transform:translateX(-50%) scale(calc(var(--ui)*1.25))}8%{opacity:1;transform:translateX(-50%) scale(var(--ui))}82%{opacity:1}100%{opacity:0}}
+#emoCam{position:absolute;left:50%;bottom:17%;transform:translateX(-50%) scale(var(--ui));transform-origin:50% 100%;white-space:nowrap;font-size:20px;letter-spacing:.26em;padding:.5em 1.1em .4em 1.3em;color:#0b0c0e;background:var(--plate)}#emoCam.hidden{display:none}
+#emGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.28em}#smith.lk #emGrid .smC{min-width:0;padding:0 0 .35em;text-align:left}
+#smith.lk #emGrid .smC i{display:block;height:2.45em;margin:.1em 0 0;background-size:contain;background-position:center;background-repeat:no-repeat}
+#smith.lk #emGrid .smC b{display:flex;align-items:center;min-height:2.25em;font-size:.6em;line-height:1.12;letter-spacing:.02em;padding:0 .4em;white-space:normal}#smith.lk #emGrid .smC em{display:block;font-size:.58em;letter-spacing:.03em;padding:.1em .4em 0;white-space:nowrap}
+#hud.emoting #crosshair,#hud.emoting #hitmarker{visibility:hidden}
+#emSel{display:grid;grid-template-columns:1fr auto;gap:.8em;align-items:center;margin:.5em 0 .45em;padding:.4em .7em;background:rgba(233,237,232,.05);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14)}#emSel b{display:block;font-size:1.2em;letter-spacing:.12em}#emSel span{display:block;font-size:.68em;letter-spacing:.08em;margin-top:.15em}
+#emSel .btn{font-size:.8em;padding:.6em .9em .5em;margin:0}#emSel .btn.on{color:var(--plate);box-shadow:inset 0 0 0 2px var(--plate)}#emSel .lkBuy{font-size:.84em;padding:.7em 1em .56em}
+#emWheel{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.25em}#emWheel button{position:relative;min-width:0;height:2.9em;padding:0;border:0;background:rgba(233,237,232,.04) center/contain no-repeat;box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);color:inherit;font:inherit;cursor:pointer}
+#emWheel button b{position:absolute;left:.3em;top:.12em;font-size:.62em;opacity:.6}#emWheel button:hover{background-color:rgba(233,237,232,.1)}#emWheel button.on{box-shadow:inset 0 0 0 2px var(--plate)}#emWheel button.on b{color:var(--plate);opacity:1}
+.emLbl{font-size:.66em;letter-spacing:.1em;opacity:.75;margin:0 0 .4em}
+#emLines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3em}.emL{min-width:0;border:0;padding:.6em .6em .48em;background:rgba(233,237,232,.04);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);color:inherit;font:inherit;font-size:.72em;letter-spacing:.05em;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emL:hover{background:rgba(233,237,232,.1)}.emL.on{box-shadow:inset 0 0 0 2px var(--plate);color:var(--plate)}
 #ksHud{position:absolute;right:1.4em;top:38%;width:10.6em;white-space:nowrap;font-size:.82em;letter-spacing:.07em;pointer-events:none}
 #ksHud .ksP{position:relative;height:4px;background:rgba(233,237,232,.18);margin-bottom:.45em}#ksHud .ksP i{display:block;height:100%;background:var(--plate)}#ksHud .ksP u{position:absolute;top:-2px;width:2px;height:8px;background:rgba(233,237,232,.6)}
 #ksHud .ksC{display:grid;grid-template-columns:1.5em 1fr;column-gap:.5em;align-items:center;padding:.28em .5em;margin-bottom:.25em;background:rgba(8,10,11,.5);box-shadow:inset 0 0 0 1px rgba(233,237,232,.14);opacity:.55}
@@ -568,7 +590,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <canvas id="gl"></canvas>
 
 <div id="hud" class="hidden">
-<div id="ksHud" class="hidden"></div><div id="noCap">MOUSE NOT CAPTURED · CLICK THE GAME</div>
+<div id="ksHud" class="hidden"></div><div id="emoLine"></div><div id="emoCam" class="hidden"></div><div id="noCap">MOUSE NOT CAPTURED · CLICK THE GAME</div>
 <div id="lyHud" class="hidden"></div><div id="lyBoard" class="hidden"><div id="lyClk">0.00</div><h6>FASTEST LAPS</h6><div id="lyRows"></div></div><div id="sgShop" class="hidden"></div><div id="sgSide" class="hidden"></div>
   <canvas id="compass" width="1040" height="84"></canvas>
   <div id="tl"><div class="lbl"><span id="mapName">DEPOT</span> · <span id="waveLbl">WAVE</span></div><div id="waveNum">01</div><div class="row">HOSTILES<b id="enemiesLeft">0</b></div><div id="phaseInfo"></div><div id="summary"><div id="sumTitle"></div><div id="sumBody"></div></div></div>
@@ -705,7 +727,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <b>SHIFT</b><span>SPRINT</span><b>C</b><span>CROUCH</span>
     <b>SPACE</b><span>JUMP</span><b>R</b><span>RELOAD</span>
     <b>1 2 3 / WHEEL</b><span>PICK WEAPON</span><b>Q</b><span>LAST WEAPON</span>
-    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS · AGAINST PLAYERS</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
+    <b>G</b><span>GRENADE</span><b>H</b><span>SMOKE · PVP PERK</span><b>X</b><span>GOY BEAM · PVP PERK</span><b>4 5 6</b><span>KILLSTREAK REWARDS · AGAINST PLAYERS</span><b>N</b><span>EMOTE WHEEL · HOLD</span><b>M</b><span>TAUNT</span><b>Z</b><span>PING FOR YOUR SIDE</span><b>TAB</b><span>SCORES</span><b>V</b><span>MELEE STRIKE</span>
     <b>B</b><span>ARMORY (BETWEEN WAVES)</span><b>SHIFT</b><span>5 S OF SPRINT, THEN REST</span>
     <b>E</b><span>USE / BUY (DOORS, VALVES, WALL GUNS)</span><b>1 2 3 4 5</b><span>PICK THE MAP ON THIS SCREEN</span>
     <b>ESC</b><span>PAUSE + SETTINGS</span><b>`</b><span>PERFORMANCE OVERLAY</span>
@@ -836,6 +858,7 @@ document.addEventListener('mousemove', e => {
   if (Math.abs(mx) > 500 || Math.abs(my) > 500) return;      // discard warp spikes
   if (paused) return;
   if (KSM.open) { if (freeLook) { fl.nx = 0.5; fl.ny = 0.5; } ksMapMove(mx, my); return; }
+  if (EMO.wheel.on || EMO.me.on) { if (freeLook) { fl.nx = 0.5; fl.ny = 0.5; } if (EMO.wheel.on) emoWheelMove(mx, my); else emoLook(mx, my); return; }
   if (freeLook) { fl.nx = e.clientX / innerWidth; fl.ny = e.clientY / innerHeight; if (mx || my) fl.mt = performance.now(); if (buyOpen) { vc.x = e.clientX; vc.y = e.clientY; vcursorMove(0, 0); return; } }
   if (buyOpen) { vcursorMove(mx, my); return; }
   mouse.dx += mx; mouse.dy += my;
@@ -844,6 +867,8 @@ document.addEventListener('mousedown', e => {
   if (freeLook && gameState === 'playing') relock();          // preview mode is not for good: every click asks for the mouse again
   if (!locked || paused || gameState !== 'playing') return;
   if (KSM.open) { ksMapClick(e.button); return; }
+  if (EMO.wheel.on) { emoWheelClose(e.button === 0); return; }
+  if (EMO.me.on) { emoMeStop(true); return; }          // (a click ends my move; it does not fire)
   if (buyOpen) { if (e.button === 0) vcursorClick(); return; }
   if (e.button === 0) { mouse.l = true; mouse.lPressed = true; }
   if (e.button === 2) { mouse.r = true; onAimPress(); }
@@ -7314,6 +7339,7 @@ function animateSoldier(e, dt, engaged, aimP) {
   const mvK = moving ? clamp(v / 0.6, 0, 1) : 0, yawFix = -baseYaw * an.aimW;
   spineAdd(P0, -(aimP - basePitch) * an.aimW + e.hitX + e.lunge * 0.5 + e.recoil * -0.02, -an.twist + yawFix * mvK - e.lunge * 0.5, e.hitZ);
   if (Math.abs(e.headX) > 0.01) { const i = SOL.slot.Head * 4; _ql.set(P0[i], P0[i + 1], P0[i + 2], P0[i + 3]).normalize().multiply(_qa.setFromEuler(_eu.set(e.headX, 0, 0))); P0[i] = _ql.x; P0[i + 1] = _ql.y; P0[i + 2] = _ql.z; P0[i + 3] = _ql.w; }
+  if (e.em) emoBlend(e, dt, P0, H0);
   writePose(e.bones, P0, H0[0], H0[1], H0[2]); an.prev.set(P0); an.ph0 = H0[0]; an.ph1 = H0[1]; an.ph2 = H0[2];
   e.root.position.set(e.pos.x, e.pos.y, e.pos.z); e.root.rotation.set(0, e.yaw + an.twist + yawFix * (1 - mvK), 0);
   if (e.pend && e.throwT < 0.32) { const p = e.pend; e.pend = null; _v2.set(p[0], p[1], p[2]); _v3.set(p[3], p[4], p[5]); const q = throwGrenade(_v2, _v3, 'enemy', p[6]); if (q && p[7]) q.soft = true; }
@@ -7657,6 +7683,7 @@ function onKeyDown(e) {
   if (c === 'Enter' && (phase === 'buy' || phase === 'prep')) { closeBuy(); if (NET.on) netReady(); else phaseT = Math.min(phaseT, 0.3); return; }
   if (buyOpen) { if (c === 'Digit1') benchPick(0); else if (c === 'Digit2') benchPick(1); else if (c === 'Digit3') benchPick(2); else if (c === 'KeyE' && MAP.camp) closeBuy(); return; }
   if (pvpHold()) return;          // (Search and Destroy: nothing but the plant or defuse key while you are held still)
+  if (emoKey(c)) return;          // (N the emote wheel, M my taunt; any other key ends a move)
   if (c === 'KeyR') startReload();
   else if (c === 'Digit1') switchWeapon(0); else if (c === 'Digit2') switchWeapon(1); else if (c === 'Digit3') switchWeapon(2);
   else if (c === 'KeyQ') swapLast();
@@ -7671,7 +7698,7 @@ function onKeyDown(e) {
   else if (c === 'KeyT') netDropBox();
   else if (c === 'KeyC' && settings.crouchToggle) { if (player.crouch) { if (headClear(1.8)) player.crouch = false; } else player.crouch = true; }
 }
-function onKeyUp(e) { }
+function onKeyUp(e) { emoKeyUp(e.code); }
 function onLockChange() {
   if (LY.on && !locked && !NOLOCK) { lyLeave(); return; }          // (in the parkour yard: letting go of the mouse is going back to the lobby)
   if (gameState !== 'playing') return;
@@ -8534,6 +8561,7 @@ function netHostRx(c, d) {
     case 'sc': sbIn(p, d); break;
     case 'gb': beamAsk(p); break;
     case 'ks': ksAsk(p, d); break;
+    case 'em': emoAsk(p, d); break;
     case 'sk': if (pvpSmokeOk(p, d)) { const m = { t: 'sk', n: d.n | 0, x: +d.x, y: +d.y, z: +d.z, s: +d.s >>> 0, by: p.id }; pvpSmokeIn(m); netAll(m, false, p.id); } break;
     case 'use': { const u = USES[d.i | 0]; if (u && !u.local && p.inRun && u.label()[0] !== '!') u.act(); break; }
     case 'mx': if (MAP.netMsg && p.inRun) MAP.netMsg(d, p); break;          // something a map keeps for itself (the Manor's traps)
@@ -8601,6 +8629,7 @@ function netClientRx(d) {
     case 'sb': sbRowsIn(d); break;
     case 'gbx': if (live) beamIn(d); break;
     case 'ksx': if (live) ksIn(d); break;
+    case 'emx': if (live) emoIn(d); break;
     case 'sk': if (live) pvpSmokeIn(d); break;
     case 'et': { const e = live && netEnemy(d.i); if (e && e.alive) e.throwT = 0.6; break; }
     case 'fi': if (live) addFire(d.x, d.z, d.r, d.d, undefined, d.y, d.s); break;
@@ -8774,7 +8803,7 @@ function netAvatars(dt) {
     if (!want) { if (p.av) netRemoveAvatar(p); continue; }
     if (p.av && !p.dead && !p.av.dying && p.av.look !== avLook(p)) netRemoveAvatar(p);          // he has changed sides in my eyes (Warden: there is a new one): a new body
     if (!p.av) netMakeAvatar(p);
-    const a = p.av, v = p.view; a.gun.visible = !yd;          // (nobody carries a gun in the parkour yard)
+    const a = p.av, v = p.view; if (a.em && (p.dead || Math.hypot(p.tx - a.em.x0, p.tz - a.em.z0) > 2)) { if (p.dead) a.em = null; else emoStop(a, true); } a.gun.visible = !yd && !a.em;          // (nobody carries a gun in the parkour yard)
     if (p.dead && !yd) {          // down: the body falls and stays where it fell until they are back
       if (!a.dying) { a.dying = true; a.alive = false; a.tag.visible = false; startDeath(a, { dir: null, head: false }); }
       a.deadT += dt; animateDeath(a, dt); continue;
@@ -8793,7 +8822,7 @@ function netAvatars(dt) {
     const rl = !!(p.flags & 4); if (rl && !a.wasReload) a.reloadT = ALLY_T.reload; a.wasReload = rl; if (a.reloadT > 0) { a.reloadT -= dt; if (!rl) a.reloadT = 0; }
     const gk = WEAPONS[WKEYS[p.wk]] ? WKEYS[p.wk] : 'rifle', gc = (p.camo && p.camo[gk]) || '', gs = gk + '|' + gc; if (gs !== a.gk) { a.gk = gs; avGunSet(a, gk, gc); }
     a.dist = Math.hypot(v.pos.x - camera.position.x, v.pos.z - camera.position.z);
-    animateSoldier(a, dt, !p.down, p.down ? 0 : clamp(v.pitch, -1.1, 1.1));
+    animateSoldier(a, dt, !p.down && !a.em, p.down ? 0 : clamp(v.pitch, -1.1, 1.1));
     const ts = clamp(a.dist * 0.075, 0.5, 5) * (p.down ? 1.5 : 1); a.tag.scale.set(1.5 * ts, 0.375 * ts, 1); a.tag.position.y = 2.0 - a.crouch * 0.45 + ts * 0.14;
   }
 }
@@ -8878,6 +8907,7 @@ function netDeadFrame(dt) {
   camera.position.set(player.pos.x, player.pos.y + player.eyeCur, player.pos.z); camera.rotation.set(player.pitch, player.yaw, player.roll);
   vm.visible = false; updateEnemies(dt); updateWorld(dt); updateFx(dt); updateGrenades(dt);
   if (!NET.over) { updateWave(dt); eventTick(dt); hudUpdate(dt); if (!PV.on || PV.mode === 'snd') netSpectate(dt); }
+  emoDeadTick(dt);
   updateAudio(dt); try { netTick(dt); } catch (e) { netOops(e); }
 }
 
@@ -9980,7 +10010,7 @@ function pvpKillShow(d) {
   }
   if (d.by === NET.me) {
     hudHitmarker(true, !!d.h); sfxUI('kill'); if (d.h) sfxUI('head'); CAR.pk++; CAR.dirty = true; stats.kills++; if (d.h) stats.headKills++;
-    czKill({ w: String(d.w || ''), head: !!d.h, dist: clamp(d.ds | 0, 0, 999), pvp: true, name: v.name });
+    czKill({ w: String(d.w || ''), head: !!d.h, dist: clamp(d.ds | 0, 0, 999), pvp: true, name: v.name, vid: d.v });
     if (PV.mode === 'warden' && PV.wd === NET.me && !player.dead) player.hp = Math.min(MOD.hpMax, player.hp + MOD.hpMax * PVP.wardenHeal);          // the Warden's only way to heal
     if (sgOn()) sgaEarn(0);          // (Defend the Castle: a player killed pays my own cash)
     const gw = wp.cur;          // the perks that pay out on a kill pay out here too
@@ -12908,6 +12938,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  if ((EMO.me.on || EMO.wheel.on) && gameState !== 'playing') { emoMeEnd(); emoWheelClose(false); }          // (I died, or the match ended, in the middle of a move or with the wheel up)
   wxTick(dt);
   if (UL.on) return ulRender(dt);
   camera.updateMatrixWorld();
@@ -12939,7 +12970,7 @@ function simulate(dt) {
   timeNow += dt; careerTick(dt); const pf = window.__prof; let t = pf ? performance.now() : 0; const lap = k => { const n = performance.now(); pf[k] = (pf[k] || 0) + n - t; t = n; };      // (__prof is only set by the test harness)
   if (player.down) { mouse.l = mouse.r = mouse.lPressed = false; wp.aimLatch = false; wp.trigBuf = 0; }
   if (!buyOpen) { updatePlayer(dt); updateWeapons(dt); } else { mouse.dx = mouse.dy = 0; player.vel.x = damp(player.vel.x, 0, 12, dt); player.vel.z = damp(player.vel.z, 0, 12, dt); }
-  applyCamera(dt); if (pf) lap('player');
+  applyCamera(dt); emoTick(dt); if (pf) lap('player');
   updateEnemies(dt); if (pf) lap('enemies'); updateWorld(dt); if (pf) lap('world'); updateFx(dt); if (pf) lap('fx');
   const nd = updateGrenades(dt), warn = nd < MOD.nadeWarn; if (H.nadeWarn._on !== warn) { H.nadeWarn._on = warn; H.nadeWarn.classList.toggle('hidden', !warn); }
   updateWave(dt); eventTick(dt); updateAudio(dt); hudUpdate(dt); if (NET.on) try { netTick(dt); } catch (e) { netOops(e); } if (pf) lap('rest');
@@ -13514,7 +13545,7 @@ const wkAdd = (id, n) => { dyBump(id, n, false); wkBump(id, n, false); }, wkMax 
 
 /* ---------- this match (my own game's view of it) ---------- */
 const MT = { kills: 0, hs: 0, far: 0, farW: '', run: 0, best: 0, nem: {}, vic: {}, gp: {}, up: [], wk: {}, wkDone: [], pay: {}, over: false };
-function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); }
+function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); emoReset(); }
 // a kill of mine: o = { w: gun key | 'melee' | 'blast' | 'fire' | '', head, dist (m, 0 if not a shot), pvp, boss, name (of a player killed) }
 function czKill(o) {
   const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
@@ -13530,7 +13561,7 @@ function czKill(o) {
   }
   if (o.head) wkAdd('hs', 1); if (o.w === 'melee') wkAdd('melee', 1); if (o.w === 'blast' || (S && S.launcher)) wkAdd('blast', 1); if (o.boss) wkAdd('boss', 1);
   if (o.pvp) { wkAdd('pvpk', 1); MT.run++; if (MT.run > MT.best) MT.best = MT.run; wkMax('streak5', MT.run); beamKill(MT.run); if (o.name) { MT.vic[o.name] = (MT.vic[o.name] || 0) + 1; CZ.vic[o.name] = (CZ.vic[o.name] || 0) + 1; } }
-  dyBump('kills', 1, false); ksKill(o); CZ.dirty = true;
+  dyBump('kills', 1, false); ksKill(o); emoKill(o); CZ.dirty = true;
 }
 // a player killed me (name '' when nobody did)
 function czDied(name) { MT.run = 0; BEAM.charge = false; if (!name) return; MT.nem[name] = (MT.nem[name] || 0) + 1; CZ.nem[name] = (CZ.nem[name] || 0) + 1; CZ.dirty = true; }
@@ -14341,6 +14372,7 @@ function gvLoop(t) {
   GV.raf = requestAnimationFrame(gvLoop); const dt = Math.min(0.1, (t - GV.lastT) / 1000 || 0); GV.lastT = t;
   if (!GV.drag) { GV.idle += dt; if (GV.idle > 2.5 && !GV.streak) { GV.yaw += dt * 0.22; GV.dirty = true; } }
   if (GV.kx) GV.dirty = true;
+  if (GV.em && emoGv(dt)) GV.dirty = true;          // (the EMOTES part of the locker: the fighter is moving)
   if (GV.dirty && t - GV.last > 30) { GV.last = t; try { gvDraw(); } catch (e) { GV.dirty = false; console.warn('gunsmith view', e); } }
 }
 // put the view in a box on a screen: w x h in the page's own pixels; marks: the labels that point at the gun's parts (or none)
@@ -14354,8 +14386,8 @@ const SM_SLOTS = [['optic', 'OPTIC'], ['muzzle', 'MUZZLE'], ['barrel', 'BARREL']
 const smWith = (mods, k) => { const m = {}; for (const o in mods) if (mods[o] && ATTACH[o] && ATTACH[o].slot !== ATTACH[k].slot) m[o] = true; m[k] = true; return m; };
 function smithSay(t, bad) { const m = $('smMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } }
 // the four parts of the locker, and which lists each holds
-const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['fx', 'EFFECTS'], ['perks', 'PERKS'], ['crates', 'CRATES']], SM_TOP_OF = { att: 'guns', camo: 'guns', sk: 'char', tr: 'fx', kx: 'fx', pk: 'perks', cr: 'crates' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
-SM.last = { guns: 'att', char: 'sk', fx: 'tr', perks: 'pk', crates: 'cr' };
+const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['emotes', 'EMOTES'], ['fx', 'EFFECTS'], ['perks', 'PERKS'], ['crates', 'CRATES']], SM_TOP_OF = { att: 'guns', camo: 'guns', sk: 'char', em: 'emotes', tl: 'emotes', tr: 'fx', kx: 'fx', pk: 'perks', cr: 'crates' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS']], emotes: [['em', 'EMOTES'], ['tl', 'TAUNT LINES']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
+SM.last = { guns: 'att', char: 'sk', emotes: 'em', fx: 'tr', perks: 'pk', crates: 'cr' };
 function smithOpen(from, tab) {
   CZ.from = from; for (const id of ['menu', 'lobby', 'chase', 'store']) $(id).classList.add('hidden'); $('smith').classList.remove('hidden');
   if (tab && SM_TOP_OF[tab]) SM.tab = tab; if (!SM.key || !WEAPONS[SM.key]) SM.key = (wp.cur && wp.cur.key) || Object.keys(WEAPONS)[0]; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; smithSay(CZ.granted ? 'A STARTING GRANT OF ' + hbText(CZ.granted) + ' FOR THE KILLS ALREADY ON YOUR CAREER' : ''); CZ.granted = 0;
@@ -14373,8 +14405,9 @@ function smithClose() { $('smith').classList.add('hidden'); $(CZ.from === 'lobby
 function smithView() {
   const hs = SM.hovCos || SM.pick, hv = hs ? hs.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
   GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
+  const emTab = SM.tab === 'em' || SM.tab === 'tl'; GV.em = emTab ? emoShown() : SM.tab === 'cr' && hv && hv[0] === 'e' && EMO_BY[hv[1]] ? hv[1] : null; if (!GV.em) emoGvOff();          // (the EMOTES part: he does the move that is picked)
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, look = SM.hov !== undefined ? { camo: SM.hov } : SM.pickCamo !== undefined ? { camo: SM.pickCamo } : undefined;
-  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk' || SM.tab === 'cr') { GV.streak = null; gvShowSoldier((SM.tab === 'sk' || SM.tab === 'cr') && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
+  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk' || SM.tab === 'cr' || emTab) { GV.streak = null; gvShowSoldier((SM.tab === 'sk' || SM.tab === 'cr') && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
   gvShow(SM.key, mods, look);
   GV.streak = SM.tab === 'tr' ? (TRACER_BY[hv && hv[0] === 't' ? hv[1] : cosMine()[0]] || { col: [5, 3.4, 1.6] }).col : null; GV.dirty = true;
 }
@@ -14386,6 +14419,7 @@ function smithPaint() {
   $('smGuns').innerHTML = Object.keys(WEAPONS).map(k => { const open = gunOpen(k); return `<button data-gun="${k}" class="${k === SM.key ? 'on' : ''}${open ? '' : ' buy'}"><span>${escH(WEAPONS[k].name)}</span><em>${open ? (camoId(k) ? CAMO_BY[camoId(k)].name : '') : hbText(STORE_GUNS[k])}</em></button>`; }).join('');
   let h = '', hd = '';
   if (top === 'guns' && !gunOpen(SM.key)) { const id = 'w_' + SM.key, pr = STORE_GUNS[SM.key], ask = CZ.stAsk === id; hd = `<div class="lkSell"><div><b>${escH(S.name)}</b><span>${escH(GUN_DESC[SM.key] || '')} · SOLD ONLY HERE</span></div><button class="lkBuy${ask ? ' ask' : BANK.hb < pr ? ' poor' : ''}" data-buy="${id}">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(pr)}</button></div>`; }
+  else if (top === 'emotes') hd = `<div class="lkLine">${SM.tab === 'tl' ? 'WHAT YOU SAY TO A PLAYER YOU KILL' : 'CLICK A MOVE TO SEE IT'}</div>`;
   else if (top === 'char' || SM.tab === 'kx') hd = `<div class="lkLine">IN HAND · <b>${escH(S.name)}</b>${worn ? ' · ' + CAMO_BY[worn].name : ''} · PICK ANOTHER ON THE LEFT</div>`;
   $('lkHead').innerHTML = hd;
   if (SM.tab === 'att') {
@@ -14401,7 +14435,7 @@ function smithPaint() {
     const sec = (k, title, none) => `<div><h3>${title}</h3>` + (L.filter(a => a[1] === k).map(card).join('') || `<div class="smNote">${none}</div>`) + '</div>', p = STORE.pay;
     h += '<div id="lkPerks">' + sec('perk', 'PERKS · SOLD ONLY HERE', '') + sec('early', 'SKIP THE WAIT · WHAT WAVES UNLOCK', 'EVERYTHING THE WAVES UNLOCK IS ALREADY YOURS') + '</div>';
     h += `<div class="smNote">HOW ${COIN.name} ARE EARNED · A HOSTILE ${p.kill} (HEADSHOT +${p.head}) · A PLAYER ${p.pvp} (HEADSHOT +${p.pvpHead}) · A WAVE CLEARED ${p.wave} + ${p.waveN} A WAVE · A MATCH FINISHED ${p.match} · A WIN AGAINST PLAYERS +${p.win} · EACH AWARD ${p.award} · A WEEKLY CHALLENGE ${p.weekly}, ALL THREE +${p.week} · A MASTERY TIER ${p.tier} TO ${p.tier * MAST.tiers.length} · ESCAPING THE COMPOUND +${p.extract}</div>`;
-  } else if (SM.tab === 'cr') h += crateHtml(); else h += cosList(SM.tab);
+  } else if (SM.tab === 'cr') h += crateHtml(); else if (SM.tab === 'em' || SM.tab === 'tl') h += emoHtml(SM.tab); else h += cosList(SM.tab);
   $('smList').innerHTML = h;
   // what the build does: the gun as it comes, and in colour what the attachments tried on would change
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, base = gunBars(S, calcStats({ S, mods: {}, lvl: 1 }, {}, 1)), pv = gunBars(S, calcStats({ S, mods, lvl: 1 }, mods, 1)); let b = '';
@@ -14411,8 +14445,9 @@ function smithPaint() {
   smithRegion(); smithView();
 }
 function smithClick(e) {
-  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy]'); if (!t || t.id === 'smith') return; const d = t.dataset;          // (the locker itself carries the tab it is on, for its looks: a click on empty space, or at the end of turning the model, is not a click on a tab)
+  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy],[data-emo],[data-eslot],[data-etaunt],[data-eline]'); if (!t || t.id === 'smith') return; const d = t.dataset;          // (the locker itself carries the tab it is on, for its looks: a click on empty space, or at the end of turning the model, is not a click on a tab)
   if (d.buy) { storeBuy(d.buy); return; }          // (the store's own two clicks; it repaints)
+  if (d.emo || d.eslot !== undefined || d.etaunt || d.eline !== undefined) { emoClick(d); smithPaint(); return; }
   if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.pickCamo = undefined; smithSay(''); }
   else if (d.tab) { SM.tab = d.tab; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; SM.pick = ''; SM.pickCamo = undefined; smithSay(''); }
   else if (d.cos !== undefined) cosClick(d.cos);
@@ -16202,10 +16237,10 @@ const CRATES = {
   elite: { name: 'ELITE CRATE', price: 3000, odds: [['epic', 72], ['legend', 28]], sw: 'background:linear-gradient(135deg,#3a2a52 0 46%,#f0b429 46% 54%,#3a2a52 54%)' }
 };
 const CR = { busy: false, last: null, dur: 4300, back: 0.25, el: null, raf: 0 };
-const CR_KIND = { s: 'CHARACTER', c: 'CAMO', t: 'TRACER', k: 'KILL EFFECT' };
+const CR_KIND = { s: 'CHARACTER', c: 'CAMO', t: 'TRACER', k: 'KILL EFFECT', e: 'EMOTE' };
 const crRar = price => price >= 3000 ? 'legend' : price >= 2000 ? 'epic' : price >= 1000 ? 'rare' : 'common';
 const crKey = it => it.kind + '_' + it.id;
-const crOwned = it => it.kind === 'c' ? camoOwned(it.id) : cosOwned(it.kind, it.id);
+const crOwned = it => it.kind === 'c' ? camoOwned(it.id) : it.kind === 'e' ? emoOwned(it.id) : cosOwned(it.kind, it.id);
 // everything a crate can hold
 function crPool() {
   const L = [];
@@ -16213,16 +16248,17 @@ function crPool() {
   for (const c of CAMOS) L.push({ kind: 'c', id: c.id, name: c.name, rar: crRar(c.price), price: c.price, camo: c });
   for (const t of TRACERS) L.push({ kind: 't', id: t.id, name: t.name, rar: crRar(t.price), price: t.price, sw: t.sw });
   for (const k of KILLFX) L.push({ kind: 'k', id: k.id, name: k.name, rar: crRar(k.price), price: k.price, sw: k.sw });
+  for (const e of EMOS) if (e.price) L.push({ kind: 'e', id: e.id, name: e.name, rar: e.rar, price: e.price });
   return L;
 }
-const crSw = it => it.camo ? `background-image:url(${camoTex(it.camo).thumb});background-size:cover` : it.sw;
+const crSw = it => it.camo ? `background-image:url(${camoTex(it.camo).thumb});background-size:cover` : it.kind === 'e' ? `background:#15181b url(${emoPic(it.id, 96)}) center/contain no-repeat` : it.sw;
 function crPickRar(odds, r) { let tot = 0; for (const o of odds) tot += o[1]; let v = r * tot; for (const o of odds) { v -= o[1]; if (v < 0) return o[0]; } return odds[odds.length - 1][0]; }
 // open one: the rarity by the crate's odds, then something of that rarity you do not have; when you have it all, one you have, and part of its price back
 function crRoll(id, rnd = Math.random) {
   const C = CRATES[id], pool = crPool(); let rar = crPickRar(C.odds, rnd()), L = pool.filter(it => it.rar === rar);
   if (!L.length) { L = pool; }
   const fresh = L.filter(it => !crOwned(it)), dup = !fresh.length, from = dup ? L : fresh, it = from[Math.floor(rnd() * from.length) % from.length], refund = dup ? Math.round(it.price * CR.back) : 0;
-  if (dup) BANK.hb += refund; else BANK.own[crKey(it)] = 1;
+  if (dup) BANK.hb += refund; else { BANK.own[crKey(it)] = 1; if (it.kind === 'e') emoGot(it.id); }
   FUN.cr++; funSave(); bankSave(); return { it, dup, refund, crate: id };
 }
 function crOpen(id) {
@@ -16243,7 +16279,7 @@ function crSpin(C, win) {
     if (idx !== lastI) { lastI = idx; crTick(); } if (performance.now() - t0 < CR.dur) CR.raf = requestAnimationFrame(step); };
   CR.raf = requestAnimationFrame(step);
   setTimeout(() => { c.classList.add('won'); crFan(win); }, CR.dur + 60);
-  setTimeout(() => { CR.busy = false; CR.last = win; el.className = 'hidden'; el.innerHTML = ''; if (win.it.kind === 's' && SM.tab === 'cr') SM.pick = 's:' + win.it.id; smithPaint(); czPaintMenu(); }, CR.dur + 1150);
+  setTimeout(() => { CR.busy = false; CR.last = win; el.className = 'hidden'; el.innerHTML = ''; if ((win.it.kind === 's' || win.it.kind === 'e') && SM.tab === 'cr') SM.pick = win.it.kind + ':' + win.it.id; smithPaint(); czPaintMenu(); }, CR.dur + 1150);
 }
 function crTick() { if (!AU.ctx) return; const t = AU.ctx.currentTime, out = sOut(0, 0.35, 0); sTone(out, t, { type: 'triangle', f: 1150, f2: 820, dur: 0.028, gain: 0.3 }); sNoise(out, t, { f: 3200, q: 2, dur: 0.012, gain: 0.2 }); }
 function crFan(win) {
@@ -16255,6 +16291,7 @@ function crFan(win) {
 function crWear() {
   const w = CR.last; if (!w) return; const it = w.it;
   if (it.kind === 'c') { settings.camo = settings.camo || {}; settings.camo[SM.key] = it.id; saveSettings(); czFinish(); smithSay(it.name + ' · ON THE ' + WEAPONS[SM.key].name); sfxUI('buy'); smithPaint(); }
+  else if (it.kind === 'e') { const i = emoGot(it.id); smithSay(i >= 0 ? it.name + ' · PLACE ' + (i + 1) + ' ON YOUR WHEEL' : 'YOUR WHEEL IS FULL · MAKE ROOM UNDER EMOTES', i < 0); sfxUI(i >= 0 ? 'buy' : 'deny'); }
   else cosClick(it.kind + ':' + it.id);
 }
 function crClick(v) { if (v === 'wear') { crWear(); smithPaint(); } else crOpen(v); }
@@ -16262,13 +16299,408 @@ function crClick(v) { if (v === 'wear') { crWear(); smithPaint(); } else crOpen(
 function crateHtml() {
   const pool = crPool(), cnt = r => { const L = pool.filter(it => it.rar === r); return L.filter(crOwned).length + ' OF ' + L.length; }; let h = '';
   if (CR.last) { const w = CR.last, it = w.it, R = RARITY[it.rar];
-    h += `<div id="crGot" style="border-color:${R[1]}"><i style="${crSw(it)}"></i><div><u style="color:${R[1]}">${R[0]} · ${CR_KIND[it.kind]}</u><b>${escH(it.name)}</b><em>${w.dup ? 'YOU HAVE THIS ONE · ' + hbText(w.refund) + ' BACK' : 'NEW · WORTH ' + hbText(it.price)}</em></div><button class="lkBuy" data-crate="wear">WEAR IT</button></div>`; }
+    h += `<div id="crGot" style="border-color:${R[1]}"><i style="${crSw(it)}"></i><div><u style="color:${R[1]}">${R[0]} · ${CR_KIND[it.kind]}</u><b>${escH(it.name)}</b><em>${w.dup ? 'YOU HAVE THIS ONE · ' + hbText(w.refund) + ' BACK' : 'NEW · WORTH ' + hbText(it.price)}</em></div><button class="lkBuy" data-crate="wear">${it.kind === 'e' ? 'ON MY WHEEL' : 'WEAR IT'}</button></div>`; }
   h += '<div id="crList">' + Object.keys(CRATES).map(id => { const C = CRATES[id], tot = C.odds.reduce((a, o) => a + o[1], 0);
     return `<div class="crB"><i style="${C.sw}"></i><b>${C.name}</b><div class="crO">${C.odds.map(o => `<span style="color:${RARITY[o[0]][1]}">${RARITY[o[0]][0]} ${Math.round(o[1] / tot * 100)}%</span>`).join('')}</div><button class="lkBuy${BANK.hb < C.price ? ' poor' : ''}" data-crate="${id}"${CR.busy ? ' disabled' : ''}>OPEN · ${hbText(C.price)}</button></div>`; }).join('') + '</div>';
-  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER OR KILL EFFECT. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
+  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER, KILL EFFECT OR EMOTE. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
   return h;
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target.closest('[data-crate]') : null; if (t && !t.disabled) crClick(t.dataset.crate); });
+/* ---------- emotes and taunts (emo.js) ---------- */
+// A move is written as where the parts of the body should be, in the fighter's own axes (+x his left, +y up, +z the way he faces),
+// and solved onto the skeleton every frame: the legs by reach (feet stay where they are put), an arm by reach when its hand has a place
+// to be and by direction otherwise. Numbers for one side are written 'outward': the same numbers on the other side make the mirror image.
+const EMO = { rig: null, S: null, P: null, H: [0, 0, 0], pic: {} };
+const _eq = new THREE.Quaternion(), _eqt = new THREE.Quaternion(), _ee = new THREE.Euler(0, 0, 0, 'YXZ');
+const _eu1 = new THREE.Vector3(), _ef1 = new THREE.Vector3(), _ev = new THREE.Vector3(), _eb = new THREE.Vector3(), _et = new THREE.Vector3(), _ep = new THREE.Vector3(), _ept = new THREE.Vector3(), _ehd = new THREE.Vector3();
+const _et1 = new THREE.Vector3(), _et2 = new THREE.Vector3(), _et3 = new THREE.Vector3(), _ik1 = new THREE.Vector3(), _ik2 = new THREE.Vector3(), _ik3 = new THREE.Vector3();
+const _eZ = new THREE.Vector3(0, 0, 1), _eZn = new THREE.Vector3(0, 0, -1), _eYn = new THREE.Vector3(0, -1, 0);
+const EMO_CURL = [1.25, 1.6, 1.2], EMO_TCURL = [0.55, 0.5, 0.6];
+
+function emoRig() {
+  if (EMO.rig) return EMO.rig;
+  const B = SOL.meta.bones, n = B.length, id = SOL.bi, R = EMO.rig = { n, par: B.map(b => b.p), lq: [], lt: [], wq: [], wp: [], D: [], W: [], pos: [], ax: [], slotOf: new Int16Array(n).fill(-1) };
+  for (let i = 0; i < n; i++) {
+    const b = B[i]; R.lq[i] = new THREE.Quaternion(b.q[0], b.q[1], b.q[2], b.q[3]).normalize(); R.lt[i] = new THREE.Vector3(b.t[0], b.t[1], b.t[2]); R.D[i] = new THREE.Quaternion(); R.W[i] = new THREE.Quaternion(); R.pos[i] = new THREE.Vector3();
+    if (b.p < 0) { R.wq[i] = R.lq[i].clone(); R.wp[i] = R.lt[i].clone(); } else { R.wq[i] = R.wq[b.p].clone().multiply(R.lq[i]); R.wp[i] = R.lt[i].clone().applyQuaternion(R.wq[b.p]).add(R.wp[b.p]); }
+  }
+  SOL.anim.forEach((bi, a) => { R.slotOf[bi] = a; });
+  const dir = (a, b) => R.wp[id[b]].clone().sub(R.wp[id[a]]).normalize(), len = (a, b) => R.wp[id[b]].distanceTo(R.wp[id[a]]);
+  R.side = ['Left', 'Right'].map((s, k) => ({ sg: k ? -1 : 1, sh: id[s + 'Shoulder'], a: id[s + 'Arm'], f: id[s + 'ForeArm'], h: id[s + 'Hand'], u: id[s + 'UpLeg'], l: id[s + 'Leg'], ft: id[s + 'Foot'], to: id[s + 'ToeBase'],
+    ra: dir(s + 'Arm', s + 'ForeArm'), rf: dir(s + 'ForeArm', s + 'Hand'), rh: dir(s + 'Hand', s + 'HandMiddle1'), ru: dir(s + 'UpLeg', s + 'Leg'), rl: dir(s + 'Leg', s + 'Foot'),
+    la: len(s + 'Arm', s + 'ForeArm'), lf: len(s + 'ForeArm', s + 'Hand'), lu: len(s + 'UpLeg', s + 'Leg'), ll: len(s + 'Leg', s + 'Foot'),
+    fin: ['Index', 'Middle', 'Ring', 'Pinky'].map(f => [1, 2, 3].map(j => id[s + 'Hand' + f + j])), thumb: [1, 2, 3].map(j => id[s + 'HandThumb' + j]), tho: null }));
+  // the axis each finger joint curls about (and the thumb swings out about), in the joint's own frame
+  for (const sd of R.side) {
+    const inv = i => R.wq[i].clone().invert(), cw = new THREE.Vector3(0, 0, -sd.sg), tw = new THREE.Vector3(1, 0, 0);
+    for (const f of sd.fin) for (const i of f) R.ax[i] = cw.clone().applyQuaternion(inv(i));
+    for (const i of sd.thumb) R.ax[i] = tw.clone().applyQuaternion(inv(i)); sd.tho = new THREE.Vector3(0, -sd.sg, 0).applyQuaternion(inv(sd.thumb[0]));
+  }
+  R.main = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'].map(k => id[k]);
+  EMO.P = new Float32Array(SOL.NA * 4); EMO.S = emoSpec();
+  return R;
+}
+// turn Dq about 'axis' so that 'ref' (as Dq leaves it), seen along the axis, points the way 'target' does
+function emoTwist(Dq, axis, ref, target, w) {
+  const k = _et1.copy(ref).applyQuaternion(Dq), t = _et2.copy(target); k.addScaledVector(axis, -k.dot(axis)); t.addScaledVector(axis, -t.dot(axis));
+  if (k.lengthSq() < 1e-6 || t.lengthSq() < 1e-6) return;
+  Dq.premultiply(_eqt.setFromAxisAngle(axis, Math.atan2(_et3.crossVectors(k, t).dot(axis), k.dot(t)) * w));
+}
+// two bones from A reaching for T, the joint between them pushed toward 'pole': the directions of the upper and the lower bone
+function emoIK(A, T, l1, l2, pole, outU, outF) {
+  const d0 = _ik1.subVectors(T, A), L = d0.length(), d = clamp(L, Math.abs(l1 - l2) + 0.01, l1 + l2 - 0.002), n = d0.multiplyScalar(1 / Math.max(L, 1e-5));
+  const ca = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca), pp = _ik2.copy(pole).addScaledVector(n, -pole.dot(n));
+  if (pp.lengthSq() < 1e-6) pp.set(0, 0, 1).addScaledVector(n, -n.z); pp.normalize();
+  const K = _ik3.copy(A).addScaledVector(n, l1 * ca).addScaledVector(pp, l1 * sa);
+  outU.subVectors(K, A).normalize(); outF.copy(A).addScaledVector(n, d).sub(K).normalize();
+}
+function emoSpec() { const v = () => [[0, 0, 0], [0, 0, 0]]; return { hip: [0, 0, 0], hr: [0, 0, 0], sp: [0, 0, 0], hd: [0, 0, 0], sh: [0, 0], A: v(), F: v(), H: v(), E: v(), Hd: v(), Pm: v(), Hon: [0, 0], Hdon: [0, 0], Pon: [0, 0], W: [0, 0], fist: [0, 0], th: [0, 0], tho: [0, 0], pt: [0, 0], Ft: v(), K: v(), Fp: [0, 0], Fy: [0, 0], T: v(), Sn: v(), fk: [0, 0] }; }
+const e3 = (a, x, y, z) => { a[0] = x; a[1] = y; a[2] = z; };
+// standing easy: the pose every move starts from
+function emoNeutral(S, t) {
+  const br = Math.sin(t * 1.7); e3(S.hip, 0, -0.012 + br * 0.003, 0); e3(S.hr, 0, 0, 0); e3(S.sp, 0.02 + br * 0.008, 0, 0); e3(S.hd, 0, 0, 0);
+  for (let k = 0; k < 2; k++) {
+    S.sh[k] = 0; e3(S.A[k], 0.16, -1, 0.03); e3(S.F[k], 0.1, -1, 0.2); e3(S.E[k], 0.4, -0.5, -0.75); S.Hon[k] = S.Hdon[k] = S.Pon[k] = S.W[k] = 0; S.fist[k] = 0.3; S.th[k] = -1; S.tho[k] = 0; S.pt[k] = 0;
+    e3(S.Ft[k], 0.115, 0.12, -0.01); e3(S.K[k], 0.25, 0, 1); S.Fp[k] = 0; S.Fy[k] = 0.2; e3(S.T[k], 0.05, -1, 0); e3(S.Sn[k], 0, -1, 0); S.fk[k] = 0;
+  }
+}
+// k: 0 the left side, 1 the right. An arm by the directions of its two bones; or its wrist at a place (from the chest; w: from the ground under him) with the elbow pushed toward a side
+const eArm = (S, k, ax, ay, az, fx, fy, fz) => { e3(S.A[k], ax, ay, az); e3(S.F[k], fx, fy, fz); S.Hon[k] = 0; };
+const eHand = (S, k, x, y, z, px, py, pz, w) => { e3(S.H[k], x, y, z); if (px !== undefined) e3(S.E[k], px, py, pz); S.Hon[k] = 1; S.W[k] = w ? 1 : 0; };
+const eHdir = (S, k, x, y, z) => { e3(S.Hd[k], x, y, z); S.Hdon[k] = 1; };
+const ePalm = (S, k, x, y, z) => { e3(S.Pm[k], x, y, z); S.Pon[k] = 1; };
+const eFoot = (S, k, x, y, z) => e3(S.Ft[k], x, y, z);
+// a value that eases from key to key: ek(t, t0, v0, t1, v1, ...)
+function ek(t) { const a = arguments, n = a.length; if (t <= a[1]) return a[2]; for (let i = 3; i < n; i += 2) if (t <= a[i]) { const u = (t - a[i - 2]) / (a[i] - a[i - 2]); return a[i - 1] + (a[i + 1] - a[i - 1]) * u * u * (3 - 2 * u); } return a[n - 1]; }
+function ekv(d, t, K) { const n = K.length; if (t <= K[0]) { d[0] = K[1]; d[1] = K[2]; d[2] = K[3]; return; } for (let i = 4; i < n; i += 4) if (t <= K[i]) { let u = (t - K[i - 4]) / (K[i] - K[i - 4]); u = u * u * (3 - 2 * u); for (let j = 1; j < 4; j++) d[j - 1] = K[i - 4 + j] + (K[i + j] - K[i - 4 + j]) * u; return; } d[0] = K[n - 3]; d[1] = K[n - 2]; d[2] = K[n - 1]; }
+
+function emoFinger(P, R, i, ang, sd, out) {
+  const q = _eq.copy(R.lq[i]); if (out) q.multiply(_eqt.setFromAxisAngle(sd.tho, out)); q.multiply(_eqt.setFromAxisAngle(R.ax[i], ang));
+  const o = R.slotOf[i] * 4; P[o] = q.x; P[o + 1] = q.y; P[o + 2] = q.z; P[o + 3] = q.w;
+}
+// the pose S on the skeleton: P the joints' turns (as the clips give them), H where the hips are
+function emoSolve(S, P, H) {
+  const R = emoRig(), id = SOL.bi, D = R.D, W = R.W, pos = R.pos, hips = id.Hips, q = _eq, u = _eu1, f = _ef1;
+  const fk = i => { const p = R.par[i]; W[p].copy(D[p]).multiply(R.wq[p]); pos[i].copy(R.lt[i]).applyQuaternion(W[p]).add(pos[p]); };
+  D[hips].setFromEuler(_ee.set(S.hr[0], S.hr[1], S.hr[2], 'YXZ'));
+  q.setFromEuler(_ee.set(S.sp[0] / 3, S.sp[1] / 3, S.sp[2] / 3, 'YXZ')); D[id.Spine].copy(D[hips]).multiply(q); D[id.Spine1].copy(D[id.Spine]).multiply(q); D[id.Spine2].copy(D[id.Spine1]).multiply(q);
+  const T = D[id.Spine2]; q.setFromEuler(_ee.set(S.hd[0] / 2, S.hd[1] / 2, S.hd[2] / 2, 'YXZ')); D[id.Neck].copy(T).multiply(q); D[id.Head].copy(D[id.Neck]).multiply(q);
+  pos[hips].set(R.wp[hips].x + S.hip[0], R.wp[hips].y + S.hip[1], R.wp[hips].z + S.hip[2]);
+  fk(id.Spine); fk(id.Spine1); fk(id.Spine2); fk(id.Neck); fk(id.Head);
+  for (let k = 0; k < 2; k++) {
+    const sd = R.side[k], sg = sd.sg, w = S.W[k];
+    D[sd.sh].copy(T).multiply(q.setFromAxisAngle(_eZ, sg * S.sh[k])); fk(sd.sh); fk(sd.a);
+    if (S.Hon[k]) {
+      _et.set(sg * S.H[k][0], S.H[k][1], S.H[k][2]); _ep.set(sg * S.E[k][0], S.E[k][1], S.E[k][2]); if (!w) { _et.applyQuaternion(T).add(pos[id.Spine2]); _ep.applyQuaternion(T); }
+      emoIK(pos[sd.a], _et, sd.la, sd.lf, _ep, u, f);
+    } else { u.set(sg * S.A[k][0], S.A[k][1], S.A[k][2]).normalize().applyQuaternion(T); f.set(sg * S.F[k][0], S.F[k][1], S.F[k][2]).normalize().applyQuaternion(T); }
+    // the upper arm: the shortest turn from where the shoulder leaves it, then rolled so the elbow bends the way an elbow does
+    _ev.copy(sd.ra).applyQuaternion(D[sd.sh]); D[sd.a].setFromUnitVectors(_ev, u).multiply(D[sd.sh]);
+    _eb.copy(f).addScaledVector(u, -f.dot(u)); { const l = _eb.length(); if (l > 0.03) emoTwist(D[sd.a], u, _eZ, _eb, sstep(0.03, 0.3, l)); }
+    _ev.copy(sd.rf).applyQuaternion(D[sd.a]); D[sd.f].setFromUnitVectors(_ev, f).multiply(D[sd.a]);
+    if (S.Pon[k]) { _ept.set(sg * S.Pm[k][0], S.Pm[k][1], S.Pm[k][2]).normalize(); if (!w) _ept.applyQuaternion(T); emoTwist(D[sd.f], f, _eYn, _ept, 1); }          // (the forearm turns the palm)
+    D[sd.h].copy(D[sd.f]);
+    if (S.Hdon[k]) { _ehd.set(sg * S.Hd[k][0], S.Hd[k][1], S.Hd[k][2]).normalize(); if (!w) _ehd.applyQuaternion(T); _ev.copy(sd.rh).applyQuaternion(D[sd.f]); D[sd.h].setFromUnitVectors(_ev, _ehd).multiply(D[sd.f]); if (S.Pon[k]) emoTwist(D[sd.h], _ehd, _eYn, _ept, 1); }
+    fk(sd.f); fk(sd.h);
+    const fi = S.fist[k], th = S.th[k] < 0 ? fi : S.th[k];
+    for (let a = 0; a < 4; a++) { const c = a === 0 ? fi * (1 - S.pt[k]) : fi; for (let j = 0; j < 3; j++) emoFinger(P, R, sd.fin[a][j], c * EMO_CURL[j]); }
+    for (let j = 0; j < 3; j++) emoFinger(P, R, sd.thumb[j], th * EMO_TCURL[j], sd, j === 0 ? S.tho[k] : 0);
+    // the leg: the ankle goes where the foot is put; in the air (fk) the leg hangs from the hips instead
+    fk(sd.u); _et.set(sg * S.Ft[k][0], S.Ft[k][1], S.Ft[k][2]); _ep.set(sg * S.K[k][0], S.K[k][1], S.K[k][2]); emoIK(pos[sd.u], _et, sd.lu, sd.ll, _ep, u, f);
+    const kf = S.fk[k]; if (kf > 0) { _ev.set(sg * S.T[k][0], S.T[k][1], S.T[k][2]).normalize().applyQuaternion(D[hips]); u.lerp(_ev, kf).normalize(); _ev.set(sg * S.Sn[k][0], S.Sn[k][1], S.Sn[k][2]).normalize().applyQuaternion(D[hips]); f.lerp(_ev, kf).normalize(); }
+    _ev.copy(sd.ru).applyQuaternion(D[hips]); D[sd.u].setFromUnitVectors(_ev, u).multiply(D[hips]);
+    _eb.copy(f).addScaledVector(u, -f.dot(u)); { const l = _eb.length(); if (l > 0.03) emoTwist(D[sd.u], u, _eZn, _eb, sstep(0.03, 0.3, l)); }
+    _ev.copy(sd.rl).applyQuaternion(D[sd.u]); D[sd.l].setFromUnitVectors(_ev, f).multiply(D[sd.u]);
+    q.setFromEuler(_ee.set(S.Fp[k], sg * S.Fy[k], 0, 'YXZ')); if (kf > 0) q.slerp(D[sd.l], kf); D[sd.ft].copy(q); D[sd.to].copy(q); fk(sd.l); fk(sd.ft); fk(sd.to);
+  }
+  for (const i of R.main) W[i].copy(D[i]).multiply(R.wq[i]);
+  for (const i of R.main) { const p = R.par[i], o = R.slotOf[i] * 4; if (p < 0) q.copy(W[i]); else q.copy(W[p]).invert().multiply(W[i]); P[o] = q.x; P[o + 1] = q.y; P[o + 2] = q.z; P[o + 3] = q.w; }
+  H[0] = pos[hips].x; H[1] = pos[hips].y; H[2] = pos[hips].z;
+}
+
+/* ---------- the moves ---------- */
+// grp: d a dance (loops, with a beat), g a gesture, m mockery, s a stunt.  dur: seconds (0: until he moves).  ein, eout: seconds to ease in and out.
+const EMO_FLIP_A = [0, 0.16, -1, 0.03, 0.26, 0.2, -0.75, -0.65, 0.48, 0.25, 0.9, 0.35, 0.66, 0.2, -0.5, 0.85, 0.95, 0.2, -0.5, 0.85, 1.2, 0.8, -0.35, 0.2, 1.6, 0.16, -1, 0.03];
+const EMO_FLIP_F = [0, 0.1, -1, 0.2, 0.26, 0.15, -0.9, -0.4, 0.48, 0.1, 1, 0.2, 0.66, -0.1, -0.45, 0.9, 0.95, -0.1, -0.45, 0.9, 1.2, 0.75, -0.2, 0.5, 1.6, 0.1, -1, 0.2];
+const EMOS = [
+  { id: 'wave', name: 'WAVE', grp: 'g', rar: 'common', price: 0, dur: 2.6, at: 1.2,
+    f(S, t) { const w = Math.sin(t * 9.5); eArm(S, 1, 0.55, 0.42, 0.18, 0.12 + 0.36 * w, 1, 0.1); ePalm(S, 1, 0, 0.1, 1); S.fist[1] = 0; S.th[1] = 0; S.hd[2] = 0.07; S.sp[2] = 0.03; } },
+  { id: 'salute', name: 'SALUTE', grp: 'g', rar: 'common', price: 0, dur: 2.4, ein: 0.2, eout: 0.22, at: 1,
+    f(S, t) { eHand(S, 1, 0.24, 0.27, 0.13, 1, -0.15, 0.05); eHdir(S, 1, -0.9, 0.38, 0.1); ePalm(S, 1, 0, -0.85, 0.5); S.fist[1] = 0; S.th[1] = 0.3;
+      eArm(S, 0, 0.07, -1, 0, 0.05, -1, 0.04); S.fist[0] = 0.15; eFoot(S, 0, 0.075, 0.12, -0.01); eFoot(S, 1, 0.075, 0.12, -0.01); S.Fy[0] = S.Fy[1] = 0.32; S.sp[0] = -0.04; S.hip[1] = 0; } },
+  { id: 'thumbsdown', name: 'THUMBS DOWN', grp: 'm', rar: 'common', price: 0, dur: 2.6, at: 1,
+    f(S, t) { const p = Math.abs(Math.sin(t * 4.5)); eHand(S, 1, 0.18, 0.03 - 0.06 * p, 0.45, 0.5, -0.8, -0.3); eHdir(S, 1, 0, 0, 1); ePalm(S, 1, 1, 0, 0); S.fist[1] = 1; S.th[1] = 0; S.tho[1] = 0.5; S.hd[1] = 0.2 * Math.sin(t * 6.5); S.hd[0] = 0.08; } },
+  { id: 'twostep', name: 'TWO-STEP', grp: 'd', rar: 'common', price: 0, dur: 0, bpm: 112, at: 0.4,
+    f(S, t, b) { const s = Math.sin(TAU * b / 4), tl = Math.max(0, -s), tr = Math.max(0, s), hop = Math.abs(Math.sin(Math.PI * b)), dn = Math.cos(TAU * b);
+      e3(S.hip, 0.12 * s, -0.045 - 0.03 * dn, 0); S.hr[1] = 0.16 * s; S.hr[2] = -0.05 * s; S.sp[2] = 0.1 * s; S.sp[1] = 0.12 * s; S.hd[2] = -0.08 * s; S.hd[0] = 0.07 * dn; S.sh[0] = S.sh[1] = 0.05 + 0.05 * dn;
+      eFoot(S, 0, 0.14 - 0.07 * tl, 0.12 + 0.09 * tl * hop, 0.02 * tl); S.Fp[0] = 0.6 * tl; eFoot(S, 1, 0.14 - 0.07 * tr, 0.12 + 0.09 * tr * hop, 0.02 * tr); S.Fp[1] = 0.6 * tr;
+      eArm(S, 0, 0.3, -0.85, 0.1 + 0.25 * s, 0.15 + 0.4 * s, 0.05 + 0.25 * hop, 0.9); eArm(S, 1, 0.3, -0.85, 0.1 - 0.25 * s, 0.15 - 0.4 * s, 0.05 + 0.25 * hop, 0.9); S.fist[0] = S.fist[1] = 0.7; } },
+  { id: 'thumbsup', name: 'THUMBS UP', grp: 'g', rar: 'common', price: 400, dur: 2.3, at: 1,
+    f(S, t) { const p = Math.sin(t * 6); eHand(S, 1, 0.2, -0.05, 0.4 + 0.03 * p, 0.5, -0.8, -0.3); eHdir(S, 1, 0, 0.08, 1); ePalm(S, 1, -1, 0, 0); S.fist[1] = 1; S.th[1] = 0; S.tho[1] = 0.5; S.hd[0] = 0.05 * p; } },
+  { id: 'shrug', name: 'SHRUG', grp: 'g', rar: 'common', price: 400, dur: 2.3, at: 1,
+    f(S, t) { for (let k = 0; k < 2; k++) { S.sh[k] = 0.32; eArm(S, k, 0.42, -0.88, 0.12, 0.72, 0.42, 0.52); ePalm(S, k, 0, 1, 0.15); S.fist[k] = 0.05; S.th[k] = 0; } S.hd[2] = 0.14; S.hd[0] = -0.04; } },
+  { id: 'clap', name: 'SLOW CLAP', grp: 'g', rar: 'common', price: 400, dur: 4, at: 1.15, hits: [0.7, 1.6, 2.5, 3.4],
+    f(S, t) { const p = t < 0.7 ? 0.5 + 0.5 * t / 0.7 : ((t - 0.7) % 0.9) / 0.9, gap = 0.2 * Math.sin(Math.PI * p), hit = Math.pow(1 - Math.abs(Math.sin(Math.PI * p)), 6);
+      eHand(S, 0, 0.045, -0.1, 0.3, 0.7, -0.7, -0.1); eHand(S, 1, 0.045 + gap, -0.06, 0.3, 0.7, -0.7, -0.1);
+      for (let k = 0; k < 2; k++) { eHdir(S, k, -0.3, 0.5, 0.82); ePalm(S, k, -1, 0.15, 0.1); S.fist[k] = 0.06; S.th[k] = 0; } S.sp[0] = -0.05; S.hd[0] = 0.06 + 0.05 * hit; S.hd[2] = -0.06; } },
+  { id: 'yawn', name: 'YAWN', grp: 'm', rar: 'common', price: 400, dur: 3.3, at: 1.6,
+    f(S, t) { const k = ek(t, 0, 0, 1.0, 1, 2.3, 1, 3.1, 0);
+      eHand(S, 1, lerp(0.24, 0.09, k), lerp(-0.52, 0.2, k), lerp(0.06, 0.19, k), 0.6, -0.6, -0.4); eHdir(S, 1, lerp(0.05, -0.85, k), lerp(-1, 0.5, k), lerp(0.2, 0.05, k)); ePalm(S, 1, lerp(-1, 0, k), 0, lerp(0, -1, k)); S.fist[1] = 0.1;
+      eArm(S, 0, lerp(0.16, 0.55, k), lerp(-1, 0.8, k), lerp(0.03, -0.15, k), lerp(0.1, 0.4, k), lerp(-1, 0.9, k), lerp(0.2, -0.2, k)); S.fist[0] = 0.3 + 0.6 * k; S.sp[0] = 0.02 - 0.2 * k; S.hd[0] = -0.28 * k; } },
+  { id: 'laugh', name: 'POINT AND LAUGH', grp: 'm', rar: 'rare', price: 800, dur: 3.4, at: 1,
+    f(S, t) { const L = Math.sin(t * 15); eArm(S, 1, 0.16, -0.14, 1, 0.04, -0.08, 1); ePalm(S, 1, 0, -1, 0); S.fist[1] = 1; S.pt[1] = 1; S.th[1] = 0.8;
+      eHand(S, 0, 0.04, -0.27, 0.2, 1, -0.4, 0.1); ePalm(S, 0, 0, 0, -1); S.fist[0] = 0.2; S.hip[1] = -0.03 + 0.012 * L; S.sp[0] = 0.2 + 0.05 * L; S.sh[0] = S.sh[1] = 0.12 + 0.1 * L; S.hd[0] = -0.26 + 0.05 * L; } },
+  { id: 'cry', name: 'CRYBABY', grp: 'm', rar: 'rare', price: 800, dur: 3.2, at: 1,
+    f(S, t) { const sob = Math.sin(t * 9); for (let k = 0; k < 2; k++) { eHand(S, k, 0.1, 0.25, 0.15, 0.85, -0.5, 0.15); eHdir(S, k, -0.35, 0.9, 0.12); ePalm(S, k, -0.2 + 0.5 * Math.sin(t * 11 + k * 3.1), 0, -1); S.fist[k] = 1; S.sh[k] = 0.15 + 0.08 * sob; }
+      S.hd[0] = 0.18; S.hd[2] = 0.07 * Math.sin(t * 4.5); S.sp[0] = 0.14; S.hip[1] = -0.03 + 0.01 * sob; } },
+  { id: 'sit', name: 'SIT DOWN', grp: 's', rar: 'rare', price: 800, dur: 0, ein: 0.6, eout: 0.5, at: 2,
+    f(S, t) { e3(S.hip, 0, 0.2 - 0.95, -0.12); S.hr[0] = -0.3; S.sp[0] = 0.42; S.hd[1] = 0.35 * Math.sin(t * 0.8); S.hd[0] = -0.1;
+      for (let k = 0; k < 2; k++) { eFoot(S, k, 0.17, 0.11, 0.4); e3(S.K[k], 0.25, 1, 0.3); S.Fy[k] = 0.25; eHand(S, k, 0.17, 0.47, 0.2, 1, -0.3, -0.3, 1); eHdir(S, k, 0, -0.3, 1); ePalm(S, k, 0, -1, 0.2); S.fist[k] = 0.25; } } },
+  { id: 'pushups', name: 'PUSH-UPS', grp: 's', rar: 'rare', price: 800, dur: 0, ein: 0.6, eout: 0.5, at: 1.9, side: 1,
+    f(S, t) { const d = 0.5 - 0.5 * Math.cos(TAU * t / 1.25); e3(S.hip, 0, lerp(0.40, 0.24, d) - 0.95, -0.36); S.hr[0] = lerp(1.30, 1.42, d); S.sp[0] = 0; S.hd[0] = -0.55;
+      for (let k = 0; k < 2; k++) { eHand(S, k, 0.27, 0.07, 0.1, 0.6, 0.25, -0.8, 1); eHdir(S, k, -0.15, 0, 1); ePalm(S, k, 0, -1, 0); S.fist[k] = 0; eFoot(S, k, 0.09, 0.1, -1.12); e3(S.K[k], 0.1, -1, 0.3); S.Fp[k] = 1.15; S.Fy[k] = 0; } } },
+  { id: 'flex', name: 'FLEX', grp: 's', rar: 'rare', price: 800, dur: 4.2, at: 1,
+    f(S, t) { const a = ek(t, 0, 0, 0.35, 1, 1.7, 1, 2.05, 0), b = ek(t, 1.75, 0, 2.1, 1, 3.6, 1, 3.95, 0), n = Math.max(0, 1 - a - b), pu = Math.abs(Math.sin(t * 7));
+      for (let k = 0; k < 2; k++) { e3(S.A[k], 0.16 * n + a + 0.75 * b, -n + 0.12 * a - 0.45 * b, 0.03 * n - 0.05 * a + 0.5 * b); e3(S.F[k], 0.1 * n - (0.5 + 0.08 * pu) * a - 0.8 * b, -n + a - 0.35 * b, 0.2 * n + 0.12 * a + 0.5 * b); S.fist[k] = 0.3 * n + a + b; eFoot(S, k, 0.115 + 0.06 * b + 0.03 * a, 0.12, -0.01); }
+      S.sp[0] = 0.02 - 0.1 * a + 0.28 * b; S.hip[1] = -0.012 - 0.06 * b; S.hd[0] = -0.08 * b; } },
+  { id: 'hype', name: 'HYPE', grp: 'd', rar: 'epic', price: 1500, dur: 0, bpm: 128, at: 0.47,
+    f(S, t, b) { const j = Math.abs(Math.sin(Math.PI * b)), pr = 0.5 - 0.5 * Math.cos(Math.PI * b); S.hip[1] = -0.035 + 0.075 * j; S.sp[0] = -0.04; S.sp[1] = 0.14 * (2 * pr - 1); S.hd[0] = 0.1 * Math.sin(TAU * b);
+      for (let k = 0; k < 2; k++) { const p = k ? pr : 1 - pr; e3(S.A[k], lerp(0.35, 0.3, p), lerp(-0.25, 0.85, p), lerp(0.75, 0.3, p)); e3(S.F[k], lerp(-0.15, 0.05, p), lerp(0.95, 1, p), lerp(-0.1, 0.1, p)); S.fist[k] = 1; eFoot(S, k, 0.13, 0.12 + 0.045 * j * j, 0); S.Fp[k] = 0.35 * j; } } },
+  { id: 'noodle', name: 'NOODLE ARMS', grp: 'd', rar: 'epic', price: 1500, dur: 0, bpm: 100, at: 0.5,
+    f(S, t, b) { const ph = Math.PI * b; eArm(S, 0, 0.95, -0.3 * Math.cos(ph - 0.5), 0.08, 0.9, -0.55 * Math.cos(ph - 1.4), 0.08); eHdir(S, 0, 0.85, -0.7 * Math.cos(ph - 2.3), 0.05);
+      eArm(S, 1, 0.95, 0.3 * Math.cos(ph + 0.5), 0.08, 0.9, 0.55 * Math.cos(ph + 1.4), 0.08); eHdir(S, 1, 0.85, 0.7 * Math.cos(ph + 2.3), 0.05);
+      S.fist[0] = S.fist[1] = 0.05; S.sp[2] = 0.1 * Math.sin(ph); e3(S.hip, 0.04 * Math.sin(ph + 0.8), -0.035 + 0.02 * Math.sin(2 * ph), 0); S.hd[2] = -0.1 * Math.sin(ph + 0.5); } },
+  { id: 'disco', name: 'DISCO', grp: 'd', rar: 'epic', price: 1500, dur: 0, bpm: 118, at: 0.4,
+    f(S, t, b) { const p = (b / 4) % 1, k = sstep(0.02, 0.14, p) - sstep(0.5, 0.62, p), x = lerp(-0.55, 0.6, k), y = lerp(-0.72, 0.82, k), z = lerp(0.4, 0.12, k);
+      eArm(S, 1, x, y, z, x, y, z); S.fist[1] = 1; S.pt[1] = 1; S.th[1] = 0.8; eHand(S, 0, 0.21, -0.36, 0.04, 1, 0, -0.5); S.fist[0] = 0.9;
+      e3(S.hip, 0.12 * (k - 0.5), -0.03 - 0.02 * Math.cos(TAU * b), 0); S.sp[2] = 0.1 * (2 * k - 1); S.hd[1] = lerp(0.3, -0.4, k); S.hd[0] = lerp(0.25, -0.2, k); } },
+  { id: 'robot', name: 'ROBOT', grp: 'd', rar: 'epic', price: 1500, dur: 0, bpm: 96, at: 0.7,
+    f(S, t, b) { const fr = b % 1, st = Math.floor(b) + sstep(0, 0.22, fr), q = Math.floor(b / 2) + sstep(0, 0.15, (b / 2) % 1), al = 0.5 - 0.5 * Math.cos(Math.PI * st), bump = Math.sin(Math.PI * clamp(fr / 0.22, 0, 1));
+      for (let k = 0; k < 2; k++) { const a = (k ? 1 - al : al) * Math.PI / 2; eArm(S, k, 0.12, -1, 0, 0, Math.sin(a), Math.cos(a)); ePalm(S, k, -1, 0, 0); S.fist[k] = 0; S.th[k] = 0; S.Fy[k] = 0.05; }
+      S.sp[1] = 0.45 * Math.sin(Math.PI / 2 * q); S.hd[1] = -0.5 * Math.sin(Math.PI / 2 * (st + 1)); S.hip[1] = -0.02 - 0.02 * bump; S.sp[0] = 0; } },
+  { id: 'backflip', name: 'BACKFLIP', grp: 's', rar: 'legend', price: 2500, dur: 1.6, ein: 0.12, eout: 0.15, at: 0.72, side: 1,
+    f(S, t) { const c = ek(t, 0, 0, 0.26, 1, 0.42, 0), u = clamp((t - 0.4) / 0.72, 0, 1), y = 4 * 0.85 * u * (1 - u), tk = ek(t, 0.42, 0, 0.62, 1, 0.92, 1, 1.12, 0), l = ek(t, 1.06, 0, 1.2, 1, 1.56, 0), fkk = ek(t, 0.38, 0, 0.5, 1, 1.0, 1, 1.12, 0);
+      S.hip[1] = -0.34 * c + y - 0.24 * l; S.hr[0] = 0.25 * c - TAU * u * u * (3 - 2 * u) + 0.2 * l; S.sp[0] = 0.3 * c + 0.4 * tk + 0.25 * l; S.hd[0] = 0.15 * tk;
+      for (let k = 0; k < 2; k++) { S.fk[k] = fkk; e3(S.T[k], 0.1, -1 + 0.72 * tk, 0.95 * tk); e3(S.Sn[k], 0, -1 + 0.2 * tk, -0.7 * tk); eFoot(S, k, 0.14, 0.12, 0); ekv(S.A[k], t, EMO_FLIP_A); ekv(S.F[k], t, EMO_FLIP_F); S.fist[k] = 0.6; } } }
+];
+const EMO_BY = {}; EMOS.forEach((d, i) => { EMO_BY[d.id] = d; d.i = i; d.ein = d.ein || 0.25; d.eout = d.eout || 0.3; });
+const EMO_GRP = { d: 'DANCE', g: 'GESTURE', m: 'MOCKERY', s: 'STUNT' };
+// the pose of move d at t seconds, as the clips give theirs
+function emoPose(d, t, P, H) { emoRig(); const S = EMO.S; emoNeutral(S, t); d.f(S, t, d.bpm ? t * d.bpm / 60 : 0); emoSolve(S, P, H); }
+
+/* ---------- a move as a little picture: the body drawn as sticks, from the front ---------- */
+function emoPic(id, px = 96) {
+  const key = id + '@' + px; if (EMO.pic[key]) return EMO.pic[key]; const d = EMO_BY[id]; if (!d || !SOL.meta) return '';
+  const R = emoRig(), P = EMO.P, H = [0, 0, 0]; emoPose(d, d.at || 1, P, H); const b = SOL.bi, p = R.pos, sd = R.side, cv = document.createElement('canvas'); cv.width = cv.height = px; const c = cv.getContext('2d');
+  const pts = [p[b.Hips], p[b.Spine2], p[b.Head]]; for (const s of sd) pts.push(p[s.a], p[s.f], p[s.h], p[s.u], p[s.l], p[s.ft], p[s.to]);
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const ax = d.side ? 2 : 0; for (const v of pts) { const x = ax ? v.z : -v.x; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+  y1 += 0.22; const sc = px * 0.84 / Math.max(x1 - x0 + 0.3, y1 - y0 + 0.1), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, X = v => px / 2 + ((ax ? v.z : -v.x) - cx) * sc, Y = v => px / 2 - (v.y - cy) * sc;
+  const line = (a, bb, w) => { c.lineWidth = w * sc; c.beginPath(); c.moveTo(X(a), Y(a)); c.lineTo(X(bb), Y(bb)); c.stroke(); };
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = '#e9ede8';
+  const far = [], near = []; for (const s of sd) (((ax ? -s.sg : 1) > 0) ? near : far).push(s);
+  const limb = (s, a) => { c.globalAlpha = a; line(p[s.u], p[s.l], 0.085); line(p[s.l], p[s.ft], 0.075); line(p[s.ft], p[s.to], 0.06); line(p[s.a], p[s.f], 0.07); line(p[s.f], p[s.h], 0.06); _ev.copy(s.rh).applyQuaternion(R.D[s.h]).multiplyScalar(0.09).add(p[s.h]); line(p[s.h], _ev, 0.065); };
+  for (const s of far) limb(s, ax ? 0.55 : 1);
+  c.globalAlpha = 1; line(p[b.Hips], p[b.Spine2], 0.17); line(p[sd[0].a], p[sd[1].a], 0.09); line(p[sd[0].u], p[sd[1].u], 0.1);
+  _ev.set(0, 0.11, 0.03).applyQuaternion(R.D[b.Head]).add(p[b.Head]); c.beginPath(); c.arc(X(_ev), Y(_ev), 0.115 * sc, 0, TAU); c.fill();
+  for (const s of near) limb(s, 1);
+  return EMO.pic[key] = cv.toDataURL('image/png');
+}
+
+/* ---------- a move on a body (anyone's): mixed over whatever the clips made of him, where his pose is written ---------- */
+function emoStart(e, d, taunt) { emoRig(); if (e && d) e.em = { d, t: 0, w: 0, out: false, fast: false, nb: 0, nh: 0, taunt: !!taunt }; }
+function emoStop(e, fast) { if (e && e.em) { e.em.out = true; if (fast) e.em.fast = true; } }
+function emoBlend(e, dt, P, H) {
+  const m = e.em, d = m.d; m.t += dt; if (d.dur && m.t >= d.dur - d.eout) m.out = true;
+  m.w = m.out ? m.w - dt / (m.fast ? 0.12 : d.eout) : Math.min(1, m.w + dt / d.ein);
+  if (m.w <= 0) { e.em = null; return; }
+  emoPose(d, m.t, EMO.P, EMO.H); mixPose(P, H, EMO.P, EMO.H, m.w * m.w * (3 - 2 * m.w)); if (!m.out) emoSound(e, m);
+}
+
+/* ---------- what a move sounds like: a dance brings its own beat, a clap claps ---------- */
+// sixteen half-beats, round and round.  k kick, s snare, h hat (x: struck), b bass and l lead (notes; 0: rest)
+const EMO_MUS = {
+  twostep: { k: 'x...x...x...x.x.', s: '..x...x...x...x.', h: 'xxxxxxxxxxxxxxxx', b: [48, 0, 48, 55, 0, 53, 0, 55, 48, 0, 48, 55, 0, 58, 57, 55], l: [0, 0, 72, 0, 0, 0, 75, 0, 0, 0, 72, 0, 77, 0, 75, 0], lt: 'triangle', lg: 0.2 },
+  hype: { k: 'x.x.x.x.x.x.x.x.', s: '..x...x...x...x.', h: '.x.x.x.x.x.x.x.x', oh: 1, b: [0, 45, 0, 45, 0, 45, 0, 45, 0, 41, 0, 41, 0, 43, 0, 43], bt: 'sawtooth', bg: 0.1, l: [69, 72, 76, 72, 69, 72, 76, 81, 65, 69, 72, 69, 67, 71, 74, 79], lg: 0.07 },
+  noodle: { k: 'x..x..x.x..x..x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', b: [50, 0, 0, 50, 0, 0, 53, 0, 48, 0, 0, 48, 0, 0, 55, 0], l: [74, 0, 77, 0, 81, 0, 77, 0, 72, 0, 76, 0, 79, 0, 76, 0], lt: 'sine', lg: 0.2, ld: 1.5 },
+  disco: { k: 'x.x.x.x.x.x.x.x.', s: '..x...x...x...x.', h: '.x.x.x.x.x.x.x.x', oh: 1, b: [40, 52, 40, 52, 40, 52, 40, 52, 45, 57, 45, 57, 47, 59, 47, 59], l: [0, 0, 76, 0, 0, 0, 79, 0, 0, 0, 81, 0, 0, 83, 81, 79], lt: 'sawtooth', lg: 0.08, ld: 1.2 },
+  robot: { k: 'x...x.x.x...x.x.', s: '..x...x...x...x.', h: 'xxxxxxxxxxxxxxxx', b: [48, 48, 0, 48, 0, 48, 51, 0, 48, 48, 0, 48, 0, 55, 53, 51], bt: 'square', bg: 0.06, l: [84, 0, 0, 84, 0, 79, 0, 0, 84, 0, 0, 84, 0, 91, 0, 0], lg: 0.06, ld: 0.45 }
+};
+const emoHz = n => 440 * Math.pow(2, (n - 69) / 12);
+function emoBeat(out, t, d, n) {
+  const M = EMO_MUS[d.id]; if (!M) return; const st = 30 / d.bpm;
+  for (let h = 0; h < 2; h++) {
+    const i = (n * 2 + h) % 16, at = t + h * st;
+    if (M.k[i] === 'x') { sTone(out, at, { f: 135, f2: 46, dur: 0.17, gain: 0.45 }); sNoise(out, at, { f: 2600, q: 1.2, dur: 0.012, gain: 0.12 }); }
+    if (M.s[i] === 'x') { sNoise(out, at, { f: 1900, q: 0.9, dur: 0.1, gain: 0.42 }); sNoise(out, at, { type: 'highpass', f: 5000, dur: 0.05, gain: 0.18 }); }
+    if (M.h[i] === 'x') sNoise(out, at, { type: 'highpass', f: 7500, dur: M.oh ? 0.07 : 0.028, gain: 0.1 });
+    if (M.b[i]) sTone(out, at, { type: M.bt || 'triangle', f: emoHz(M.b[i]), attack: 0.005, dur: st * 0.85, gain: M.bg || 0.2 });
+    if (M.l[i]) sTone(out, at, { type: M.lt || 'square', f: emoHz(M.l[i]), attack: 0.006, dur: st * (M.ld || 0.8), gain: M.lg || 0.045 });
+  }
+}
+function emoHit(out, t, id, n) {
+  if (id === 'backflip') { if (n === 0) sNoise(out, t, { f: 500, f2: 1900, q: 1.2, attack: 0.16, dur: 0.4, gain: 0.3 }); else { sTone(out, t, { f: 115, f2: 48, dur: 0.15, gain: 0.6 }); sNoise(out, t, { type: 'lowpass', f: 500, dur: 0.1, gain: 0.35 }); } return; }
+  sNoise(out, t, { f: 1400, q: 0.7, dur: 0.075, gain: 0.55 }); sNoise(out, t + 0.011, { f: 2400, q: 1.3, dur: 0.05, gain: 0.35 }); sNoise(out, t, { type: 'highpass', f: 4200, dur: 0.018, gain: 0.2 });          // (a hand clap)
+}
+EMO_BY.backflip.hits = [0.36, 1.14];
+function emoSound(e, m) {
+  if (!AU.ctx || !e.pos || e.mute) return; const d = m.d, now = AU.ctx.currentTime;
+  const out = () => { const s = e.self ? { pan: 0, dist: 0 } : spat(e.pos.x, e.pos.y + 1.2, e.pos.z); if (s.dist > 40) return null; return sOut(s.pan, e.self ? 0.5 : 0.55 / (1 + s.dist * s.dist / 81), 0.15, e.self ? 0 : clamp(9000 - s.dist * 190, 1100, 9000)); };          // (a dance is heard well within ten metres, faintly at thirty)
+  if (d.bpm) { const bl = 60 / d.bpm; while (m.t + 0.12 >= m.nb * bl) { const o = out(); if (o) emoBeat(o, now + Math.max(0.01, m.nb * bl - m.t), d, m.nb); m.nb++; } }
+  if (d.hits) while (m.nh < d.hits.length && m.t >= d.hits[m.nh] - 0.02) { const o = out(); if (o) emoHit(o, now, d.id, m.nh); m.nh++; }
+}
+
+/* ---------- what I own, and what I have set: the eight on the wheel, my taunt, my line ---------- */
+const EMO_LINES = ['SIT DOWN', 'TOO EASY', 'SKILL ISSUE', 'GET GOOD', 'NOTHING PERSONAL', 'RENT FREE', 'BACK TO THE LOBBY', 'THANKS FOR THE GB', 'NAP TIME', 'WAS THAT YOUR BEST?', 'YOU DROPPED THIS: L', 'OUTPLAYED', 'LIGHTS OUT', 'BETTER LUCK NEXT RESPAWN'];
+const emoOwned = id => { const d = EMO_BY[id]; return !!d && (!d.price || !!BANK.own['e_' + id]); };
+function emoMine() {
+  const s = settings.emo || {}, w = [], had = Array.isArray(s.w); for (let i = 0; i < 8; i++) { const id = had ? s.w[i] : ''; w.push(id && emoOwned(id) && w.indexOf(id) < 0 ? id : ''); }
+  if (!had) { let k = 0; for (const d of EMOS) if (!d.price && k < 8) w[k++] = d.id; }
+  return { w, t: s.t && emoOwned(s.t) ? s.t : 'thumbsdown', l: Number.isInteger(s.l) && s.l >= 0 && s.l < EMO_LINES.length ? s.l : -1 };
+}
+function emoSave(m) { settings.emo = { w: m.w, t: m.t, l: m.l }; saveSettings(); }
+// a new move goes on the first empty place of the wheel
+function emoGot(id) { const m = emoMine(); if (m.w.indexOf(id) < 0) { const i = m.w.indexOf(''); if (i >= 0) { m.w[i] = id; emoSave(m); return i; } } return m.w.indexOf(id); }
+
+/* ---------- my own move: the body I cannot normally see, and a camera outside it ---------- */
+EMO.me = { on: false, body: null, look: '', oy: 0, op: 0, hurt: 0 }; EMO.last = null; EMO.tc = null; EMO.wheel = { on: false, x: 0, y: 0, sel: -1, el: null, list: null };
+function emoBody() {
+  const M = EMO.me; if (!templates.ally) templates.ally = buildSoldier('ally'); const look = skinLook('ally', cosMine()[2]);
+  if (M.body && M.look === look) return M.body; emoBodyDrop();
+  const root = newSoldier(look), a = { id: -999, kind: 'ally', look, T: ALLY_T, root, pos: new THREE.Vector3(), yaw: 0, self: true, em: null };
+  rigOf(a); for (const m of a.lods) m.frustumCulled = false; a.lods[0].visible = true; a.lods[1].visible = a.lods[2].visible = false; a.gun.visible = false; root.visible = false; scene.add(root); M.body = a; M.look = look; return a;
+}
+function emoBodyDrop() { const M = EMO.me, a = M.body; if (!a) return; scene.remove(a.root); try { a.skel.dispose(); } catch (e) { } M.body = null; M.look = ''; }
+function emoReset() { const M = EMO.me; M.on = false; if (H.hud) H.hud.classList.remove('emoting'); if (M.body) { M.body.em = null; M.body.root.visible = false; } EMO.last = null; EMO.tc = null; emoWheelClose(false); emoCamLabel(''); const l = $('emoLine'); if (l) l.classList.remove('show'); }
+const emoCan = () => gameState === 'playing' && !paused && !player.dead && !player.down && !buyOpen && !KSM.open && player.onGround && !player.climb && !LY.on && !pvpHold();
+function emoPlay(id, taunt) {
+  const d = EMO_BY[id], M = EMO.me; if (!d || !emoOwned(id) || !emoCan()) return false;
+  const a = emoBody(); emoStart(a, d, taunt); M.on = true; H.hud.classList.add('emoting'); M.oy = Math.PI - 0.55; M.op = -0.14; M.hurt = player.lastHurt; a.yaw = player.yaw + Math.PI; mouse.l = mouse.r = false;
+  emoSend(d.i, taunt ? 1 : 0); if (taunt && PV.on && EMO.last && timeNow - EMO.last.t < 10) hudBanner('TAUNTING ' + EMO.last.name, '', 1.6);
+  return true;
+}
+function emoTaunt() { emoPlay(emoMine().t, true); }
+function emoMeStop(fast) { const M = EMO.me, a = M.body; if (!M.on || !a || !a.em || a.em.out) return; emoStop(a, fast); emoSend(-1, 0); }
+function emoMeEnd() { const M = EMO.me; M.on = false; H.hud.classList.remove('emoting'); if (M.body) { M.body.em = null; M.body.root.visible = false; } if (gameState === 'playing' && !player.dead) vm.visible = true; }
+function emoLook(mx, my) { const M = EMO.me; M.oy -= mx * 0.004; M.op = clamp(M.op - my * 0.004, -1.2, 0.45); }
+// every frame of a match, after the camera is where my eyes are
+function emoTick(dt) {
+  const M = EMO.me, W = EMO.wheel; if (W.on && !emoCan()) emoWheelClose(false);
+  if (!M.on) return; const a = M.body, P = player;
+  if (!a || !a.em) { emoMeEnd(); return; }
+  if (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.Space || mouse.l || mouse.r || P.lastHurt !== M.hurt || P.dead || P.down || buyOpen || KSM.open || !P.onGround || P.speedH > 1.5) emoMeStop(true);
+  a.pos.copy(P.pos); sampleClip(SOL.clips.aim, 0, P0, H0); emoBlend(a, dt, P0, H0); if (!a.em) { emoMeEnd(); return; }
+  writePose(a.bones, P0, H0[0], H0[1], H0[2]); a.root.position.copy(a.pos); a.root.rotation.set(0, a.yaw, 0);
+  // the camera swings out from my eyes to in front of me; the mouse turns it about me
+  const w = a.em.w, k = w * w * (3 - 2 * w), yaw = P.yaw + M.oy * k, pit = lerp(P.pitch, M.op, k), cp = Math.cos(pit), fx = -Math.sin(yaw) * cp, fy = Math.sin(pit), fz = -Math.cos(yaw) * cp, cx = P.pos.x, cy = P.pos.y + lerp(P.eyeCur, 1.2, k), cz = P.pos.z;
+  let dist = 3.3 * k; if (dist > 0.3 && rayWorld(cx, cy, cz, -fx, -fy, -fz, dist + 0.3)) dist = Math.max(0.3, hitRes.t - 0.3);
+  camera.position.set(cx - fx * dist, cy - fy * dist, cz - fz * dist); camera.rotation.set(pit, yaw, 0); a.root.visible = dist > 0.7; vm.visible = false;
+}
+
+/* ---------- the wheel: hold N, push the mouse toward one of eight, let go ---------- */
+function emoWheelEl() {
+  const W = EMO.wheel; if (W.el) return W.el; const el = W.el = document.createElement('div'); el.id = 'emoWheel'; el.className = 'hidden';
+  let h = '<div id="ewRing">'; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; h += `<div class="ewS" data-i="${i}" style="left:${(50 + Math.sin(a) * 37).toFixed(1)}%;top:${(50 - Math.cos(a) * 37).toFixed(1)}%"></div>`; }
+  el.innerHTML = h + '<div id="ewMid"><b></b><span></span></div><i id="ewDot"></i></div>'; (document.getElementById('hud') || document.body).appendChild(el); return el;
+}
+function emoWheelPaint(all) {
+  const W = EMO.wheel, el = emoWheelEl(), S = el.querySelectorAll('.ewS');
+  for (let i = 0; i < 8; i++) { const id = W.list[i], d = EMO_BY[id], s = S[i]; if (all) { s.innerHTML = d ? `<img src="${emoPic(id, 96)}" alt=""><b>${d.name}</b>` : '<em>EMPTY</em>'; s.style.borderColor = d ? RARITY[d.rar][1] : ''; s.classList.toggle('none', !d); } s.classList.toggle('on', i === W.sel && !!d); }
+  const d = W.sel >= 0 ? EMO_BY[W.list[W.sel]] : null; el.querySelector('#ewMid b').textContent = d ? d.name : 'EMOTES'; el.querySelector('#ewMid span').textContent = d ? 'LET GO OF N TO PLAY IT' : W.sel >= 0 ? 'EMPTY · FILL IT IN THE LOCKER' : 'PUSH THE MOUSE TOWARD ONE';
+  el.querySelector('#ewDot').style.transform = `translate(${(W.x * 0.42).toFixed(1)}px, ${(W.y * 0.42).toFixed(1)}px)`;
+}
+function emoWheelOpen() { const W = EMO.wheel; if (W.on || !emoCan()) return; W.on = true; W.x = W.y = 0; W.sel = -1; W.list = emoMine().w; try { emoBody(); } catch (e) { } emoWheelPaint(true); W.el.classList.remove('hidden'); mouse.l = mouse.r = false; }
+function emoWheelMove(mx, my) {
+  const W = EMO.wheel; W.x += mx * 1.3; W.y += my * 1.3; const l = Math.hypot(W.x, W.y), R = 170; if (l > R) { W.x *= R / l; W.y *= R / l; }
+  const s = l > 55 ? ((Math.round(Math.atan2(W.x, -W.y) / (TAU / 8)) % 8) + 8) % 8 : -1; if (s !== W.sel) { W.sel = s; if (s >= 0 && W.list[s]) sfxUI('hover'); } emoWheelPaint(false);
+}
+function emoWheelClose(play) { const W = EMO.wheel; if (!W.on) return; W.on = false; if (W.el) W.el.classList.add('hidden'); if (play && W.sel >= 0 && W.list[W.sel]) emoPlay(W.list[W.sel]); }
+// keys: N the wheel (held), M my taunt; any other key I press ends my move
+function emoKey(c) {
+  if (c === 'KeyN') { if (EMO.me.on) emoMeStop(true); else emoWheelOpen(); return true; }
+  if (c === 'KeyM') { if (!EMO.wheel.on) emoTaunt(); return true; }
+  if (EMO.wheel.on) { if (c === 'Escape') emoWheelClose(false); return true; }
+  if (EMO.me.on && c !== 'Tab') emoMeStop(true);
+  return false;
+}
+function emoKeyUp(c) { if (c === 'KeyN' && EMO.wheel.on) emoWheelClose(true); }
+
+/* ---------- between players ---------- */
+// i: the move (by its place in the list); -1: it has stopped; -2: a line for the player I killed (l: which, to: whom).  k: it is my taunt
+function emoSend(i, k, x) { if (!NET.on) return; const m = Object.assign({ i, k }, x || {}); if (NET.host) netAll(Object.assign({ t: 'emx', by: NET.me }, m)); else netSend(Object.assign({ t: 'em' }, m)); }
+function emoAsk(p, d) {          // (host: a guest's, passed on to everyone with his number on it)
+  if (!p || !p.inRun) return; const now = performance.now(); if (now - (p.emT || 0) > 1000) { p.emT = now; p.emN = 0; } if (++p.emN > 6) return;
+  const m = { t: 'emx', by: p.id, i: clamp(d.i | 0, -2, EMOS.length - 1), k: d.k ? 1 : 0 }; if (m.i === -2) { m.l = clamp(d.l | 0, 0, EMO_LINES.length - 1); m.to = d.to | 0; }
+  emoIn(m); netAll(m, false, p.id);
+}
+function emoIn(d) {
+  const p = NET.players.get(d.by); if (!p || d.by === NET.me) return;
+  if (d.i === -2) { if (d.to === NET.me) emoLineShow(p, d.l | 0); return; }
+  const a = p.av; if (d.i < 0) { if (a) emoStop(a, true); return; }
+  const e = EMOS[d.i | 0]; if (!e || !a || a.dying || p.dead) return; emoStart(a, e, d.k); a.em.x0 = p.tx; a.em.z0 = p.tz;
+  if (d.k && PV.on && gameState === 'dead' && PV.lastBy === p.id) EMO.tc = { by: p.id, k: 0 };          // (the one who killed me is taunting: I am made to watch)
+}
+// a kill of mine against a player: he is the one my next taunt is for, and he is sent my line
+function emoKill(o) {
+  if (!o || !o.pvp || o.vid === undefined) return; EMO.last = { id: o.vid, name: String(o.name || ''), t: timeNow };
+  const l = emoMine().l; if (l >= 0) emoSend(-2, 0, { l, to: o.vid });
+}
+function emoLineShow(p, l) {
+  const el = $('emoLine'), t = EMO_LINES[l]; if (!el || !t) return; el.innerHTML = `<b>&ldquo;${escH(t)}&rdquo;</b><span style="color:${pvpCol(p)}">${escH(p.name)}</span>`; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+function emoCamLabel(t) { const el = $('emoCam'); if (!el) return; if (el._t !== t) { el._t = t; el.textContent = t; el.classList.toggle('hidden', !t); if (H.hud) H.hud.classList.toggle('emoting', !!t || EMO.me.on); } }
+// while I am dead: if the player who killed me is taunting, the camera goes round to watch him do it
+const _tcP0 = new THREE.Vector3(), _tcP1 = new THREE.Vector3(), _tcQ0 = new THREE.Quaternion(), _tcQ1 = new THREE.Quaternion();
+function emoDeadTick(dt) {
+  const tc = EMO.tc; if (!tc) { emoCamLabel(''); return; }
+  const p = NET.players.get(tc.by), a = p && p.av; if (!a || !a.em || gameState !== 'dead' || p.dead || !PV.on) { EMO.tc = null; emoCamLabel(''); return; }
+  tc.k = Math.min(1, tc.k + dt / 0.5); const k = tc.k * tc.k * (3 - 2 * tc.k), yaw = a.root.rotation.y + 0.5, lx = a.pos.x, ly = a.pos.y + 1.05, lz = a.pos.z, n = Math.hypot(1, 0.14), dx = Math.sin(yaw) / n, dy = 0.14 / n, dz = Math.cos(yaw) / n;
+  let dist = 2.9; if (rayWorld(lx, ly, lz, dx, dy, dz, dist + 0.3)) dist = Math.max(0.7, hitRes.t - 0.3);
+  _tcP1.set(lx + dx * dist, ly + dy * dist, lz + dz * dist); _tcP0.copy(camera.position); _tcQ0.copy(camera.quaternion); camera.position.copy(_tcP1); camera.lookAt(lx, ly, lz);
+  if (k < 1) { _tcQ1.copy(camera.quaternion); camera.position.lerpVectors(_tcP0, _tcP1, k); camera.quaternion.slerpQuaternions(_tcQ0, _tcQ1, k); }
+  emoCamLabel(p.name + ' IS TAUNTING YOU');
+}
+
+/* ---------- the locker: EMOTES (the moves, the wheel, my taunt) and TAUNT LINES ---------- */
+// the move the locker's fighter is doing: the one clicked, else my taunt
+function emoShown() { const v = SM.pick && SM.pick.split(':'); return v && v[0] === 'e' && EMO_BY[v[1]] ? v[1] : SM.tab === 'tl' ? emoMine().t : emoMine().w.find(Boolean) || 'wave'; }
+function emoHtml(tab) {
+  const m = emoMine();
+  if (tab === 'tl') {
+    return '<div id="emLines">' + [-1, ...EMO_LINES.keys()].map(i => `<button class="emL${m.l === i ? ' on' : ''}" data-eline="${i}">${i < 0 ? 'NO LINE' : '&ldquo;' + EMO_LINES[i] + '&rdquo;'}</button>`).join('') + '</div>' +
+      `<div class="smNote">YOUR LINE COMES UP ON THE SCREEN OF EVERY PLAYER YOU KILL, UNDER YOUR NAME. LINES ARE FREE.<br>YOUR TAUNT MOVE [M] IS <b>${EMO_BY[m.t].name}</b> · CHANGE IT UNDER EMOTES. USE IT RIGHT AFTER A KILL AND THE PLAYER YOU KILLED IS MADE TO WATCH.</div>`;
+  }
+  const sel = emoShown(), sd = EMO_BY[sel], own = emoOwned(sel), ask = SM.ask === 'e:' + sel;
+  let h = '<div id="emGrid">' + EMOS.map(d => { const o = emoOwned(d.id), on = m.w.indexOf(d.id), a = SM.ask === 'e:' + d.id;
+    return `<button class="smC${on >= 0 ? ' on' : ''}${sel === d.id ? ' pick' : ''}${o ? '' : BANK.hb < d.price ? ' poor' : ''}${a ? ' ask' : ''}" data-emo="${d.id}" style="border-top:3px solid ${RARITY[d.rar][1]}"><i style="background-image:url(${emoPic(d.id, 96)})"></i><b>${d.name}</b><em>${o ? (m.t === d.id ? 'TAUNT' : on >= 0 ? 'WHEEL ' + (on + 1) : d.price ? 'OWNED' : 'FREE') : a ? 'BUY?' : hbText(d.price)}</em></button>`; }).join('') + '</div>';
+  h += `<div id="emSel"><div><b>${sd.name}</b><span style="color:${RARITY[sd.rar][1]}">${RARITY[sd.rar][0]} · ${EMO_GRP[sd.grp]}${sd.bpm ? ' · HAS ITS OWN BEAT' : ''}${sd.dur ? '' : ' · GOES ON UNTIL YOU MOVE'}</span></div>` +
+    (own ? `<button class="btn ghost${m.t === sel ? ' on' : ''}" data-etaunt="${sel}">${m.t === sel ? 'THIS IS YOUR TAUNT [M]' : 'MAKE IT MY TAUNT [M]'}</button>` : `<button class="lkBuy${ask ? ' ask' : BANK.hb < sd.price ? ' poor' : ''}" data-emo="${sel}" data-buy2="1">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(sd.price)}</button>`) + '</div>';
+  h += `<div class="emLbl">YOUR WHEEL · ${own ? 'CLICK A PLACE TO PUT ' + sd.name + ' THERE' : 'BUY ' + sd.name + ' TO PUT IT ON'}</div><div id="emWheel">` + m.w.map((id, i) => `<button class="${id === sel ? 'on' : ''}" data-eslot="${i}" title="${id ? EMO_BY[id].name : 'EMPTY'}"${id ? ` style="background-image:url(${emoPic(id, 96)})"` : ''}><b>${i + 1}</b></button>`).join('') + '</div>';
+  h += '<div class="smNote">IN A MATCH: HOLD <b>N</b> FOR THE WHEEL · <b>M</b> PLAYS YOUR TAUNT · MOVING OR A CLICK ENDS A MOVE</div>';
+  return h;
+}
+function emoClick(d) {
+  const m = emoMine();
+  if (d.eline !== undefined) { m.l = clamp(d.eline | 0, -1, EMO_LINES.length - 1); emoSave(m); smithSay(m.l < 0 ? 'NO LINE' : 'YOUR LINE · ' + EMO_LINES[m.l]); return; }
+  if (d.etaunt) { if (emoOwned(d.etaunt)) { m.t = d.etaunt; emoSave(m); smithSay(EMO_BY[m.t].name + ' · YOUR TAUNT'); } return; }
+  if (d.eslot !== undefined) {
+    const id = emoShown(), i = d.eslot | 0; if (!emoOwned(id)) { smithSay('BUY ' + EMO_BY[id].name + ' FIRST', true); sfxUI('deny'); return; }
+    const at = m.w.indexOf(id); if (at === i) m.w[i] = ''; else { if (at >= 0) m.w[at] = m.w[i]; m.w[i] = id; } emoSave(m); smithSay(m.w[i] ? EMO_BY[id].name + ' · PLACE ' + (i + 1) + ' ON YOUR WHEEL' : EMO_BY[id].name + ' · OFF YOUR WHEEL'); return;
+  }
+  const id = d.emo, e = EMO_BY[id]; if (!e) return; const v = 'e:' + id, was = SM.pick === v || d.buy2; SM.pick = v; GV.emT = 0;
+  if (emoOwned(id)) { SM.ask = ''; smithSay(''); }
+  else if (BANK.hb < e.price) { SM.ask = ''; smithSay('NOT ENOUGH · ' + e.name + ' IS ' + hbText(e.price) + ', YOU HAVE ' + hbText(BANK.hb), true); if (was) sfxUI('deny'); }
+  else if (SM.ask !== v) { SM.ask = was ? v : ''; smithSay(''); }
+  else { SM.ask = ''; BANK.hb -= e.price; BANK.own['e_' + id] = 1; bankSave(); const i = emoGot(id); sfxUI('buy'); smithSay('BOUGHT · ' + e.name + (i >= 0 ? ' · PLACE ' + (i + 1) + ' ON YOUR WHEEL' : ' · YOUR WHEEL IS FULL: CLICK A PLACE TO PUT IT THERE')); }
+}
+// the locker's fighter doing the move: called from its draw loop; true while there is something moving to draw
+function emoGv(dt) {
+  const m = GV.cur, d = EMO_BY[GV.em]; if (!m || !m.sol || !d || !SOL.meta) return false; const rig = m.g.userData.rig;
+  if (GV.emId !== d.id || GV.emM !== m) { if (GV.emM && GV.emM !== m) emoGvOff(); GV.emId = d.id; GV.emM = m; GV.emT = 0; }
+  GV.emT += dt; emoRig(); const span = d.dur ? d.dur + 0.8 : 1e9, t = GV.emT % span, w = d.dur ? clamp(Math.min(t / d.ein, (d.dur - t) / d.eout), 0, 1) : Math.min(1, t / d.ein);
+  emoNeutral(EMO.S, t); emoSolve(EMO.S, P0, H0); if (w > 0) { emoPose(d, t, EMO.P, EMO.H); mixPose(P0, H0, EMO.P, EMO.H, w * w * (3 - 2 * w)); }
+  writePose(rig.bones, P0, H0[0], H0[1], H0[2]); rig.gun.visible = false; m.tall = 2.25; return true;
+}
+function emoGvOff() { const m = GV.emM; GV.emM = null; GV.emId = ''; if (!m) return; const rig = m.g.userData.rig; rig.gun.visible = true; m.tall = 1.92; sampleClip(SOL.clips.aim, 0, P0, H0); writePose(rig.bones, P0, 0, H0[1], 0); GV.dirty = true; }
 
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
@@ -16281,7 +16713,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
