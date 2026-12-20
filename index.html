@@ -14465,7 +14465,7 @@ const KILLFX = [
 ];
 const SKINS = [
   { id: 'gold', name: 'GOLD PLATED', price: 4000, rar: 'legend', char: 'gold', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f3d36a 0 60%,#b0841c 60% 82%,#5a1f7a 82%)' },
-  { id: 'hasid', name: 'JEW', price: 4000, rar: 'legend', char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
+  { id: 'hasid', name: 'JEWS ALORE', price: 4000, rar: 'legend', char: 'hasid', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#141416 0 62%,#cfcfcf 62% 84%,#2a1f18 84%)' },
   { id: 'chicken', name: 'CHICKEN SUIT', price: 4000, rar: 'legend', char: 'chicken', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#f2bf18 0 66%,#e8731a 66% 86%,#c9241c 86%)' },
   { id: 'knight', name: 'KNIGHT', price: 2500, rar: 'epic', char: 'knight', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#aab2bc 0 48%,#1d3f86 48% 76%,#d2a232 76%)' },
   { id: 'samurai', name: 'SAMURAI', price: 2500, rar: 'epic', char: 'samurai', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#8c1212 0 55%,#131417 55% 80%,#c49a30 80%)' },
@@ -14476,6 +14476,7 @@ const SKINS = [
   { id: 'ninja', name: 'NINJA', price: 2500, rar: 'epic', char: 'ninja', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#17191e 0 70%,#a81d1a 70%)' },
   { id: 'viking', name: 'VIKING', price: 2500, rar: 'epic', char: 'viking', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#4d3d2e 0 40%,#2e4c63 40% 75%,#b0602a 75%)' },
   { id: 'santa', name: 'SANTA', price: 2500, rar: 'epic', char: 'santa', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#b0161a 0 60%,#f2f2f2 60% 84%,#121212 84%)' },
+  { id: 'eggplant', name: 'DIHLESS', price: 2500, rar: 'epic', char: 'eggplant', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#4a1d6e 0 64%,#3c7d2f 64% 86%,#f4f4f4 86%)' },
   { id: 'street', name: 'STREETWEAR', price: 2500, rar: 'epic', char: 'street', tones: 5, tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#121316 0 52%,#e0ad24 52% 64%,#8c1f1f 64% 82%,#22304a 82%)' },
   { id: 'jugg', name: 'JUGGERNAUT', price: 1500, rar: 'rare', char: 'jugg', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#565c3e 0 55%,#3c4030 55% 80%,#ffb347 80%)' },
   { id: 'crimson', name: 'CRIMSON GUARD', price: 1500, rar: 'rare', char: 'crimson', tint: [1, 1, 1], sw: 'background:linear-gradient(135deg,#0b0b0c 0 30%,#b3141c 30% 78%,#d2a232 78%)' },
@@ -15681,6 +15682,27 @@ function chBig(tone) {
     } };
 }
 CHX.big = chBig(CH_TONES[CH_TONE_BASE]); CH_TONES.forEach((t, i) => { CHX['big_t' + i] = chBig(t); });
+
+/* DIHLESS: an aubergine on legs. One glossy purple body from below the hips to over the head, heavy at the bottom and narrow at the top; the green cap,
+   its leaves and its stalk; two round eyes and a small smile. Purple arms with white gloves come out of its sides; purple legs, green boots. */
+CHX.eggplant = { env: 0.95, torso: CH_T,
+  arms: { seed: 73, pattern: 'plain', pal: [[0.2, 0.06, 0.3]], glove: [0.86, 0.86, 0.86], knuckle: [0.72, 0.72, 0.72] },
+  paint: { all: chFlat(0x4a1d6e, 0.1, 0.4), torso: null, vestF: null, vestB: null, collar: null, hand: chFlat(0xf0f0f0, 0, 0.8), cuff: chFlat(0xf0f0f0, 0, 0.8), boot: chFlat(0x2f6a2a, 0, 0.7) },
+  gear(k) {
+    const PU = k.C(0x4a1d6e, 0.1, 0.34), P2 = k.C(0x7b4aa6, 0.1, 0.3), GR = k.C(0x3c7d2f, 0, 0.75), G2 = k.C(0x2c5e22, 0, 0.8), WH = k.C(0xf4f4f4, 0, 0.35), BK = k.C(0x0c0c0d, 0, 0.3), MO = k.C(0x230c36, 0, 0.6), sz = 0.88;
+    const R = [[0.0, 0.875], [0.12, 0.89], [0.24, 0.95], [0.315, 1.05], [0.335, 1.17], [0.32, 1.3], [0.285, 1.43], [0.245, 1.56], [0.205, 1.675], [0.17, 1.77], [0.13, 1.85], [0.075, 1.91], [0.0, 1.93]];
+    const rAt = y => { for (let i = 1; i < R.length; i++) if (y <= R[i][1]) return lerp(R[i - 1][0], R[i][0], (y - R[i - 1][1]) / (R[i][1] - R[i - 1][1])); return 0; }, front = (x, y) => sz * Math.sqrt(Math.max(0, rAt(y) * rAt(y) - x * x));          // (how far forward its skin is at a height, x off the middle)
+    k.lathe('Spine1', PU, R, 0, 0, 0, 22, 1, sz);
+    k.ball('Spine1', P2, 0.035, 0.17, 0.012, -0.15, 1.36, front(-0.15, 1.36) - 0.004, 10, 0.12, -0.5, 0.1);          // the shine down one side
+    // eyes and a mouth
+    k.pair(s => { k.ball('Spine1', WH, 0.05, 0.062, 0.028, s * 0.08, 1.58, front(0.08, 1.58) - 0.006, 12); k.ball('Spine1', BK, 0.021, 0.027, 0.012, s * 0.074, 1.574, front(0.074, 1.574) + 0.018, 8); });
+    k.rod('Spine1', MO, [-0.06, -0.032, 0, 0.032, 0.06].map(x => [x, 1.468 + Math.abs(x) * 0.32, front(x, 1.47) + 0.002]), 0.009, 0.009, 5);
+    // the cap: green over the top, six leaves hanging from it, the stalk bent over
+    k.cap('Spine1', GR, 0.15, 0.075, 0.15 * sz, 0, 1.862, 0, 0.5, 14);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.5, y = 1.8 - (i % 2) * 0.03, r = rAt(y) + 0.008; k.ball('Spine1', i % 2 ? G2 : GR, 0.05, 0.11 + (i % 2) * 0.03, 0.016, Math.sin(a) * r, y, Math.cos(a) * r * sz, 8, 0, a, 0); }
+    k.rod('Spine1', G2, [[0, 1.905, 0], [0.008, 1.955, -0.012], [0.042, 1.998, -0.03], [0.095, 2.015, -0.05]], 0.032, 0.022, 7);
+  }
+};
 
 /* ---------- your own arms, in first person: the sleeves and gloves of the character you wear ---------- */
 const CH_ARMS = {};
