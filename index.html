@@ -417,6 +417,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #emoLine.show{animation:emoLn 3.8s ease-out forwards}#emoLine b{display:block;font-size:40px;letter-spacing:.14em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}#emoLine span{display:block;font-size:15px;letter-spacing:.3em;margin-top:4px}
 @keyframes emoLn{0%{opacity:0;transform:translateX(-50%) scale(calc(var(--ui)*1.25))}8%{opacity:1;transform:translateX(-50%) scale(var(--ui))}82%{opacity:1}100%{opacity:0}}
 #emoCam{position:absolute;left:50%;bottom:17%;transform:translateX(-50%) scale(var(--ui));transform-origin:50% 100%;white-space:nowrap;font-size:20px;letter-spacing:.26em;padding:.5em 1.1em .4em 1.3em;color:#0b0c0e;background:var(--plate)}#emoCam.hidden{display:none}
+#mlGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em}#smith.lk #mlGrid .smC{min-width:0;padding:0 0 .4em;text-align:left}#smith.lk #mlGrid .smC i{display:block;height:3.4em;margin:.15em 0 .1em;background-size:contain;background-position:center;background-repeat:no-repeat}
+#smith.lk #mlGrid .smC b{display:flex;align-items:center;min-height:2.3em;font-size:.64em;line-height:1.12;letter-spacing:.03em;padding:0 .45em;white-space:normal}#smith.lk #mlGrid .smC u{display:block;font-size:.58em;letter-spacing:.06em;padding:0 .5em;text-decoration:none}#smith.lk #mlGrid .smC em{display:block;font-size:.6em;letter-spacing:.03em;padding:.15em .5em 0;white-space:nowrap}
 #emGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.28em}#smith.lk #emGrid .smC{min-width:0;padding:0 0 .35em;text-align:left}
 #smith.lk #emGrid .smC i{display:block;height:2.45em;margin:.1em 0 0;background-size:contain;background-position:center;background-repeat:no-repeat}
 #smith.lk #emGrid .smC b{display:flex;align-items:center;min-height:2.25em;font-size:.6em;line-height:1.12;letter-spacing:.02em;padding:0 .4em;white-space:normal}#smith.lk #emGrid .smC em{display:block;font-size:.58em;letter-spacing:.03em;padding:.1em .4em 0;white-space:nowrap}
@@ -5624,7 +5626,7 @@ function throwSmoke() {
   const gr = throwGrenade(_v2, _v3, 'player', PVP.smokeFuse); if (gr) nadeSmoke(gr);
 }
 // V: a strike with the butt of whatever is in hand. Deliberately weaker than any gun; it buys a moment, not a kill.
-const STAM = { drain: 5, fill: 4, rest: 1, unlock: 0.3 }, MELEE = { dmg: 55, reach: 1.8, cd: 0.9, swing: 0.32, hitAt: 0.42, stagger: 0.35 };
+const STAM = { drain: 5, fill: 4, rest: 1, unlock: 0.3 }, MELEE = { dmg: 55, pvp: 100, reach: 1.9, cd: 0.7, swing: 0.36, hitAt: 0.34, stagger: 0.35 };
 function meleeStrike() {
   if (gameState !== 'playing' || paused || buyOpen || player.dead) return;
   if (wp.meleeT > 0 || wp.reloadT > 0 || wp.switchT > 0) return;
@@ -5772,7 +5774,7 @@ function updateWeapons(dt) {
   else if (wp.queued !== -1) { const q = wp.queued; wp.queued = -1; if (q === 'last') swapLast(); else switchWeapon(q); }
   const w = wp.cur, S = w.S, E = w.E, m = w.model, P = m.P;
   if (wp.meleeT > 0) wp.meleeT -= dt;
-  if (wp.meleeA > 0) { wp.meleeA += dt / MELEE.swing; if (!wp.meleeHit && wp.meleeA >= MELEE.hitAt) { wp.meleeHit = true; meleeLand(); } if (wp.meleeA >= 1) wp.meleeA = 0; }
+  if (wp.meleeA > 0) { wp.meleeA += dt / MELEE.swing; if (!wp.meleeHit && wp.meleeA >= MELEE.hitAt) { if (melLand()) wp.meleeHit = true; else if (wp.meleeA >= MELEE.hitAt + 0.42) { wp.meleeHit = true; melMiss(); } } if (wp.meleeA >= 1) wp.meleeA = 0; }
   if (wp.reloadQ && wp.pumpT <= 0) startReload();
   // reload
   if (wp.reloadT > 0) {
@@ -5814,16 +5816,16 @@ function updateWeapons(dt) {
   const sw = wp.switchT > 0 ? Math.sin(clamp(1 - wp.switchT / wp.switchDur, 0, 1) * Math.PI) : 0;
   wp.kz = damp(wp.kz, 0, 15, dt); wp.krx = damp(wp.krx, 0, 13, dt); wp.krz = damp(wp.krz, 0, 12, dt); wp.landDip = damp(wp.landDip, 0, 7, dt); wp.nadeDip = damp(wp.nadeDip, 0, 5, dt);
   const breathe = Math.sin(timeNow * 1.4) * 0.0012 * (1 - ae * 0.6);
-  const g = m.g, hp = VMV.on ? S.hip2 || vmHip(S) : S.hipPos, hr = VMV.on ? S.hipRot || VMV.rot : VMV.rot0, ap = m.adsPos, mk = wp.meleeA > 0 ? Math.sin(Math.min(1, wp.meleeA) * Math.PI) : 0;
+  const g = m.g, hp = VMV.on ? S.hip2 || vmHip(S) : S.hipPos, hr = VMV.on ? S.hipRot || VMV.rot : VMV.rot0, ap = m.adsPos, mk = 0;
   VMK.value = VMV.on ? 1 + (Math.max(1, Math.tan(camera.fov * DEG / 2) / Math.tan(VMV.fov * DEG / 2)) - 1) * (1 - ae) : 1;
   if (P.hipOnly) { const v = ae < 0.3; for (const o of P.hipOnly) o.visible = v; }
   gfxFeel(dt);
   g.position.set(
     lerp(hp[0], ap.x, ae) + Math.cos(wp.bobPh * 0.5) * 0.006 * bk - se * 0.035 + RL.px + wp.swayX * 0.25 * (1 - ae * 0.7),
-    lerp(hp[1], ap.y, ae) - Math.abs(Math.sin(wp.bobPh * 0.5)) * 0.007 * bk - se * 0.035 - bl * 0.03 + RL.py - sw * 0.2 - wp.landDip * 0.03 - wp.nadeDip * 0.12 + breathe - wp.swayY * 0.15 * (1 - ae * 0.7),
+    lerp(hp[1], ap.y, ae) - Math.abs(Math.sin(wp.bobPh * 0.5)) * 0.007 * bk - se * 0.035 - bl * 0.03 + RL.py - sw * 0.2 - wp.landDip * 0.03 - wp.nadeDip * 0.12 - ML.dip * 0.34 + breathe - wp.swayY * 0.15 * (1 - ae * 0.7),
     lerp(hp[2], ap.z, ae) + wp.kz + bl * 0.11 + se * 0.02 + RL.pz - mk * 0.24);
   g.rotation.set(
-    wp.krx + se * -0.18 + bl * 0.55 + RL.rx + mk * 0.95 - sw * 0.6 + wp.swayY * 0.5 * (1 - ae * 0.6) - wp.nadeDip * 0.5 + breathe * 2 + (1 - ae) * hr[0],
+    wp.krx + se * -0.18 + bl * 0.55 + RL.rx + mk * 0.95 - sw * 0.6 + wp.swayY * 0.5 * (1 - ae * 0.6) - wp.nadeDip * 0.5 - ML.dip * 0.85 + breathe * 2 + (1 - ae) * hr[0],
     se * 0.62 - wp.swayX * 0.6 * (1 - ae * 0.6) + (1 - ae) * hr[1] + RL.ry + mk * 0.5,
     wp.krz + se * 0.2 + RL.rz - wp.swayX * 0.8 * (1 - ae * 0.5) + Math.sin(wp.bobPh * 0.5) * 0.012 * bk + (1 - ae) * hr[2]);
   wp.slideK = damp(wp.slideK, 0, 26, dt);
@@ -7339,6 +7341,7 @@ function animateSoldier(e, dt, engaged, aimP) {
   const mvK = moving ? clamp(v / 0.6, 0, 1) : 0, yawFix = -baseYaw * an.aimW;
   spineAdd(P0, -(aimP - basePitch) * an.aimW + e.hitX + e.lunge * 0.5 + e.recoil * -0.02, -an.twist + yawFix * mvK - e.lunge * 0.5, e.hitZ);
   if (Math.abs(e.headX) > 0.01) { const i = SOL.slot.Head * 4; _ql.set(P0[i], P0[i + 1], P0[i + 2], P0[i + 3]).normalize().multiply(_qa.setFromEuler(_eu.set(e.headX, 0, 0))); P0[i] = _ql.x; P0[i + 1] = _ql.y; P0[i + 2] = _ql.z; P0[i + 3] = _ql.w; }
+  if (e.ml) melBlend(e, dt, P0);
   if (e.em) emoBlend(e, dt, P0, H0);
   writePose(e.bones, P0, H0[0], H0[1], H0[2]); an.prev.set(P0); an.ph0 = H0[0]; an.ph1 = H0[1]; an.ph2 = H0[2];
   e.root.position.set(e.pos.x, e.pos.y, e.pos.z); e.root.rotation.set(0, e.yaw + an.twist + yawFix * (1 - mvK), 0);
@@ -7451,7 +7454,7 @@ function killReward(T, info) {
   {
     const amt = Math.round(T.cash * (info.head ? 1.5 : 1) * MOD.cash); player.cash += amt; sbMine('c', amt); stats.kills++; wstats.kills++; careerKill(info.head); wstats.cash += amt; if (info.head) { stats.headKills++; wstats.head++; }
     czKill({ w: info.weapon ? info.weapon.key : info.wkey || (info.melee ? 'melee' : info.fire ? 'fire' : info.explosive ? 'blast' : ''), head: !!info.head, dist: info.far | 0, pvp: false, boss: T === ETYPES.boss }); if (!MAP.camp) wkAdd('cash', amt);
-    const wn = info.weapon ? info.weapon.S.name.split(' ')[0] : info.melee ? 'MELEE' : info.fire ? 'FIRE' : info.explosive ? 'FRAG' : 'KILL';
+    const wn = info.weapon ? info.weapon.S.name.split(' ')[0] : info.melee ? melMine().feed : info.fire ? 'FIRE' : info.explosive ? 'FRAG' : 'KILL';
     // perks that pay out on a kill; blast kills feed whatever gun is in hand
     const gw = info.weapon && !info.weapon.S.launcher ? info.weapon : wp.cur;
     if (!gw.S.launcher) {
@@ -7693,7 +7696,7 @@ function onKeyDown(e) {
   else if (c === 'Digit4') ksUse(0); else if (c === 'Digit5') ksUse(1); else if (c === 'Digit6') ksUse(2);
   else if (c === PING.key) pingPress();
   else if (c === 'KeyF') onAimPress();
-  else if (c === 'KeyV') meleeStrike();
+  else if (c === 'KeyV') melStrike();
   else if (c === 'KeyE') doUse();
   else if (c === 'KeyT') netDropBox();
   else if (c === 'KeyC' && settings.crouchToggle) { if (player.crouch) { if (headClear(1.8)) player.crouch = false; } else player.crouch = true; }
@@ -8562,6 +8565,7 @@ function netHostRx(c, d) {
     case 'gb': beamAsk(p); break;
     case 'ks': ksAsk(p, d); break;
     case 'em': emoAsk(p, d); break;
+    case 'ml': melAsk(p, d); break;
     case 'sk': if (pvpSmokeOk(p, d)) { const m = { t: 'sk', n: d.n | 0, x: +d.x, y: +d.y, z: +d.z, s: +d.s >>> 0, by: p.id }; pvpSmokeIn(m); netAll(m, false, p.id); } break;
     case 'use': { const u = USES[d.i | 0]; if (u && !u.local && p.inRun && u.label()[0] !== '!') u.act(); break; }
     case 'mx': if (MAP.netMsg && p.inRun) MAP.netMsg(d, p); break;          // something a map keeps for itself (the Manor's traps)
@@ -8630,6 +8634,7 @@ function netClientRx(d) {
     case 'gbx': if (live) beamIn(d); break;
     case 'ksx': if (live) ksIn(d); break;
     case 'emx': if (live) emoIn(d); break;
+    case 'mlx': if (live) melIn(d); break;
     case 'sk': if (live) pvpSmokeIn(d); break;
     case 'et': { const e = live && netEnemy(d.i); if (e && e.alive) e.throwT = 0.6; break; }
     case 'fi': if (live) addFire(d.x, d.z, d.r, d.d, undefined, d.y, d.s); break;
@@ -8803,7 +8808,7 @@ function netAvatars(dt) {
     if (!want) { if (p.av) netRemoveAvatar(p); continue; }
     if (p.av && !p.dead && !p.av.dying && p.av.look !== avLook(p)) netRemoveAvatar(p);          // he has changed sides in my eyes (Warden: there is a new one): a new body
     if (!p.av) netMakeAvatar(p);
-    const a = p.av, v = p.view; if (a.em && (p.dead || Math.hypot(p.tx - a.em.x0, p.tz - a.em.z0) > 2)) { if (p.dead) a.em = null; else emoStop(a, true); } a.gun.visible = !yd && !a.em;          // (nobody carries a gun in the parkour yard)
+    const a = p.av, v = p.view; if (a.em && (p.dead || Math.hypot(p.tx - a.em.x0, p.tz - a.em.z0) > 2)) { if (p.dead) a.em = null; else emoStop(a, true); } a.gun.visible = !yd && !a.em && !a.ml;          // (nobody carries a gun in the parkour yard)
     if (p.dead && !yd) {          // down: the body falls and stays where it fell until they are back
       if (!a.dying) { a.dying = true; a.alive = false; a.tag.visible = false; startDeath(a, { dir: null, head: false }); }
       a.deadT += dt; animateDeath(a, dt); continue;
@@ -9992,7 +9997,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'melee' ? 'MELEE' : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -12938,6 +12943,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  if (ML.arm && ML.arm.visible && (gameState !== 'playing' || player.dead)) ML.arm.visible = false;
   if ((EMO.me.on || EMO.wheel.on) && gameState !== 'playing') { emoMeEnd(); emoWheelClose(false); }          // (I died, or the match ended, in the middle of a move or with the wheel up)
   wxTick(dt);
   if (UL.on) return ulRender(dt);
@@ -12970,7 +12976,7 @@ function simulate(dt) {
   timeNow += dt; careerTick(dt); const pf = window.__prof; let t = pf ? performance.now() : 0; const lap = k => { const n = performance.now(); pf[k] = (pf[k] || 0) + n - t; t = n; };      // (__prof is only set by the test harness)
   if (player.down) { mouse.l = mouse.r = mouse.lPressed = false; wp.aimLatch = false; wp.trigBuf = 0; }
   if (!buyOpen) { updatePlayer(dt); updateWeapons(dt); } else { mouse.dx = mouse.dy = 0; player.vel.x = damp(player.vel.x, 0, 12, dt); player.vel.z = damp(player.vel.z, 0, 12, dt); }
-  applyCamera(dt); emoTick(dt); if (pf) lap('player');
+  applyCamera(dt); emoTick(dt); melTick(dt); if (pf) lap('player');
   updateEnemies(dt); if (pf) lap('enemies'); updateWorld(dt); if (pf) lap('world'); updateFx(dt); if (pf) lap('fx');
   const nd = updateGrenades(dt), warn = nd < MOD.nadeWarn; if (H.nadeWarn._on !== warn) { H.nadeWarn._on = warn; H.nadeWarn.classList.toggle('hidden', !warn); }
   updateWave(dt); eventTick(dt); updateAudio(dt); hudUpdate(dt); if (NET.on) try { netTick(dt); } catch (e) { netOops(e); } if (pf) lap('rest');
@@ -13484,7 +13490,7 @@ const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3,
 const mastPts = k => CZ.gk[k] || 0;
 function mastTier(k) { const p = mastPts(k); let t = 0; while (t < MAST.tiers.length && p >= MAST.tiers[t][1]) t++; return t; }
 const mastSum = () => { let n = 0; for (const k in WEAPONS) n += mastTier(k); return n; };
-const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? 'MELEE' : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'sentry' ? 'SENTRY' : 'KILL';
+const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'sentry' ? 'SENTRY' : 'KILL';
 
 /* ---------- weekly challenges ---------- */
 // [id, group, target, text]   one from each group every week; '#' in the text is the target. Group 0: a kind of gun. 1: a skill. 2: a way of playing.
@@ -14372,7 +14378,8 @@ function gvLoop(t) {
   GV.raf = requestAnimationFrame(gvLoop); const dt = Math.min(0.1, (t - GV.lastT) / 1000 || 0); GV.lastT = t;
   if (!GV.drag) { GV.idle += dt; if (GV.idle > 2.5 && !GV.streak) { GV.yaw += dt * 0.22; GV.dirty = true; } }
   if (GV.kx) GV.dirty = true;
-  if (GV.em && emoGv(dt)) GV.dirty = true;          // (the EMOTES part of the locker: the fighter is moving)
+  if (GV.em && emoGv(dt)) GV.dirty = true;
+  if (GV.ml && melGv(dt)) GV.dirty = true;          // (the EMOTES part of the locker: the fighter is moving)
   if (GV.dirty && t - GV.last > 30) { GV.last = t; try { gvDraw(); } catch (e) { GV.dirty = false; console.warn('gunsmith view', e); } }
 }
 // put the view in a box on a screen: w x h in the page's own pixels; marks: the labels that point at the gun's parts (or none)
@@ -14386,7 +14393,7 @@ const SM_SLOTS = [['optic', 'OPTIC'], ['muzzle', 'MUZZLE'], ['barrel', 'BARREL']
 const smWith = (mods, k) => { const m = {}; for (const o in mods) if (mods[o] && ATTACH[o] && ATTACH[o].slot !== ATTACH[k].slot) m[o] = true; m[k] = true; return m; };
 function smithSay(t, bad) { const m = $('smMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } }
 // the four parts of the locker, and which lists each holds
-const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['emotes', 'EMOTES'], ['fx', 'EFFECTS'], ['perks', 'PERKS'], ['crates', 'CRATES']], SM_TOP_OF = { att: 'guns', camo: 'guns', sk: 'char', em: 'emotes', tl: 'emotes', tr: 'fx', kx: 'fx', pk: 'perks', cr: 'crates' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS']], emotes: [['em', 'EMOTES'], ['tl', 'TAUNT LINES']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
+const SM_TOPS = [['guns', 'GUNS'], ['char', 'CHARACTER'], ['emotes', 'EMOTES'], ['fx', 'EFFECTS'], ['perks', 'PERKS'], ['crates', 'CRATES']], SM_TOP_OF = { att: 'guns', camo: 'guns', ml: 'guns', sk: 'char', em: 'emotes', tl: 'emotes', tr: 'fx', kx: 'fx', pk: 'perks', cr: 'crates' }, SM_SUBS = { guns: [['att', 'PARTS'], ['camo', 'CAMOS'], ['ml', 'MELEE']], emotes: [['em', 'EMOTES'], ['tl', 'TAUNT LINES']], fx: [['tr', 'TRACERS'], ['kx', 'KILL EFFECTS']] };
 SM.last = { guns: 'att', char: 'sk', emotes: 'em', fx: 'tr', perks: 'pk', crates: 'cr' };
 function smithOpen(from, tab) {
   CZ.from = from; for (const id of ['menu', 'lobby', 'chase', 'store']) $(id).classList.add('hidden'); $('smith').classList.remove('hidden');
@@ -14406,8 +14413,9 @@ function smithView() {
   const hs = SM.hovCos || SM.pick, hv = hs ? hs.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
   GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
   const emTab = SM.tab === 'em' || SM.tab === 'tl'; GV.em = emTab ? emoShown() : SM.tab === 'cr' && hv && hv[0] === 'e' && EMO_BY[hv[1]] ? hv[1] : null; if (!GV.em) emoGvOff();          // (the EMOTES part: he does the move that is picked)
+  GV.ml = SM.tab === 'ml' ? melShown() : SM.tab === 'cr' && hv && hv[0] === 'm' && MEL_BY[hv[1]] ? hv[1] : null; if (!GV.ml) melGvOff();          // (GUNS · MELEE: he holds it up and swings it)
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, look = SM.hov !== undefined ? { camo: SM.hov } : SM.pickCamo !== undefined ? { camo: SM.pickCamo } : undefined;
-  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk' || SM.tab === 'cr' || emTab) { GV.streak = null; gvShowSoldier((SM.tab === 'sk' || SM.tab === 'cr') && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
+  if (SM.tab === 'sk' || SM.tab === 'kx' || SM.tab === 'pk' || SM.tab === 'cr' || SM.tab === 'ml' || emTab) { GV.streak = null; gvShowSoldier((SM.tab === 'sk' || SM.tab === 'cr') && hv && hv[0] === 's' ? hv[1] : cosMine()[2], SM.key, mods, look); return; }          // (he holds the gun that is picked, dressed as it is)
   gvShow(SM.key, mods, look);
   GV.streak = SM.tab === 'tr' ? (TRACER_BY[hv && hv[0] === 't' ? hv[1] : cosMine()[0]] || { col: [5, 3.4, 1.6] }).col : null; GV.dirty = true;
 }
@@ -14418,7 +14426,8 @@ function smithPaint() {
   $('lkSub').innerHTML = (SM_SUBS[top] || []).map(a => `<button data-tab="${a[0]}" class="${SM.tab === a[0] ? 'on' : ''}">${a[1]}</button>`).join('');
   $('smGuns').innerHTML = Object.keys(WEAPONS).map(k => { const open = gunOpen(k); return `<button data-gun="${k}" class="${k === SM.key ? 'on' : ''}${open ? '' : ' buy'}"><span>${escH(WEAPONS[k].name)}</span><em>${open ? (camoId(k) ? CAMO_BY[camoId(k)].name : '') : hbText(STORE_GUNS[k])}</em></button>`; }).join('');
   let h = '', hd = '';
-  if (top === 'guns' && !gunOpen(SM.key)) { const id = 'w_' + SM.key, pr = STORE_GUNS[SM.key], ask = CZ.stAsk === id; hd = `<div class="lkSell"><div><b>${escH(S.name)}</b><span>${escH(GUN_DESC[SM.key] || '')} · SOLD ONLY HERE</span></div><button class="lkBuy${ask ? ' ask' : BANK.hb < pr ? ' poor' : ''}" data-buy="${id}">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(pr)}</button></div>`; }
+  if (SM.tab === 'ml') hd = '<div class="lkLine">WHAT YOU STRIKE WITH · <b>V</b> IN A MATCH</div>';
+  else if (top === 'guns' && !gunOpen(SM.key)) { const id = 'w_' + SM.key, pr = STORE_GUNS[SM.key], ask = CZ.stAsk === id; hd = `<div class="lkSell"><div><b>${escH(S.name)}</b><span>${escH(GUN_DESC[SM.key] || '')} · SOLD ONLY HERE</span></div><button class="lkBuy${ask ? ' ask' : BANK.hb < pr ? ' poor' : ''}" data-buy="${id}">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(pr)}</button></div>`; }
   else if (top === 'emotes') hd = `<div class="lkLine">${SM.tab === 'tl' ? 'WHAT YOU SAY TO A PLAYER YOU KILL' : 'CLICK A MOVE TO SEE IT'}</div>`;
   else if (top === 'char' || SM.tab === 'kx') hd = `<div class="lkLine">IN HAND · <b>${escH(S.name)}</b>${worn ? ' · ' + CAMO_BY[worn].name : ''} · PICK ANOTHER ON THE LEFT</div>`;
   $('lkHead').innerHTML = hd;
@@ -14435,19 +14444,20 @@ function smithPaint() {
     const sec = (k, title, none) => `<div><h3>${title}</h3>` + (L.filter(a => a[1] === k).map(card).join('') || `<div class="smNote">${none}</div>`) + '</div>', p = STORE.pay;
     h += '<div id="lkPerks">' + sec('perk', 'PERKS · SOLD ONLY HERE', '') + sec('early', 'SKIP THE WAIT · WHAT WAVES UNLOCK', 'EVERYTHING THE WAVES UNLOCK IS ALREADY YOURS') + '</div>';
     h += `<div class="smNote">HOW ${COIN.name} ARE EARNED · A HOSTILE ${p.kill} (HEADSHOT +${p.head}) · A PLAYER ${p.pvp} (HEADSHOT +${p.pvpHead}) · A WAVE CLEARED ${p.wave} + ${p.waveN} A WAVE · A MATCH FINISHED ${p.match} · A WIN AGAINST PLAYERS +${p.win} · EACH AWARD ${p.award} · A WEEKLY CHALLENGE ${p.weekly}, ALL THREE +${p.week} · A MASTERY TIER ${p.tier} TO ${p.tier * MAST.tiers.length} · ESCAPING THE COMPOUND +${p.extract}</div>`;
-  } else if (SM.tab === 'cr') h += crateHtml(); else if (SM.tab === 'em' || SM.tab === 'tl') h += emoHtml(SM.tab); else h += cosList(SM.tab);
+  } else if (SM.tab === 'cr') h += crateHtml(); else if (SM.tab === 'em' || SM.tab === 'tl') h += emoHtml(SM.tab); else if (SM.tab === 'ml') h += melHtml(); else h += cosList(SM.tab);
   $('smList').innerHTML = h;
   // what the build does: the gun as it comes, and in colour what the attachments tried on would change
   const mods = SM.hovAtt ? smWith(SM.mods, SM.hovAtt) : SM.mods, base = gunBars(S, calcStats({ S, mods: {}, lvl: 1 }, {}, 1)), pv = gunBars(S, calcStats({ S, mods, lvl: 1 }, mods, 1)); let b = '';
   for (let i = 0; i < base.length; i++) { const a = base[i] * 100, c = pv[i] * 100, lo = Math.min(a, c), d = Math.abs(c - a); b += `<div class="gsb"><label>${BAR_NAMES[i]}</label><i><u style="width:${lo.toFixed(1)}%"></u>${d > 0.4 ? `<s class="${c > a ? 'up' : 'dn'}" style="left:${lo.toFixed(1)}%;width:${d.toFixed(1)}%"></s>` : ''}</i></div>`; }
-  $('smBars').innerHTML = `<b>${escH(S.name)}${tier ? '<em>MASTERY TIER ' + tier + '</em>' : ''}</b>` + b; $('smBars').classList.toggle('hidden', top !== 'guns');
+  $('smBars').innerHTML = `<b>${escH(S.name)}${tier ? '<em>MASTERY TIER ' + tier + '</em>' : ''}</b>` + b; $('smBars').classList.toggle('hidden', top !== 'guns' || SM.tab === 'ml');
   for (const m of $('smMarks').children) { const s = m.dataset.slot; m.classList.toggle('hidden', !ATTACH_KEYS.some(k => ATTACH[k].slot === s && canFit(S, k))); m.classList.toggle('on', SM.tab === 'att' && SM.slot === s); }
   smithRegion(); smithView();
 }
 function smithClick(e) {
-  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy],[data-emo],[data-eslot],[data-etaunt],[data-eline]'); if (!t || t.id === 'smith') return; const d = t.dataset;          // (the locker itself carries the tab it is on, for its looks: a click on empty space, or at the end of turning the model, is not a click on a tab)
+  const t = e.target.closest('[data-gun],[data-tab],[data-att],[data-camo],[data-all],[data-slot],[data-cos],[data-buy],[data-emo],[data-eslot],[data-etaunt],[data-eline],[data-mel]'); if (!t || t.id === 'smith') return; const d = t.dataset;          // (the locker itself carries the tab it is on, for its looks: a click on empty space, or at the end of turning the model, is not a click on a tab)
   if (d.buy) { storeBuy(d.buy); return; }          // (the store's own two clicks; it repaints)
   if (d.emo || d.eslot !== undefined || d.etaunt || d.eline !== undefined) { emoClick(d); smithPaint(); return; }
+  if (d.mel) { melClick(d); smithPaint(); return; }
   if (d.gun) { SM.key = d.gun; SM.mods = {}; SM.slot = ''; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.pickCamo = undefined; smithSay(''); }
   else if (d.tab) { SM.tab = d.tab; SM.ask = ''; CZ.stAsk = ''; SM.hov = undefined; SM.hovAtt = ''; SM.hovCos = ''; SM.pick = ''; SM.pickCamo = undefined; smithSay(''); }
   else if (d.cos !== undefined) cosClick(d.cos);
@@ -16237,10 +16247,10 @@ const CRATES = {
   elite: { name: 'ELITE CRATE', price: 3000, odds: [['epic', 72], ['legend', 28]], sw: 'background:linear-gradient(135deg,#3a2a52 0 46%,#f0b429 46% 54%,#3a2a52 54%)' }
 };
 const CR = { busy: false, last: null, dur: 4300, back: 0.25, el: null, raf: 0 };
-const CR_KIND = { s: 'CHARACTER', c: 'CAMO', t: 'TRACER', k: 'KILL EFFECT', e: 'EMOTE' };
+const CR_KIND = { s: 'CHARACTER', c: 'CAMO', t: 'TRACER', k: 'KILL EFFECT', e: 'EMOTE', m: 'MELEE' };
 const crRar = price => price >= 3000 ? 'legend' : price >= 2000 ? 'epic' : price >= 1000 ? 'rare' : 'common';
 const crKey = it => it.kind + '_' + it.id;
-const crOwned = it => it.kind === 'c' ? camoOwned(it.id) : it.kind === 'e' ? emoOwned(it.id) : cosOwned(it.kind, it.id);
+const crOwned = it => it.kind === 'c' ? camoOwned(it.id) : it.kind === 'e' ? emoOwned(it.id) : it.kind === 'm' ? melOwned(it.id) : cosOwned(it.kind, it.id);
 // everything a crate can hold
 function crPool() {
   const L = [];
@@ -16249,9 +16259,10 @@ function crPool() {
   for (const t of TRACERS) L.push({ kind: 't', id: t.id, name: t.name, rar: crRar(t.price), price: t.price, sw: t.sw });
   for (const k of KILLFX) L.push({ kind: 'k', id: k.id, name: k.name, rar: crRar(k.price), price: k.price, sw: k.sw });
   for (const e of EMOS) if (e.price) L.push({ kind: 'e', id: e.id, name: e.name, rar: e.rar, price: e.price });
+  for (const m of MELS) if (m.price) L.push({ kind: 'm', id: m.id, name: m.name, rar: m.rar, price: m.price });
   return L;
 }
-const crSw = it => it.camo ? `background-image:url(${camoTex(it.camo).thumb});background-size:cover` : it.kind === 'e' ? `background:#15181b url(${emoPic(it.id, 96)}) center/contain no-repeat` : it.sw;
+const crSw = it => it.camo ? `background-image:url(${camoTex(it.camo).thumb});background-size:cover` : it.kind === 'e' ? `background:#15181b url(${emoPic(it.id, 96)}) center/contain no-repeat` : it.kind === 'm' ? `background:#15181b url(${melPic(it.id)}) center/contain no-repeat` : it.sw;
 function crPickRar(odds, r) { let tot = 0; for (const o of odds) tot += o[1]; let v = r * tot; for (const o of odds) { v -= o[1]; if (v < 0) return o[0]; } return odds[odds.length - 1][0]; }
 // open one: the rarity by the crate's odds, then something of that rarity you do not have; when you have it all, one you have, and part of its price back
 function crRoll(id, rnd = Math.random) {
@@ -16279,7 +16290,7 @@ function crSpin(C, win) {
     if (idx !== lastI) { lastI = idx; crTick(); } if (performance.now() - t0 < CR.dur) CR.raf = requestAnimationFrame(step); };
   CR.raf = requestAnimationFrame(step);
   setTimeout(() => { c.classList.add('won'); crFan(win); }, CR.dur + 60);
-  setTimeout(() => { CR.busy = false; CR.last = win; el.className = 'hidden'; el.innerHTML = ''; if ((win.it.kind === 's' || win.it.kind === 'e') && SM.tab === 'cr') SM.pick = win.it.kind + ':' + win.it.id; smithPaint(); czPaintMenu(); }, CR.dur + 1150);
+  setTimeout(() => { CR.busy = false; CR.last = win; el.className = 'hidden'; el.innerHTML = ''; if ((win.it.kind === 's' || win.it.kind === 'e' || win.it.kind === 'm') && SM.tab === 'cr') SM.pick = win.it.kind + ':' + win.it.id; smithPaint(); czPaintMenu(); }, CR.dur + 1150);
 }
 function crTick() { if (!AU.ctx) return; const t = AU.ctx.currentTime, out = sOut(0, 0.35, 0); sTone(out, t, { type: 'triangle', f: 1150, f2: 820, dur: 0.028, gain: 0.3 }); sNoise(out, t, { f: 3200, q: 2, dur: 0.012, gain: 0.2 }); }
 function crFan(win) {
@@ -16291,6 +16302,7 @@ function crFan(win) {
 function crWear() {
   const w = CR.last; if (!w) return; const it = w.it;
   if (it.kind === 'c') { settings.camo = settings.camo || {}; settings.camo[SM.key] = it.id; saveSettings(); czFinish(); smithSay(it.name + ' · ON THE ' + WEAPONS[SM.key].name); sfxUI('buy'); smithPaint(); }
+  else if (it.kind === 'm') { settings.melee = it.id; saveSettings(); smithSay(it.name + ' · IN YOUR HAND'); sfxUI('tick'); }
   else if (it.kind === 'e') { const i = emoGot(it.id); smithSay(i >= 0 ? it.name + ' · PLACE ' + (i + 1) + ' ON YOUR WHEEL' : 'YOUR WHEEL IS FULL · MAKE ROOM UNDER EMOTES', i < 0); sfxUI(i >= 0 ? 'buy' : 'deny'); }
   else cosClick(it.kind + ':' + it.id);
 }
@@ -16299,10 +16311,10 @@ function crClick(v) { if (v === 'wear') { crWear(); smithPaint(); } else crOpen(
 function crateHtml() {
   const pool = crPool(), cnt = r => { const L = pool.filter(it => it.rar === r); return L.filter(crOwned).length + ' OF ' + L.length; }; let h = '';
   if (CR.last) { const w = CR.last, it = w.it, R = RARITY[it.rar];
-    h += `<div id="crGot" style="border-color:${R[1]}"><i style="${crSw(it)}"></i><div><u style="color:${R[1]}">${R[0]} · ${CR_KIND[it.kind]}</u><b>${escH(it.name)}</b><em>${w.dup ? 'YOU HAVE THIS ONE · ' + hbText(w.refund) + ' BACK' : 'NEW · WORTH ' + hbText(it.price)}</em></div><button class="lkBuy" data-crate="wear">${it.kind === 'e' ? 'ON MY WHEEL' : 'WEAR IT'}</button></div>`; }
+    h += `<div id="crGot" style="border-color:${R[1]}"><i style="${crSw(it)}"></i><div><u style="color:${R[1]}">${R[0]} · ${CR_KIND[it.kind]}</u><b>${escH(it.name)}</b><em>${w.dup ? 'YOU HAVE THIS ONE · ' + hbText(w.refund) + ' BACK' : 'NEW · WORTH ' + hbText(it.price)}</em></div><button class="lkBuy" data-crate="wear">${it.kind === 'e' ? 'ON MY WHEEL' : it.kind === 'm' ? 'TAKE IT IN HAND' : 'WEAR IT'}</button></div>`; }
   h += '<div id="crList">' + Object.keys(CRATES).map(id => { const C = CRATES[id], tot = C.odds.reduce((a, o) => a + o[1], 0);
     return `<div class="crB"><i style="${C.sw}"></i><b>${C.name}</b><div class="crO">${C.odds.map(o => `<span style="color:${RARITY[o[0]][1]}">${RARITY[o[0]][0]} ${Math.round(o[1] / tot * 100)}%</span>`).join('')}</div><button class="lkBuy${BANK.hb < C.price ? ' poor' : ''}" data-crate="${id}"${CR.busy ? ' disabled' : ''}>OPEN · ${hbText(C.price)}</button></div>`; }).join('') + '</div>';
-  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER, KILL EFFECT OR EMOTE. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
+  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER, KILL EFFECT, EMOTE OR MELEE WEAPON. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
   return h;
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target.closest('[data-crate]') : null; if (t && !t.disabled) crClick(t.dataset.crate); });
@@ -16701,6 +16713,206 @@ function emoGv(dt) {
   writePose(rig.bones, P0, H0[0], H0[1], H0[2]); rig.gun.visible = false; m.tall = 2.25; return true;
 }
 function emoGvOff() { const m = GV.emM; GV.emM = null; GV.emId = ''; if (!m) return; const rig = m.g.userData.rig; rig.gun.visible = true; m.tall = 1.92; sampleClip(SOL.clips.aim, 0, P0, H0); writePose(rig.bones, P0, 0, H0[1], 0); GV.dirty = true; }
+/* ---------- melee (mel.js): the strike made firmer, and things to strike with ---------- */
+// Every one hits the same (damage, reach, speed): what is bought is the look, the swing, the sound and the name in the kill feed.
+// style: how it is swung.  hit: what it sounds like when it lands.
+const MELS = [
+  { id: 'fists', name: 'FISTS', feed: 'FISTS', rar: 'common', price: 0, style: 'punch', hit: 'thud', sw: 1.0 },
+  { id: 'knife', name: 'COMBAT KNIFE', feed: 'KNIFE', rar: 'common', price: 600, style: 'stab', hit: 'cut', sw: 1.5 },
+  { id: 'bat', name: 'BASEBALL BAT', feed: 'BAT', rar: 'common', price: 600, style: 'slash', hit: 'crack', sw: 0.8 },
+  { id: 'shovel', name: 'SHOVEL', feed: 'SHOVEL', rar: 'rare', price: 1200, style: 'over', hit: 'clang', sw: 0.7 },
+  { id: 'pan', name: 'FRYING PAN', feed: 'FRYING PAN', rar: 'rare', price: 1200, style: 'over', hit: 'bonk', sw: 0.75 },
+  { id: 'fish', name: 'FISH', feed: 'FISH', rar: 'epic', price: 2000, style: 'slash', hit: 'slap', sw: 1.0 },
+  { id: 'hotdog', name: 'HOT DOG', feed: 'HOT DOG', rar: 'epic', price: 2000, style: 'slash', hit: 'squish', sw: 1.2 },
+  { id: 'katana', name: 'KATANA', feed: 'KATANA', rar: 'legend', price: 3000, style: 'slash', hit: 'cut', sw: 1.7 }
+];
+const MEL_BY = {}; MELS.forEach((m, i) => { MEL_BY[m.id] = m; m.i = i; });
+const ML = { dip: 0, arm: null, hold: null, cur: MELS[0], lunge: 0, lx: 0, lz: 0, mats: [{}, {}], pic: {} };
+const melOwned = id => { const m = MEL_BY[id]; return !!m && (!m.price || !!BANK.own['m_' + id]); };
+const melMine = () => MEL_BY[melOwned(settings.melee) ? settings.melee : 'fists'];
+// what a player's strike is called in the kill feed (his last swing told everyone what he holds)
+const melFeed = p => p && p.id === NET.me ? melMine().feed : (MELS[p && p.mel | 0] || MELS[0]).feed;
+
+/* ---------- the things themselves: built from plain shapes, the grip at the origin, the business end up +y ---------- */
+// vmode 1: for my own hand (drawn through the gun's lens, in front of the world); 0: for a hand out in the world
+function melMat(vmode, key, o) { const C = ML.mats[vmode]; if (C[key]) return C[key]; const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0, envMapIntensity: 0.5 }, o)); if (vmode) m.userData.vm = true; patchStd(m); return C[key] = m; }
+function melBuild(id, vmode) {
+  const g = new THREE.Group(), M = (k, o) => melMat(vmode, k, o);
+  const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = !vmode; g.add(m); return m; };
+  const cyl = (rb, rt, h, n = 10) => new THREE.CylinderGeometry(rt, rb, h, n), box = (w, h, d) => new THREE.BoxGeometry(w, h, d), ball = (n = 12) => new THREE.SphereGeometry(1, n, Math.max(6, n - 4));
+  const steel = M('steel', { color: 0xcdd2d7, roughness: 0.22, metalness: 1, envMapIntensity: 1.3 }), dark = M('dark', { color: 0x17181b, roughness: 0.75 }), wood = M('wood', { color: 0x8a5a30, roughness: 0.7 });
+  if (id === 'knife') {
+    add(cyl(0.015, 0.014, 0.11), dark, 0, 0.005, 0); add(box(0.014, 0.012, 0.052), steel, 0, 0.066, 0); add(box(0.0045, 0.15, 0.03), steel, 0, 0.147, 0); add(new THREE.ConeGeometry(0.0212, 0.055, 4), steel, 0, 0.2495, 0, 0, Math.PI / 4, 0, 0.15, 1, 1);
+  } else if (id === 'bat') {
+    const ash = M('ash', { color: 0xa98650, roughness: 0.6, envMapIntensity: 0.3 }), P = [[0, -0.062], [0.021, -0.06], [0.022, -0.05], [0.013, -0.04], [0.012, 0.2], [0.02, 0.42], [0.031, 0.6], [0.033, 0.72], [0.028, 0.765], [0, 0.775]].map(a => new THREE.Vector2(a[0], a[1]));
+    add(new THREE.LatheGeometry(P, 14), ash); add(cyl(0.0138, 0.0135, 0.17), dark, 0, 0.05, 0);
+  } else if (id === 'shovel') {
+    add(cyl(0.014, 0.014, 0.72), wood, 0, 0.3, 0); add(cyl(0.02, 0.016, 0.07), steel, 0, 0.66, 0); add(box(0.17, 0.2, 0.008), steel, 0, 0.79, 0.004); add(new THREE.ConeGeometry(0.1202, 0.08, 4), steel, 0, 0.93, 0.004, 0, Math.PI / 4, 0, 1, 1, 0.047);
+    add(cyl(0.012, 0.012, 0.09), wood, 0, -0.075, 0, 0, 0, Math.PI / 2);
+  } else if (id === 'pan') {
+    const iron = M('iron', { color: 0x26272a, roughness: 0.5, metalness: 0.85, envMapIntensity: 0.9 }), in2 = M('iron2', { color: 0x3b3d42, roughness: 0.35, metalness: 0.9, envMapIntensity: 1 });
+    add(cyl(0.013, 0.011, 0.21), dark, 0, 0.05, 0); add(cyl(0.118, 0.132, 0.036, 22), iron, 0, 0.28, 0, Math.PI / 2, 0, 0); add(cyl(0.118, 0.118, 0.004, 22), in2, 0, 0.28, -0.0165, Math.PI / 2, 0, 0);
+  } else if (id === 'fish') {
+    const sk = M('fish', { color: 0x4f7890, roughness: 0.4, metalness: 0.3, envMapIntensity: 0.7 }), bl = M('belly', { color: 0xaab6ba, roughness: 0.45, metalness: 0.15, envMapIntensity: 0.5 }), wh = M('white', { color: 0xd8d8d8, roughness: 0.5, envMapIntensity: 0.3 });
+    add(ball(14), sk, 0, 0.21, 0, 0, 0, 0, 0.034, 0.165, 0.074); add(ball(12), bl, 0, 0.2, -0.016, 0, 0, 0, 0.03, 0.15, 0.062);
+    add(new THREE.ConeGeometry(0.07, 0.1, 4), sk, 0, -0.035, 0, 0, Math.PI / 4, 0, 0.16, 1, 1); add(new THREE.ConeGeometry(0.04, 0.07, 4), sk, 0, 0.2, 0.082, -0.5, Math.PI / 4, 0, 0.14, 1, 1);
+    for (const s of [-1, 1]) { add(ball(8), wh, s * 0.029, 0.315, 0.026, 0, 0, 0, 0.011, 0.011, 0.011); add(ball(6), dark, s * 0.037, 0.316, 0.027, 0, 0, 0, 0.006, 0.006, 0.006); }
+  } else if (id === 'hotdog') {
+    const bun = M('bun', { color: 0xb5843f, roughness: 0.85, envMapIntensity: 0.25 }), dog = M('dog', { color: 0x8f2f1c, roughness: 0.5, envMapIntensity: 0.5 }), mus = M('mustard', { color: 0xd9ab0c, roughness: 0.55, envMapIntensity: 0.3 });
+    for (const s of [-1, 1]) add(new THREE.CapsuleGeometry(0.03, 0.2, 4, 10), bun, s * 0.021, 0.13, -0.008); add(new THREE.CapsuleGeometry(0.024, 0.27, 4, 10), dog, 0, 0.13, 0.016);
+    const pts = []; for (let i = 0; i <= 10; i++) pts.push(new THREE.Vector3((i % 2 ? 1 : -1) * 0.011, 0.01 + i * 0.024, 0.041)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.0048, 6), mus);
+  } else if (id === 'katana') {
+    const gold = M('gold', { color: 0xc9a23a, roughness: 0.3, metalness: 1, envMapIntensity: 1.2 }), wrap = M('wrap', { color: 0x7a1218, roughness: 0.8 });
+    add(cyl(0.0165, 0.0165, 0.25), dark, 0, 0.07, 0); for (let i = 0; i < 6; i++) add(cyl(0.0172, 0.0172, 0.016), wrap, 0, -0.03 + i * 0.04, 0); add(cyl(0.042, 0.042, 0.008, 16), gold, 0, 0.2, 0);
+    for (let i = 0; i < 3; i++) add(box(0.005, 0.245, 0.028), steel, 0, 0.325 + i * 0.24, -0.006 * i * i, -0.035 * i, 0, 0); add(new THREE.ConeGeometry(0.0198, 0.07, 4), steel, 0, 0.955, -0.031, -0.09, Math.PI / 4, 0, 0.18, 1, 1);
+  }
+  return g;
+}
+// my own arm for the swing: a fist (turned by the swing, the thing held standing up out of it) on a forearm that always runs back to where my elbow would be
+const _mlE = new THREE.Vector3(0.4, -0.66, 0.14), _mlD = new THREE.Vector3(), _mlZ = new THREE.Vector3(0, 0, 1);
+function melArm() {
+  if (ML.arm) return ML.arm; const A = new THREE.Group(), F = new THREE.Group(), FA = new THREE.Group(); A.add(F); A.add(FA);
+  forearm0(FA, [0, 0, 0.03], [0, 0, 0.46], false);
+  rbox(F, GM.glove, 0.062, 0.09, 0.066, 0, 0, 0.006, 0.014); for (let i = 0; i < 4; i++) rbox(F, GM.finger, 0.066, 0.0195, 0.03, 0, 0.0335 - i * 0.022, -0.031, 0.008);
+  rbox(F, GM.knuckle, 0.012, 0.082, 0.02, 0.034, 0, -0.024, 0.004); rbox(F, GM.finger, 0.026, 0.026, 0.06, -0.02, 0.052, -0.012, 0.01);
+  armify(A); A.visible = false; A.userData.obj = {}; A.userData.F = F; A.userData.FA = FA; camera.add(A); return ML.arm = A;
+}
+function melArmHold(id) { const A = melArm(), O = A.userData.obj; for (const k in O) O[k].visible = k === id; if (id !== 'fists' && !O[id]) { O[id] = melBuild(id, 1); A.userData.F.add(O[id]); } }
+
+/* ---------- the swing as I see it: where my fist is and how it is turned, by how far through the swing (0..1) ---------- */
+// each key: how far, x y z (right, up, back from my eyes), then the turn about x, y, z
+const MEL_SWING = {
+  punch: [0, 0.25, -0.31, -0.2, 0.2, -0.25, 0, 0.42, 0.03, -0.1, -0.68, 0.05, 0.1, -0.55, 0.62, 0.05, -0.12, -0.6, 0.05, 0.08, -0.5, 1, 0.27, -0.36, -0.16, 0.25, -0.25, 0],
+  stab: [0, 0.3, -0.26, -0.24, -0.9, 0.2, 0.75, 0.42, 0.05, -0.14, -0.66, -1.3, 0.3, 0.6, 0.62, 0.07, -0.16, -0.58, -1.28, 0.3, 0.6, 1, 0.3, -0.36, -0.2, -0.9, 0.2, 0.75],
+  slash: [0, 0.42, 0.08, -0.4, -0.55, 0, -0.95, 0.25, 0.3, 0.03, -0.52, -0.85, 0.15, -0.6, 0.5, -0.04, -0.13, -0.62, -1.2, 0.55, 0.3, 0.72, -0.33, -0.3, -0.52, -1.32, 0.95, 1.1, 1, -0.42, -0.52, -0.3, -1.3, 1.1, 1.3],
+  over: [0, 0.2, 0.16, -0.34, 0.55, 0, -0.12, 0.28, 0.16, 0.12, -0.44, 0.1, 0, -0.08, 0.5, 0.08, -0.12, -0.62, -1.25, 0, 0, 0.7, 0.06, -0.27, -0.63, -1.72, 0, 0, 1, 0.2, -0.52, -0.3, -1.2, 0, 0]
+};
+const _mk = [0, 0, 0, 0, 0, 0];
+function melKey(K, u) { const n = K.length; let i = 7; while (i < n - 7 && u > K[i]) i += 7; let k = clamp((u - K[i - 7]) / (K[i] - K[i - 7]), 0, 1); k = k * k * (3 - 2 * k); for (let j = 1; j < 7; j++) _mk[j - 1] = K[i - 7 + j] + (K[i + j] - K[i - 7 + j]) * k; return _mk; }
+// every frame of a match: my arm through the swing, the gun out of its way, the short run-in at whoever I am swinging at
+function melTick(dt) {
+  const on = wp.meleeA > 0 && gameState === 'playing' && !player.dead; ML.dip = damp(ML.dip, on ? 1 : 0, on ? 22 : 11, dt);
+  if (ML.arm) { ML.arm.visible = on && !EMO.me.on; if (on) { const k = melKey(MEL_SWING[ML.cur.style], Math.min(1, wp.meleeA)); ML.arm.position.set(k[0], k[1], k[2]); ML.arm.userData.F.rotation.set(k[3], k[4], k[5]); ML.arm.userData.FA.quaternion.setFromUnitVectors(_mlZ, _mlD.copy(_mlE).sub(ML.arm.position).normalize()); } }
+  if (ML.lunge) { const t = !on || wp.meleeHit ? null : melTarget(MELEE.reach + 2.4, 0.5); if (!t || t.gap < 0.45) ML.lunge = 0; else { const dx = t.e.pos.x - player.pos.x, dz = t.e.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1; player.vel.x = dx / d * 9; player.vel.z = dz / d * 9; } }          // (carried in until the strike lands or the swing has gone by)
+}
+
+/* ---------- who a swing reaches: the nearest body in front of me, measured in the round from my eyes to the nearest point of him ---------- */
+function melTarget(reach, cosMin) {
+  _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); const o = camera.position; let best = null, bs = 1e9, bg = 0;
+  for (const e of (PV.on ? PV.foes : enemies)) {
+    if (!e.alive) continue; const s = e.T.scale, py = clamp(o.y, e.pos.y + 0.2 * s, e.pos.y + 1.7 * s), dx = e.pos.x - o.x, dy = py - o.y, dz = e.pos.z - o.z, d = Math.hypot(dx, dy, dz), gap = d - 0.29 * s;
+    if (gap > reach) continue; const dot = d > 0.3 ? (dx * _fwd.x + dy * _fwd.y + dz * _fwd.z) / d : 1; if (dot < (gap < 0.7 ? Math.min(cosMin, 0.3) : cosMin)) continue;
+    if (!losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.1 * s, e.pos.z)) continue;
+    const sc = gap - dot * 0.6; if (sc < bs) { bs = sc; best = e; bg = gap; }
+  }
+  return best ? { e: best, gap: bg } : null;
+}
+function melStrike() {
+  if (gameState !== 'playing' || paused || buyOpen || player.dead || player.down || KSM.open || EMO.wheel.on) return;
+  if (EMO.me.on) emoMeStop(true); if (wp.meleeT > 0 || wp.switchT > 0) return;
+  if (wp.reloadT > 0) { wp.reloadT = 0; resetReloadPose(wp.cur); }          // (a strike breaks off a reload)
+  const m = ML.cur = melMine(); wp.meleeT = MELEE.cd; wp.meleeA = 0.0001; wp.meleeHit = false; wp.aimLatch = false; wp.burstLeft = 0; wp.reloadQ = false;
+  melArmHold(m.id); melSnd('swing', m, null); melSend(m.i);
+  // someone a few steps off, square in front of me: I am carried in at him
+  const t = melTarget(MELEE.reach + 2.2, 0.82); ML.lunge = t && t.gap > 0.5 && player.onGround ? 1 : 0;
+}
+// the swing is live from here: tried every frame until it lands or the swing has gone by
+function melLand() {
+  const t = melTarget(MELEE.reach, 0.55); if (!t) return false; const best = t.e, m = ML.cur; ML.lunge = 0;
+  const hx = best.pos.x - _fwd.x * 0.25, hy = best.pos.y + 1.25 * best.T.scale, hz = best.pos.z - _fwd.z * 0.25;
+  if (shieldBlocks(best, _fwd)) { shieldSpark(hx, hy, hz, _fwd); fxShake = Math.max(fxShake, 0.3); melSnd('clang', m, null); return true; }
+  impactFx(hx, hy, hz, -_fwd.x, 0, -_fwd.z, 'flesh'); melSnd(m.hit, m, null); fxShake = Math.max(fxShake, 0.42); wp.krx += 0.035;
+  const killed = PV.on ? pvpHit(best, MELEE.pvp, false, null) : damageEnemy(best, MELEE.dmg, { byPlayer: true, head: false, dir: _fwd, ap: 0, weapon: null, melee: true, stagger: best.kind === 'boss' ? 0 : MELEE.stagger });
+  hudHitmarker(killed, false); return true;
+}
+// nobody there: if the swing meets a wall it says so
+function melMiss() {
+  _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); const o = camera.position; if (!rayWorld(o.x, o.y, o.z, _fwd.x, _fwd.y, _fwd.z, MELEE.reach + 0.2)) return;
+  const mat = hitRes.col && hitRes.col.mat || 'concrete'; impactFx(hitRes.x, hitRes.y, hitRes.z, -_fwd.x, -_fwd.y, -_fwd.z, mat); sfxImpact(mat, hitRes.x, hitRes.y, hitRes.z, 0.8); fxShake = Math.max(fxShake, 0.18);
+}
+
+/* ---------- what it sounds like.  at: null for my own, else where in the world ---------- */
+function melSnd(kind, m, at) {
+  if (!AU.ctx) return; const t = AU.ctx.currentTime; let pan = 0, g = 0.9, lp = 0;
+  if (at) { const s = spat(at.x, at.y + 1.3, at.z); if (s.dist > 30) return; pan = s.pan; g = 0.9 / (1 + s.dist * s.dist / 60); lp = clamp(9000 - s.dist * 220, 1400, 9000); }
+  const out = sOut(pan, g, 0.12, lp);
+  if (kind === 'swing') { const k = m.sw; sNoise(out, t, { f: 380 * k, f2: 1500 * k, q: 1.1, attack: 0.05, dur: 0.17, gain: 0.5 }); if (k > 1.4) sNoise(out, t + 0.02, { type: 'highpass', f: 5200, attack: 0.03, dur: 0.11, gain: 0.12 }); return; }
+  const thud = v => { sTone(out, t, { f: 120, f2: 55, dur: 0.1, gain: 0.7 * v }); sNoise(out, t, { type: 'lowpass', f: 700, dur: 0.08, gain: 0.55 * v }); };
+  const ring = (fs, dur, v) => fs.forEach((f, i) => sTone(out, t, { f, dur: dur / (1 + i * 0.45), attack: 0.002, gain: v / (1 + i * 0.7) }));
+  if (kind === 'thud') { thud(1); sNoise(out, t, { f: 1700, q: 0.8, dur: 0.035, gain: 0.3 }); }
+  else if (kind === 'cut') { thud(0.55); sNoise(out, t, { type: 'highpass', f: 3200, dur: 0.07, gain: 0.4 }); sNoise(out, t + 0.012, { f: 2100, q: 1.4, dur: 0.06, gain: 0.35 }); if (m.id === 'katana') ring([2350, 3720], 0.5, 0.07); }
+  else if (kind === 'crack') { thud(0.8); sTone(out, t, { type: 'triangle', f: 640, f2: 300, dur: 0.05, gain: 0.5 }); sNoise(out, t, { f: 1150, q: 2.2, dur: 0.05, gain: 0.65 }); }
+  else if (kind === 'clang') { thud(0.6); ring([520, 1310, 2050, 2890], 0.42, 0.22); sNoise(out, t, { f: 3000, q: 0.8, dur: 0.03, gain: 0.3 }); }
+  else if (kind === 'bonk') { thud(0.7); ring([310, 778, 1245], 0.6, 0.32); sNoise(out, t, { f: 1500, q: 0.8, dur: 0.025, gain: 0.25 }); }
+  else if (kind === 'slap') { thud(0.45); sNoise(out, t, { f: 2600, q: 0.6, dur: 0.05, gain: 0.7 }); sNoise(out, t + 0.02, { type: 'lowpass', f: 900, dur: 0.09, gain: 0.4 }); }
+  else if (kind === 'squish') { thud(0.4); sNoise(out, t, { type: 'lowpass', f: 1100, dur: 0.08, gain: 0.5 }); sTone(out, t + 0.03, { f: 880, f2: 1500, attack: 0.01, dur: 0.09, gain: 0.16 }); }
+}
+
+/* ---------- on another player's body: his right arm through the swing, the thing in his hand, his gun put by for the moment ---------- */
+// (the same poses the emotes are built from, laid over his upper body only: his legs go on doing what they were doing)
+const MEL_DUR = 0.4;
+const MEL_POSE = {
+  punch(S, u) { const k = ek(u, 0, 0, 0.45, 1, 1, 0); eArm(S, 1, lerp(0.3, 0.1, k), lerp(-0.45, 0.05, k), lerp(0.5, 1, k), lerp(-0.1, 0, k), lerp(0.7, 0.05, k), lerp(0.6, 1, k)); S.fist[1] = 1; S.sp[1] = lerp(-0.2, 0.4, k); },
+  stab(S, u) { MEL_POSE.punch(S, u); ePalm(S, 1, -1, 0, 0); },
+  slash(S, u) { const k = ek(u, 0, 0, 0.7, 1, 1, 1); eArm(S, 1, lerp(0.7, -0.3, k), lerp(0.55, -0.3, k), lerp(0.2, 0.85, k), lerp(0.2, -0.8, k), lerp(0.9, -0.35, k), lerp(-0.2, 0.5, k)); S.fist[1] = 1; S.sp[1] = lerp(-0.35, 0.45, k); },
+  over(S, u) { const k = ek(u, 0, 0, 0.65, 1, 1, 1); eArm(S, 1, lerp(0.25, 0.15, k), lerp(0.9, -0.35, k), lerp(-0.1, 0.9, k), lerp(0.1, 0.05, k), lerp(0.6, -0.6, k), lerp(-0.8, 0.8, k)); S.fist[1] = 1; S.sp[0] = lerp(-0.12, 0.32, k); }
+};
+function melSwing(e, m) {
+  if (!e || !m || e.dying) return; emoRig(); e.ml = { m, t: 0 };
+  if (!e.mlObj) e.mlObj = {}; for (const k in e.mlObj) e.mlObj[k].visible = false;
+  if (m.id !== 'fists') { if (!e.mlObj[m.id]) { const o = e.mlObj[m.id] = melBuild(m.id, 0), R = EMO.rig, h = SOL.bi.RightHand, inv = R.wq[h].clone().invert(); o.quaternion.copy(inv).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); o.position.set(-0.078, -0.028, 0.004).applyQuaternion(inv); e.bones[h].add(o); } e.mlObj[m.id].visible = true; }
+}
+function melBlend(e, dt, P) {
+  const L = e.ml; L.t += dt; const u = L.t / MEL_DUR; if (u >= 1) { e.ml = null; if (e.mlObj) for (const k in e.mlObj) e.mlObj[k].visible = false; return; }
+  const S = EMO.S; emoNeutral(S, 0); MEL_POSE[L.m.style](S, u); emoSolve(S, EMO.P, EMO.H); mixUpper(P, EMO.P, clamp(Math.min(u / 0.18, (1 - u) / 0.28), 0, 1));
+}
+
+/* ---------- between players: a swing is told to everyone, so they see it and know what it was made with ---------- */
+function melSend(i) { const me = NET.players.get(NET.me); if (me) me.mel = i; if (!NET.on) return; if (NET.host) netAll({ t: 'mlx', by: NET.me, i }); else netSend({ t: 'ml', i }); }
+function melAsk(p, d) { if (!p || !p.inRun) return; const now = performance.now(); if (now - (p.mlT || 0) < 250) return; p.mlT = now; const m = { t: 'mlx', by: p.id, i: clamp(d.i | 0, 0, MELS.length - 1) }; melIn(m); netAll(m, false, p.id); }
+function melIn(d) { const p = NET.players.get(d.by), m = MELS[d.i | 0]; if (!p || !m || d.by === NET.me) return; p.mel = m.i; const a = p.av; if (!a || p.dead) return; if (a.em) a.em = null; melSwing(a, m); melSnd('swing', m, a.pos); }
+
+/* ---------- the locker: GUNS · MELEE ---------- */
+// a little picture of each, drawn flat
+function melPic(id, px = 96) {
+  if (ML.pic[id]) return ML.pic[id]; const cv = document.createElement('canvas'); cv.width = cv.height = px; const c = cv.getContext('2d'), s = px / 96; c.scale(s, s); c.translate(48, 48); c.rotate(-0.7); c.lineCap = c.lineJoin = 'round';
+  const bar = (x0, y0, x1, y1, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }, blob = (x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); };
+  const W = '#e9ede8', G = '#8d9690';
+  if (id === 'fists') { c.rotate(0.7); c.fillStyle = W; c.beginPath(); c.roundRect(-20, -16, 36, 32, 9); c.fill(); for (let i = 0; i < 4; i++) { c.fillStyle = G; c.beginPath(); c.roundRect(-20 + i * 9, -22, 8, 14, 4); c.fill(); } c.fillStyle = G; c.beginPath(); c.roundRect(8, -2, 16, 11, 5); c.fill(); bar(-12, 20, -12, 34, 20, W); }
+  else if (id === 'knife') { bar(-30, 0, -8, 0, 9, G); bar(-6, -8, -6, 8, 4, W); c.fillStyle = W; c.beginPath(); c.moveTo(-4, -6); c.lineTo(26, -6); c.lineTo(38, 1); c.lineTo(26, 6); c.lineTo(-4, 6); c.fill(); }
+  else if (id === 'bat') { bar(-38, 0, -4, 0, 5, G); bar(-4, 0, 34, 0, 11, W); blob(-39, 0, 4, 5, G); }
+  else if (id === 'shovel') { bar(-38, 0, 16, 0, 5, G); c.fillStyle = W; c.beginPath(); c.moveTo(14, -12); c.lineTo(32, -12); c.lineTo(42, 0); c.lineTo(32, 12); c.lineTo(14, 12); c.fill(); bar(-40, -7, -40, 7, 5, G); }
+  else if (id === 'pan') { bar(-38, 0, -2, 0, 6, G); blob(18, 0, 22, 22, W); blob(18, 0, 16, 16, '#15181b'); }
+  else if (id === 'fish') { blob(6, 0, 28, 13, W); c.fillStyle = W; c.beginPath(); c.moveTo(-20, 0); c.lineTo(-38, -13); c.lineTo(-38, 13); c.fill(); blob(22, -3, 3, 3, '#15181b'); c.fillStyle = G; c.beginPath(); c.moveTo(0, -12); c.lineTo(12, -20); c.lineTo(14, -11); c.fill(); }
+  else if (id === 'hotdog') { bar(-26, 5, 26, 5, 20, G); bar(-32, -2, 32, -2, 12, W); c.strokeStyle = '#15181b'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i <= 8; i++) c.lineTo(-26 + i * 6.5, -2 + (i % 2 ? 3 : -3)); c.stroke(); }
+  else if (id === 'katana') { bar(-40, 3, -20, 1, 6, G); bar(-18, -6, -18, 8, 4, W); c.strokeStyle = W; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-16, 1); c.quadraticCurveTo(14, 2, 42, -8); c.stroke(); }
+  return ML.pic[id] = cv.toDataURL('image/png');
+}
+function melShown() { const v = SM.pick && SM.pick.split(':'); return v && v[0] === 'm' && MEL_BY[v[1]] ? v[1] : melMine().id; }
+function melHtml() {
+  const mine = melMine().id, sel = melShown(), sd = MEL_BY[sel], own = melOwned(sel), ask = SM.ask === 'm:' + sel;
+  let h = '<div id="mlGrid">' + MELS.map(d => { const o = melOwned(d.id), a = SM.ask === 'm:' + d.id;
+    return `<button class="smC${mine === d.id ? ' on' : ''}${sel === d.id ? ' pick' : ''}${o ? '' : BANK.hb < d.price ? ' poor' : ''}${a ? ' ask' : ''}" data-mel="${d.id}" style="border-top:3px solid ${RARITY[d.rar][1]}"><i style="background-image:url(${melPic(d.id)})"></i><b>${d.name}</b><u style="color:${RARITY[d.rar][1]}">${RARITY[d.rar][0]}</u><em>${o ? (mine === d.id ? 'IN HAND' : d.price ? 'OWNED' : 'FREE') : a ? 'CLICK AGAIN TO BUY' : hbText(d.price)}</em></button>`; }).join('') + '</div>';
+  h += `<div id="emSel"><div><b>${sd.name}</b><span style="color:${RARITY[sd.rar][1]}">${RARITY[sd.rar][0]} · ${{ punch: 'A STRAIGHT PUNCH', stab: 'A THRUST', slash: 'A SLASH ACROSS', over: 'AN OVERHEAD CHOP' }[sd.style]}</span></div>` +
+    (own ? `<button class="btn ghost${mine === sel ? ' on' : ''}" data-mel="${sel}">${mine === sel ? 'IN YOUR HAND [V]' : 'TAKE IT IN HAND'}</button>` : `<button class="lkBuy${ask ? ' ask' : BANK.hb < sd.price ? ' poor' : ''}" data-mel="${sel}" data-buy2="1">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(sd.price)}</button>`) + '</div>';
+  return h + '<div class="smNote">PRESS <b>V</b> TO STRIKE. EVERY ONE HITS THE SAME: WHAT YOU BUY IS THE LOOK, THE SWING, THE SOUND AND THE NAME IN THE KILL FEED. A STRIKE AT SOMEONE A FEW STEPS OFF CARRIES YOU IN AT THEM.</div>';
+}
+function melClick(d) {
+  const id = d.mel, e = MEL_BY[id]; if (!e) return; const v = 'm:' + id, was = SM.pick === v || d.buy2; SM.pick = v; GV.mlT = 0;
+  if (melOwned(id)) { SM.ask = ''; settings.melee = id; saveSettings(); smithSay(e.name + ' · IN YOUR HAND'); sfxUI('tick'); }
+  else if (BANK.hb < e.price) { SM.ask = ''; smithSay('NOT ENOUGH · ' + e.name + ' IS ' + hbText(e.price) + ', YOU HAVE ' + hbText(BANK.hb), true); if (was) sfxUI('deny'); }
+  else if (SM.ask !== v) { SM.ask = was ? v : ''; smithSay(''); }
+  else { SM.ask = ''; BANK.hb -= e.price; BANK.own['m_' + id] = 1; settings.melee = id; bankSave(); saveSettings(); sfxUI('buy'); smithSay('BOUGHT · ' + e.name + ' · IN YOUR HAND'); }
+}
+// the locker's fighter holding it up, and swinging it every couple of seconds
+function melGv(dt) {
+  const m = GV.cur, d = MEL_BY[GV.ml]; if (!m || !m.sol || !d || !SOL.meta) return false; const rig = m.g.userData.rig; emoRig();
+  if (GV.mlM !== m || GV.mlId !== d.id) { if (GV.mlM && GV.mlM !== m) melGvOff(); GV.mlM = m; GV.mlId = d.id; GV.mlT = 0; if (!m.mlE) m.mlE = { bones: rig.bones, mlObj: {} }; melSwing(m.mlE, d); m.mlE.ml = null; }
+  GV.mlT += dt; const S = EMO.S, t = GV.mlT % 2.4, u = (t - 1.6) / MEL_DUR; emoNeutral(S, GV.mlT);
+  if (u >= 0 && u < 1) MEL_POSE[d.style](S, u); else { eArm(S, 1, 0.35, -0.55, 0.55, 0.05, 0.75, 0.55); S.fist[1] = 1; }
+  emoSolve(S, P0, H0); writePose(rig.bones, P0, H0[0], H0[1], H0[2]); rig.gun.visible = false; return true;
+}
+function melGvOff() { const m = GV.mlM; GV.mlM = null; GV.mlId = ''; if (!m) return; const rig = m.g.userData.rig; rig.gun.visible = true; if (m.mlE) for (const k in m.mlE.mlObj) m.mlE.mlObj[k].visible = false; sampleClip(SOL.clips.aim, 0, P0, H0); writePose(rig.bones, P0, 0, H0[1], 0); GV.dirty = true; }
 
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
@@ -16713,7 +16925,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
