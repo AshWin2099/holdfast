@@ -511,7 +511,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .opts.optsG{display:grid;grid-template-columns:repeat(3,390px);gap:0 44px;align-items:start;margin:22px 0 26px;font-size:13.5px}.optsG section:last-child{grid-column:1/-1;margin-top:24px}
 .optsG h4{margin:0 0 13px;padding:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.32em;color:var(--plate);box-shadow:inset 0 -1px 0 rgba(233,237,232,.18)}.optsG .optR+h4{margin-top:26px}
 .optR{display:grid;grid-template-columns:150px 1fr 50px;gap:12px;align-items:center;min-height:33px;margin:0 0 7px}
-.optR>:nth-child(3){color:var(--dim);font-size:12px;white-space:nowrap}.optR select{width:100%}
+.optR>:nth-child(3){color:var(--dim);font-size:12px;white-space:nowrap}.optR select{width:100%}.optR>#ulBenchV{grid-column:1/-1;white-space:normal;text-align:right;line-height:1.45}.optR>#ulBenchV:empty{display:none}#ulErr{font-size:11px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#ulErr:not(:empty){margin:4px 0 10px}
 .optsG .keys{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:5px 12px;margin:0;font-size:11.5px;letter-spacing:.12em}.optsG .keys span:nth-child(n){font-size:11.5px;color:var(--dim)}
 #smith.lk #smMsg{min-height:0;margin:0;font-size:.95em;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gvBench{height:150px;margin-bottom:5px;background:radial-gradient(ellipse at 50% 46%,rgba(58,63,70,.9),rgba(12,13,15,.9) 76%);box-shadow:inset 0 0 0 1px rgba(233,237,232,.12);overflow:hidden}
@@ -11821,6 +11821,7 @@ function ulApply() {
 // ULTRA could not be drawn on this machine: back to HIGH, and it is not tried again
 function ulFailed() {
   if (UL.fail) return;
+  if (UM.on && !UM.lean) { UM.lean = true; console.warn('ULTRAMAX: an effect could not start here; carrying on without the floor mirror and the gun and cloth detail'); for (const m of ULM) m.needsUpdate = true; ulUi(); return; }
   if (!UL.lean && UL.on) { UL.lean = true; console.warn('ULTRA graphics: an effect could not start here; carrying on without grass, trees, water and relief'); for (const k of ['grass', 'trees', 'water', 'pom', 'detail']) UL.f[k] = 0; for (const m of ULM) m.needsUpdate = true; ulUnmap(); ulMap(); if (typeof ulUi === 'function') ulUi(); return; }
   UL.fail = true; console.warn('ULTRA graphics could not start here: using HIGH'); if (UL.on || UL.pending) applyQuality(true); showQual(); }
 // switched on or off: its lights, its buffers, and every patched material compiled again for the tier now in use
@@ -11842,13 +11843,13 @@ function ulInit() {
   UL.lights = ULC.cas.map((c, i) => { const L = new THREE.DirectionalLight(0x000000, 0); L.castShadow = true; L.shadow.mapSize.set(c.size, c.size); const sc = L.shadow.camera; sc.left = -c.r; sc.right = c.r; sc.top = c.r; sc.bottom = -c.r; sc.near = 1; sc.far = ULC.depth; sc.updateProjectionMatrix();
     L.shadow.bias = 0; L.shadow.normalBias = 0; L.shadow.autoUpdate = false; L.shadow.needsUpdate = true; return L; });          // (they are not lights in the level, which would change every shader in the game: they exist to have three draw a shadow map for each. Their bias is applied where the map is read)
   UL.U = { ulCloudT: { value: TX.cloud }, ulWind: { value: new THREE.Vector4(0, 0, ULC.cloudH, ULC.cloudDark) }, ulSunXZ: { value: new THREE.Vector2(sunDir.x / -sunDir.y, sunDir.z / -sunDir.y) }, ulEnv: { value: new THREE.Vector2(ULC.envSpec, ULC.envDiff) }, ulCas: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, ulLx: { value: UL.lx }, ulLy: { value: UL.ly }, ulSunTan: { value: ULC.sunTan }, ulFrame: { value: 0 }, ulT: { value: 0 }, ulT2: { value: 0 }, ulEnvIn: { value: null }, ulCasT: { value: [null, null, null] }, ulCasM: { value: UL.lights.map(L => L.shadow.matrix) }, ulCasNb: { value: new THREE.Vector3(ULC.cas[0].nb, ULC.cas[1].nb, ULC.cas[2].nb) } };
-  renderer.debug.onShaderError = (gl, prog, vs, fs) => { const lg = s => (gl.getShaderInfoLog(s) || '').trim().slice(0, 600); console.error('shader error', (gl.getProgramInfoLog(prog) || '').slice(0, 300), lg(vs), lg(fs)); if (UL.on && !UL.failQ) { UL.failQ = true; setTimeout(() => { UL.failQ = false; ulFailed(); }, 0); } };
+  renderer.debug.onShaderError = (gl, prog, vs, fs) => { const lg = s => (gl.getShaderInfoLog(s) || '').trim().slice(0, 600); console.error('shader error', (gl.getProgramInfoLog(prog) || '').slice(0, 300), lg(vs), lg(fs)); if (!UL.err) { const pi = (gl.getProgramInfoLog(prog) || '').trim(), n = ((gl.getShaderSource(fs) || '').match(/uniform (?:highp |mediump )?sampler/g) || []).length; UL.err = (UM.on ? 'ULTRAMAX' : 'ULTRA') + ' · ' + (pi || lg(fs) || lg(vs) || 'no reason given').replace(/\s+/g, ' ').slice(0, 220) + ' · ' + n + ' SAMPLERS'; } if (UL.on && !UL.failQ) { UL.failQ = true; setTimeout(() => { UL.failQ = false; ulFailed(); }, 0); } };
 }
 // a level has been built (or ULTRA switched on in one): what ULTRA adds to it; and taken away again
 function ulMap() { ulCasUniforms(); ulSkyOn(); ulWorldOn(); umWorldOn(); umCapture(); UL.dirty = true; UL.histOk = false; UL.lowY = 0; if (TERR.on && TERR.cy) { let mn = 1e9; for (let i = 0; i < TERR.cy.length; i++) if (TERR.cy[i] < mn) mn = TERR.cy[i]; UL.lowY = mn; } }
 function ulUnmap() { umWorldOff(); ulSkyOff(); ulWorldOff(); }
 // which of ULTRA's switches change a material's shader (so that changing one compiles it again)
-function ulKey(m) { return 'U' + UL.f.csm + UL.f.sky + UL.f.env + UL.f.trees + UL.f.grass + UL.f.water + (UM.on ? 'M' + (umGiOn() ? 1 : 0) + umKind(m) + (m === GM.arm ? 'a' : '') : '') + (m.userData.ul || '') + ulSurf(m) + ulRefl(m); }
+function ulKey(m) { return 'U' + UL.f.csm + UL.f.sky + UL.f.env + UL.f.trees + UL.f.grass + UL.f.water + (UM.on ? 'M' + (umGiOn() ? 1 : 0) + umKind(m) + (m === GM.arm ? 'a' : '') + (UM.lean ? 'l' : '') : '') + (m.userData.ul || '') + ulSurf(m) + ulRefl(m); }
 /* ---------- the patch on every lit material ---------- */
 // three's own loop over directional lights, taken out and replaced: under ULTRA the only one that lights anything is the sun (the others exist to draw its nearer shadow maps)
 function ulChunks() {
@@ -12690,7 +12691,7 @@ function ulWaterInit() {
 // which materials: marble, dark glass, anything smooth and solid (not the gun in the hands, not water, which has its own)
 function ulRefl(m) {
   if (!UL.f.ssr || m.userData.vm || m.userData.ul || m.transparent) return '';
-  if (UM.on && m === M.conc) return 'T';
+  if (UM.on && !UM.lean && m === M.conc) return 'T';
   const t = m.roughnessMap; if (t) return TX.checker && t === TX.checker.ormMap ? 'S' : '';
   return m.roughness <= 0.3 ? 'S' : '';
 }
@@ -12726,7 +12727,7 @@ function ulPatchRefl(m, sh) {
   if (!UL.reflU) UL.reflU = { ulPCol: { value: null }, ulPDep: { value: null }, ulPVP: { value: new THREE.Matrix4() }, ulPZ: { value: new THREE.Vector2(-1, -1) } };
   Object.assign(sh.uniforms, UL.reflU); UL.reflUsed = true;
   const at = 'radiance *= mix( 1.0, 0.62, indoor );'; if (!sh.fragmentShader.includes(at)) return;          // (it goes in after the room or the sky has been chosen as what is mirrored: the scene itself, where it is in the mirror, takes the place of either)
-  sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + UL_REFL_PARS).replace('// ULENV', '// ULENV\n' + (UM.on && m === M.conc ? UM_FLOOR_SSR : UL_REFL_MAIN)).replace(at, at + ' radiance = mix( radiance, ulSsrC, ulSsrK );');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + UL_REFL_PARS).replace('// ULENV', '// ULENV\n' + (UM.on && !UM.lean && m === M.conc ? UM_FLOOR_SSR : UL_REFL_MAIN)).replace(at, at + ' radiance = mix( radiance, ulSsrC, ulSsrK );');
 }
 /* ---------- smoke and dust in the sun ---------- */
 // every cloud of particles that is not a glow (smoke, dust, debris haze) is lit from where the sun is, and is dimmer where it drifts into shadow. As thick as on every tier: only its colour changes.
@@ -12829,6 +12830,7 @@ function ulUi() {
     const bb = $('ulBench'); if (bb) bb.onclick = ulBench; }
   const show = settings.quality === 'ultra' || settings.quality === 'ultramax'; fx.classList.toggle('hidden', !show); lab.classList.toggle('hidden', !show);
   for (const b of fx.children) b.classList.toggle('on', !!UL.f[b.dataset.k]);
+  { let e = $('ulErr'); if (!e) { e = document.createElement('div'); e.id = 'ulErr'; fx.parentNode.parentNode.insertBefore(e, fx.parentNode.nextSibling); } e.textContent = show && UL.err ? (UL.lean ? 'SOME EFFECTS COULD NOT START: ' : 'ONE EFFECT COULD NOT START: ') + UL.err : ''; }
   const bb = $('ulBench'); if (bb) bb.disabled = gameState !== 'menu' && gameState !== 'loading';
 }
 // one effect off or on (for seeing what each one does, and what it costs)
@@ -18023,8 +18025,7 @@ const UM_KIND = { asphalt: 5, corr: 2, roof: 2, conc: 4, concWall: 2, steel: 1, 
 function umKind(m) { if (!UM.kinds) { UM.kinds = new Map(); for (const k in UM_KIND) if (M[k]) UM.kinds.set(M[k], UM_KIND[k]); } return UM.kinds.get(m) || m.userData.umG || 0; }
 // the gun and the hands: scratches and rubbed edges from the scanned metal, laid on from three sides
 const UM_VM = `
-{ vec3 q = ulVL * 3.1; vec3 w = pow( abs( normalize( ulVN ) ), vec3( 4.0 ) ); w /= w.x + w.y + w.z; vec3 t = texture2D( umMt, q.zy ).rgb * w.x + texture2D( umMt, q.xz ).rgb * w.y + texture2D( umMt, q.xy ).rgb * w.z; float sc = texture2D( umMo, q.zy * 0.7 ).g * w.x + texture2D( umMo, q.xz * 0.7 ).g * w.y + texture2D( umMo, q.xy * 0.7 ).g * w.z;
-  float l = dot( t, vec3( 0.333 ) ); diffuseColor.rgb *= 0.55 + 0.8 * l; roughnessFactor = clamp( roughnessFactor * ( 0.55 + 0.9 * sc ), 0.12, 1.0 ); }
+{ vec3 q = ulVL * 3.1; vec3 w = pow( abs( normalize( ulVN ) ), vec3( 4.0 ) ); w /= w.x + w.y + w.z; vec2 t = texture2D( umMo, q.zy ).rg * w.x + texture2D( umMo, q.xz ).rg * w.y + texture2D( umMo, q.xy ).rg * w.z; float sc = t.g, l = 0.3 + 0.55 * t.r; diffuseColor.rgb *= 0.55 + 0.8 * l; roughnessFactor = clamp( roughnessFactor * ( 0.55 + 0.9 * sc ), 0.12, 1.0 ); }
 `;
 // cloth on people: a scanned weave, laid on in the body's own space so that it moves with it
 const UM_CLOTH = `
@@ -18032,10 +18033,12 @@ const UM_CLOTH = `
   float cl = smoothstep( 0.4, 0.62, roughnessFactor ) * ( 1.0 - metalnessFactor ) * k; diffuseColor.rgb *= 1.0 + ( t.b - 0.5 ) * 0.75 * cl; roughnessFactor = clamp( roughnessFactor + ( 0.5 - t.b ) * 0.3 * k, 0.1, 1.0 ); umBp = ( t.rg - 0.5 ) * 1.1 * cl; } }
 `;
 function umPatch(m, sh) {
-  if (m.userData.selfLit && !m.userData.vm && sh.fragmentShader.includes('#include <normal_fragment_maps>')) { sh.uniforms.umCl = { value: UM.tx.cloth };
+  if (!UM.lean && m.userData.selfLit && !m.userData.vm && sh.fragmentShader.includes('#include <normal_fragment_maps>')) { sh.uniforms.umCl = { value: UM.tx.cloth };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 umVL; varying vec3 umVN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n umVL = position; umVN = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\nvarying vec3 umVL; varying vec3 umVN; uniform sampler2D umCl; vec2 umBp = vec2( 0.0 );').replace('#include <normal_fragment_begin>', UM_CLOTH + '\n#include <normal_fragment_begin>').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 tx = normalize( cross( normal, abs( normal.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ); normal = normalize( normal + tx * umBp.x + cross( normal, tx ) * umBp.y ); }'); }
-  if (m.userData.vm && sh.fragmentShader.includes('ulVN') && m !== GM.arm) { sh.uniforms.umMt = { value: umSet('metal', 1, 0).map }; sh.uniforms.umMo = { value: umSet('metal', 1, 0).roughnessMap }; sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', UM_VM + '\n#include <normal_fragment_begin>').replace('varying vec3 ulVN;', 'varying vec3 ulVN; uniform sampler2D umMt; uniform sampler2D umMo;'); }
+  // (one picture read once: many Macs allow a shader no more than sixteen)
+  if (m.metalnessMap && m.metalnessMap === m.roughnessMap && sh.fragmentShader.includes('#include <roughnessmap_fragment>') && sh.fragmentShader.includes('#include <metalnessmap_fragment>')) sh.fragmentShader = sh.fragmentShader.replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness; metalnessFactor *= texelRoughness.b;');
+  if (!UM.lean && m.userData.vm && sh.fragmentShader.includes('ulVN') && m !== GM.arm) { sh.uniforms.umMo = { value: umSet('metal', 1, 0).roughnessMap }; sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', UM_VM + '\n#include <normal_fragment_begin>').replace('varying vec3 ulVN;', 'varying vec3 ulVN; uniform sampler2D umMo;'); }
   { const k = umKind(m); if (k) sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\nfloat umGr = 0.0; float umWet = 0.0;').replace('#include <color_fragment>', UM_GRIME(k) + '\n#include <color_fragment>').replace('#include <normal_fragment_begin>', ' roughnessFactor = mix( mix( roughnessFactor, 0.93, umGr ), 0.2, umWet * 0.8 ); metalnessFactor *= 1.0 - umGr;\n#include <normal_fragment_begin>').replace('#include <clearcoat_normal_fragment_begin>', ' normal = normalize( mix( normal, nonPerturbedNormal, clamp( umWet, 0.0, 1.0 ) * 0.85 ) );\n#include <clearcoat_normal_fragment_begin>'); }
   if (!umGiOn()) return; let f = sh.fragmentShader; if (!f.includes(UM_AMB0)) return; Object.assign(sh.uniforms, umU());
   f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + UM_GI_PARS).replace(UM_AMB0, UM_AMB);
