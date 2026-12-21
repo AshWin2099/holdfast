@@ -851,7 +851,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 window.__booted = true; { const f = document.getElementById('fatal'); if (f) f.classList.add('hidden'); }          // (the engine is in: any 'still loading' notice comes down)
@@ -988,9 +988,10 @@ const _q1 = new THREE.Quaternion(), _m1 = new THREE.Matrix4();
 const Y_AXIS = new THREE.Vector3(0, 1, 0), Z_AXIS = new THREE.Vector3(0, 0, 1);
 const _dummy = new THREE.Object3D();
 function mesh(g, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; }
-function gbox(parent, m, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) { const o = mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z); o.rotation.set(rx, ry, rz); parent.add(o); return o; }
+const UMG = { hi: false };
+function gbox(parent, m, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) { const o = mesh(UMG.hi && Math.min(w, h, d) > 0.0025 ? umRound(w, h, d) : new THREE.BoxGeometry(w, h, d), m, x, y, z); o.rotation.set(rx, ry, rz); parent.add(o); return o; }
 function gcyl(parent, m, r, len, x, y, z, axis = 'z', seg = 14, rTop = r, open = false) {
-  const g = new THREE.CylinderGeometry(rTop, r, len, seg, 1, open);
+  const g = UMG.hi ? umCyl(rTop, r, len, seg, open) : new THREE.CylinderGeometry(rTop, r, len, seg, 1, open);
   if (axis === 'z') g.rotateX(Math.PI / 2); else if (axis === 'x') g.rotateZ(Math.PI / 2);
   const o = mesh(g, m, x, y, z); parent.add(o); return o;
 }
@@ -1025,18 +1026,19 @@ function profGeo(pts, w, bevel = 0.002, holes) {
   const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
   if (holes) for (const h of holes) { const q = new THREE.Path(); q.moveTo(h[0][0], h[0][1]); for (let i = 1; i < h.length; i++) q.lineTo(h[i][0], h[i][1]); q.closePath(); sh.holes.push(q); }
   const depth = Math.max(0.0004, w - 2 * bevel);
-  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 4 });
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: UMG.hi ? 4 : 2, curveSegments: 4 });
   g.rotateY(-Math.PI / 2); g.translate(depth / 2, 0, 0);
-  return g;
+  return UMG.hi ? umCrease(g, 0.75) : g;
 }
 const rrect = (z0, y0, z1, y1, c) => [[z0 + c, y0], [z1 - c, y0], [z1, y0 + c], [z1, y1 - c], [z1 - c, y1], [z0 + c, y1], [z0, y1 - c], [z0, y0 + c]];
 function prof(parent, mat, pts, w, bevel, x = 0, holes) { const m = new THREE.Mesh(profGeo(pts, w, bevel, holes), mat); m.position.x = x; parent.add(m); return m; }
 function rbox(parent, mat, w, h, d, x, y, z, c = 0.003, rx = 0) { const m = new THREE.Mesh(profGeo(rrect(-d / 2, -h / 2, d / 2, h / 2, Math.min(c, d * 0.3, h * 0.3)), w, Math.min(c, w * 0.3)), mat); m.position.set(x, y, z); m.rotation.x = rx; parent.add(m); return m; }
 // chain of tapered round segments through points (fingers, straps, tubes)
 function chain(parent, mat, pts, r0, r1 = r0, seg = 8) {
+  if (UMG.hi) seg = Math.max(18, seg * 2);
   for (let i = 0; i < pts.length; i++) {
     const ra = lerp(r0, r1, i / (pts.length - 1)), a = pts[i];
-    const j = new THREE.Mesh(new THREE.SphereGeometry(ra, seg, 6), mat); j.position.set(a[0], a[1], a[2]); parent.add(j);
+    const j = new THREE.Mesh(new THREE.SphereGeometry(ra, seg, UMG.hi ? 12 : 6), mat); j.position.set(a[0], a[1], a[2]); parent.add(j);
     if (i === pts.length - 1) break;
     const b = pts[i + 1], rb = lerp(r0, r1, (i + 1) / (pts.length - 1)), d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length();
     const m = new THREE.Mesh(new THREE.CylinderGeometry(rb, ra, len, seg, 1, true), mat); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(Y_AXIS, d.normalize()); parent.add(m);
@@ -1046,11 +1048,11 @@ function rrPath(P, w, h, r) { const x = -w / 2, y = -h / 2; P.moveTo(x + r, y); 
 // front-view rounded window frame extruded along z (optic hoods)
 function frameGeo(w, h, r, iw, ih, ir, depth, bevel = 0.001) {
   const sh = new THREE.Shape(); rrPath(sh, w, h, r); const hole = new THREE.Path(); rrPath(hole, iw, ih, ir); sh.holes.push(hole);
-  const g = new THREE.ExtrudeGeometry(sh, { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: 5 });
-  g.translate(0, 0, -(depth - 2 * bevel) / 2); return g;
+  const g = new THREE.ExtrudeGeometry(sh, { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: UMG.hi ? 4 : 1, curveSegments: UMG.hi ? 12 : 5 });
+  g.translate(0, 0, -(depth - 2 * bevel) / 2); return UMG.hi ? umCrease(g, 0.75) : g;
 }
 function latheZ(pts, seg = 16) {      // pts: [radius, z] pairs, revolved around the z axis
-  const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); g.rotateX(Math.PI / 2); return g;
+  const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), UMG.hi ? Math.max(36, seg * 2) : seg); g.rotateX(Math.PI / 2); return UMG.hi ? umCrease(g, 0.6) : g;
 }
 
 /* =====================================================================
@@ -2122,7 +2124,7 @@ function sign(name, x, y, z, w, h, face, key = 'signs') {
   if (face === '-z') g.rotateY(Math.PI); else if (face === '+x') g.rotateY(Math.PI / 2); else if (face === '-x') g.rotateY(-Math.PI / 2); else if (face === 'up') g.rotateX(-Math.PI / 2); else if (face === 'upx') { g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); }
   g.translate(x, y, z); pushGeo(key, g);
 }
-function latheGeo(pts, seg = 14) { return new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); }
+function latheGeo(pts, seg = 14) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), UMG.hi ? Math.max(32, seg * 2) : seg); return UMG.hi ? umCrease(g, 0.6) : g; }
 function cone(x, z) {
   const g = latheGeo([[0.19, 0], [0.19, 0.025], [0.14, 0.03], [0.035, 0.5], [0, 0.5]], 12); g.translate(x, 0, z); pushGeo('cone', g);
   const b = latheGeo([[0.107, 0.2], [0.082, 0.32]], 12); b.translate(x, 0, z); pushGeo('white', b);
@@ -11812,7 +11814,7 @@ function ulApply() {
   if (want && !UL.on && gameState === 'menu' && ulCan()) {
     const el = $('qualV'); if (el) el.textContent = 'PREPARING ULTRA…'; gameState = 'loading'; UL.pending = false;
     setTimeout(() => { const cp = camera.position.clone(), cq = camera.quaternion.clone();
-      try { applyQuality(true); if (UL.on) { warmUp(); vm.visible = false; } } catch (err) { console.error(err); ulFailed(); }
+      try { applyQuality(true); if (UL.on) { warmUp(); umSpin(); vm.visible = false; } } catch (err) { console.error(err); ulFailed(); }
       camera.position.copy(cp); camera.quaternion.copy(cq); gameState = 'menu'; lastFrame = performance.now(); perfReset(); showQual(); }, 60);
     return;
   }
@@ -17966,8 +17968,31 @@ function umPoll() {
   if (UM.on) { if (!umWant() && UL.on) umOff(); return; }
   if (!umWant() || !UL.on || UM.fail) return; if (!UM.ready) { umLoad(); return; }
   if (gameState !== 'menu' || UM.starting) return; UM.starting = true; umSay(); gameState = 'loading';
-  setTimeout(async () => { try { if (UM_GI[MAP.id]) await umGiLoad(MAP.id); umOn(); warmUp(); vm.visible = false; } catch (e) { console.error(e); UM.fail = 'ULTRAMAX COULD NOT START HERE · DRAWING ULTRA'; try { umOff(); } catch (e2) { } } gameState = 'menu'; lastFrame = performance.now(); UM.starting = false; perfReset(); showQual(); umSay(); }, 60);
+  setTimeout(async () => { try { if (UM_GI[MAP.id]) await umGiLoad(MAP.id); umOn(); warmUp(); umSpin(); vm.visible = false; } catch (e) { console.error(e); UM.fail = 'ULTRAMAX COULD NOT START HERE · DRAWING ULTRA'; try { umOff(); } catch (e2) { } } gameState = 'menu'; lastFrame = performance.now(); UM.starting = false; perfReset(); showQual(); umSay(); }, 60);
 }
+
+/* ---------- guns: a finer set of the same parts ---------- */
+// (three's own smoothing takes points within a centimetre of each other for one: these parts are millimetres across, so they are measured in millimetres while it works)
+function umCrease(g, a) { g.scale(1000, 1000, 1000); const r = toCreasedNormals(g, a); r.scale(0.001, 0.001, 0.001); return r; }
+function umRound(w, h, d) { const c = Math.min(0.0022, Math.min(w, h, d) * 0.22); return profGeo(rrect(-d / 2, -h / 2, d / 2, h / 2, c), w, c); }
+function umCyl(rt, rb, len, seg, open) {
+  const n = Math.max(rt, rb) < 0.004 ? 16 : Math.max(32, seg * 2); if (open) return new THREE.CylinderGeometry(rt, rb, len, n, 1, true).toNonIndexed();
+  const c = Math.min(0.0011, Math.min(rt, rb) * 0.18, len * 0.22), h = len / 2; if (c < 1e-5) return new THREE.CylinderGeometry(rt, rb, len, n).toNonIndexed();
+  const g = new THREE.LatheGeometry([[0, -h], [rb - c, -h], [rb - c * 0.3, -h + c * 0.3], [rb, -h + c], [rt, h - c], [rt - c * 0.3, h - c * 0.3], [rt - c, h], [0, h]].map(p => new THREE.Vector2(p[0], p[1])), n); return umCrease(g, 0.9);
+}
+// each gun is built again with finer parts by the same code, so the two are alike node for node: only the shapes are exchanged. What moves, what is fitted and where the sights are stays the gun's own
+function umGuns(on) {
+  if (!on) { for (const s of UM.gunSw || []) s[0].geometry = s[1]; UM.gunSw = null; return; }
+  if (UM.gunSw) return; UM.gunSw = []; UM.gunBad = [];
+  for (const k in models) { let hi = (UM.hiG || (UM.hiG = {}))[k];
+    if (hi === undefined) { const nW = ARM_WATCH.length; UMG.hi = true; try { hi = GUN_BUILDERS[k]().g; } catch (e) { console.warn('ULTRAMAX gun', k, e); hi = null; } UMG.hi = false; ARM_WATCH.length = nW; UM.hiG[k] = hi; }
+    // (a gun in use may have had parts put on it since: those come after the ones it was built with)
+    const pairs = [], walk = (a, b) => { if (!!a.isMesh !== !!b.isMesh || a.children.length > b.children.length || (a.isMesh && a.material !== b.material && !a.material.isShaderMaterial)) return false; if (a.isMesh) pairs.push([b, a.geometry]); return a.children.every((c, i) => walk(c, b.children[i])); };
+    if (!hi || !walk(hi, models[k].g)) { UM.gunBad.push(k); continue; }
+    for (const [o, g] of pairs) { UM.gunSw.push([o, o.geometry]); o.geometry = g; } }
+}
+// all the way round once, out of sight, so that the first real look round does not stutter
+function umSpin() { const r = camera.rotation.clone(), p = camera.position.clone(), C = MAP.cam; try { for (let i = 0; i < 8; i++) { camera.position.set(C[0], C[1], C[2]); camera.rotation.set(-0.05, i * Math.PI / 4, 0); render(0.016); } } catch (e) { console.warn(e); } camera.rotation.copy(r); camera.position.copy(p); }
 
 /* ---------- on and off ---------- */
 function umSet(n, rep, h) { const k = n + '@' + rep; if (UM.mats[k]) return UM.mats[k]; const c = UM.tx[n + '_c'].clone(), no = UM.tx[n + '_n'].clone(), o = UM.tx[n + '_o'].clone(); for (const t of [c, no, o]) { t.repeat.set(rep, rep); t.needsUpdate = true; } if (h) o.userData.ulH = h; return UM.mats[k] = { map: c, normalMap: no, roughnessMap: o, metalnessMap: o }; }
@@ -17975,10 +18000,10 @@ function umOn() {
   if (UM.on) return; UM.on = true; UM.sw.length = 0;
   for (const [key, scan, rep, h, col, ro] of UM_SURF) { const m = M[key]; if (!m || UM.sw.some(s => s.m === m)) continue; UM.sw.push({ m, map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, color: m.color.clone(), roughness: m.roughness, metalness: m.metalness, ns: m.normalScale.clone(), env: m.envMapIntensity });
     Object.assign(m, umSet(scan, rep, h)); m.color.setHex(col); if (scan === 'corr') m.color.multiplyScalar(1.9); m.roughness = ro; m.metalness = 1; m.normalScale.setScalar(scan === 'asph' ? 0.6 : 1); }
-  for (const m of ULM) m.needsUpdate = true; ulUnmap(); ulMap(); UL.histOk = false; UL.adaptOk = false;
+  umGuns(true); for (const m of ULM) m.needsUpdate = true; ulUnmap(); ulMap(); UL.histOk = false; UL.adaptOk = false;
 }
 function umOff() {
-  if (!UM.on) return; UM.on = false; for (const s of UM.sw) { const m = s.m; m.map = s.map; m.normalMap = s.normalMap; m.roughnessMap = s.roughnessMap; m.metalnessMap = s.metalnessMap; m.color.copy(s.color); m.roughness = s.roughness; m.metalness = s.metalness; m.normalScale.copy(s.ns); m.envMapIntensity = s.env; } UM.sw.length = 0;
+  if (!UM.on) return; UM.on = false; umGuns(false); for (const s of UM.sw) { const m = s.m; m.map = s.map; m.normalMap = s.normalMap; m.roughnessMap = s.roughnessMap; m.metalnessMap = s.metalnessMap; m.color.copy(s.color); m.roughness = s.roughness; m.metalness = s.metalness; m.normalScale.copy(s.ns); m.envMapIntensity = s.env; } UM.sw.length = 0;
   for (const m of ULM) m.needsUpdate = true; if (UL.on) { ulUnmap(); ulMap(); } else umWorldOff(); if (MAP) applyMapLook(); UL.histOk = false; UL.adaptOk = false;
 }
 
@@ -18032,8 +18057,19 @@ const UM_CLOTH = `
 { float d = length( vViewPosition ), k = 1.0 - smoothstep( 6.0, 16.0, d ); if ( k > 0.0 ) { vec3 w = pow( abs( normalize( umVN ) ), vec3( 4.0 ) ); w /= w.x + w.y + w.z; vec3 q = umVL * 5.5; vec3 t = texture2D( umCl, q.zy ).rgb * w.x + texture2D( umCl, q.xz ).rgb * w.y + texture2D( umCl, q.xy ).rgb * w.z;
   float cl = smoothstep( 0.4, 0.62, roughnessFactor ) * ( 1.0 - metalnessFactor ) * k; diffuseColor.rgb *= 1.0 + ( t.b - 0.5 ) * 0.75 * cl; roughnessFactor = clamp( roughnessFactor + ( 0.5 - t.b ) * 0.3 * k, 0.1, 1.0 ); umBp = ( t.rg - 0.5 ) * 1.1 * cl; } }
 `;
+const UM_VM_SPEC = `
+ material.specularColor = mix( material.specularColor, diffuseColor.rgb * min( 2.2, 0.85 / max( max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), 0.01 ) ) + vec3( 0.05, 0.052, 0.056 ), smoothstep( 0.25, 0.6, metalnessFactor ) );
+`;
+const UM_VM_KEY = `
+{ vec3 n = geometryNormal, v = geometryViewDir; float lum = dot( irradiance, vec3( 0.25, 0.6, 0.15 ) ) * 0.9 + 0.1; float a = clamp( material.roughness, 0.22, 1.0 ), sh = clamp( 2.0 / ( a * a * a * a ) - 2.0, 2.0, 220.0 );
+  vec3 h1 = normalize( normalize( vec3( -0.55, 0.8, 0.25 ) ) + v ), h2 = normalize( normalize( vec3( 0.75, 0.45, -0.3 ) ) + v );
+  float s = pow( max( dot( n, h1 ), 0.0 ), sh ) * ( sh + 8.0 ) * 0.04 + pow( max( dot( n, h2 ), 0.0 ), sh * 0.6 ) * ( sh + 8.0 ) * 0.014;
+  reflectedLight.directSpecular += material.specularColor * lum * min( s, 6.0 ) * 0.62; reflectedLight.directDiffuse += material.diffuseColor * lum * 0.16 * max( dot( n, normalize( vec3( -0.55, 0.8, 0.25 ) ) ), 0.0 ); }
+`;
 function umPatch(m, sh) {
-  if (!UM.lean && m.userData.selfLit && !m.userData.vm && sh.fragmentShader.includes('#include <normal_fragment_maps>')) { sh.uniforms.umCl = { value: UM.tx.cloth };
+  if (m.userData.vm) sh.fragmentShader = sh.fragmentShader.replace('float wr = ed * ( 0.3 + 0.7 * smoothstep( 0.3, 0.65, texture2D( uMacro, vMapUv * 31.0 ).r ) );', 'float wr = ed * 0.5 * ( 0.12 + 0.88 * smoothstep( 0.5, 0.68, texture2D( uMacro, ulVL.zy * 2.3 + ulVL.xz * 1.7 ).r * 0.7 + texture2D( uMacro, ulVL.zy * 14.3 + ulVL.xy * 6.1 ).g * 0.3 ) );');
+  if (!UM.lean && m.userData.vm) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + UM_VM_SPEC).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + UM_VM_KEY);
+  if (!UM.lean && (m === GM.arm || m.userData.selfLit && !m.userData.vm) && sh.fragmentShader.includes('#include <normal_fragment_maps>')) { sh.uniforms.umCl = { value: UM.tx.cloth };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 umVL; varying vec3 umVN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n umVL = position; umVN = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\nvarying vec3 umVL; varying vec3 umVN; uniform sampler2D umCl; vec2 umBp = vec2( 0.0 );').replace('#include <normal_fragment_begin>', UM_CLOTH + '\n#include <normal_fragment_begin>').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 tx = normalize( cross( normal, abs( normal.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ); normal = normalize( normal + tx * umBp.x + cross( normal, tx ) * umBp.y ); }'); }
   // (one picture read once: many Macs allow a shader no more than sixteen)
@@ -18178,7 +18214,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, UM, UMLOG, UM_GI, umOn, umOff, umWorldOn, umCapture, umGiMix, umDepot, lampU: LAMP_U, crateDefs, barrelDefs, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, UM, UMG, UMLOG, UM_GI, umOn, umOff, umWorldOn, umCapture, umGiMix, umDepot, lampU: LAMP_U, crateDefs, barrelDefs, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
