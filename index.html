@@ -592,6 +592,53 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #kcSkip{position:absolute;left:50%;bottom:4.5vh;transform:translate(-50%,50%) scale(var(--ui));font-size:15px;letter-spacing:.34em;color:var(--dim);white-space:nowrap}
 #over.bp{opacity:0;pointer-events:none}
 #hud.kcam>*{visibility:hidden}#hud.kcam #killfeed,#hud.kcam #coopMsg{visibility:visible}
+/* career: season pass, stats, player card */
+#menu.front #czRow .btn{min-width:300px}
+#career{display:block;text-align:left;font-size:calc(16px*var(--lk,1));background:radial-gradient(ellipse 70% 80% at 50% 38%,rgba(34,38,43,.93),rgba(9,11,13,.975) 72%)}
+#career.hidden{display:none}
+#cvTop{position:absolute;left:0;right:0;top:0;height:4.5em;display:flex;align-items:center;gap:.8em;padding:0 1.6em;background:linear-gradient(rgba(4,5,6,.94),rgba(4,5,6,.66));box-shadow:inset 0 -1px 0 rgba(233,237,232,.12)}
+#cvTitle{font-size:1.75em;font-weight:600;letter-spacing:.3em;margin-right:.6em}#cvTabs{display:flex;gap:.45em}
+#cvTabs button{font:inherit;font-size:1.05em;letter-spacing:.16em;white-space:nowrap;color:var(--dim);background:rgba(233,237,232,.05);border:0;box-shadow:inset 0 0 0 1px rgba(233,237,232,.16);padding:.62em 1.05em .5em 1.2em;cursor:pointer}
+#cvTabs button:hover{color:var(--fg);background:rgba(233,237,232,.12)}#cvTabs button.on{color:#0b0c0c;background:var(--plate);box-shadow:none;font-weight:600}
+#cvRight{margin-left:auto;display:flex;gap:.8em}
+#cvBody{position:absolute;left:1.6em;right:1.6em;top:5.9em;bottom:1.4em;overflow:hidden}
+#cvBody h4{margin:0 0 .7em;font-size:.76em;font-weight:400;letter-spacing:.28em;color:var(--dim)}#cvBody section>h4:not(:first-child){margin-top:1.7em}
+#spHead{display:grid;grid-template-columns:auto 1fr;gap:.7em 2.4em;align-items:end;margin:0 0 1.3em}
+#spNow b{display:block;font:900 3.2em/1 "HF Stencil",var(--font);letter-spacing:.03em}#spNow span{display:block;margin-top:.5em;font-size:.82em;letter-spacing:.26em;color:var(--acc)}
+#spBar em{display:block;font-style:normal;font-size:.95em;letter-spacing:.2em;margin:0 0 .55em}#spBar i{display:block;height:.6em;background:rgba(233,237,232,.12)}#spBar s{display:block;height:100%;background:var(--plate)}
+#spNote{grid-column:1/-1;font-size:.72em;letter-spacing:.22em;color:var(--dim)}
+#spGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:.6em}
+.spT{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:10.6em;padding:.5em .4em .6em;background:rgba(8,10,11,.62);box-shadow:inset 0 0 0 1px rgba(233,237,232,.13);border-top:3px solid rgba(233,237,232,.22);text-align:center;overflow:hidden}
+.spT u{position:absolute;left:.5em;top:.3em;text-decoration:none;font-size:1.05em;font-weight:600;letter-spacing:.1em;color:var(--dim)}
+.spT i{display:block;font-style:normal;margin:0 0 .55em}
+.spT i.gb{font-size:.7em;letter-spacing:.2em;color:var(--plate)}.spT i.gb b{display:block;font-size:3em;letter-spacing:.02em;font-weight:600;line-height:1}
+.spT i.pic{width:4.6em;height:4.6em;background:center/contain no-repeat}.spT i.sw{width:6.4em;height:3.3em;margin-bottom:1em;box-shadow:inset 0 0 0 1px rgba(233,237,232,.25)}
+.spT i.tt{font-size:.9em;letter-spacing:.08em;color:var(--fg);padding:0 .2em;margin-bottom:1.5em}
+.spT>b{font-size:.76em;letter-spacing:.13em;font-weight:600;line-height:1.15}.spT em{font-style:normal;font-size:.6em;letter-spacing:.2em;color:var(--dim);margin-top:.35em}
+.spT.got{background:rgba(242,185,15,.12);box-shadow:inset 0 0 0 1px rgba(242,185,15,.5)}.spT.got u,.spT.got em{color:var(--plate)}
+.spT.now{box-shadow:inset 0 0 0 2px var(--plate)}.spT.now u{color:var(--fg)}.spT>s{position:absolute;left:0;bottom:0;height:3px;background:var(--plate)}
+#stGrid,#pcGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2.4em}#pcGrid{grid-template-columns:27em 1fr 1.3fr}
+.stC{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}.stC div{padding:.7em .8em .6em;background:rgba(8,10,11,.62);box-shadow:inset 0 0 0 1px rgba(233,237,232,.13)}
+.stC span{display:block;font-size:.62em;letter-spacing:.2em;color:var(--dim)}.stC b{display:block;margin-top:.25em;font-size:1.5em;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+.stN{display:flex;justify-content:space-between;padding:.45em .8em .35em;margin:0 0 .25em;background:rgba(8,10,11,.5);font-size:.92em;letter-spacing:.14em}.stN span{color:var(--plate)}.stN.none{color:var(--dim);font-size:.76em;letter-spacing:.22em}
+.stG{display:grid;grid-template-columns:1fr auto;gap:.3em 1em;padding:.6em .8em .65em;margin:0 0 .4em;background:rgba(8,10,11,.62)}.stG b{font-weight:600;letter-spacing:.14em}.stG span{font-size:.72em;letter-spacing:.18em;color:var(--dim);align-self:center}
+.stG i{grid-column:1/-1;height:.35em;background:rgba(233,237,232,.12)}.stG s{display:block;height:100%;background:var(--plate)}
+.stNote{margin-top:1.4em;font-size:.68em;line-height:1.7;letter-spacing:.2em;color:var(--dim)}
+.pc{position:relative;display:block;width:19em;padding:.75em 1em .6em 1.1em;box-shadow:inset 0 0 0 1px rgba(233,237,232,.28);text-align:left;overflow:hidden}
+.pc b{display:block;font:900 1.7em/1 "HF Stencil",var(--font);letter-spacing:.03em;color:#fff;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.pc span{display:block;margin-top:.4em;font-size:.72em;letter-spacing:.3em;color:var(--plate);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.pc em{position:absolute;right:.6em;top:.55em;font-style:normal;font-size:.58em;letter-spacing:.2em;color:var(--fg);background:rgba(7,8,9,.85);padding:.4em .5em .22em .7em}
+.pc.big{font-size:1.3em}
+#pcBans{display:grid;grid-template-columns:1fr 1fr;gap:.5em}#pcTtls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em}
+.pcB,.pcT{font:inherit;color:var(--fg);text-align:left;border:0;cursor:pointer;background:rgba(8,10,11,.62);box-shadow:inset 0 0 0 1px rgba(233,237,232,.13);padding:.55em .7em .5em}
+.pcB i{display:block;height:2.3em;margin:0 0 .5em}.pcB b,.pcT b{display:block;font-size:.95em;letter-spacing:.16em;font-weight:600}
+.pcB em,.pcT em{display:block;font-style:normal;font-size:.6em;letter-spacing:.2em;color:var(--dim);margin-top:.3em;line-height:1.4}
+.pcB:hover,.pcT:hover{background:rgba(233,237,232,.1)}.pcB.on,.pcT.on{box-shadow:inset 0 0 0 2px var(--plate)}.pcB.on em,.pcT.on em{color:var(--plate)}
+.pcB.lock,.pcT.lock{cursor:default;opacity:.5}.pcB.lock:hover,.pcT.lock:hover{background:rgba(8,10,11,.62)}.pcB.lock i{filter:grayscale(.85)}
+#pcKill{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%) scale(var(--ui));transform-origin:50% 100%;pointer-events:none;text-align:center;font-size:16px}
+#pcKill.hidden{display:none}#pcKill u{display:block;text-decoration:none;font-size:11px;letter-spacing:.34em;color:var(--fg);margin:0 0 6px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.lbP b.pcN{display:block;padding:5px 8px 3px 9px;margin:-4px 0 -3px -4px;line-height:1.05;box-shadow:inset 0 0 0 1px rgba(233,237,232,.16);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.lbP b.pcN small{display:block;font-size:9px;font-weight:400;letter-spacing:.24em;color:var(--plate);margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
@@ -638,7 +685,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="bootBar"><i></i></div>
   <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp"><b>SINGLE PLAYER</b><i>PICK A MAP AND THE WEATHER, THEN DEPLOY</i></span></div>
   <div id="frontRow"><button id="spBtn" class="btn big"><b>SINGLE PLAYER</b><span>Waves on five maps, and the campaign.</span></button><button id="mpBtn" class="btn big"><b>MULTIPLAYER</b><span>Co-op for six, versus for eight, and the castle siege.</span></button></div>
-  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="frSet" class="btn ghost"><b>SETTINGS</b><span>SOUND · CONTROLS</span></button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
+  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="carBtn" class="btn ghost"><b>CAREER</b><span>SEASON PASS · STATS</span></button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="frSet" class="btn ghost"><b>SETTINGS</b><span>SOUND · CONTROLS</span></button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
   <div id="frCount" class="lbl hidden"></div>
   <div id="loadMsg" class="lbl">BUILDING THE MAP…</div>
   <div id="verTag"></div>
@@ -670,7 +717,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <div id="lbColC"><div id="lbChat" class="lbSide"><div class="frH">CHAT</div><div id="lbChatLog"></div><input id="lbSay" maxlength="120" spellcheck="false" autocomplete="off" placeholder="SAY SOMETHING · ENTER SENDS"></div></div>
   </div>
   <div id="lbMsg"></div>
-  <div id="lbBtns"><button id="lbLeave" class="btn ghost">LEAVE</button><button id="lbBoard" class="btn ghost">LEADERBOARD</button><button id="lbLoadout" class="btn ghost">LOADOUT</button><button id="lbChase" class="btn ghost">STORE</button><button id="lbYard" class="btn ghost">PARKOUR YARD</button><button id="lbGo" class="btn">START</button></div>
+  <div id="lbBtns"><button id="lbLeave" class="btn ghost">LEAVE</button><button id="lbBoard" class="btn ghost">LEADERBOARD</button><button id="lbLoadout" class="btn ghost">LOADOUT</button><button id="lbChase" class="btn ghost">STORE</button><button id="lbCareer" class="btn ghost">CAREER</button><button id="lbYard" class="btn ghost">PARKOUR YARD</button><button id="lbGo" class="btn">START</button></div>
 </div></div>
 
 <div id="chase" class="overlay hidden"><div class="wrap">
@@ -708,6 +755,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="savMsg"></div>
 </div></div>
 
+<div id="career" class="overlay hidden"><div id="cvTop"><div id="cvTitle">CAREER</div><div id="cvTabs"></div><div id="cvRight"><button id="cvBoard" class="lkBtn">LEADERBOARD</button><button id="cvBack" class="lkBtn">BACK</button></div></div><div id="cvBody"></div></div>
+
 <div id="board" class="overlay hidden"><div class="wrap">
   <h2>LEADERBOARD</h2>
   <div class="sub">YOU AND THE PLAYERS YOU HAVE MET · MAP COLUMNS ARE BEST WAVE · CLICK A COLUMN TO SORT</div>
@@ -730,7 +779,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="loKeys">[1–4] CHARACTER · [ARROWS] MOVE · [SPACE] PICK · [ENTER] DEPLOY · [ESC] BACK</div>
 </div></div>
 
-<div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><div id="kcSkip">SPACE TO SKIP</div></div>
+<div id="pcKill" class="hidden"></div><div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><div id="kcSkip">SPACE TO SKIP</div></div>
 <div id="pause" class="overlay hidden"><div class="wrap">
   <h2 id="pauseTitle">PAUSED</h2>
   <div class="opts optsG"><section><h4>CONTROLS</h4><div class="optR"><span>SENSITIVITY</span><input id="sens" type="range" min="0.2" max="3" step="0.05"><span id="sensV"></span></div><div class="optR"><span>AIM SENSITIVITY</span><input id="adsSens" type="range" min="0.3" max="1.5" step="0.05"><span id="adsSensV"></span></div><div class="optR"><span>FIELD OF VIEW</span><input id="fov" type="range" min="60" max="100" step="1"><span id="fovV"></span></div><div class="optR"><span>AIM</span><select id="aimMode"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select><span></span></div><div class="optR"><span>CROUCH</span><select id="crouchMode"><option value="toggle">TOGGLE</option><option value="hold">HOLD</option></select><span></span></div></section><section><h4>SOUND</h4><div class="optR"><span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span></div><div class="optR"><span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span></div><div class="optR"><span>THEME</span><select id="musT"></select><span></span></div><div class="optR"><span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span></div><div class="optR"><span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span></div><div class="optR"><span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span></div></section><section><h4>GRAPHICS</h4><div class="optR"><span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span></div><div class="optR"><span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span></div><div class="optR"><span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span></div><h4>GAME</h4><div class="optR"><span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span></div><div class="optR"><span>UNLOCK ALL (TESTING)</span><select id="unlockAll"><option value="off">OFF</option><option value="on">ON</option></select><span></span></div><div class="optR"><span>PROGRESS</span><span><button id="resetProg" class="btn ghost">RESET PROGRESS</button></span><span id="progV"></span></div></section><section><h4>KEYS</h4><div class="keys">
@@ -8400,7 +8449,7 @@ function netPaintLobby() {
     const p = list[i];
     if (!p) { h += `<div class="lbP empty"><i></i><b>OPEN SLOT</b><span></span><span></span><em></em></div>`; continue; }
     let st = pm ? (p.id === 0 ? 'HOST · ' : '') + (pm.teams ? TEAM[p.team ? 1 : 0].name : 'ON THEIR OWN') + (p.inRun ? ' · IN THE MATCH' : '') : p.id === 0 ? (p.inRun ? 'HOST · IN THE FIGHT' : 'HOST') : p.inRun ? 'IN THE FIGHT' : 'IN THE LOBBY'; if (p.busy && !p.inRun && p.id !== NET.me) st = 'LOADING…'; if (p.bot) st = pm && pm.teams ? TEAM[p.team ? 1 : 0].name + ' · BOT' : 'BOT · ' + botLv().name;
-    h += `<div class="lbP${p.id === NET.me ? ' me' : ''}"><i style="background:${pm && pm.teams ? TEAM[p.team ? 1 : 0].col : ALLY_COL[p.id % ALLY_COL.length]}"></i><b>${escH(p.name)}</b><span>${CHAR_BY[p.char].name}${pm ? '' : ' · ' + (ROLE[p.char] ? ROLE[p.char][0] : '')}</span><span>${p.perks.map(id => perkIcon(PERK_BY[id])).join('')}</span><em>${st}</em></div>`;
+    h += `<div class="lbP${p.id === NET.me ? ' me' : ''}"><i style="background:${pm && pm.teams ? TEAM[p.team ? 1 : 0].col : ALLY_COL[p.id % ALLY_COL.length]}"></i>${pcRow(p)}<span>${CHAR_BY[p.char].name}${pm ? '' : ' · ' + (ROLE[p.char] ? ROLE[p.char][0] : '')}</span><span>${p.perks.map(id => perkIcon(PERK_BY[id])).join('')}</span><em>${st}</em></div>`;
   }
   $('lbPlayers').innerHTML = h;
   const mp = $('lbMaps'); mp.classList.toggle('guest', !NET.host || NET.run);
@@ -9959,7 +10008,7 @@ function pvpDied() {
   PV.respT = PV.mode === 'siege' ? sgRespawn() : PVP.respawn; PV.ks = 0; PV.sweepT = -9; const by = timeNow - PV.lastT < PVP.credit ? PV.lastBy : -1, k = NET.players.get(by);          // (a streak, and its sweep, end with the life)
   hudBanner(k ? 'KILLED BY ' + k.name : 'YOU DIED', PV.mode === 'snd' ? 'You are out until the next round' : PV.mode === 'siege' ? (PV.respT < 1 ? 'Back in at once' : 'Back in ' + PV.respT + ' s') : 'Back in ' + PVP.respawn + ' s', 2.6); CAR.pd++; CAR.dirty = true;
   const m = { t: 'pd', by, w: PV.lastW, h: PV.lastH ? 1 : 0, ds: by >= 0 && WEAPONS[PV.lastW] ? Math.round(Math.hypot(player.pos.x - PV.lastX, player.pos.z - PV.lastZ)) : 0 }; if (PV.mode === 'siege' && by < 0 && (timeNow - PV.sg.aiT < PVP.credit || (PV.lastBy <= -10 && timeNow - PV.lastT < PVP.credit))) m.ai = 1; if (NET.host) pvpKillIn(0, m); else netSend(m);
-  kcDied(by);
+  kcDied(by); pcKilled(by);
 }
 // host: a player reports their own death
 function pvpKillIn(vid, m) {
@@ -12962,6 +13011,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  pcTick();
   if ((KC.on || KC.wait) && gameState !== 'dead') kcStop();          // (a replay never outlives the dead screen it plays on)
   if (ML.arm && ML.arm.visible && (gameState !== 'playing' || player.dead)) ML.arm.visible = false;
   if ((EMO.me.on || EMO.wheel.on) && gameState !== 'playing') { emoMeEnd(); emoWheelClose(false); }          // (I died, or the match ended, in the middle of a move or with the wheel up)
@@ -13549,7 +13599,7 @@ const CZ = (() => {
     wk: { w: Math.floor(+wk.w) || 0, p: tally(wk.p, 12, 1e7), d: tally(wk.d, 12, 1) }, dirty: false };
 })();
 function czSave() {
-  bankSave(); CZ.dirty = false; const cut = o => { const a = Object.entries(o); if (a.length <= 50) return o; a.sort((x, y) => y[1] - x[1]); return Object.fromEntries(a.slice(0, 50)); };          // (a tally of names is kept to the fifty largest)
+  bankSave(); spSave(); CZ.dirty = false; const cut = o => { const a = Object.entries(o); if (a.length <= 50) return o; a.sort((x, y) => y[1] - x[1]); return Object.fromEntries(a.slice(0, 50)); };          // (a tally of names is kept to the fifty largest)
   try { localStorage.setItem('holdfast_chase', JSON.stringify({ gk: CZ.gk, nem: CZ.nem = cut(CZ.nem), vic: CZ.vic = cut(CZ.vic), far: CZ.far, st: CZ.st, wc: CZ.wc, ws: CZ.ws, wl: CZ.wl, wk: CZ.wk })); } catch (e) { }
 }
 // the week's sheet: a new week starts a clean one
@@ -13571,7 +13621,7 @@ const wkAdd = (id, n) => { if (CZ.botKill) return; dyBump(id, n, false); wkBump(
 
 /* ---------- this match (my own game's view of it) ---------- */
 const MT = { kills: 0, hs: 0, far: 0, farW: '', run: 0, best: 0, nem: {}, vic: {}, gp: {}, up: [], wk: {}, wkDone: [], pay: {}, over: false };
-function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); emoReset(); kcReset(); }
+function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); emoReset(); kcReset(); spMatch(); }
 // a kill of mine: o = { w: gun key | 'melee' | 'blast' | 'fire' | '', head, dist (m, 0 if not a shot), pvp, boss, name (of a player killed) }
 function czKill(o) {
   const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
@@ -13588,7 +13638,7 @@ function czKill(o) {
   }
   if (o.head) wkAdd('hs', 1); if (o.w === 'melee') wkAdd('melee', 1); if (o.w === 'blast' || (S && S.launcher)) wkAdd('blast', 1); if (o.boss) wkAdd('boss', 1);
   if (o.pvp && !o.bot) { wkAdd('pvpk', 1); MT.run++; if (MT.run > MT.best) MT.best = MT.run; wkMax('streak5', MT.run); beamKill(MT.run); if (o.name) { MT.vic[o.name] = (MT.vic[o.name] || 0) + 1; CZ.vic[o.name] = (CZ.vic[o.name] || 0) + 1; } }
-  dyBump('kills', 1, false); if (!o.bot) ksKill(o); emoKill(o); CZ.botKill = false; CZ.dirty = true;
+  dyBump('kills', 1, false); if (!o.bot) ksKill(o); emoKill(o); spKill(o); CZ.botKill = false; CZ.dirty = true;
 }
 // a player killed me (name '' when nobody did)
 function czDied(name) { MT.run = 0; BEAM.charge = false; if (!name) return; MT.nem[name] = (MT.nem[name] || 0) + 1; CZ.nem[name] = (CZ.nem[name] || 0) + 1; CZ.dirty = true; }
@@ -13700,8 +13750,9 @@ function nemesisHtml() {
 const mastBar = k => { const t = mastTier(k), p = mastPts(k), lo = t ? MAST.tiers[t - 1][1] : 0, hi = t < MAST.tiers.length ? MAST.tiers[t][1] : 0; return { t, p, name: t ? MAST.tiers[t - 1][0] : 'UNRANKED', next: hi ? MAST.tiers[t][0] : '', hi, f: hi ? (p - lo) / (hi - lo) : 1 }; };
 // what this match moved: the guns that earned points and this week's challenges
 function progressHtml() {
-  const rows = [], paid = Object.values(MT.pay).reduce((a, b) => a + b, 0), PAYN = { kills: 'KILLS', waves: 'WAVES', match: 'MATCH', awards: 'AWARDS', weekly: 'WEEKLY', daily: 'DAILY', mastery: 'MASTERY', yard: 'PARKOUR' };
+  const rows = [], paid = Object.values(MT.pay).reduce((a, b) => a + b, 0), PAYN = { kills: 'KILLS', waves: 'WAVES', match: 'MATCH', awards: 'AWARDS', weekly: 'WEEKLY', daily: 'DAILY', mastery: 'MASTERY', yard: 'PARKOUR', season: 'SEASON PASS' };
   if (paid > 0) rows.push(`<div class="pg hb"><span>+${paid.toLocaleString('en-US')} ${COIN.name}</span><i style="visibility:hidden"></i><em>${Object.keys(PAYN).filter(k => MT.pay[k]).map(k => PAYN[k] + ' ' + MT.pay[k].toLocaleString('en-US')).join(' · ')} · YOU HAVE ${hbText(BANK.hb)}</em></div>`);
+  rows.push(...spRows());
   for (const [k, pts] of Object.entries(MT.gp).sort((a, b) => b[1] - a[1]).slice(0, 3)) {
     const b = mastBar(k), up = MT.up.filter(u => u[0] === k).length;
     rows.push(`<div class="pg${up ? ' up' : ''}"><span>${escH(WEAPONS[k].name)}</span><i><s style="width:${Math.round(b.f * 100)}%"></s></i><em>${up ? 'NOW ' + b.name : b.name}${b.hi ? ' · ' + b.p + ' / ' + b.hi : ' · MASTERED'} · +${pts}</em></div>`);
@@ -13712,7 +13763,7 @@ function progressHtml() {
 }
 // called once when a match's end screen goes up: kind 'pvp' | 'coop' | 'solo'
 function czOver(kind, won, nAw, extra) {
-  if (MT.over) return; MT.over = true; wkAdd('runs', 1); if (kind === 'pvp' && won) wkAdd('pvpw', 1);
+  if (MT.over) return; MT.over = true; spOver(); wkAdd('runs', 1); if (kind === 'pvp' && won) wkAdd('pvpw', 1);
   // a match that was really played pays for being finished (a run has to reach wave 3, a match against players needs a kill or the win), more for a win, and for each award that is mine
   const real = kind === 'pvp' ? MT.kills > 0 || won : waveNum >= STORE.matchWave || extra > 0;
   if (real) bankPay('match', STORE.pay.match + (kind === 'pvp' && won ? STORE.pay.win : 0) + (extra || 0)); if (nAw > 0) bankPay('awards', STORE.pay.award * nAw);
@@ -13720,7 +13771,7 @@ function czOver(kind, won, nAw, extra) {
 }
 /* ---------- the bank ---------- */
 // money in: kind names the line it goes on in the end screen; boost: Hazard Pay raises it
-function bankPay(kind, n, boost) { n = Math.round(n * (boost && MOD.perk && MOD.perk.payday ? STORE.pay.payday : 1)); if (!(n > 0)) return 0; BANK.hb += n; BANK.all += n; MT.pay[kind] = (MT.pay[kind] || 0) + n; CZ.dirty = true; gfxCoin(kind); return n; }
+function bankPay(kind, n, boost) { n = Math.round(n * (boost && MOD.perk && MOD.perk.payday ? STORE.pay.payday : 1)); if (!(n > 0)) return 0; BANK.hb += n; BANK.all += n; MT.pay[kind] = (MT.pay[kind] || 0) + n; CZ.dirty = true; spXp(n); gfxCoin(kind); return n; }
 // once: a career that already has kills on it starts with something in the bank
 function bankGrant() { if (BANK.grant) return 0; BANK.grant = 1; const n = Math.min(STORE.grantMax, Math.floor(CAR.kills / STORE.grantKills) + STORE.grantWave * PROG.wave); if (n > 0) { BANK.hb += n; BANK.all += n; } bankSave(); return n; }
 const hbText = n => n.toLocaleString('en-US') + ' ' + COIN.tag;
@@ -13764,7 +13815,7 @@ function czPaint() {
 // the line on the menus that opens the screen
 function czPaintMenu() {
   const W = wkNow(), n = wkPicks().filter(c => W.d[c[0]]).length, t = `THIS WEEK · ${n} / 3 CHALLENGES · MASTERY ${mastSum()}`;
-  { const b = $('czBtn'); if (b) b.innerHTML = `<b>CHALLENGES</b><span>${dyDone()} OF 3 TODAY · ${n} OF 3 THIS WEEK</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)}</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; }
+  { const b = $('czBtn'); if (b) b.innerHTML = `<b>CHALLENGES</b><span>${dyDone()} OF 3 TODAY · ${n} OF 3 THIS WEEK</span>`; const s = $('storeBtn'); if (s) s.innerHTML = `<b>LOCKER</b><span>${hbText(BANK.hb)}</span>`; const l = $('lbChase'); if (l) l.textContent = 'LOCKER'; spMenu(); }
 }
 function czOpen(from) { CZ.from = from; for (const id of ['menu', 'lobby', 'store']) $(id).classList.add('hidden'); $('chase').classList.remove('hidden'); czPaint(); }
 function czClose() { $('chase').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); }
@@ -13829,7 +13880,7 @@ function savLoad() {
   savSay('LOADED · STARTING AGAIN WITH IT'); setTimeout(() => location.reload(), 500);
 }
 function initChaseUi() {
-  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit(); uiInit();
+  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit(); uiInit(); spInit();
   { const v = $('verTag'); v.textContent = 'VERSION ' + PROTO; $('czRow').appendChild(v); }          // (it sits at the end of the row under the menu)
   $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => smithOpen('lobby'); $('czBack').onclick = czClose;
   $('storeBtn').onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
@@ -14429,7 +14480,7 @@ function smithRegion() {
   const x0 = gr ? gr.right + 12 : 24, x1 = sr ? sr.left - 12 : W - 24, y0 = (tr ? tr.bottom : 0) + 10, y1 = (br ? br.top : fr ? fr.top : H) - 10;
   GV.fit = { x0: x0 / W, x1: Math.max(x0 + 80, x1) / W, y0: y0 / H, y1: Math.max(y0 + 80, y1) / H }; const el = $('smith'); el.style.setProperty('--cx', ((x0 + x1) / 2 / W * 100).toFixed(1) + '%'); el.style.setProperty('--cy', ((y0 + y1) / 2 / H * 100).toFixed(1) + '%'); GV.dirty = true;
 }
-function smithClose() { $('smith').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) netPaintLobby(); czPaintMenu(); }
+function smithClose() { $('smith').classList.add('hidden'); $(CZ.from === 'lobby' && NET.on ? 'lobby' : 'menu').classList.remove('hidden'); if (CZ.from === 'lobby' && NET.on) { spSync(); netPaintLobby(); } czPaintMenu(); }          // (back in the lobby: what I changed in the locker goes to the others)
 function smithView() {
   const hs = SM.hovCos || SM.pick, hv = hs ? hs.split(':') : null, gunTab = SM.tab === 'att' || SM.tab === 'camo'; $('smMarks').classList.toggle('hidden', !gunTab);
   GV.kx = SM.tab === 'kx' ? (hv && hv[0] === 'k' ? hv[1] : cosMine()[1]) || null : null;
@@ -14556,8 +14607,8 @@ const RARITY = { legend: ['LEGENDARY', '#f0b429'], epic: ['EPIC', '#b06cf0'], ra
 const TRACER_BY = {}, KILLFX_BY = {}, SKIN_BY = {}; for (const t of TRACERS) { TRACER_BY[t.id] = t; const m = Math.max(t.col[0], t.col[1], t.col[2]), c = t.col.map(v => Math.round(255 * v / m)); t.sw = `background:linear-gradient(100deg,transparent 4%,rgb(${c}) 30%,#fff 62%,rgb(${c}) 80%,transparent 96%),#0b0c0e`; } for (const k of KILLFX) KILLFX_BY[k.id] = k; for (const s of SKINS) { SKIN_BY[s.id] = s; for (let i = 0; i < (s.tones || 0); i++) SKIN_BY[s.id + '_t' + i] = { ...s, id: s.id + '_t' + i, char: s.char + '_t' + i, of: s.id, tones: 0 }; }          // (a skin with tones: each tone is a look of its own, owned with the skin and not listed)
 const COS = { t: '', k: '', s: '' }, TR_MAT = {};
 const cosOwned = (kind, id) => { const b = (kind === 's' && SKIN_BY[id] && SKIN_BY[id].of) || id; return !!BANK.own[kind + '_' + b] || (kind === 's' && b === 'street' && !!BANK.own.s_sergeant); };          // (the Civilian became Streetwear: whoever bought him has it)
-function cosMine() { const c = settings.cos || {}; return [c.t && TRACER_BY[c.t] && cosOwned('t', c.t) ? c.t : '', c.k && KILLFX_BY[c.k] && cosOwned('k', c.k) ? c.k : '', c.s && SKIN_BY[c.s] && cosOwned('s', c.s) ? c.s : '']; }
-function cosClean(x) { return Array.isArray(x) ? [TRACER_BY[x[0]] ? x[0] : '', KILLFX_BY[x[1]] ? x[1] : '', SKIN_BY[x[2]] ? x[2] : ''] : ['', '', '']; }          // (what another player says he wears: anything not on the lists is nothing)
+function cosMine() { const c = settings.cos || {}; return [c.t && TRACER_BY[c.t] && cosOwned('t', c.t) ? c.t : '', c.k && KILLFX_BY[c.k] && cosOwned('k', c.k) ? c.k : '', c.s && SKIN_BY[c.s] && cosOwned('s', c.s) ? c.s : '', ...pcMine()]; }          // (and my card: banner, title, season tier)
+function cosClean(x) { return Array.isArray(x) ? [TRACER_BY[x[0]] ? x[0] : '', KILLFX_BY[x[1]] ? x[1] : '', SKIN_BY[x[2]] ? x[2] : '', PC_BAN_BY && PC_BAN_BY[x[3]] ? x[3] : '', PC_TTL_BY && PC_TTL_BY[x[4]] ? x[4] : '', clamp(x[5] | 0, 0, 99)] : ['', '', '', '', '', 0]; }          // (what another player says he wears: anything not on the lists is nothing)
 const cosOf = id => { const p = NET.players.get(id); return (p && p.cos) || ['', '', '']; };
 // the trail a bought colour leaves hanging in the air for a moment after the round has gone: a faint line of the same colour
 const TR_TRAIL = {}; function trTrail(id) { const t = TRACER_BY[id]; if (!t || !tracerMatP) return null; return TR_TRAIL[id] || (TR_TRAIL[id] = new THREE.MeshBasicMaterial({ color: new THREE.Color(t.col[0] * 0.14, t.col[1] * 0.14, t.col[2] * 0.14), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); }
@@ -16950,8 +17001,8 @@ const BOTS = {
   // turn, how fast it turns; flinch, how often it turns on whoever shoots it; cover, does it use cover (if not it walks at you firing)
   lv: [
     { id: 'recruit', name: 'RECRUIT', acc: 0.25, settle: 0.6, pause: [0.7, 1.3], run: 4.1, walk: 2.5, head: 0.02, turn: 5, flinch: 0.3, cover: false },
-    { id: 'regular', name: 'REGULAR', acc: 0.4, settle: 1.0, pause: [0.5, 0.9], run: 4.7, walk: 2.8, head: 0.07, turn: 7, flinch: 0.55, cover: true },
-    { id: 'skilled', name: 'SKILLED', acc: 0.48, settle: 1.3, pause: [0.35, 0.7], run: 5.2, walk: 3.1, head: 0.14, turn: 9, flinch: 0.8, cover: true },
+    { id: 'regular', name: 'REGULAR', acc: 0.38, settle: 1.0, pause: [0.5, 0.9], run: 4.7, walk: 2.8, head: 0.07, turn: 7, flinch: 0.55, cover: true },
+    { id: 'skilled', name: 'SKILLED', acc: 0.54, settle: 1.3, pause: [0.3, 0.6], run: 5.2, walk: 3.1, head: 0.14, turn: 9, flinch: 0.8, cover: true },
     { id: 'topg', name: 'TOP G', acc: 0.64, settle: 1.9, pause: [0.2, 0.45], run: 5.7, walk: 3.4, head: 0.24, turn: 12, flinch: 1, cover: true }
   ]
 };
@@ -17227,9 +17278,205 @@ function kcBestIn(d) {
 }
 // the match is over and its table is up (behind): the best play first
 function kcOver() {
-  kcStop(); const b = KC.best; KC.best = null; KC.fr.length = 0; KC.ev.length = 0;
+  kcStop(); const b = KC.best; KC.best = null; KC.fr.length = 0; KC.ev.length = 0; if (b && b.who === NET.me) spBestPlay();
   if (!b || !b.clip || b.clip.t1 - b.clip.t0 < 1.2 || gameState !== 'dead') return;
   kcStart({ clip: b.clip, kind: 'best', who: b.who, hold: 1.3, name: b.name, col: b.col, label: b.label });
+}
+
+/* ====================== CAREER: SEASON PASS, STATS, PLAYER CARDS ======================
+   Season pass: every GoyBuck earned by playing is also one XP; XP climbs thirty tiers; each tier gives something (GB, a skin, an emote,
+   a melee weapon, a banner or a title). A season lasts eight weeks, then the tiers start again.
+   Stats: what this game has counted about me, on one page.
+   Player card: a banner and a title I pick; it is on my row in the lobby and is shown to every player I kill.
+   (Declared with var and checked before use: the cosmetics code above this file asks for my card before these lines have run.) */
+var SEASON = { t0: Date.UTC(2026, 11, 21), days: 56, tiers: 30, base: 300, step: 20 };
+// what each tier gives: [kind, what] · gb GoyBucks · emo emote · mel melee · skin · ban banner · ttl title
+var SP_TRACK = [
+  [['gb', 100]], [['ban', 'ember']], [['emo', 'thumbsup']], [['ttl', 'seasoned']], [['gb', 150]], [['mel', 'bat']], [['ban', 'frost']], [['skin', 'arctic']], [['ttl', 'trigger']], [['gb', 300]],
+  [['emo', 'flex']], [['gb', 200]], [['ban', 'jungle']], [['gb', 200]], [['ttl', 'menace']], [['skin', 'night']], [['gb', 250]], [['ban', 'neon']], [['emo', 'robot']], [['gb', 400], ['ttl', 'tryhard']],
+  [['mel', 'fish']], [['gb', 250]], [['ban', 'royal']], [['skin', 'robot']], [['gb', 300]], [['ttl', 'certified']], [['emo', 'backflip']], [['gb', 400]], [['ban', 'gold']], [['skin', 'gold'], ['ttl', 'boss']]
+];
+// banners and titles: free, from a tier of the pass, or earned by a number on the stats page ([test, what to do])
+var PC_BAN = [
+  { id: 'steel', name: 'STEEL', free: 1, css: 'linear-gradient(100deg,#2b3036,#15181b)' },
+  { id: 'hazard', name: 'HAZARD', free: 1, css: 'repeating-linear-gradient(-67deg,#f2b90f 0 13px,#16171a 13px 26px)' },
+  { id: 'ember', name: 'EMBER', pass: 2, css: 'linear-gradient(100deg,#5e0f06,#e2571a 58%,#f5b021)' },
+  { id: 'frost', name: 'FROST', pass: 7, css: 'linear-gradient(100deg,#0d2238,#3b8fc4 58%,#dff3ff)' },
+  { id: 'jungle', name: 'JUNGLE', pass: 13, css: 'radial-gradient(circle at 62% 30%,#6b7a3a 0 13%,transparent 14%),radial-gradient(circle at 78% 72%,#27351a 0 17%,transparent 18%),radial-gradient(circle at 92% 28%,#55682f 0 12%,transparent 13%),radial-gradient(circle at 48% 78%,#55682f 0 12%,transparent 13%),#3c4a24' },
+  { id: 'neon', name: 'NEON', pass: 18, css: 'linear-gradient(100deg,#14052e,#6a1bd1 48%,#19d3e6)' },
+  { id: 'royal', name: 'ROYAL', pass: 23, css: 'linear-gradient(100deg,#25093f,#7b2fbf 52%,#d9a441)' },
+  { id: 'gold', name: 'GOLD', pass: 29, css: 'linear-gradient(100deg,#5c3f06,#f3d36a 48%,#fff3b8 56%,#b0841c)' },
+  { id: 'blood', name: 'BLOOD', stat: [() => CAR.kills + CAR.pk >= 500, '500 KILLS'], css: 'linear-gradient(100deg,#190304,#8c0f14 62%,#d4242a)' },
+  { id: 'medal', name: 'MEDAL', stat: [() => CAR.pw >= 10, 'WIN 10 MATCHES AGAINST PLAYERS'], css: 'linear-gradient(100deg,#0d2a19,#1f7a45 56%,#d9d9d9)' }
+];
+var PC_TTL = [
+  { id: 'recruit', name: 'RECRUIT', free: 1 }, { id: 'regular', name: 'REGULAR', free: 1 },
+  { id: 'seasoned', name: 'SEASONED', pass: 4 }, { id: 'trigger', name: 'TRIGGER HAPPY', pass: 9 }, { id: 'menace', name: 'MENACE', pass: 15 }, { id: 'tryhard', name: 'TRY HARD', pass: 20 }, { id: 'certified', name: 'CERTIFIED', pass: 26 }, { id: 'boss', name: 'FINAL BOSS', pass: 30 },
+  { id: 'headhunter', name: 'HEADHUNTER', stat: [() => CAR.heads >= 100, '100 HEADSHOT KILLS ON HOSTILES'] },
+  { id: 'centurion', name: 'CENTURION', stat: [() => CAR.pk >= 100, 'KILL 100 PLAYERS'] },
+  { id: 'closer', name: 'CLOSER', stat: [() => CAR.pw >= 10, 'WIN 10 MATCHES AGAINST PLAYERS'] },
+  { id: 'longarm', name: 'LONG ARM', stat: [() => CZ.far >= 100, 'A KILL FROM 100 M OR MORE'] },
+  { id: 'waverider', name: 'WAVE RIDER', stat: [() => PROG.wave >= 20, 'REACH WAVE 20'] },
+  { id: 'showoff', name: 'BEST IN SHOW', stat: [() => SPS.st.bp >= 1, 'GET THE BEST PLAY OF A MATCH'] },
+  { id: 'knuckles', name: 'KNUCKLES', stat: [() => SPS.st.mk >= 25, '25 MELEE KILLS'] },
+  { id: 'botfarmer', name: 'BOT FARMER', stat: [() => SPS.st.bk >= 100, 'KILL 100 BOTS'] },
+  { id: 'nolife', name: 'NO LIFE', stat: [() => CAR.secs >= 36000, 'PLAY FOR 10 HOURS'] }
+];
+var PC_BAN_BY = {}, PC_TTL_BY = {}; for (const b of PC_BAN) PC_BAN_BY[b.id] = b; for (const t of PC_TTL) PC_TTL_BY[t.id] = t;
+var SPS = (() => {
+  let c = null; try { c = JSON.parse(localStorage.getItem('holdfast_season') || 'null'); } catch (e) { }
+  if (!c || typeof c !== 'object') c = {}; const st = c.st && typeof c.st === 'object' ? c.st : {}, cd = c.card && typeof c.card === 'object' ? c.card : {};
+  return { s: czInt(c.s, 9999), xp: czInt(c.xp, 1e7), got: czInt(c.got, 30), card: { b: String(cd.b || '').slice(0, 16), t: String(cd.t || '').slice(0, 16) }, st: { shots: czInt(st.shots), hits: czInt(st.hits), mk: czInt(st.mk), bk: czInt(st.bk), bp: czInt(st.bp) },
+    mx: 0, mu: [], tab: 'pass', from: 'menu', open: false, killOn: false };
+})();
+function spSave() { try { localStorage.setItem('holdfast_season', JSON.stringify({ s: SPS.s, xp: SPS.xp, got: SPS.got, card: SPS.card, st: SPS.st })); } catch (e) { } }
+
+/* ---------- the season and its tiers ---------- */
+const spSeason = () => Math.max(1, Math.floor((Date.now() - SEASON.t0) / (SEASON.days * 864e5)) + 1);
+function spRoll() { const s = spSeason(); if (SPS.s !== s) { SPS.s = s; SPS.xp = 0; SPS.got = 0; spSave(); } }          // (a new season: the tiers start again; what was won is kept)
+const spDaysLeft = () => Math.max(1, Math.ceil((SEASON.t0 + SPS.s * SEASON.days * 864e5 - Date.now()) / 864e5));
+const spNeed = n => SEASON.base + SEASON.step * n;          // the XP between tier n-1 and tier n
+function spAt(xp) { let t = 0, x = xp; while (t < SEASON.tiers && x >= spNeed(t + 1)) { x -= spNeed(t + 1); t++; } return { t, into: t < SEASON.tiers ? x : 0, need: t < SEASON.tiers ? spNeed(t + 1) : 0 }; }
+// one reward, described: its name, what kind of thing it is, and (for something sold in the Locker) its price and whether I have it already
+function spRw(r) {
+  const k = r[0], v = r[1];
+  if (k === 'gb') return { name: v.toLocaleString('en-US'), sub: COIN.name };
+  if (k === 'emo') { const d = EMO_BY[v]; return { name: d.name, sub: 'EMOTE', price: d.price, own: emoOwned(v), key: 'e_' + v }; }
+  if (k === 'mel') { const d = MEL_BY[v]; return { name: d.name, sub: 'MELEE', price: d.price, own: melOwned(v), key: 'm_' + v }; }
+  if (k === 'skin') { const d = SKIN_BY[v]; return { name: d.name, sub: RARITY[d.rar][0] + ' SKIN', price: d.price, own: cosOwned('s', v), key: 's_' + v, col: RARITY[d.rar][1] }; }
+  if (k === 'ban') return { name: PC_BAN_BY[v].name, sub: 'BANNER', key: 'pb_' + v };
+  return { name: PC_TTL_BY[v].name, sub: 'TITLE', key: 'pt_' + v };
+}
+// a tier reached: what it holds is mine at once (something I own already pays half its price instead)
+function spGrant(n) {
+  const names = []; let gb = 0;
+  for (const r of SP_TRACK[n - 1]) {
+    const d = spRw(r); if (r[0] === 'gb') { gb += r[1]; names.push(hbText(r[1])); continue; }
+    if (d.price && d.own) { const h = Math.round(d.price / 2); gb += h; names.push(d.name + ' · OWNED, SO ' + hbText(h)); continue; }
+    BANK.own[d.key] = 1; names.push(d.name + ' ' + d.sub); if (r[0] === 'emo') emoGot(r[1]);
+  }
+  if (gb) { BANK.hb += gb; BANK.all += gb; MT.pay.season = (MT.pay.season || 0) + gb; }
+  SPS.mu.push([n, names.join(' + ')]);
+  if (gameState === 'playing' || gameState === 'dead') { feed(`<b>SEASON TIER ${n}</b><span>${escH(names.join(' + '))}</span>`); sfxUI('buy'); }
+}
+// money earned by playing: the same number of XP
+function spXp(n) {
+  if (!SPS || !(n > 0)) return; spRoll(); SPS.xp = Math.min(1e7, SPS.xp + n); SPS.mx += n;
+  const t = spAt(SPS.xp).t; let up = false; while (SPS.got < t) { SPS.got++; spGrant(SPS.got); up = true; }
+  if (up) { bankSave(); spSave(); if (gameState === 'menu') spSync(); }
+}
+function spMatch() { if (SPS) { SPS.mx = 0; SPS.mu = []; } }          // (a match begins: nothing earned in it yet)
+function spKill(o) { if (o.w === 'melee') SPS.st.mk++; if (o.bot) SPS.st.bk++; }
+function spOver() { SPS.st.shots += stats.shots | 0; SPS.st.hits += stats.hits | 0; spSave(); }
+function spBestPlay() { SPS.st.bp++; spSave(); }
+// the season's line on the end screen
+function spRows() {
+  if (!SPS.mx) return []; const a = spAt(SPS.xp), up = SPS.mu.length;
+  return [`<div class="pg${up ? ' up' : ''}"><span>SEASON ${SPS.s}</span><i><s style="width:${a.need ? Math.round(a.into / a.need * 100) : 100}%"></s></i><em>${up ? 'NOW TIER ' + a.t + ' · ' + escH(SPS.mu.map(u => u[1]).join(' · ')) : 'TIER ' + a.t}${a.need ? ' · ' + a.into + ' / ' + a.need + ' XP' : ' · COMPLETE'} · +${SPS.mx} XP</em></div>`];
+}
+
+/* ---------- the player card ---------- */
+// in a lobby: what I now wear and carry (my card with it) goes to the others at once
+function spSync() { if (!NET.on || gameState !== 'menu' || NET.inRun) return; const lo = netLoadoutMsg(), me = NET.players.get(NET.me); if (me) netSetLoadout(me, lo); if (NET.host) netLobbySync(); else netSend({ t: 'lo', lo }); }
+const pcHas = (d, pre) => !!d && (!!d.free || (!!d.pass && !!BANK.own[pre + d.id]) || (!!d.stat && !!d.stat[0]()));
+const pcOwnB = id => pcHas(PC_BAN_BY[id], 'pb_'), pcOwnT = id => pcHas(PC_TTL_BY[id], 'pt_');
+// [banner, title, season tier]: what goes out with my other cosmetics
+function pcMine() { if (!SPS) return ['', '', 0]; const c = SPS.card; return [pcOwnB(c.b) ? c.b : 'steel', pcOwnT(c.t) ? c.t : 'recruit', spSeason() === SPS.s ? SPS.got : 0]; }
+function pcOf(p) {
+  const me = !!p && p.id === NET.me, c = me || !p ? pcMine() : [(p.cos || [])[3], (p.cos || [])[4], (p.cos || [])[5] | 0];
+  return { b: PC_BAN_BY[c[0]] || PC_BAN_BY.steel, t: p && p.bot ? { name: 'BOT' } : PC_TTL_BY[c[1]] || PC_TTL_BY.recruit, tier: p && p.bot ? 0 : c[2] | 0 };
+}
+const pcBg = b => `background:linear-gradient(90deg,rgba(7,8,9,.9) 0 42%,rgba(7,8,9,.2) 86%),${b.css}`;
+function pcHtml(name, o, cls) { return `<div class="pc${cls ? ' ' + cls : ''}" style="${pcBg(o.b)}"><b>${escH(name)}</b><span>${o.t.name}</span>${o.tier ? `<em>TIER ${o.tier}</em>` : ''}</div>`; }
+// the name on a lobby row: on its banner, with the title under it
+function pcRow(p) { const o = pcOf(p); return `<b class="pcN" style="${pcBg(o.b)}">${escH(p.name)}<small>${o.t.name}${o.tier ? ' · T' + o.tier : ''}</small></b>`; }
+// I have been killed: the card of whoever did it is put up until I am back in
+function pcKilled(by) {
+  const el = $('pcKill'), p = NET.players.get(by); if (!el) return; if (!p || by === NET.me) { el.classList.add('hidden'); SPS.killOn = false; return; }
+  el.innerHTML = '<u>KILLED BY</u>' + pcHtml(p.name, pcOf(p), 'big'); el.classList.remove('hidden'); SPS.killOn = true;
+}
+// every frame that is drawn: the card goes when I am back in or the match is over; the career screen never stays up over a match
+function pcTick() {
+  if (SPS.killOn && (gameState !== 'dead' || NET.over || !PV.on)) { SPS.killOn = false; const el = $('pcKill'); if (el) el.classList.add('hidden'); }
+  if (SPS.open && gameState !== 'menu') { SPS.open = false; $('career').classList.add('hidden'); }
+}
+
+/* ---------- the career screen ---------- */
+const SP_TABS = [['pass', 'SEASON PASS'], ['stats', 'STATS'], ['card', 'PLAYER CARD']];
+function spFit() { $('career').style.setProperty('--lk', clamp(Math.min(innerWidth / 1440, innerHeight / 820), 0.55, 1.25).toFixed(3)); }
+function spOpen(from, tab) {
+  if (gameState !== 'menu') return; SPS.from = from; if (tab) SPS.tab = tab; spRoll(); for (const id of ['menu', 'lobby', 'chase', 'store', 'board']) $(id).classList.add('hidden');
+  $('career').classList.remove('hidden'); SPS.open = true; spFit(); spPaint();
+}
+function spClose() {
+  $('career').classList.add('hidden'); SPS.open = false;
+  if (SPS.from === 'lobby' && NET.on) { $('lobby').classList.remove('hidden'); netPaintLobby(); } else H.menu.classList.remove('hidden'); czPaintMenu();
+}
+// the picture on a tier's tile
+function spVis(r) {
+  const k = r[0], v = r[1];
+  if (k === 'gb') return `<i class="gb"><b>${v}</b>${COIN.tag}</i>`;
+  if (k === 'emo') return `<i class="pic" style="background-image:url(${emoPic(v, 96)})"></i>`;
+  if (k === 'mel') return `<i class="pic" style="background-image:url(${melPic(v, 96)})"></i>`;
+  if (k === 'skin') return `<i class="sw" style="${SKIN_BY[v].sw}"></i>`;
+  if (k === 'ban') return `<i class="sw" style="background:${PC_BAN_BY[v].css}"></i>`;
+  return `<i class="tt">&ldquo;${PC_TTL_BY[v].name}&rdquo;</i>`;
+}
+function spPassHtml() {
+  const a = spAt(SPS.xp), done = a.t >= SEASON.tiers; let h = `<div id="spHead"><div id="spNow"><b>SEASON ${SPS.s}</b><span>ENDS IN ${spDaysLeft()} ${spDaysLeft() === 1 ? 'DAY' : 'DAYS'}</span></div>` +
+    `<div id="spBar"><em>${done ? 'ALL ' + SEASON.tiers + ' TIERS DONE' : 'TIER ' + a.t + ' OF ' + SEASON.tiers + ' · ' + a.into.toLocaleString('en-US') + ' / ' + a.need.toLocaleString('en-US') + ' XP TO TIER ' + (a.t + 1)}</em><i><s style="width:${done ? 100 : Math.round(a.into / a.need * 100)}%"></s></i></div>` +
+    `<div id="spNote">EVERY ${COIN.name.replace(/S$/, '')} YOU EARN BY PLAYING IS ALSO ONE XP · THE PASS IS FREE · SOMETHING YOU ALREADY OWN PAYS HALF ITS PRICE INSTEAD</div></div><div id="spGrid">`;
+  SP_TRACK.forEach((L, i) => {
+    const n = i + 1, got = n <= SPS.got, now = n === SPS.got + 1, d = spRw(L[0]), d2 = L[1] ? spRw(L[1]) : null;
+    const k0 = L[0][0], nm = (k0 === 'gb' || k0 === 'ttl' ? '' : d.name) + (d2 ? (k0 === 'gb' || k0 === 'ttl' ? '' : ' ') + '+ ' + d2.name : '');
+    h += `<div class="spT${got ? ' got' : now ? ' now' : ''}"${d.col ? ` style="border-top-color:${d.col}"` : ''}><u>${n}</u>${spVis(L[0])}${nm ? `<b>${nm}</b>` : ''}<em>${got ? 'YOURS' : d.sub + (d2 ? ' + ' + d2.sub : '')}</em>${now && !got ? `<s style="width:${Math.round(a.into / a.need * 100)}%"></s>` : ''}</div>`;
+  });
+  return h + '</div>';
+}
+const spNum = n => (n || 0).toLocaleString('en-US'), spPct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const spTime = s => { const m = Math.floor(s / 60), hh = Math.floor(m / 60); return hh ? hh + 'H ' + pad2(m % 60) + 'M' : m + 'M'; };
+function spStatsHtml() {
+  const C = CAR, S = SPS.st, cell = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`, top = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n);
+  const guns = Object.keys(WEAPONS).map(k => [k, mastPts(k)]).filter(g => g[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 6), gmax = guns.length ? guns[0][1] : 1;
+  const nem = top(CZ.nem, 4), vic = top(CZ.vic, 4), names = L => L.length ? L.map(e => `<div class="stN"><b>${escH(e[0])}</b><span>${spNum(e[1])}</span></div>`).join('') : '<div class="stN none">NOBODY YET</div>';
+  return '<div id="stGrid"><section><h4>AGAINST PLAYERS</h4><div class="stC">' +
+    cell('KILLS', spNum(C.pk)) + cell('DEATHS', spNum(C.pd)) + cell('KILLS PER DEATH', C.pd ? (C.pk / C.pd).toFixed(2) : C.pk ? spNum(C.pk) : '–') + cell('MATCHES', spNum(C.pm)) + cell('WINS', spNum(C.pw)) + cell('WIN RATE', spPct(C.pw, C.pm)) +
+    cell('BEST PLAYS', spNum(S.bp)) + cell('MELEE KILLS', spNum(S.mk)) + cell('BOTS KILLED', spNum(S.bk)) + '</div>' +
+    '<h4>KILLED YOU MOST</h4>' + names(nem) + '<h4>YOU KILLED MOST</h4>' + names(vic) + '</section>' +
+    '<section><h4>AGAINST HOSTILES</h4><div class="stC">' +
+    cell('KILLS', spNum(C.kills)) + cell('HEADSHOT RATE', spPct(C.heads, C.kills)) + cell('BEST WAVE', PROG.wave ? pad2(PROG.wave) : '–') + cell('RUNS', spNum(C.runs)) + cell('BEST KILL STREAK', CZ.st ? spNum(CZ.st) : '–') + cell('LONGEST SHOT', CZ.far ? CZ.far + ' M' : '–') + '</div>' +
+    '<h4>ALL PLAY</h4><div class="stC">' + cell('TIME PLAYED', spTime(C.secs)) + cell('ACCURACY', spPct(S.hits, S.shots)) + cell(COIN.name + ' EARNED', spNum(BANK.all)) + cell('SEASON TIER', SPS.got + ' / ' + SEASON.tiers) + cell('CHALLENGES DONE', spNum(CZ.wc)) + cell('MASTERY TIERS', mastSum() + ' / ' + Object.keys(WEAPONS).length * MAST.tiers.length) + '</div></section>' +
+    '<section><h4>YOUR GUNS · BY MASTERY POINTS</h4>' + (guns.length ? guns.map(g => { const b = mastBar(g[0]); return `<div class="stG"><b>${escH(WEAPONS[g[0]].name)}</b><span>${b.name} · ${spNum(g[1])}</span><i><s style="width:${Math.max(3, Math.round(g[1] / gmax * 100))}%"></s></i></div>`; }).join('') : '<div class="stN none">NO KILLS WITH ANY GUN YET</div>') +
+    '<div class="stNote">ACCURACY, BEST PLAYS, MELEE AND BOT KILLS ARE COUNTED FROM NOW ON · THE REST GOES BACK TO YOUR FIRST RUN · THE LEADERBOARD SETS THESE AGAINST EVERYONE YOU HAVE PLAYED WITH</div></section></div>';
+}
+function spCardHtml() {
+  const m = pcMine(), how = d => d.free ? 'FREE' : d.pass ? 'SEASON TIER ' + d.pass : d.stat[1];
+  return '<div id="pcGrid"><section><h4>YOUR CARD</h4>' + pcHtml(netName(), { b: PC_BAN_BY[m[0]], t: PC_TTL_BY[m[1]], tier: m[2] }, 'big') +
+    '<div class="stNote">IT IS ON YOUR ROW IN THE LOBBY, AND EVERY PLAYER YOU KILL IS SHOWN IT. THE TIER ON IT IS YOUR SEASON TIER.</div></section>' +
+    '<section><h4>BANNER</h4><div id="pcBans">' + PC_BAN.map(d => { const o = pcOwnB(d.id); return `<button class="pcB${m[0] === d.id ? ' on' : ''}${o ? '' : ' lock'}" data-pcb="${d.id}"><i style="background:${d.css}"></i><b>${d.name}</b><em>${o ? (m[0] === d.id ? 'ON YOUR CARD' : 'YOURS') : how(d)}</em></button>`; }).join('') + '</div></section>' +
+    '<section><h4>TITLE</h4><div id="pcTtls">' + PC_TTL.map(d => { const o = pcOwnT(d.id); return `<button class="pcT${m[1] === d.id ? ' on' : ''}${o ? '' : ' lock'}" data-pct="${d.id}"><b>${d.name}</b><em>${o ? (m[1] === d.id ? 'ON YOUR CARD' : 'YOURS') : how(d)}</em></button>`; }).join('') + '</div></section></div>';
+}
+function spPaint() {
+  const el = $('career'); if (!el || el.classList.contains('hidden')) return;
+  $('cvTabs').innerHTML = SP_TABS.map(t => `<button data-cvtab="${t[0]}"${SPS.tab === t[0] ? ' class="on"' : ''}>${t[1]}</button>`).join('');
+  const b = $('cvBody'); b.className = 'cv-' + SPS.tab; b.innerHTML = SPS.tab === 'stats' ? spStatsHtml() : SPS.tab === 'card' ? spCardHtml() : spPassHtml();
+}
+function spClick(e) {
+  const t = e.target.closest('[data-cvtab],[data-pcb],[data-pct]'); if (!t) return; const d = t.dataset;
+  if (d.cvtab) SPS.tab = d.cvtab;
+  else if (d.pcb) { if (!pcOwnB(d.pcb)) return; SPS.card.b = d.pcb; spSave(); spSync(); sfxUI('click'); }
+  else if (d.pct) { if (!pcOwnT(d.pct)) return; SPS.card.t = d.pct; spSave(); spSync(); sfxUI('click'); }
+  spPaint();
+}
+// the tile on the front screen
+function spMenu() { const b = $('carBtn'); if (!b || !SPS) return; spRoll(); const a = spAt(SPS.xp); b.innerHTML = `<b>CAREER</b><span>SEASON ${SPS.s} · TIER ${a.t} OF ${SEASON.tiers}</span>`; }
+function spInit() {
+  const el = $('career'); if (!el) return; el.addEventListener('click', spClick);
+  $('cvBack').onclick = spClose; $('cvBoard').onclick = () => { const from = SPS.from; $('career').classList.add('hidden'); SPS.open = false; if (from === 'lobby' && NET.on) $('lobby').classList.remove('hidden'); else H.menu.classList.remove('hidden'); boardOpen(from); };
+  const cb = $('carBtn'); if (cb) cb.onclick = () => { if (gameState === 'menu') spOpen('menu'); }; const lc = $('lbCareer'); if (lc) lc.onclick = () => spOpen('lobby', 'card');
+  addEventListener('resize', () => { if (SPS.open) spFit(); });
+  document.addEventListener('keydown', e => { if (e.code === 'Escape' && SPS.open) spClose(); });
+  spRoll(); spMenu();
 }
 
 window.__game = {
@@ -17243,7 +17490,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
