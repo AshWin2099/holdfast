@@ -2489,8 +2489,9 @@ function updateMapFx(dt) {
   for (let i = HAZ.length - 1; i >= 0; i--) {
     const h = HAZ[i]; h.t -= dt;
     if (h.t <= 0) { navZone(h.x, h.z, h.r + 0.6, 0, h.y); HAZ.splice(i, 1); continue; }
-    for (let k = 0, n = h.t < 1.5 ? 2 : 5; k < n; k++) { const a = rand(TAU), q = Math.sqrt(Math.random()) * h.r; partAdd.spawn(h.x + Math.cos(a) * q, h.y + 0.15, h.z + Math.sin(a) * q, rand(-0.3, 0.3), rand(1.4, 3.2), rand(-0.3, 0.3), rand(0.4, 0.85), rand(1.0, 1.9), 0.2, 3.4, 1.35, 0.25, 0.7, -1.2, 0.6); }
-    if (Math.random() < 0.3) smokePuff(h.x + rand(-0.6, 0.6) * h.r, h.y + 1.3, h.z + rand(-0.6, 0.6) * h.r, rand(-0.3, 0.3), rand(1.5, 2.5), rand(-0.3, 0.3), rand(1.5, 2.5), 0.8, 2.6, 0.5, 0.35, 0.5);
+    for (let k = 0, n = UM.on ? 0 : h.t < 1.5 ? 2 : 5; k < n; k++) { const a = rand(TAU), q = Math.sqrt(Math.random()) * h.r; partAdd.spawn(h.x + Math.cos(a) * q, h.y + 0.15, h.z + Math.sin(a) * q, rand(-0.3, 0.3), rand(1.4, 3.2), rand(-0.3, 0.3), rand(0.4, 0.85), rand(1.0, 1.9), 0.2, 3.4, 1.35, 0.25, 0.7, -1.2, 0.6); }
+    if (UM.on) umFlame(h);
+    if (Math.random() < (UM.on ? 0.14 : 0.3)) smokePuff(h.x + rand(-0.6, 0.6) * h.r, h.y + 1.3, h.z + rand(-0.6, 0.6) * h.r, rand(-0.3, 0.3), rand(1.5, 2.5), rand(-0.3, 0.3), rand(1.5, 2.5), 0.8, 2.6, 0.5, 0.35, 0.5);
     h.acc += dt;
     if (h.acc >= 0.25) {
       h.acc -= 0.25;
@@ -5137,6 +5138,7 @@ class Particles {
     this.aPos = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); this.aCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.aSize = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
     this.aPos.setUsage(THREE.DynamicDrawUsage); this.aCol.setUsage(THREE.DynamicDrawUsage); this.aSize.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('iPos', this.aPos); g.setAttribute('aCol', this.aCol); g.setAttribute('aSize', this.aSize); g.instanceCount = max;
+    this.aT = new THREE.InstancedBufferAttribute(new Float32Array(max), 1); this.aT.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', this.aT); { const r = new Float32Array(max); for (let i = 0; i < max; i++) r[i] = hash2(i, 3, 17); g.setAttribute('aR', new THREE.InstancedBufferAttribute(r, 1)); } if (additive) { this.aV = new THREE.InstancedBufferAttribute(this.v, 3); this.aV.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aV', this.aV); }          // (how far through its life each one is, and a number of its own: for ULTRAMAX, which plays a filmed puff)
     this.additive = additive;
     this.mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false,
@@ -5170,11 +5172,11 @@ class Particles {
       if (this.grav[i] > 0 && this.p[i * 3 + 1] < FLOOR_Y + 0.02) { const gy = (UNEVEN ? fxGround(this.p[i * 3], this.p[i * 3 + 2], this.p[i * 3 + 1]) : 0) + 0.02; if (this.p[i * 3 + 1] < gy) { this.p[i * 3 + 1] = gy; this.v[i * 3 + 1] *= -0.3; this.v[i * 3] *= 0.6; this.v[i * 3 + 2] *= 0.6; } }
       const t = 1 - this.life[i] / this.maxLife[i];
       P[i * 3] = this.p[i * 3]; P[i * 3 + 1] = this.p[i * 3 + 1]; P[i * 3 + 2] = this.p[i * 3 + 2];
-      S[i] = lerp(this.s0[i], this.s1[i], t);
+      S[i] = lerp(this.s0[i], this.s1[i], t); this.aT.array[i] = t;
       C[i * 4] = this.c[i * 4]; C[i * 4 + 1] = this.c[i * 4 + 1]; C[i * 4 + 2] = this.c[i * 4 + 2];
       C[i * 4 + 3] = this.c[i * 4 + 3] * (this.additive ? (1 - t) : Math.min(1, t * 10) * (1 - t) * (1 - t) * 1.6);
     }
-    this.aPos.needsUpdate = this.aCol.needsUpdate = this.aSize.needsUpdate = true;
+    this.aPos.needsUpdate = this.aCol.needsUpdate = this.aSize.needsUpdate = true; if (UM.on) { this.aT.needsUpdate = true; if (this.aV) this.aV.needsUpdate = true; }
   }
   clear() { this.life.fill(0); }
 }
@@ -5357,13 +5359,14 @@ function smokePuff(x, y, z, vx, vy, vz, life, s0, s1, alpha, dark = 1, L = -1) {
 function explode(x, y, z, o = {}) {
   const R = o.radius || 7, D = o.dmg || 150, lite = o.lite ? 0.4 : 1;
   if (NET.on && !o.net) netExplode(x, y, z, R, D, o);          // co-op: everyone sees the blast; the host deals its damage to hostiles
+  const umB = umBoom(x, y, z, R, lite);          // (ULTRAMAX: a filmed blast in the place of the glowing dots)
   partAdd.spawn(x, y + 0.3, z, 0, 0, 0, 0.14, 6, 12, 6, 4.4, 2.6, 1);
-  for (let i = 0; i < 14 * lite; i++) { const a = rand(TAU), r = rand(0, 1.1); partAdd.spawn(x + Math.cos(a) * r, y + rand(0, 1.4), z + Math.sin(a) * r, Math.cos(a) * rand(0.5, 3.5), rand(0.8, 4.5), Math.sin(a) * rand(0.5, 3.5), rand(0.35, 0.85), rand(1.3, 2.4), rand(3.0, 4.8), 3.8, 1.5 + rand(0, 0.6), 0.3, 0.95, -1.5, 1.4); }
-  for (let i = 0; i < 6; i++) partAdd.spawn(x + rand(-0.6, 0.6), y + rand(0.6, 1.6), z + rand(-0.6, 0.6), rand(-1, 1), rand(2, 5), rand(-1, 1), rand(0.8, 1.4), 1.6, 3.6, 1.6, 0.42, 0.08, 0.7, -1.2, 1.2);
+  for (let i = 0; i < (umB ? 0 : 14 * lite); i++) { const a = rand(TAU), r = rand(0, 1.1); partAdd.spawn(x + Math.cos(a) * r, y + rand(0, 1.4), z + Math.sin(a) * r, Math.cos(a) * rand(0.5, 3.5), rand(0.8, 4.5), Math.sin(a) * rand(0.5, 3.5), rand(0.35, 0.85), rand(1.3, 2.4), rand(3.0, 4.8), 3.8, 1.5 + rand(0, 0.6), 0.3, 0.95, -1.5, 1.4); }
+  for (let i = 0; i < (umB ? 0 : 6); i++) partAdd.spawn(x + rand(-0.6, 0.6), y + rand(0.6, 1.6), z + rand(-0.6, 0.6), rand(-1, 1), rand(2, 5), rand(-1, 1), rand(0.8, 1.4), 1.6, 3.6, 1.6, 0.42, 0.08, 0.7, -1.2, 1.2);
   for (let i = 0; i < 44 * lite; i++) { const a = rand(TAU), e = rand(-0.15, 1.35), sp = rand(6, 24); partAdd.spawn(x, y + 0.1, z, Math.cos(a) * Math.cos(e) * sp, Math.sin(e) * sp, Math.sin(a) * Math.cos(e) * sp, rand(0.35, 1.2), 0.08, 0.015, 3.6, 2.1, 0.7, 1, 13, 0.7); }
   for (let i = 0; i < 26 * lite; i++) { const a = rand(TAU), sp = rand(1, 6); partAdd.spawn(x + rand(-1, 1), y + rand(0.3, 2), z + rand(-1, 1), Math.cos(a) * sp, rand(1, 6), Math.sin(a) * sp, rand(1.4, 3.0), 0.05, 0.02, 3.0, 1.2, 0.3, 0.9, 2.5, 1.1); }
   const SL = smokeLight(x, y + 1, z);
-  for (let i = 0; i < 22 * lite; i++) { const a = rand(TAU), sp = rand(0.4, 4.2), up = i < 8 * lite; smokePuff(x + Math.cos(a) * 0.5, y + rand(0, 0.8), z + Math.sin(a) * 0.5, Math.cos(a) * sp * (up ? 0.35 : 1), up ? rand(2.5, 5.5) : rand(0.5, 2.2), Math.sin(a) * sp * (up ? 0.35 : 1), rand(2.6, 5.2), 1.0, rand(3.4, 6.2), 0.85, 0.42, SL); }
+  for (let i = 0; i < (umB ? 0 : 22 * lite); i++) { const a = rand(TAU), sp = rand(0.4, 4.2), up = i < 8 * lite; smokePuff(x + Math.cos(a) * 0.5, y + rand(0, 0.8), z + Math.sin(a) * 0.5, Math.cos(a) * sp * (up ? 0.35 : 1), up ? rand(2.5, 5.5) : rand(0.5, 2.2), Math.sin(a) * sp * (up ? 0.35 : 1), rand(2.6, 5.2), 1.0, rand(3.4, 6.2), 0.85, 0.42, SL); }
   const gy0 = groundH(x, z, y);
   for (let i = 0; i < 14 * lite; i++) { const a = i / (14 * lite) * TAU + rand(-0.1, 0.1), sp = rand(5, 9); smokePuff(x, gy0 + 0.2, z, Math.cos(a) * sp, 0.5, Math.sin(a) * sp, rand(1.0, 1.8), 0.6, 2.8, 0.4, 0.95, SL); }
   for (let i = 0; i < 14 * lite; i++) spawnDebris(x, y + 0.2, z, rand(-9, 9), rand(3, 11), rand(-9, 9), rand(0.05, 0.16), rand(0.03, 0.09), rand(0.05, 0.14), 0.16, 0.15, 0.14);
@@ -7366,8 +7369,9 @@ function gunGeoOf(cfg) {
   return { geo: gg, mz: eg.muzzleZ };
 }
 function newSoldier(kind) {
+  if (UM.on) umSoldier(kind);
   const K = LOOK[kind], root = new THREE.Group(), bones = makeBones(), skel = new THREE.Skeleton(bones, SOL.inv); root.rotation.order = 'YXZ'; root.scale.setScalar((ETYPES[kind] || ALLY_T).scale); root.add(bones[SOL.bi.Hips]);
-  const lods = K.geo.map((g, i) => { const m = new THREE.SkinnedMesh(g, i === 0 ? K.matNear : K.matFar); m.castShadow = m.receiveShadow = true; m.boundingSphere = SOL.sphere; m.visible = i === 1; root.add(m); m.bind(skel, IDENT4); return m; });
+  const lods = K.geo.map((g, i) => { const m = new THREE.SkinnedMesh(g, i === 0 || UM.on ? K.matNear : K.matFar); m.castShadow = m.receiveShadow = true; m.boundingSphere = SOL.sphere; m.visible = i === 1; root.add(m); m.bind(skel, IDENT4); return m; });
   const gun = new THREE.Group(), gm = new THREE.Mesh(K.gunGeo, EM.gunMat), mz = new THREE.Object3D(); gun.position.copy(SOL.gunPos); gun.quaternion.copy(SOL.gunQuat); gm.castShadow = true; gun.add(gm); mz.position.set(0, 0.012, K.muzzleZ); gun.add(mz); bones[SOL.bi.RightHand].add(gun);
   root.userData.rig = { bones, skel, lods, gun, muzzle: mz };
   if (K.shield) {          // the shield: a steel plate that always faces the way the carrier does, with a lit slit to see through
@@ -7388,7 +7392,7 @@ function rigOf(e) {
 }
 // full detail only up close; a little slack so the level does not flicker at the boundary
 function setLod(e, d) {
-  const an = e.an, lod = d < (an.lod === 0 ? 6 : 5.4) ? 0 : d < (an.lod === 2 ? 17.2 : 18) ? 1 : 2; { const sh = d < (an.sh === false ? 36 : 40); if (sh !== an.sh) { an.sh = sh; for (const m of e.lods) m.castShadow = sh; if (e.gun && e.gun.children[0]) e.gun.children[0].castShadow = sh; } }          // (far off, a soldier's shadow is a few pixels: it is not drawn)
+  const an = e.an, dl = UM.on ? d * 0.38 : d, lod = dl < (an.lod === 0 ? 6 : 5.4) ? 0 : dl < (an.lod === 2 ? 17.2 : 18) ? 1 : 2; { const sh = d < (an.sh === false ? 36 : 40); if (sh !== an.sh) { an.sh = sh; for (const m of e.lods) m.castShadow = sh; if (e.gun && e.gun.children[0]) e.gun.children[0].castShadow = sh; } }          // (far off, a soldier's shadow is a few pixels: it is not drawn)
   if (lod === an.lod) return; an.lod = lod; e.lods[0].visible = lod === 0; e.lods[1].visible = lod === 1; e.lods[2].visible = lod === 2;
 }
 
@@ -11851,7 +11855,7 @@ function ulInit() {
 function ulMap() { ulCasUniforms(); ulSkyOn(); ulWorldOn(); umWorldOn(); umCapture(); UL.dirty = true; UL.histOk = false; UL.lowY = 0; if (TERR.on && TERR.cy) { let mn = 1e9; for (let i = 0; i < TERR.cy.length; i++) if (TERR.cy[i] < mn) mn = TERR.cy[i]; UL.lowY = mn; } }
 function ulUnmap() { umWorldOff(); ulSkyOff(); ulWorldOff(); }
 // which of ULTRA's switches change a material's shader (so that changing one compiles it again)
-function ulKey(m) { return 'U' + UL.f.csm + UL.f.sky + UL.f.env + UL.f.trees + UL.f.grass + UL.f.water + (UM.on ? 'M' + (umGiOn() ? 1 : 0) + umKind(m) + (m === GM.arm ? 'a' : '') + (UM.lean ? 'l' : '') : '') + (m.userData.ul || '') + ulSurf(m) + ulRefl(m); }
+function ulKey(m) { return 'U' + UL.f.csm + UL.f.sky + UL.f.env + UL.f.trees + UL.f.grass + UL.f.water + (UM.on ? 'M' + (umGiOn() ? 1 : 0) + umKind(m) + (m === GM.arm ? 'a' : '') + (UM.lean ? 'l' : '') + (m.userData.umP ? 'p' : m.userData.umC ? 'c' : '') : '') + (m.userData.ul || '') + ulSurf(m) + ulRefl(m); }
 /* ---------- the patch on every lit material ---------- */
 // three's own loop over directional lights, taken out and replaced: under ULTRA the only one that lights anything is the sun (the others exist to draw its nearer shadow maps)
 function ulChunks() {
@@ -12096,17 +12100,17 @@ function ulPostInit() {
     { tCur: { value: null }, tHist: { value: null }, tDepth: { value: null }, uInvVP: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2() }, uBlend: { value: 0 } });
   UL.copyMat = fsMat(`uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ gl_FragColor = vec4( texture2D( tDiffuse, vUv ).rgb, 1.0 ); }`, { tDiffuse: { value: null } });
   // the last pass: sharpened where it has gone soft (least where there is already most contrast), then the vignette, grain and the hurt and low-health tints as on every tier
-  UL.finalMat = fsMat(`uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uTime,uHurt,uLow,uSharp; varying vec2 vUv;
+  UL.finalMat = fsMat(`uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uTime,uHurt,uLow,uSharp,uUM; varying vec2 vUv;
     void main(){ vec2 ip = 1.0 / uRes; vec3 lw = vec3( 0.299, 0.587, 0.114 );
       vec3 m = texture2D( tDiffuse, vUv ).rgb, n = texture2D( tDiffuse, vUv + vec2( 0.0, ip.y ) ).rgb, s = texture2D( tDiffuse, vUv - vec2( 0.0, ip.y ) ).rgb, e = texture2D( tDiffuse, vUv + vec2( ip.x, 0.0 ) ).rgb, w = texture2D( tDiffuse, vUv - vec2( ip.x, 0.0 ) ).rgb;
       vec3 mn = min( m, min( min( n, s ), min( e, w ) ) ), mx = max( m, max( max( n, s ), max( e, w ) ) );
       vec3 wg = sqrt( clamp( min( mn, 1.0 - mx ) / max( mx, 0.001 ), 0.0, 1.0 ) ) * ( -1.0 / mix( 8.0, 5.0, uSharp ) ) * step( 0.001, uSharp );
       vec3 col = clamp( ( m + ( n + s + e + w ) * wg ) / ( 1.0 + 4.0 * wg ), 0.0, 1.0 );
-      vec2 q = vUv - 0.5; float v = dot( q, q ); col *= 1.0 - smoothstep( 0.1, 0.72, v ) * 0.5;
-      float g = fract( sin( dot( gl_FragCoord.xy + uTime * 61.0, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); col += ( g - 0.5 ) * 0.026;
+      vec2 q = vUv - 0.5; float v = dot( q, q ); col *= 1.0 - smoothstep( 0.1, 0.72, v ) * mix( 0.5, 0.34, uUM );
+      float g = fract( sin( dot( gl_FragCoord.xy + uTime * 61.0, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); col += ( g - 0.5 ) * mix( 0.026, 0.014, uUM );
       float ed = smoothstep( 0.06, 0.48, v ); col = mix( col, col * vec3( 1.0, 0.3, 0.25 ) + vec3( 0.22, 0.0, 0.0 ) * ed, clamp( uHurt * ed * 1.3, 0.0, 0.85 ) );
       col = mix( col, vec3( dot( col, lw ) ), uLow * 0.65 );
-      gl_FragColor = vec4( col, 1.0 ); }`, { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2() }, uTime: { value: 0 }, uHurt: { value: 0 }, uLow: { value: 0 }, uSharp: { value: 0.6 } });
+      gl_FragColor = vec4( col, 1.0 ); }`, { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2() }, uTime: { value: 0 }, uHurt: { value: 0 }, uLow: { value: 0 }, uSharp: { value: 0.6 }, uUM: { value: 0 } });
   UL.vp = new THREE.Matrix4(); UL.vpPrev = new THREE.Matrix4(); UL.vpInv = new THREE.Matrix4(); UL.pj = new THREE.Matrix4();
   // how bright the picture is: its mean brightness (as the eye weighs it: by ratio, and the middle of the view most), small
   UL.lumMat = fsMat(`uniform sampler2D tDiffuse; varying vec2 vUv;
@@ -12118,7 +12122,7 @@ function ulPostInit() {
       float l = exp( s / max( w, 1e-3 ) ), p = texelFetch( tPrev, ivec2( 0, 0 ), 0 ).r; if ( uReset > 0.5 || !( p > 0.0 ) ) p = l;
       gl_FragColor = vec4( mix( p, l, l > p ? uK.x : uK.y ), 0.0, 0.0, 1.0 ); }`, { tLum: { value: null }, tPrev: { value: null }, uK: { value: new THREE.Vector2(1, 1) }, uReset: { value: 1 } });
   // the grade: the same curve and tint as on every tier, with the exposure moved a little by the eye's adjustment
-  UL.gradeMat = fsMat(`uniform sampler2D tDiffuse; uniform sampler2D tAdapt; uniform float uExposure; uniform vec3 uAuto; varying vec2 vUv;
+  UL.gradeMat = fsMat(`uniform sampler2D tDiffuse; uniform sampler2D tAdapt; uniform float uExposure; uniform vec3 uAuto; uniform float uUM; varying vec2 vUv;
     vec3 RRTAndODTFit(vec3 v){ vec3 a=v*(v+0.0245786)-0.000090537; vec3 b=v*(0.983729*v+0.4329510)+0.238081; return a/b; }
     vec3 aces(vec3 color){
       const mat3 inM=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));
@@ -12126,10 +12130,10 @@ function ulPostInit() {
       color=inM*color; color=RRTAndODTFit(color); color=outM*color; return clamp(color,0.0,1.0); }
     void main(){ float ex = uExposure / 0.6; if ( uAuto.x > 0.0 ) ex *= clamp( pow( uAuto.x / max( texelFetch( tAdapt, ivec2( 0, 0 ), 0 ).r, 1e-4 ), 0.55 ), uAuto.y, uAuto.z );
       vec3 c=aces(texture2D(tDiffuse,vUv).rgb*ex);
-      float l=dot(c,vec3(0.2126,0.7152,0.0722)); c=mix(vec3(l),c,0.92);
+      float l=dot(c,vec3(0.2126,0.7152,0.0722)); c=mix(vec3(l),c,mix(0.92,1.1,uUM));
       c*=mix(vec3(0.95,1.0,1.06),vec3(1.05,1.0,0.94),smoothstep(0.0,0.6,l));
-      c=mix(c,c*c*(3.0-2.0*c),0.27);
-      gl_FragColor=vec4(pow(max(c,0.0),vec3(1.0/2.2)),1.0); }`, { tDiffuse: { value: null }, tAdapt: { value: null }, uExposure: { value: 1.12 }, uAuto: { value: new THREE.Vector3() } });
+      c=mix(c,c*c*(3.0-2.0*c),mix(0.27,0.4,uUM));
+      gl_FragColor=vec4(pow(max(c,0.0),vec3(1.0/2.2)),1.0); }`, { tDiffuse: { value: null }, tAdapt: { value: null }, uExposure: { value: 1.12 }, uAuto: { value: new THREE.Vector3() }, uUM: { value: 0 } });
   // focus, and the air over anything hot: what is out of focus is spread over a disc; what is seen through hot air wavers
   const K12 = Array.from({ length: 12 }, (_, i) => { const r = Math.sqrt((i + 0.5) / 12), a = i * 2.39996323; return `vec2(${(Math.cos(a) * r).toFixed(4)},${(Math.sin(a) * r).toFixed(4)})`; }).join(',');
   UL.dofMat = fsMat(`uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tNoise; uniform mat4 uProj; uniform vec2 uRes; uniform vec4 uDof; uniform vec4 uHeat[ 6 ]; uniform float uHeatZ[ 6 ]; uniform float uTime; uniform float uFrame; varying vec2 vUv;
@@ -12255,7 +12259,7 @@ function ulRender(dt) {
     q.material = UL.adaptMat; renderer.setRenderTarget(cur); q.render(renderer); UL.ai = 1 - UL.ai; UL.adaptOk = true; UL.gradeMat.uniforms.tAdapt.value = cur.texture; }
   post.bloom.render(renderer, null, post.compRT, dt, false);
   ulGpEnd(6); ulGp(7);
-  { const g = UL.gradeMat.uniforms; g.tDiffuse.value = post.compRT.texture; g.uExposure.value = post.gradeMat.uniforms.uExposure.value; g.uAuto.value.set(F.expo && UL.adaptOk ? ULC.lref : 0, ULC.expo[0], ULC.expo[1]); q.material = UL.gradeMat; renderer.setRenderTarget(post.ldrRT); q.render(renderer); }
+  { const g = UL.gradeMat.uniforms; g.tDiffuse.value = post.compRT.texture; g.uExposure.value = post.gradeMat.uniforms.uExposure.value; g.uUM.value = UL.finalMat.uniforms.uUM.value = UM.on ? 1 : 0; g.uAuto.value.set(F.expo && UL.adaptOk ? ULC.lref : 0, ULC.expo[0], ULC.expo[1]); q.material = UL.gradeMat; renderer.setRenderTarget(post.ldrRT); q.render(renderer); }
   const f = UL.finalMat.uniforms; f.tDiffuse.value = post.ldrRT.texture; f.uRes.value.set(post.w, post.h); f.uTime.value = (performance.now() * 0.001) % 100; f.uSharp.value = F.sharp ? (taa ? 0.45 : 0.2) : 0;
   const hurtFlash = clamp(1 - (timeNow - player.lastHurt) / 0.5, 0, 1) * 0.6, lowHp = gameState === 'menu' ? 0 : clamp((45 - player.hp) / 45, 0, 1);
   f.uHurt.value = gameState === 'menu' || KC.on ? 0 : Math.max(hurtFlash, lowHp * (0.75 + 0.2 * Math.sin(performance.now() * 0.006))); f.uLow.value = KC.on ? 0 : gameState === 'dead' ? 1 : lowHp * 0.7;
@@ -12888,9 +12892,9 @@ function ulAdapt() {
   const fps = A.n / el; A.t = now; A.n = 0; if (A.lock > 0) A.lock -= el;
   if (A.warm > 0) { A.warm -= el; return; }
   if (fps < ULC.fps[0]) { A.good = 0;
-    if (post.scale > ULC.minScale + 0.01) { post.scale = Math.max(ULC.minScale, Math.round(post.scale * clamp(Math.sqrt(fps / 60), 0.8, 0.94) * 20) / 20); setRenderSize(); A.warm = 1; A.low = 0; if (A.up) { A.lock = 90; A.up = false; } }
+    if (post.scale > ULC.minScale + 0.01) { post.scale = Math.max(ULC.minScale, Math.round(post.scale * clamp(Math.sqrt(fps / 60), 0.8, 0.94) * 20) / 20); setRenderSize(); umScaleKeep(); A.warm = 1; A.low = 0; if (A.up) { A.lock = 90; A.up = false; } }
     else if (fps < 30) { A.low += el; if (A.low > 6 && !UL.told) { UL.told = true; ulOfferHigh(); } } else A.low = 0; }
-  else if (fps > ULC.fps[1] && post.scale < post.maxScale - 0.01 && A.lock <= 0) { if (++A.good >= 6) { post.scale = Math.min(post.maxScale, post.scale + 0.05); setRenderSize(); A.good = 0; A.warm = 1; A.up = true; } }
+  else if (fps > ULC.fps[1] && post.scale < post.maxScale - 0.01 && A.lock <= 0 && (!UM.on || post.scale < 0.99 || gameState !== 'playing')) { if (++A.good >= (UM.on ? 4 : 6)) { post.scale = Math.min(post.maxScale, post.scale + (UM.on ? 0.15 : 0.05)); setRenderSize(); umScaleKeep(); A.good = 0; A.warm = 1; A.up = true; } }
   else { A.good = 0; A.low = 0; A.up = false; }
 }
 function ulOfferHigh() {
@@ -12982,8 +12986,8 @@ function applyQuality(resetScale) {
   if (post.tier === 'ultramax') post.tier = 'ultra';
   if (post.tier === 'ultra') post.tier = ulWant();          // (ULTRA starts only at the menu, and only where it can run: until then, HIGH)
   const Q = QUAL[post.tier], maxS = Math.min(Q.scale, Math.max(1, window.devicePixelRatio || 1));
-  post.ao = Q.ao; post.bloomOn = Q.bloom; post.maxScale = maxS; post.every = Q.every;
-  if (resetScale || settings.quality !== 'auto' || post.scale > maxS) post.scale = settings.quality === 'auto' ? Math.min(maxS, 1.15) : maxS;
+  post.ao = Q.ao; post.bloomOn = Q.bloom; post.maxScale = maxS; post.every = Q.every; if (UM.on) { post.maxScale = umMaxScale(); if (resetScale) { post.scale = umStartScale(); resetScale = false; } }
+  if (!UM.on && (resetScale || settings.quality !== 'auto' || post.scale > maxS)) post.scale = settings.quality === 'auto' ? Math.min(maxS, 1.15) : maxS;
   if (sun && sun.shadow.mapSize.x !== Q.shadow) { sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   renderer.shadowMap.needsUpdate = true; frameNo = 0;
   ulSync(post.tier === 'ultra');
@@ -17542,7 +17546,7 @@ function desertTex() {
   TX.adobe = buildMaps(N, (x, y, u, v, o, i) => { const t = 0.6 + 0.13 * n1[i] + 0.07 * n2[i]; o[0] = t; o[1] = t; o[2] = t; o[3] = n2[i] * 0.55 + n1[i] * 0.45; o[4] = 0.93; o[5] = 0; }, { ns: 1.5 });
   const m = (tx, r, g, b, o) => { const k = stdMat(tx, Object.assign({ envMapIntensity: 0.08 }, o || {})); k.color.setRGB(r, g, b); return k; };
   M.dSand = m(TX.sand, 0.66, 0.5, 0.31); M.dPave = m(TX.conc, 1.02, 0.88, 0.7); M.dWall = m(TX.adobe, 0.74, 0.54, 0.34); M.dWall2 = m(TX.adobe, 0.82, 0.77, 0.66); M.dWall3 = m(TX.adobe, 0.7, 0.39, 0.25);
-  M.dWood = m(TX.crate, 0.62, 0.48, 0.36); M.dTrunk = m(TX.crate, 0.5, 0.42, 0.32);
+  M.dJar = M.dMesa = M.dWall3; M.dWood = m(TX.crate, 0.62, 0.48, 0.36); M.dTrunk = m(TX.crate, 0.5, 0.42, 0.32);
   const cloth = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.1 });
   M.dRed = cloth(0xa5382a); M.dBlue = cloth(0x2c6c8c); M.dOchre = cloth(0xcf9a2e); M.dPalm = cloth(0x4d6a2b); M.dWater = new THREE.MeshStandardMaterial({ color: 0x16313a, roughness: 0.15, metalness: 0.6, envMapIntensity: 0.8 });
 }
@@ -17576,11 +17580,11 @@ function buildDesert() {
   };
   // outside stairs to a roof: solid steps for players; hostiles are kept off them (see navExtras)
   const steps = (key, x0, z0, x1, z1, top, dir) => { stairs(key, x0, z0, x1, z1, top, dir); WALKS.pop(); DZ.stairs.push([x0, z0, x1, z1]); };
-  const palm = (x, z, h) => {
+  const palm = (x, z, h) => { UMLOG.palm.push([x, z, h]);
     addCyl('dTrunk', 0.2, h, x, h / 2, z, 'y', 8, 0.13); addCol(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2, 'wood');
     for (let k = 0; k < 8; k++) { const g = new THREE.BoxGeometry(0.55, 0.03, 2.7); g.translate(0, 0, 1.4); g.rotateX(0.35 + sr(0, 0.45)); g.rotateY(k / 8 * TAU + sr(-0.2, 0.2)); g.translate(x, h - 0.05, z); pushGeo('dPalm', g); }
   };
-  const stall = (x, z, cloth) => {
+  const stall = (x, z, cloth) => { UMLOG.stall.push([x, z, cloth]);
     addBox('dWood', x, 0.5, z, 2.6, 1.0, 0.8, { mat: 'wood' });
     for (const [dx, dz, hh] of [[-1.4, -1.0, 2.5], [1.4, -1.0, 2.5], [-1.4, 1.0, 2.15], [1.4, 1.0, 2.15]]) addBox('dWood', x + dx, hh / 2, z + dz, 0.1, hh, 0.1, { col: false });
     const g = new THREE.BoxGeometry(3.1, 0.04, 2.3); g.rotateX(0.17); g.translate(x, 2.34, z); pushGeo(cloth, g);
@@ -17633,11 +17637,11 @@ function buildDesert() {
   for (const [x, z, h] of [[-4.6, 5.2, 5.2], [4.9, -5.4, 4.6], [-33, 27, 5.6], [33, -27, 5], [-33.5, -3.8, 4.8], [32.6, 4.4, 5.4], [2.6, 23, 4.8], [-2.4, -23.5, 5.2], [22.5, 4.6, 4.4]]) palm(x, z, h);
   for (const [x, z, s, up] of [[-6.2, -5.6, 1.2], [-5.1, -6.6, 1.0], [-6.1, -5.7, 0.8, 1.2], [6.4, 5.4, 1.2], [7.4, 4.5, 0.8], [-24, 12.5, 1.2], [-22.8, 12.4, 1.0], [-18, 18, 1.2], [-17.9, 18.1, 0.8, 1.2], [-25.5, 18.5, 1.0], [15, -22, 1.0], [22, -23.5, 1.2], [-25, -21, 1.0], [29, 20, 1.0], [14, 15, 1.0], [-1.8, 26.5, 1.2], [1.6, -26.6, 1.2], [-32.4, 1.8, 1.0], [32.5, -1.9, 1.0], [-9.6, -14.6, 1.2], [26.5, 8.2, 1.2], [27.6, 8.4, 0.8]]) crateAt(x, z, s, up || 0);
   for (const [x, z, k] of [[-12.6, -12.4, 'red'], [-13.2, -12.9, 'olive'], [9.6, 5.2, 'blue'], [18.4, -15.6, 'red'], [18.9, -16.2, 'grey'], [-14.6, 8.2, 'red'], [2.4, 12.6, 'olive'], [-28, -13.6, 'blue'], [30.6, 13.4, 'red'], [31.2, 13.9, 'red'], [-2.6, -9.6, 'grey'], [23.6, -2.6, 'olive']]) barrelAt(x, z, k, 0);
-  for (const [x, z] of [[-18.2, -15.2], [-17.6, -15.5], [7.2, -17.2], [28, -17.3], [24.2, 17.2], [8.2, 18.8], [-12.2, 21.6], [10.2, -6.4], [23.2, -6.3], [-5.6, -18.2]]) { const r = sr(0.2, 0.3); addCyl('dWall3', r, r * 2.6, x, r * 1.3, z, 'y', 10, r * 0.55); }
+  for (const [x, z] of [[-18.2, -15.2], [-17.6, -15.5], [7.2, -17.2], [28, -17.3], [24.2, 17.2], [8.2, 18.8], [-12.2, 21.6], [10.2, -6.4], [23.2, -6.3], [-5.6, -18.2]]) { const r = sr(0.2, 0.3); UMLOG.jar.push([x, z, r]); addCyl('dJar', r, r * 2.6, x, r * 1.3, z, 'y', 10, r * 0.55); }
 
   // ---------- far off: dunes, and a few mesas on the horizon ----------
-  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + sr(-0.1, 0.1), r = sr(98, 190), rr = sr(14, 30), g = new THREE.SphereGeometry(rr, 14, 7, 0, TAU, 0, Math.PI / 2); g.scale(1.5, sr(0.14, 0.3), 1); g.rotateY(sr(0, TAU)); g.translate(Math.cos(a) * r, -0.3, Math.sin(a) * r); pushGeo('dSand', g); }
-  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + sr(-0.3, 0.3), r = sr(200, 260), w = sr(40, 90), h = sr(18, 34); addBox('dWall3', Math.cos(a) * r, h / 2 - 1, Math.sin(a) * r, w, h, sr(30, 60), { col: false, tile: 14 }); }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + sr(-0.1, 0.1), r = sr(98, 190), rr = sr(14, 30), g = new THREE.SphereGeometry(rr, 26, 10, 0, TAU, 0, Math.PI / 2); g.scale(1.5, sr(0.14, 0.3), 1); g.rotateY(sr(0, TAU)); g.translate(Math.cos(a) * r, -0.3, Math.sin(a) * r); pushGeo('dSand', g); }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + sr(-0.3, 0.3), r = sr(200, 260), w = sr(40, 90), h = sr(18, 34); addBox('dMesa', Math.cos(a) * r, h / 2 - 1, Math.sin(a) * r, w, h, sr(30, 60), { col: false, tile: 14 }); }
   return [];
 }
 MAPS.desert = {
@@ -17927,17 +17931,20 @@ function qolInit() {
    light of each level worked out beforehand): they are fetched only when somebody chooses it. Everything here is drawn and
    nothing here is simulated: no collider, no sightline and nothing sent between players changes.
    All scans: Poly Haven (polyhaven.com), CC0. */
-const UM = { on: false, ready: false, busy: false, fail: '', pct: 0, tx: {}, models: null, sw: [], objs: [], hid: [], gi: null, giFor: '', giKey: '', U: null, base: '', inst: [], mats: {}, geo: {} };
+const UM = { on: false, ready: false, busy: false, fail: '', pct: 0, tx: {}, models: null, sw: [], gis: {}, objs: [], hid: [], gi: null, giFor: '', giKey: '', U: null, base: '', inst: [], mats: {}, geo: {} };
 // surfaces: [the game's material, scan, how many times it repeats against the game's own mapping, relief (m of depth / m across), colour (null: as scanned; a number: painted), roughness factor]
 const UM_SURF = [
   ['corr', 'corr', 0.74, 0.0075, 0xc4ccd2, 0.9], ['roof', 'corr', 0.74, 0.0075, 0xa9aeb0, 1], ['conc', 'floor', 3, 0.0012, 0xd2d0cc, 0.56], ['concWall', 'concw', 1, 0.004, 0xf4f0ea, 1], ['jersey', 'concw', 1, 0.004, 0xf4f0ea, 1], ['asphalt', 'asph', 3.33, 0.0022, 0x7c7c80, 1.15],
   ['steel', 'metal', 1.5, 0, 0x4a5057, 0.8], ['rackBlue', 'metal', 1.5, 0, 0x2c568e, 0.8], ['rackOrange', 'metal', 1.5, 0, 0xc45a18, 0.8], ['deck', 'metal', 1.5, 0, 0x7b7f82, 0.85], ['yellow', 'metal', 1.5, 0, 0xd09a10, 0.7], ['olive', 'metal', 1.5, 0, 0x545c36, 0.9],
+  ['dSand', 'sand', 2.42, 0.004, 0xf2dcb8, 1], ['dPave', 'pave', 1.2, 0.006, 0xf0d9b6, 1], ['dWall', 'adobe', 1.5, 0.0035, 0xf0dcc0, 1], ['dWall2', 'plast', 2, 0.003, 0xf4e6cc, 1.1], ['dWall3', 'redpl', 1.5, 0.002, 0xf0d2b4, 1], ['dWood', 'wood2', 0.8, 0.004, 0xcab59a, 1],
   ['cont_red', 'cont', 1.24, 0.017, 0x8e2c22, 0.85], ['cont_blue', 'cont', 1.24, 0.017, 0x2b5480, 0.85], ['cont_green', 'cont', 1.24, 0.017, 0x3d6a4a, 0.85], ['cont_grey', 'cont', 1.24, 0.017, 0x8b8f92, 0.85], ['cont_tan', 'cont', 1.24, 0.017, 0xb39a6c, 0.85]
 ];
 const UM_TILE = ['corr', 'floor', 'concw', 'asph', 'cont', 'metal', 'wood', 'wood2'], UM_MODEL = ['barrelr', 'barrel', 'card', 'barr1', 'barr2', 'utility_box_01', 'utility_box_02', 'metal_trash_can', 'metal_trash_can_rust', 'old_tyre', 'metal_tool_chest', 'WetFloorSign_01', 'portable_generator', 'covered_car', 'industrial_wall_lamp', 'small_oil_can_01', 'security_camera_01', 'wooden_crate_02', 'power_box_01', 'ext', 'pipes1', 'pipes2'];
-const UM_GI = { depot: 1 };          // the levels whose light has been worked out
+const UM_GI = { depot: 1, desert: 1 };          // the levels whose light has been worked out
 const UM_SKYMAX = 6.1;
 
+// files only one level needs: fetched when that level is on
+const UM_PACK = { desert: { tile: ['sand', 'adobe', 'plast', 'redpl', 'pave'], model: ['planter_pot_clay', 'ceramic_vase_04', 'ceramic_vase_02', 'wicker_basket_01', 'wicker_basket_02', 'brass_pot_01', 'brass_pot_02', 'wooden_bucket_01', 'dry_branches_medium_01', 'wooden_stool_01', 'food_pomegranate_01', 'lemon', 'boulder_04', 'boulder_02', 'quiver_tree_02'], bin: 'models_desert.bin' } };
 /* ---------- fetching ---------- */
 function umBases() { const rel = 'um/', site = 'https://ashwin2099.github.io/holdfast/um/'; return location.protocol === 'file:' ? [rel, site] : [rel]; }
 function umImg(name, srgb, tile) {
@@ -17945,17 +17952,29 @@ function umImg(name, srgb, tile) {
 }
 async function umBin(name) { const r = await fetch(UM.base + name); if (!r.ok) throw new Error(name + ' ' + r.status); return r; }
 async function umGz(name) { const r = await umBin(name); return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+async function umModels(file) {
+  const buf = await (await umBin(file)).arrayBuffer(), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), o0 = 4 + hl; UM.models = UM.models || {};
+  for (const n in head) UM.models[n] = head[n].map(q => { const g = new THREE.BufferGeometry(), n8 = new Int8Array(buf, o0 + q.n, q.nv * 4), uv = new Float32Array(buf.slice(o0 + q.u, o0 + q.u + q.nv * 8)); for (let k = 1; k < uv.length; k += 2) uv[k] = 1 - uv[k];
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, o0 + q.p, q.nv * 3), 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n8, 4), 3, 0, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o0 + q.i, q.ni), 1)); g.computeBoundingSphere(); return { node: q.node, mat: q.mat, g }; });
+}
+// the files and the light of the level now up, if it has any of its own
+const UM_GOT = {};
+function umHave(id) { return (!UM_PACK[id] || UM_GOT[id] === 1) && (!UM_GI[id] || !!UM.gis[id]); }
+async function umGet(id) {
+  if (umHave(id)) return; if (UM_PACK[id] && !UM_GOT[id]) { const P = UM_PACK[id], jobs = []; for (const n of P.tile) for (const k of 'cno') jobs.push([n + '_' + k, k === 'c', true]); for (const n of P.model) for (const k of 'cno') jobs.push(['m_' + n + '_' + k, k === 'c', false]);
+    let i = 0; const one = async () => { while (i < jobs.length) { const j = jobs[i++]; UM.tx[j[0]] = await umImg(j[0], j[1], j[2]); } }; await Promise.all([one(), one(), one(), one(), one(), one()]); await umModels(P.bin); UM_GOT[id] = 1; }
+  if (UM_GI[id]) await umGiLoad(id);
+}
 async function umLoad() {
   if (UM.ready || UM.busy) return; UM.busy = true; UM.fail = '';
   try {
     for (const b of umBases()) { UM.base = b; try { await umImg('corr_o', false, true); break; } catch (e) { UM.base = ''; } } if (!UM.base) throw new Error('files not found');
-    const jobs = []; for (const n of UM_TILE) for (const k of 'cno') jobs.push([n + '_' + k, k === 'c', true]); for (const n of UM_MODEL) for (const k of 'cno') jobs.push(['m_' + n + '_' + k, k === 'c', false]); jobs.push(['sky', false, false]); jobs.push(['cloth', false, true]);
+    const jobs = []; for (const n of UM_TILE) for (const k of 'cno') jobs.push([n + '_' + k, k === 'c', true]); for (const n of UM_MODEL) for (const k of 'cno') jobs.push(['m_' + n + '_' + k, k === 'c', false]); jobs.push(['sky', false, false]); jobs.push(['cloth', false, true]); for (const n of ['boom0', 'boom1', 'puff', 'flame']) jobs.push([n, false, false]);
     let i = 0, done = 0; const one = async () => { while (i < jobs.length) { const j = jobs[i++]; UM.tx[j[0]] = await umImg(j[0], j[1], j[2]); done++; UM.pct = Math.round(done / (jobs.length + 6) * 100); umSay(); } };
     await Promise.all([one(), one(), one(), one(), one(), one()]);
+    for (const n of ['boom0', 'boom1', 'puff', 'flame']) { const t = UM.tx[n]; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 1; }
     { const s = UM.tx.sky; s.wrapS = THREE.RepeatWrapping; s.generateMipmaps = false; s.minFilter = THREE.LinearFilter; s.anisotropy = 1; }
-    const buf = await (await umBin('models.bin')).arrayBuffer(), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), o0 = 4 + hl; UM.models = {};
-    for (const n in head) UM.models[n] = head[n].map(q => { const g = new THREE.BufferGeometry(), n8 = new Int8Array(buf, o0 + q.n, q.nv * 4), uv = new Float32Array(buf.slice(o0 + q.u, o0 + q.u + q.nv * 8)); for (let k = 1; k < uv.length; k += 2) uv[k] = 1 - uv[k];
-      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, o0 + q.p, q.nv * 3), 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n8, 4), 3, 0, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o0 + q.i, q.ni), 1)); g.computeBoundingSphere(); return { node: q.node, mat: q.mat, g }; });
+    await umModels('models.bin');
     UM.pct = 100; UM.ready = true;
   } catch (e) { console.warn('ULTRAMAX:', e); UM.fail = 'COULD NOT DOWNLOAD ULTRAMAX · DRAWING ULTRA'; }
   UM.busy = false; umSay();
@@ -17965,10 +17984,14 @@ function umSay() { const el = $('qualV'); if (!el || !umWant() || !UL.on) return
 // looked at twice a second: ULTRAMAX is wanted, ULTRA is running, the files are here and no match is on: go
 let umPollT = 0;
 function umPoll() {
-  if (UM.on) { if (!umWant() && UL.on) umOff(); return; }
+  if (UM.on) { if (!umWant() && UL.on) { umOff(); return; }
+    // another level is up and its own files are not here yet: fetched now, put on when nobody is playing
+    const id = MAP.id; if (!umHave(id) && UM.getting !== id && !(UM.bad || (UM.bad = {}))[id]) { UM.getting = id; umGet(id).then(() => { UM.getting = ''; UM.redo = id; }, e => { console.warn('ULTRAMAX level', id, e); UM.getting = ''; UM.bad[id] = 1; }); }
+    if (UM.redo && UM.redo !== MAP.id) UM.redo = ''; if (UM.redo && gameState === 'menu' && !UM.starting) { UM.redo = ''; UM.starting = true; gameState = 'loading'; try { umMapAgain(); } catch (e) { console.error(e); } gameState = 'menu'; UM.starting = false; lastFrame = performance.now(); perfReset(); }
+    return; }
   if (!umWant() || !UL.on || UM.fail) return; if (!UM.ready) { umLoad(); return; }
   if (gameState !== 'menu' || UM.starting) return; UM.starting = true; umSay(); gameState = 'loading';
-  setTimeout(async () => { try { if (UM_GI[MAP.id]) await umGiLoad(MAP.id); umOn(); warmUp(); umSpin(); vm.visible = false; } catch (e) { console.error(e); UM.fail = 'ULTRAMAX COULD NOT START HERE · DRAWING ULTRA'; try { umOff(); } catch (e2) { } } gameState = 'menu'; lastFrame = performance.now(); UM.starting = false; perfReset(); showQual(); umSay(); }, 60);
+  setTimeout(async () => { try { await umGet(MAP.id).catch(e => console.warn('ULTRAMAX level', e)); umOn(); warmUp(); umSpin(); vm.visible = false; } catch (e) { console.error(e); UM.fail = 'ULTRAMAX COULD NOT START HERE · DRAWING ULTRA'; try { umOff(); } catch (e2) { } } gameState = 'menu'; lastFrame = performance.now(); UM.starting = false; perfReset(); showQual(); umSay(); }, 60);
 }
 
 /* ---------- guns: a finer set of the same parts ---------- */
@@ -17994,16 +18017,122 @@ function umGuns(on) {
 // all the way round once, out of sight, so that the first real look round does not stutter
 function umSpin() { const r = camera.rotation.clone(), p = camera.position.clone(), C = MAP.cam; try { for (let i = 0; i < 8; i++) { camera.position.set(C[0], C[1], C[2]); camera.rotation.set(-0.05, i * Math.PI / 4, 0); render(0.016); } } catch (e) { console.warn(e); } camera.rotation.copy(r); camera.position.copy(p); }
 
+/* ---------- how sharp ---------- */
+// (what it settled on last time is where it starts next time)
+function umMaxScale() { return Math.max(1, Math.min(1.6, window.devicePixelRatio || 1)); }
+function umStartScale() { let v = 0; try { v = +localStorage.getItem('holdfast_umscale') || 0; } catch (e) { } return Math.min(umMaxScale(), Math.max(0.7, v || 1.3)); }
+function umScaleKeep() { if (UM.on && !UL.small) try { localStorage.setItem('holdfast_umscale', String(Math.round(post.scale * 100) / 100)); } catch (e) { } }
+
+/* ---------- soldiers: finer gear and weapons, and their full bodies seen from farther off ---------- */
+function umSoldier(k) {
+  const K = LOOK[k]; if (!K || !K.geo || K.umLo) return; const lo = K.umLo = { geo: K.geo, gunGeo: K.gunGeo, muzzleZ: K.muzzleZ };
+  try { UMG.hi = true; if (!K.umHi) { buildSoldier(k); K.umHi = { geo: K.geo, gunGeo: K.gunGeo, muzzleZ: K.muzzleZ }; K.umHi.geo[2] = lo.geo[2]; if (K.umHi.geo[0].attributes.position.count > 65000) K.umHi = lo; } } catch (e) { console.warn('ULTRAMAX soldier', k, e); K.umHi = lo; } UMG.hi = false; Object.assign(K, K.umHi);
+}
+function umSoldiers(on) { for (const k in templates) { const K = LOOK[k]; if (on) umSoldier(k); else if (K && K.umLo) { Object.assign(K, K.umLo); K.umLo = null; } } }
+
+/* ---------- blasts and smoke: worked out as moving gas and filmed (umsrc/sim/boom.c), sixty-four pictures each ---------- */
+const UM_BOOM = { n: 7, T: 2.9, life: 5.6, list: null, head: 0 };
+const UM_FILM = `
+vec3 umFilm( sampler2D t, float f, vec2 uv ) { f = clamp( f, 0.0, 62.999 ); float i = floor( f ), k = f - i; uv = clamp( uv, 0.004, 0.996 ); vec2 a = vec2( mod( i, 8.0 ), floor( i / 8.0 ) ), b = vec2( mod( i + 1.0, 8.0 ), floor( ( i + 1.0 ) / 8.0 ) );
+  return mix( texture2D( t, vec2( ( a.x + uv.x ) / 8.0, 1.0 - ( a.y + 1.0 - uv.y ) / 8.0 ) ).rgb, texture2D( t, vec2( ( b.x + uv.x ) / 8.0, 1.0 - ( b.y + 1.0 - uv.y ) / 8.0 ) ).rgb, k ); }
+`;
+function umBoomInit() {
+  if (UM_BOOM.list) return; UM_BOOM.list = []; const geo = new THREE.PlaneGeometry(1, 1);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { t: { value: null }, n: { value: null }, uPos: { value: new THREE.Vector3() }, uSize: { value: 9 }, uFlip: { value: 1 }, uF: { value: 0 }, uFade: { value: 0 }, uL: { value: 1 }, uDark: { value: 0.2 }, uFog: { value: new THREE.Vector4() }, uSeed: { value: 0 } },
+    vertexShader: `uniform vec3 uPos; uniform float uSize; uniform float uFlip; varying vec2 vQ; varying float vD;
+      void main(){ vQ = vec2( position.x * uFlip + 0.5, position.y + 0.5 ); vec3 r = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), u = normalize( mix( vec3( 0.0, 1.0, 0.0 ), vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ), 0.3 ) );
+        vec4 mv = viewMatrix * vec4( uPos + r * position.x * uSize + u * ( position.y + 0.5 ) * uSize, 1.0 ); vD = length( mv.xyz ); gl_Position = projectionMatrix * mv;
+        vec4 c = projectionMatrix * vec4( mv.xy, min( mv.z + min( 1.6, vD * 0.3 ), -0.2 ), 1.0 ); gl_Position.z = c.z / c.w * gl_Position.w; }          // (drawn a little nearer than it is, so that it is not cut in half by a crate it stands beside)`,
+    fragmentShader: `uniform sampler2D t; uniform sampler2D n; uniform float uF; uniform float uFade; uniform float uL; uniform float uDark; uniform vec4 uFog; uniform float uSeed; varying vec2 vQ; varying float vD; ${UM_FILM}
+      void main(){ vec3 s = umFilm( t, uF, vQ ); float ns = texture2D( n, vQ * 0.9 + uSeed ).r * 0.6 + texture2D( n, vQ * 2.7 - uSeed ).g * 0.4;
+        float ed = ( 1.0 - smoothstep( 0.72, 0.99, abs( vQ.x - 0.5 ) * 2.0 + ( ns - 0.5 ) * 0.35 ) ) * ( 1.0 - smoothstep( 0.8, 0.99, vQ.y + ( ns - 0.5 ) * 0.25 ) );
+        float a = clamp( s.g * 1.04 - uFade * ( 0.25 + 1.5 * ns ), 0.0, 1.0 ) * ed, e = s.r * s.r * 2.6 * ed;
+        if ( a + e < 0.004 ) discard;
+        vec3 sm = vec3( 1.0, 0.975, 0.94 ) * uL * uDark * ( 0.35 + 1.05 * s.b );
+        vec3 f = vec3( 1.0, 0.27, 0.035 ) * e * 2.8 + vec3( 1.0, 0.6, 0.17 ) * e * e * 1.7 + vec3( 0.7, 0.68, 0.6 ) * e * e * e * 0.35;
+        vec3 c = sm * a * ( 1.0 - min( 1.0, e * 1.1 ) ) + f; float fg = 1.0 - exp( - uFog.w * uFog.w * vD * vD ); c = mix( c, uFog.rgb * a, fg );
+        gl_FragColor = vec4( c, a ); }` });
+  for (let i = 0; i < UM_BOOM.n; i++) { const q = [0, 1].map(j => { const m = new THREE.Mesh(geo, j || i ? mat.clone() : mat); m.frustumCulled = false; m.visible = false; m.renderOrder = 7 + j * 0.2; m.userData.fx = true; scene.add(m); return m; }); UM_BOOM.list.push({ on: false, t0: 0, q }); }
+}
+function umBoom(x, y, z, R, lite) {
+  if (!UM.on || !UM.tx.boom0 || !UM_BOOM.list) return false; const B = UM_BOOM.list[UM_BOOM.head]; UM_BOOM.head = (UM_BOOM.head + 1) % UM_BOOM.n; const gy = groundH(x, z, y), low = y - gy < 1.6, S = 8.2 * Math.pow(R / 7, 0.8) * (lite < 1 ? 0.75 : 1), dim = !MAP.camp && WX.night ? 0.3 : !MAP.camp && WX.storm ? 0.6 : 1, L = smokeLight(x, y + 1.6, z) * dim;
+  B.on = true; B.t0 = timeNow; B.x = x; B.y = y; B.z = z; const a = rand(TAU), k = rand() < 0.5;
+  B.q.forEach((m, j) => { const U = m.material.uniforms, s = S * (j ? 1 : 0.74) * rand(0.92, 1.08), d = j ? 0 : S * 0.13; U.t.value = UM.tx[(j ? k : !k) ? 'boom0' : 'boom1']; U.n.value = TX.macro; U.uPos.value.set(x + Math.cos(a) * d, low ? gy - 0.05 : y - s * 0.16, z + Math.sin(a) * d); U.uSize.value = s; U.uFlip.value = rand() < 0.5 ? 1 : -1; U.uL.value = L; U.uSeed.value = Math.random(); U.uFog.value.set(scene.fog.color.r, scene.fog.color.g, scene.fog.color.b, scene.fog.density); m.visible = true; });
+  return true;
+}
+function umBoomTick() {
+  if (!UM_BOOM.list) return; let hot = 0, at = null;
+  for (const B of UM_BOOM.list) { if (!B.on) continue; const t = timeNow - B.t0; if (t > UM_BOOM.life || t < 0) { B.on = false; for (const m of B.q) m.visible = false; continue; }
+    const h = Math.exp(-t * 3) * (t < 1.4 ? 1 : 0); if (h > hot) { hot = h; at = B; }
+    B.q.forEach((m, j) => { const U = m.material.uniforms, tt = Math.max(0, t - (j ? 0 : 0.05)); U.uF.value = 63 * Math.pow(Math.min(1, tt / UM_BOOM.T), 1 / 1.7); U.uFade.value = sstep(1.9, UM_BOOM.life, tt) * 0.95; U.uDark.value = lerp(0.14, 0.34, sstep(0.4, 3, tt)); if (tt > UM_BOOM.T * 0.8) U.uPos.value.y += 0.004; }); }
+  if (at && blastLight.intensity < 700 * hot) { blastLight.color.setHex(0xff9a4a); blastLight.position.set(at.x, at.y + 1.6, at.z); blastLight.intensity = 700 * hot * rand(0.8, 1.1); }          // (the fire goes on lighting the place after the flash)
+}
+// the ordinary puffs (dust, gun smoke, debris haze): the same clouds in the same places, filmed instead of drawn. The Smoke Screen's cloud is part of the game and stays as it is on every tier
+function umPuffMat() {
+  if (UM.puffM) return UM.puffM; const src = partNorm.mat;
+  return UM.puffM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, fog: false, uniforms: { t: { value: UM.tx.puff }, uScale: src.uniforms.uScale, ulPSun: UL.partU.ulPSun, ulPSh: UL.partU.ulPSh, ulPShM: UL.partU.ulPShM },
+    vertexShader: `attribute vec3 iPos; attribute vec4 aCol; attribute float aSize; attribute float aT; attribute float aR; varying vec4 vCol; varying vec2 vQ; varying float vLit; varying float vF; uniform sampler2D ulPSh; uniform mat4 ulPShM;
+      float ulUd( vec4 v ) { return dot( v, ( 255.0 / 256.0 ) / vec4( 16777216.0, 65536.0, 256.0, 1.0 ) ); }
+      float ulS( vec3 p ) { vec4 c = ulPShM * vec4( p, 1.0 ); return ( c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0 ) ? 1.0 : step( c.z - 0.0012, ulUd( texture2D( ulPSh, c.xy ) ) ); }
+      void main(){ vCol = aCol; float an = ( aR - 0.5 ) * 1.7 + aT * ( fract( aR * 7.0 ) - 0.5 ) * 0.8, cs = cos( an ), sn = sin( an ); vQ = ( uv - 0.5 ) * vec2( fract( aR * 13.0 ) < 0.5 ? 1.0 : -1.0, 1.0 ); vQ = mat2( cs, sn, - sn, cs ) * vQ * 0.9; vF = 8.0 + 50.0 * aT + 5.0 * fract( aR * 31.0 ); float r = max( aSize * 0.4, 0.25 );
+        vLit = ( ulS( iPos ) * 2.0 + ulS( iPos + vec3( r, 0.0, 0.0 ) ) + ulS( iPos - vec3( r, 0.0, 0.0 ) ) + ulS( iPos + vec3( 0.0, 0.0, r ) ) + ulS( iPos - vec3( 0.0, 0.0, r ) ) ) / 6.0;
+        vec4 mv = modelViewMatrix * vec4( iPos, 1.0 ); mv.xy += position.xy * aSize * 1.12; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec4 vCol; varying vec2 vQ; varying float vLit; varying float vF; uniform sampler2D t; uniform vec3 ulPSun; ${UM_FILM}
+      void main(){ vec3 s = umFilm( t, vF, vQ + vec2( 0.5, 0.52 ) ); float d = length( vQ ) * 2.0, a = pow( s.g, 1.3 ) * smoothstep( 1.0, 0.45, d ) * vCol.a; if ( a < 0.003 ) discard;
+        vec3 nr = normalize( vec3( vQ * 1.8, sqrt( max( 1.0 - d * d * 0.8, 0.02 ) ) ) ); float nl = dot( nr, ulPSun ) * 0.5 + 0.5;
+        vec3 lit = vec3( 0.95, 0.98, 1.04 ) * ( 0.5 + 0.42 * s.b ) + vec3( 1.0, 0.93, 0.8 ) * vLit * ( nl * 0.8 - 0.14 ) * ( 0.35 + 0.9 * s.b );
+        gl_FragColor = vec4( vCol.rgb * lit, a ); }` });
+}
+// flames on the ground: tongues of fire stood about in the burning patch, each at its own point in the film
+const UM_FLAME = { n: 36, k: 0, used: 0, m: null, a: null };
+function umFlameInit() {
+  if (UM_FLAME.m) return; const q = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); const a = UM_FLAME.a = new THREE.InstancedBufferAttribute(new Float32Array(UM_FLAME.n * 4), 4), b = UM_FLAME.b = new THREE.InstancedBufferAttribute(new Float32Array(UM_FLAME.n * 2), 2); a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iP', a); g.setAttribute('iF', b); g.instanceCount = 0;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, uniforms: { t: { value: null } },
+    vertexShader: `attribute vec4 iP; attribute vec2 iF; varying vec2 vQ; varying vec2 vF; void main(){ vQ = vec2( position.x * ( fract( iF.x * 0.37 ) < 0.5 ? 1.0 : -1.0 ) + 0.5, position.y + 0.5 ); vF = iF; vec3 r = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), u = normalize( mix( vec3( 0.0, 1.0, 0.0 ), vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ), 0.25 ) );
+      gl_Position = projectionMatrix * viewMatrix * vec4( iP.xyz + r * position.x * iP.w + u * ( position.y + 0.5 ) * iP.w * 1.15, 1.0 ); }`,
+    fragmentShader: `uniform sampler2D t; varying vec2 vQ; varying vec2 vF; ${UM_FILM}
+      void main(){ vec3 s = umFilm( t, mod( vF.x, 62.99 ), vQ ); float ed = 1.0 - smoothstep( 0.6, 0.98, abs( vQ.x - 0.5 ) * 2.0 ), e = s.r * s.r * 2.6 * ed * vF.y; if ( e < 0.012 ) discard; e *= smoothstep( 0.0, 0.16, vQ.y - 0.03 + 0.05 * sin( vQ.x * 23.0 + vF.x * 0.2 ) ) * ( 1.0 - 0.4 * smoothstep( 0.34, 0.1, vQ.y ) );
+        gl_FragColor = vec4( vec3( 1.0, 0.27, 0.035 ) * e * 1.9 + vec3( 1.0, 0.6, 0.17 ) * e * e * 0.9, min( 0.6, e * 0.5 ) ); }` });
+  const m = UM_FLAME.m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 7.5; m.userData.fx = true; m.visible = false; scene.add(m);
+}
+function umFlame(h) {          // (called once a frame for each burning patch)
+  if (!UM_FLAME.m) return; const F = UM_FLAME, N = Math.min(12, Math.round(5 + h.r * h.r * 0.8)), al = clamp(h.t / 1.5, 0, 1), s0 = ((h.x * 13.7 + h.z * 7.1) % 97 + 97) % 97;
+  for (let j = 0; j < N && F.k < F.n; j++) { const u = hash2(j, s0, 5), v = hash2(j, s0, 9), w = hash2(j, s0, 11), a = j * 2.39996 + u, q = Math.sqrt((j + 0.5) / N) * h.r * 0.86, i = F.k++; F.a.setXYZW(i, h.x + Math.cos(a) * q, h.y - 0.04, h.z + Math.sin(a) * q, (1.5 + 1.3 * v) * (0.45 + 0.55 * al)); F.b.setXY(i, timeNow * (20 + 9 * w) + u * 63, al * (0.75 + 0.35 * w)); }
+  if (rand() < 0.5) { const a = rand(TAU), q = rand(0, h.r); partAdd.spawn(h.x + Math.cos(a) * q, h.y + 0.4, h.z + Math.sin(a) * q, rand(-0.6, 0.6), rand(2, 4.5), rand(-0.6, 0.6), rand(0.7, 1.6), 0.035, 0.015, 4.2, 1.7, 0.4, 0.9, -1, 0.7); }
+}
+function umFlameTick() { const F = UM_FLAME; if (!F.m) return; F.m.material.uniforms.t.value = UM.tx.flame; F.m.geometry.instanceCount = F.k; F.m.visible = F.k > 0; if (F.k) F.a.needsUpdate = F.b.needsUpdate = true; if (!paused) F.k = 0; }
+// sparks: drawn out along the way they are going, as a shutter would see them
+function umSparkMat() {
+  if (UM.sparkM) return UM.sparkM;
+  return UM.sparkM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uScale: partAdd.mat.uniforms.uScale },
+    vertexShader: `attribute vec3 iPos; attribute vec4 aCol; attribute float aSize; attribute vec3 aV; varying vec4 vCol; varying vec2 vQ;
+      void main(){ vCol = aCol; vQ = uv - 0.5; vec4 mv = modelViewMatrix * vec4( iPos, 1.0 ); vec2 o = position.xy * aSize; float sm = 1.0 - smoothstep( 0.16, 0.3, aSize );
+        if ( sm > 0.0 && aSize > 0.0 ) { vec3 v = ( viewMatrix * vec4( aV, 0.0 ) ).xyz; float l = length( v.xy ); if ( l > 0.5 ) { vec2 d = v.xy / l; float L = aSize * 0.8 + min( l * 0.026, 0.55 ); o = mix( o, d * position.x * L + vec2( - d.y, d.x ) * position.y * aSize * 0.62, sm ); vCol.rgb *= 1.0 + 0.5 * sm; } }
+        mv.xy += o; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec4 vCol; varying vec2 vQ; void main(){ float a = smoothstep( 1.0, 0.0, length( vQ ) * 2.0 ); gl_FragColor = vec4( vCol.rgb * vCol.a * a * a, 1.0 ); }` });
+}
+function umFx(on) {
+  if (on) { umFlameInit(); if (!UM.spark0) { UM.spark0 = partAdd.points.material; partAdd.points.material = umSparkMat(); } }
+  else { if (UM.spark0) partAdd.points.material = UM.spark0; UM.spark0 = null; if (UM_FLAME.m) UM_FLAME.m.visible = false; }
+  if (on) { umBoomInit(); if (UL.partU && UL.parts) { UM.puff0 = partNorm.points.material; partNorm.points.material = umPuffMat(); } }
+  else { if (UM.puff0) partNorm.points.material = UM.puff0; UM.puff0 = null; if (UM_BOOM.list) for (const B of UM_BOOM.list) { B.on = false; for (const m of B.q) m.visible = false; } }
+}
+
 /* ---------- on and off ---------- */
 function umSet(n, rep, h) { const k = n + '@' + rep; if (UM.mats[k]) return UM.mats[k]; const c = UM.tx[n + '_c'].clone(), no = UM.tx[n + '_n'].clone(), o = UM.tx[n + '_o'].clone(); for (const t of [c, no, o]) { t.repeat.set(rep, rep); t.needsUpdate = true; } if (h) o.userData.ulH = h; return UM.mats[k] = { map: c, normalMap: no, roughnessMap: o, metalnessMap: o }; }
+function umSurfs() {
+  for (const [key, scan, rep, h, col, ro] of UM_SURF) { const m = M[key]; if (!m || !UM.tx[scan + '_o'] || UM.sw.some(s => s.m === m)) continue; UM.sw.push({ m, map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, color: m.color.clone(), roughness: m.roughness, metalness: m.metalness, ns: m.normalScale.clone(), env: m.envMapIntensity });
+    Object.assign(m, umSet(scan, rep, h)); m.color.setHex(col); if (scan === 'corr') m.color.multiplyScalar(1.9); m.roughness = ro; m.metalness = 1; m.normalScale.setScalar(scan === 'asph' ? 0.6 : 1); m.needsUpdate = true; if (UM.kinds) UM.kinds = null; }
+}
+// the level that is up, dressed again (its files have arrived)
+function umMapAgain() { ulUnmap(); for (const m of ULM) m.needsUpdate = true; ulMap(); UL.histOk = false; UL.adaptOk = false; warmUp(); umSpin(); vm.visible = false; }
 function umOn() {
-  if (UM.on) return; UM.on = true; UM.sw.length = 0;
-  for (const [key, scan, rep, h, col, ro] of UM_SURF) { const m = M[key]; if (!m || UM.sw.some(s => s.m === m)) continue; UM.sw.push({ m, map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, color: m.color.clone(), roughness: m.roughness, metalness: m.metalness, ns: m.normalScale.clone(), env: m.envMapIntensity });
-    Object.assign(m, umSet(scan, rep, h)); m.color.setHex(col); if (scan === 'corr') m.color.multiplyScalar(1.9); m.roughness = ro; m.metalness = 1; m.normalScale.setScalar(scan === 'asph' ? 0.6 : 1); }
-  umGuns(true); for (const m of ULM) m.needsUpdate = true; ulUnmap(); ulMap(); UL.histOk = false; UL.adaptOk = false;
+  if (UM.on) return; UM.on = true; UM.sw.length = 0; umSurfs();
+  umGuns(true); umSoldiers(true); umFx(true); post.maxScale = umMaxScale(); post.scale = umStartScale(); setRenderSize(); for (const m of ULM) m.needsUpdate = true; ulUnmap(); ulMap(); UL.histOk = false; UL.adaptOk = false;
 }
 function umOff() {
-  if (!UM.on) return; UM.on = false; umGuns(false); for (const s of UM.sw) { const m = s.m; m.map = s.map; m.normalMap = s.normalMap; m.roughnessMap = s.roughnessMap; m.metalnessMap = s.metalnessMap; m.color.copy(s.color); m.roughness = s.roughness; m.metalness = s.metalness; m.normalScale.copy(s.ns); m.envMapIntensity = s.env; } UM.sw.length = 0;
+  if (!UM.on) return; UM.on = false; umGuns(false); umSoldiers(false); umFx(false); post.maxScale = 1; post.scale = Math.min(post.scale, 1); setRenderSize(); for (const s of UM.sw) { const m = s.m; m.map = s.map; m.normalMap = s.normalMap; m.roughnessMap = s.roughnessMap; m.metalnessMap = s.metalnessMap; m.color.copy(s.color); m.roughness = s.roughness; m.metalness = s.metalness; m.normalScale.copy(s.ns); m.envMapIntensity = s.env; } UM.sw.length = 0;
   for (const m of ULM) m.needsUpdate = true; if (UL.on) { ulUnmap(); ulMap(); } else umWorldOff(); if (MAP) applyMapLook(); UL.histOk = false; UL.adaptOk = false;
 }
 
@@ -18011,9 +18140,9 @@ function umOff() {
    For each point: how much light arrives, and from which way it mostly comes, for red, green and blue. The sun's own light is not in it
    (that is drawn with real shadows); what the sun lights, what the sky lights and what the lamps light all light everything else. */
 async function umGiLoad(id) {
-  if (UM.giFor === id) return; const h = await (await umBin(id + '_gi.json')).json(), [d, l] = await Promise.all([umGz(id + '_day.bin.gz'), umGz(id + '_lamp.bin.gz')]); UM.gi = { h, d, l }; UM.giFor = id; UM.giKey = ''; }
+  if (UM.gis[id]) return; const h = await (await umBin(id + '_gi.json')).json(), [d, l] = await Promise.all([umGz(id + '_day.bin.gz'), umGz(id + '_lamp.bin.gz')]); UM.gis[id] = { h, d, l }; }
 function umGiMix() {
-  const G = UM.gi; if (!G) return false; const n = MAP.camp ? 0 : WX.night, s = MAP.camp ? 0 : WX.storm, key = UM.giFor + n + s; if (UM.giKey === key) return true; UM.giKey = key;
+  const G = UM.gi = UM.gis[MAP.id]; if (!G) return false; const n = MAP.camp ? 0 : WX.night, s = MAP.camp ? 0 : WX.storm, key = MAP.id + n + s; if (UM.giKey === key) return true; UM.giKey = key;
   const { nx, ny, nz } = G.h, N = nx * ny * nz, kd = n ? (s ? [0.008, 0.012, 0.022] : [0.022, 0.032, 0.062]) : s ? [0.24, 0.26, 0.28] : [1, 1, 1], kl = n || s ? 1 : 1, out = new Uint8Array(N * 12), Md = G.h.day, Ml = G.h.lamp; let mx = 0;
   // (both grids hold the square root of the light, and its direction from -1 to 1)
   const Er = new Float32Array(N * 3); for (let c = 0; c < 3; c++) for (let i = 0; i < N; i++) { const a = G.d[c * N * 4 + i * 4] / 255, b = G.l[c * N * 4 + i * 4] / 255, e = a * a * Md * kd[c] + b * b * Ml * kl; Er[c * N + i] = e; if (e > mx) mx = e; }
@@ -18023,7 +18152,7 @@ function umGiMix() {
   const U = umU(), H = G.h; U.umT.value = t; U.umO.value.set(H.x0, H.y0, H.z0); U.umS.value.set(1 / (H.d * nx), 1 / (H.dy * ny), 1 / (H.d * nz)); U.umN.value.set(nx, ny, nz); U.umM.value = mx; return true;
 }
 function umU() { return UM.U || (UM.U = { umT: { value: null }, umO: { value: new THREE.Vector3() }, umS: { value: new THREE.Vector3() }, umN: { value: new THREE.Vector3(1, 1, 1) }, umM: { value: 1 }, umRef: { value: new THREE.Vector3(2.7, 1, 0) }, umB0: { value: new THREE.Vector3(-24, 0, -15) }, umB1: { value: new THREE.Vector3(24, 9.5, 15) }, umC: { value: new THREE.Vector3(0, 2.6, 0) } }); }
-const umGiOn = () => UM.on && !!UM_GI[MAP.id] && UM.giFor === MAP.id;
+const umGiOn = () => UM.on && !!UM_GI[MAP.id] && !!UM.gis[MAP.id];
 const UM_GI_PARS = `
 uniform highp sampler3D umT; uniform vec3 umO; uniform vec3 umS; uniform vec3 umN; uniform float umM; uniform vec3 umRef; uniform vec3 umB0; uniform vec3 umB1; uniform vec3 umC;
 float umE1( vec4 t, vec3 n ) { float r0 = t.x * t.x * umM; vec3 d = t.yzw * 2.0 - 1.0; float l = length( d ); d /= max( l, 1e-3 ); l = min( l, 0.95 ); float q = 0.5 + 0.5 * dot( d, n ), p = 1.0 + 2.0 * l, a = ( 1.0 - l ) / ( 1.0 + l ); return r0 * ( a + ( 1.0 - a ) * ( p + 1.0 ) * pow( q, p ) ); }
@@ -18032,7 +18161,8 @@ vec3 umGI( vec3 p, vec3 n ) { vec3 q = ( p - umO ) * umS; q = clamp( q, 0.5 / um
 const UM_AMB0 = '  float ambK = mix( 1.0, uIndoorAmb, indoor );\n  irradiance *= ambK; iblIrradiance *= ambK; radiance *= mix( 1.0, 0.62, indoor );';
 const UM_AMB = `  float ambK = mix( 1.0, uIndoorAmb, indoor );
   { vec3 umFn = normalize( mat3( uViewInv ) * nonPerturbedNormal ), umQ = ( wP - umO ) * umS; float umIn = step( 0.0, umQ.x ) * step( umQ.x, 1.0 ) * step( 0.0, umQ.z ) * step( umQ.z, 1.0 ); umIn *= smoothstep( 0.0, 0.03, min( min( umQ.x, 1.0 - umQ.x ), min( umQ.z, 1.0 - umQ.z ) ) );
-    vec3 umE = umGI( wP + umFn * 0.42, wN ) + umRef.z * vec3( 0.93, 1.0, 1.08 ) * ( 0.8 + 0.3 * wN.y ) * mix( 0.3, 1.0, step( abs( wP.x ), uInBox.x ) * step( abs( wP.z ), uInBox.y ) ); float umL = dot( umE, vec3( 0.25, 0.6, 0.15 ) );
+    vec3 umE = umGI( wP + umFn * 0.42, wN ) ;
+    umE += umRef.z * vec3( 0.96, 1.0, 1.05 ) * ( 0.8 + 0.3 * wN.y ) * mix( 0.95 - 0.7 * smoothstep( 0.0, 0.7, dot( umE, vec3( 0.25, 0.6, 0.15 ) ) ), 1.0, step( abs( wP.x ), uInBox.x ) * step( abs( wP.z ), uInBox.y ) ); float umL = dot( umE, vec3( 0.25, 0.6, 0.15 ) );
     irradiance = mix( irradiance * ambK, umE, umIn ); iblIrradiance *= ambK * ( 1.0 - umIn );
     float umRr = clamp( umL / mix( umRef.x, umRef.y, indoor ), 0.03, 1.35 ); radiance *= mix( mix( 1.0, 0.62, indoor ), umRr, umIn ); }`;
 // dirt and rust where they gather: run down from edges, along the foot of things, in patches (1: painted metal, 2: walls, 3: wood, 4: the hall's floor)
@@ -18042,11 +18172,11 @@ const UM_GRIME = k => `
   ${k === 1 ? `float wh = smoothstep( 0.46, 0.66, texture2D( uMacro, gc.yx * 0.053 + 0.31 ).r ); float ru = smoothstep( 0.55, 0.68, a * 0.3 + s * 0.5 + f * 0.2 ) * step( gN.y, 0.6 ) * wh; ru = max( ru, smoothstep( 0.62, 0.72, c * 0.55 + f * 0.45 ) * 0.7 * wh ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.066, 0.026 ) * ( 0.5 + f ), ru * 0.85 ); umGr = ru; diffuseColor.rgb *= 0.72 + 0.5 * s;` : ''}
   ${k === 2 ? `diffuseColor.rgb *= 0.6 + 0.8 * ( a * 0.5 + s * 0.5 ); float ru = smoothstep( 0.6, 0.72, s * 0.55 + c * 0.25 + f * 0.2 ) * 0.5; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.075, 0.045 ), ru ); umGr = ru;` : ''}
   ${k === 3 ? `diffuseColor.rgb *= 0.7 + 0.6 * a;` : ''}
-  ${k === 5 ? `float w5 = smoothstep( 0.35, 0.65, texture2D( uMacro, gc * 0.043 ).r ); diffuseColor.rgb *= ( 0.6 + 0.75 * w5 ) * ( 0.8 + 0.4 * a ); float oi = smoothstep( 0.58, 0.7, texture2D( uMacro, gc * 0.11 + 0.4 ).g * 0.7 + c * 0.3 ); diffuseColor.rgb *= 1.0 - 0.45 * oi;` : k < 4 ? `float ft = ( 1.0 - smoothstep( 0.0, 0.75, gP.y + ( c - 0.5 ) * 0.9 ) ) * step( gN.y, 0.6 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.1, 0.085, 0.066 ), ft * 0.6 ); umGr = max( umGr, ft * 0.6 );` : `vec2 j = abs( fract( gP.xz / 4.0 + 0.5 ) - 0.5 ) * 4.0; vec2 jw = fwidth( gP.xz ) * 0.7; float jt = max( 1.0 - smoothstep( 0.006, 0.012 + jw.x, j.x ), 1.0 - smoothstep( 0.006, 0.012 + jw.y, j.y ) ) * min( 1.0, 0.012 / max( max( jw.x, jw.y ), 0.004 ) + 0.25 );
+  ${k === 6 ? `float w6 = texture2D( uMacro, gc * 0.021 ).r, w7 = texture2D( uMacro, gc * 0.13 + 0.3 ).g; diffuseColor.rgb *= 0.74 + 0.34 * smoothstep( 0.3, 0.7, w6 ) + 0.2 * ( w7 - 0.5 ) + 0.16 * ( c - 0.5 );` : k === 7 ? `float rn = smoothstep( 0.54, 0.72, s * 0.6 + a * 0.4 ) * step( gN.y, 0.6 ); diffuseColor.rgb *= ( 0.76 + 0.42 * a ) * ( 1.0 - 0.3 * rn ); float ft = ( 1.0 - smoothstep( 0.0, 0.95, gP.y + ( c - 0.5 ) * 1.3 ) ) * step( gN.y, 0.6 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.3, 0.205, 0.125 ), ft * 0.72 ); float dr = smoothstep( 0.52, 0.72, a * 0.5 + c * 0.5 ) * step( 0.6, gN.y ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.33, 0.225, 0.14 ), dr * 0.85 ); umGr = max( ft * 0.6, dr );` : k === 5 ? `float w5 = smoothstep( 0.35, 0.65, texture2D( uMacro, gc * 0.043 ).r ); diffuseColor.rgb *= ( 0.6 + 0.75 * w5 ) * ( 0.8 + 0.4 * a ); float oi = smoothstep( 0.58, 0.7, texture2D( uMacro, gc * 0.11 + 0.4 ).g * 0.7 + c * 0.3 ); diffuseColor.rgb *= 1.0 - 0.45 * oi;` : k < 4 ? `float ft = ( 1.0 - smoothstep( 0.0, 0.75, gP.y + ( c - 0.5 ) * 0.9 ) ) * step( gN.y, 0.6 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.1, 0.085, 0.066 ), ft * 0.6 ); umGr = max( umGr, ft * 0.6 );` : `vec2 j = abs( fract( gP.xz / 4.0 + 0.5 ) - 0.5 ) * 4.0; vec2 jw = fwidth( gP.xz ) * 0.7; float jt = max( 1.0 - smoothstep( 0.006, 0.012 + jw.x, j.x ), 1.0 - smoothstep( 0.006, 0.012 + jw.y, j.y ) ) * min( 1.0, 0.012 / max( max( jw.x, jw.y ), 0.004 ) + 0.25 );
     float oil = smoothstep( 0.6, 0.72, a * 0.6 + c * 0.4 ); diffuseColor.rgb *= ( 0.72 + 0.56 * a ) * ( 1.0 - 0.75 * jt ) * ( 1.0 - 0.5 * oil ); umGr = max( jt, smoothstep( 0.45, 0.62, c * 0.5 + a * 0.5 ) * 0.55 ) * ( 1.0 - oil ); umWet = oil; diffuseColor.rgb *= mix( 0.66, 1.0, step( abs( gP.x ), uInBox.x ) * step( abs( gP.z ), uInBox.y ) );`}
 }
 `;
-const UM_KIND = { asphalt: 5, corr: 2, roof: 2, conc: 4, concWall: 2, steel: 1, rackBlue: 1, rackOrange: 1, deck: 1, yellow: 1, olive: 1, cont_red: 1, cont_blue: 1, cont_green: 1, cont_grey: 1, cont_tan: 1 };
+const UM_KIND = { dSand: 6, dPave: 7, dWall: 7, dWall2: 7, dWall3: 7, dWood: 3, asphalt: 5, corr: 2, roof: 2, conc: 4, concWall: 2, steel: 1, rackBlue: 1, rackOrange: 1, deck: 1, yellow: 1, olive: 1, cont_red: 1, cont_blue: 1, cont_green: 1, cont_grey: 1, cont_tan: 1 };
 function umKind(m) { if (!UM.kinds) { UM.kinds = new Map(); for (const k in UM_KIND) if (M[k]) UM.kinds.set(M[k], UM_KIND[k]); } return UM.kinds.get(m) || m.userData.umG || 0; }
 // the gun and the hands: scratches and rubbed edges from the scanned metal, laid on from three sides
 const UM_VM = `
@@ -18058,13 +18188,13 @@ const UM_CLOTH = `
   float cl = smoothstep( 0.4, 0.62, roughnessFactor ) * ( 1.0 - metalnessFactor ) * k; diffuseColor.rgb *= 1.0 + ( t.b - 0.5 ) * 0.75 * cl; roughnessFactor = clamp( roughnessFactor + ( 0.5 - t.b ) * 0.3 * k, 0.1, 1.0 ); umBp = ( t.rg - 0.5 ) * 1.1 * cl; } }
 `;
 const UM_VM_SPEC = `
- material.specularColor = mix( material.specularColor, diffuseColor.rgb * min( 2.2, 0.85 / max( max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), 0.01 ) ) + vec3( 0.05, 0.052, 0.056 ), smoothstep( 0.25, 0.6, metalnessFactor ) );
+ material.specularColor = mix( material.specularColor, diffuseColor.rgb * min( 1.45, 0.85 / max( max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), 0.01 ) ) + vec3( 0.026, 0.027, 0.03 ), smoothstep( 0.25, 0.6, metalnessFactor ) );
 `;
 const UM_VM_KEY = `
-{ vec3 n = geometryNormal, v = geometryViewDir; float lum = dot( irradiance, vec3( 0.25, 0.6, 0.15 ) ) * 0.9 + 0.1; float a = clamp( material.roughness, 0.22, 1.0 ), sh = clamp( 2.0 / ( a * a * a * a ) - 2.0, 2.0, 220.0 );
+{ vec3 n = geometryNormal, v = geometryViewDir; float lum = dot( irradiance, vec3( 0.25, 0.6, 0.15 ) ) * 0.9 + 0.1; lum = lum / ( 1.0 + 0.55 * lum * lum ); float a = clamp( material.roughness, 0.22, 1.0 ), sh = clamp( 2.0 / ( a * a * a * a ) - 2.0, 2.0, 220.0 );
   vec3 h1 = normalize( normalize( vec3( -0.55, 0.8, 0.25 ) ) + v ), h2 = normalize( normalize( vec3( 0.75, 0.45, -0.3 ) ) + v );
   float s = pow( max( dot( n, h1 ), 0.0 ), sh ) * ( sh + 8.0 ) * 0.04 + pow( max( dot( n, h2 ), 0.0 ), sh * 0.6 ) * ( sh + 8.0 ) * 0.014;
-  reflectedLight.directSpecular += material.specularColor * lum * min( s, 6.0 ) * 0.62; reflectedLight.directDiffuse += material.diffuseColor * lum * 0.16 * max( dot( n, normalize( vec3( -0.55, 0.8, 0.25 ) ) ), 0.0 ); }
+  reflectedLight.directSpecular += material.specularColor * lum * min( s, 6.0 ) * 0.95; reflectedLight.directDiffuse += material.diffuseColor * lum * 0.16 * max( dot( n, normalize( vec3( -0.55, 0.8, 0.25 ) ) ), 0.0 ); }
 `;
 function umPatch(m, sh) {
   if (m.userData.vm) sh.fragmentShader = sh.fragmentShader.replace('float wr = ed * ( 0.3 + 0.7 * smoothstep( 0.3, 0.65, texture2D( uMacro, vMapUv * 31.0 ).r ) );', 'float wr = ed * 0.5 * ( 0.12 + 0.88 * smoothstep( 0.5, 0.68, texture2D( uMacro, ulVL.zy * 2.3 + ulVL.xz * 1.7 ).r * 0.7 + texture2D( uMacro, ulVL.zy * 14.3 + ulVL.xy * 6.1 ).g * 0.3 ) );');
@@ -18076,6 +18206,12 @@ function umPatch(m, sh) {
   if (m.metalnessMap && m.metalnessMap === m.roughnessMap && sh.fragmentShader.includes('#include <roughnessmap_fragment>') && sh.fragmentShader.includes('#include <metalnessmap_fragment>')) sh.fragmentShader = sh.fragmentShader.replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness; metalnessFactor *= texelRoughness.b;');
   if (!UM.lean && m.userData.vm && sh.fragmentShader.includes('ulVN') && m !== GM.arm) { sh.uniforms.umMo = { value: umSet('metal', 1, 0).roughnessMap }; sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', UM_VM + '\n#include <normal_fragment_begin>').replace('varying vec3 ulVN;', 'varying vec3 ulVN; uniform sampler2D umMo;'); }
   { const k = umKind(m); if (k) sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\nfloat umGr = 0.0; float umWet = 0.0;').replace('#include <color_fragment>', UM_GRIME(k) + '\n#include <color_fragment>').replace('#include <normal_fragment_begin>', ' roughnessFactor = mix( mix( roughnessFactor, 0.93, umGr ), 0.2, umWet * 0.8 ); metalnessFactor *= 1.0 - umGr;\n#include <normal_fragment_begin>').replace('#include <clearcoat_normal_fragment_begin>', ' normal = normalize( mix( normal, nonPerturbedNormal, clamp( umWet, 0.0, 1.0 ) * 0.85 ) );\n#include <clearcoat_normal_fragment_begin>'); }
+  if (m.userData.umP || m.userData.umC) { if (m.userData.umP) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float ulT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + UM_PSWAY); sh.uniforms.ulT = UL.U.ulT; sh.fragmentShader = '#define UL_TRANS ' + (m.userData.umP ? '0.55' : '0.5') + '\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n nonPerturbedNormal = normal;\n#endif'); }
+  // people: a soft light from above and the edge of the body picked out, as strong as the light where they stand
+  if (m.userData.selfLit && !m.userData.vm) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+{ vec3 n = geometryNormal; float lum = dot( irradiance, vec3( 0.25, 0.6, 0.15 ) ) + 0.1, rm = 1.0 - clamp( dot( n, geometryViewDir ), 0.0, 1.0 ); vec3 up = normalize( mat3( viewMatrix ) * vec3( 0.25, 1.0, 0.1 ) );
+  reflectedLight.directDiffuse += material.diffuseColor * lum * ( 0.34 * max( dot( n, up ) * 0.6 + 0.4, 0.0 ) + 0.1 ); reflectedLight.directSpecular += vec3( 0.9, 0.96, 1.05 ) * lum * rm * rm * rm * ( 0.05 + 0.13 * max( dot( n, up ), 0.0 ) ); }
+`);
   if (!umGiOn()) return; let f = sh.fragmentShader; if (!f.includes(UM_AMB0)) return; Object.assign(sh.uniforms, umU());
   f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + UM_GI_PARS).replace(UM_AMB0, UM_AMB);
   f = f.replace('reflectedLight.directDiffuse += lampD * uLampCol * BRDF_Lambert( material.diffuseColor );', '').replace('reflectedLight.indirectDiffuse += bn * indoor * uBounceCol * BRDF_Lambert( material.diffuseColor );', '');          // (the lamps' light and the sun's patches are in the grid, with their shadows; a lamp's glint is still worked out here)
@@ -18150,27 +18286,27 @@ function umPut(name, list, node) { for (const q of UM.models[name]) { if (/_glas
 function umHide(key) { for (const o of mapObjs) if (o.isMesh && o.userData.batch === key && o.visible) { o.visible = false; UM.hid.push(o); } }
 function umLook() {
   if (!umGiOn()) return; umGiMix(); LAMP_U.uLampDn.value = 1; LAMP_U.uLampCol.value.set(0xffe0b8).multiplyScalar(UM.gi.h.lampI); const n = MAP.camp ? 0 : WX.night, s = MAP.camp ? 0 : WX.storm;
-  UM.amb = n ? 0.11 : s ? 0.2 : 0.62; umU().umRef.value.set(n ? 0.12 : s ? 0.7 : 2.7, n ? 0.4 : 0.62, UM.amb); if (shaftMat) shaftMat.uniforms.color.value.multiplyScalar(0.5);
+  UM.amb = (n ? 0.11 : s ? 0.2 : 0.62) * (MAP.id === 'desert' ? 2.1 : 1); umU().umRef.value.set(n ? 0.12 : s ? 0.7 : 2.7, n ? 0.4 : 0.62, UM.amb); if (shaftMat) shaftMat.uniforms.color.value.multiplyScalar(0.5);
 }
 function umWorldOn() {
-  umWorldOff(); if (!UM.on || !UM.models) return; const r = mulberry32(4242), jit = (a, b) => a + r() * (b - a);
+  umWorldOff(); if (!UM.on || !UM.models) return; umSurfs(); const r = mulberry32(4242), jit = (a, b) => a + r() * (b - a);
   wxLook();
   for (const s of UM.sw) s.m.envMapIntensity = umGiOn() ? 0.65 : s.env;
   // crates and barrels: the same places, read from the game's own list (a broken one is gone from it)
   if (crateMesh && crateDefs.length) { UM.crate0 = { g: crateMesh.geometry, m: crateMesh.material }; crateMesh.geometry = umCrateGeo(); crateMesh.material = umWoodMat('wood', 0xe2d8c8); }
   if (barrelMesh && barrelDefs.length) { const mk = (n, red) => { const q = UM.models[n][0], ids = []; barrelDefs.forEach((d, i) => { if ((d.kind === 'red') === red) ids.push(i); }); if (!ids.length) return; const m = new THREE.InstancedMesh(q.g, umModelMat(UM_MM[q.mat]), ids.length); m.userData.red = red; m.userData.ids = ids; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; if (!red) { const c = new THREE.Color(); ids.forEach((i, j) => m.setColorAt(j, c.setHex(BARREL_COL[barrelDefs[i].kind]).multiplyScalar(1.5))); } scene.add(m); UM.objs.push(m); UM.inst.push(m); }; mk('Barrel_01', true); mk('barrel_03', false); barrelMesh.visible = false; UM.barV = -1; umBarrels(); }
-  if (MAP.id === 'depot') umDepot(r, jit);
+  if (MAP.id === 'depot') umDepot(r, jit); if (MAP.id === 'desert' && UM_GOT.desert) umDesert(r, jit);
 }
 function umBarrels() {
   if (!UM.inst.length || !barrelMesh || UM.barV === barrelMesh.instanceMatrix.version) return; UM.barV = barrelMesh.instanceMatrix.version; const a = new THREE.Matrix4(), s = new THREE.Matrix4();
   for (const m of UM.inst) { const k = m.userData.red ? 1.02 : 0.945; s.makeScale(k, k * (m.userData.red ? 0.99 : 1), k); m.userData.ids.forEach((i, j) => { barrelMesh.getMatrixAt(i, a); m.setMatrixAt(j, a.multiply(s)); }); m.instanceMatrix.needsUpdate = true; }
 }
 function umWorldOff() {
-  for (const o of UM.objs) { scene.remove(o); if (o.isInstancedMesh) o.dispose(); } UM.objs.length = 0; UM.inst.length = 0; for (const o of UM.hid) o.visible = true; UM.hid.length = 0;
+  for (const o of UM.objs) { scene.remove(o); if (o.isInstancedMesh) o.dispose(); if (o.userData.umGeo) o.geometry.dispose(); } UM.objs.length = 0; UM.inst.length = 0; for (const o of UM.hid) o.visible = true; UM.hid.length = 0;
   if (UM.crate0 && crateMesh) { crateMesh.geometry = UM.crate0.g; crateMesh.material = UM.crate0.m; } UM.crate0 = null; if (barrelMesh) barrelMesh.visible = true;
   if (UM.envIn) { UM.envIn.dispose(); UM.envIn = null; }
 }
-function umTick() { if (!UM.on) return; umBarrels(); if (UM.cap && gameState !== 'loading') { UM.cap = false; } umU().umRef.value.z = (UM.amb || 0.012) + (WX.flash > 0 ? WX.flash * 0.5 : 0); }
+function umTick() { if (!UM.on) return; umBarrels(); umBoomTick(); umFlameTick(); if (UM.cap && gameState !== 'loading') { UM.cap = false; } umU().umRef.value.z = (UM.amb || 0.012) + (WX.flash > 0 ? WX.flash * 0.5 : 0); }
 // the Depot's own dressing
 function umDepot(r, jit) {
   const L = UMLOG, box = [], crates = [];
@@ -18181,6 +18317,76 @@ function umDepot(r, jit) {
   // each concrete barrier is two scanned blocks end to end
   const b1 = [], b2 = []; for (const j of L.jersey) for (const s of [-0.6, 0.6]) { const x = j[2] === 'x' ? j[0] + s : j[0], z = j[2] === 'x' ? j[1] : j[1] + s, ry = (j[2] === 'x' ? 0 : Math.PI / 2) + (r() < 0.5 ? Math.PI : 0); if (r() < 0.45) b1.push([x, 0, z, 0.775, 1.1, 0.8, ry]); else b2.push([x, 0, z, 0.765, 0.86, 1.05, ry]); }
   umPut('concrete_road_barrier', b1); umPut('concrete_road_barrier_02', b2); umHide('jersey'); umDepotProps(r, jit);
+}
+// Desert Town: real palms, cloth that hangs, goods on the stalls, sand drifted against the walls
+function umPalmTex() {
+  if (UM.palmT) return UM.palmT; const c = mkCanvas(256, 1024), x = c.getContext('2d'), r = mulberry32(88); x.clearRect(0, 0, 256, 1024);          // half a frond's leaflets: the rib along the left edge, its tip at the top
+  for (let i = 0; i < 118; i++) { const t = i / 118, y = 1016 - t * 985, len = 236 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)), 0.62) * (0.86 + 0.14 * r()), up = 46 + 60 * t + r() * 14, w = 6.2 - 2.6 * t, g = 0.75 + 0.4 * r(); x.fillStyle = `rgb(${(92 * g) | 0},${(112 * g) | 0},${(48 * g) | 0})`; x.beginPath(); x.moveTo(0, y + w * 0.7); x.quadraticCurveTo(len * 0.5, y - up * 0.35 + w, len, y - up); x.quadraticCurveTo(len * 0.5, y - up * 0.55 - w * 0.6, 0, y - w * 0.7); x.fill(); x.strokeStyle = 'rgba(190,200,120,0.35)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(len * 0.5, y - up * 0.45, len, y - up); x.stroke(); }
+  x.fillStyle = '#a89a58'; x.beginPath(); x.moveTo(0, 1024); x.lineTo(11, 1024); x.lineTo(2, 10); x.lineTo(0, 10); x.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return UM.palmT = t;
+}
+// a palm one metre tall (it is drawn at its own height): a trunk ringed with old leaf scars, and a crown of fronds that rise and droop
+function umPalmGeo(seed) {
+  const r = mulberry32(seed), P = [], N = [], U = [], C = [], fr = [], lean = (r() - 0.5) * 0.1, lz = (r() - 0.5) * 0.1, ax = y => [lean * y * y, y, lz * y * y];
+  const v = (p, n, u, c) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); U.push(u[0], u[1]); C.push(c[0], c[1], c[2]); };
+  { const T = [], S = 12, R = 60; for (let i = 0; i <= R; i++) { const y = i / R, k = i % 2 ? 1 : 0.86, rr = (0.036 - 0.013 * y + 0.022 * Math.exp(-y * 22) + 0.012 * Math.exp(-(1 - y) * 16)) * k, a = ax(y), row = []; for (let j = 0; j <= S; j++) { const q = j / S * TAU, w = 1 + 0.12 * Math.sin(q * 3 + i * 1.3); row.push([[a[0] + Math.cos(q) * rr * w, a[1], a[2] + Math.sin(q) * rr * w], [Math.cos(q), i % 2 ? 0.35 : -0.35, Math.sin(q)], [0.012, 0.004]]); } T.push(row); }
+    for (let i = 0; i < R; i++) { const g = 0.55 + 0.5 * r(), c = [0.95 * g, 0.78 * g, 0.72 * g]; for (let j = 0; j < S; j++) for (const [a, b] of [[i, j], [i + 1, j], [i, j + 1], [i, j + 1], [i + 1, j], [i + 1, j + 1]]) { const q = T[a][b]; v(q[0], q[1], q[2], c); } } }
+  const top = ax(1), F = (yaw, el, len, droop, wid, col, tw) => { const n = 9, d = [Math.cos(yaw), Math.sin(yaw)], s = [-d[1], d[0]], pts = []; let x = 0, y = 0, e = el; for (let i = 0; i <= n; i++) { pts.push([x, y, e]); x += Math.cos(e) * len / n; y += Math.sin(e) * len / n; e -= droop / n * (0.5 + i / n * 1.3); }
+    for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { const q = k => { const p = pts[k], up = [-Math.sin(p[2]) * d[0], Math.cos(p[2]), -Math.sin(p[2]) * d[1]], b = [top[0] + d[0] * (p[0] + 0.012), top[1] - 0.004 + p[1], top[2] + d[1] * (p[0] + 0.012)], hang = 0.62 + tw; return [b, [b[0] + s[0] * sd * wid - up[0] * wid * hang, b[1] + s[1] * 0 - up[1] * wid * hang, b[2] + s[1] * sd * wid - up[2] * wid * hang], [up[0] * 0.8 + s[0] * sd * 0.45, up[1] * 0.8, up[2] * 0.8 + s[1] * sd * 0.45]]; }, A = q(i), B = q(i + 1), t0 = i / n, t1 = (i + 1) / n;
+      v(A[0], A[2], [0.004, t0], col); v(A[1], A[2], [0.99, t0], col); v(B[0], B[2], [0.004, t1], col); v(B[0], B[2], [0.004, t1], col); v(A[1], A[2], [0.99, t0], col); v(B[1], B[2], [0.99, t1], col); } };
+  for (let k = 0; k < 26; k++) { const t = k / 26, g = 0.8 + 0.35 * r(); F(k * 2.39996, 1.32 - 1.55 * t + (r() - 0.5) * 0.2, 0.52 + 0.1 * r(), 1.5 + 0.5 * r(), 0.085, [g, g, g * 0.95], (r() - 0.5) * 0.3); }
+  for (let k = 0; k < 9; k++) { const g = 0.8 + 0.4 * r(); F(k * 0.7 + r(), -0.75 - 0.4 * r(), 0.36 + 0.1 * r(), 0.7, 0.06, [1.45 * g, 1.0 * g, 0.85 * g], 0.5); }          // (dead ones, hanging)
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g;
+}
+const UM_PSWAY = `
+#ifdef USE_INSTANCING
+{ float ph = instanceMatrix[ 3 ].x * 0.7 + instanceMatrix[ 3 ].z * 0.4, tp = smoothstep( 0.9, 1.0, transformed.y ) + length( transformed.xz ) * 1.6 * step( 0.08, length( transformed.xz ) ); transformed.x += transformed.y * transformed.y * 0.012 * sin( ulT * 0.8 + ph ); transformed.y += 0.014 * tp * sin( ulT * 1.7 + ph + atan( transformed.z, transformed.x ) * 2.0 ); transformed.xz += 0.006 * tp * vec2( sin( ulT * 2.3 + ph + transformed.y * 9.0 ), cos( ulT * 2.0 + ph ) ); }
+#endif
+`;
+function umPalmMat() {
+  if (UM.mats.palm) return UM.mats.palm; const t = umPalmTex(), m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.72, metalness: 0, envMapIntensity: 0.4 }); m.userData.umP = 1; patchStd(m);
+  const d = UM.palmD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.42, side: THREE.DoubleSide }); d.onBeforeCompile = sh => { sh.uniforms.ulT = UL.U.ulT; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float ulT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + UM_PSWAY); }; d.customProgramCacheKey = () => 'umpd';
+  return UM.mats.palm = m;
+}
+function umStripeMat(hex) {
+  const k = 'st' + hex; if (UM.mats[k]) return UM.mats[k]; const c = mkCanvas(256, 256), x = c.getContext('2d'), col = new THREE.Color(hex), r = mulberry32(hex); x.fillStyle = '#d8c7a4'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#' + col.getHexString(); for (let i = 0; i < 4; i++) x.fillRect(i * 64, 0, 36, 256); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '40,25,10' : '255,240,210'},${0.03 + 0.05 * r()})`; x.fillRect(r() * 256, r() * 256, 1 + r() * 2, 4 + r() * 40); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.93, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.3 }); m.userData.umC = 1; patchStd(m); return UM.mats[k] = m;
+}
+function umAwning(x, z, w, d, y, tilt, mat, r) {          // cloth slung between four poles: it sags, and its hem hangs
+  const nx = 26, nz = 12, g = new THREE.PlaneGeometry(w, d, nx, nz), p = g.attributes.position, uv = g.attributes.uv; const s1 = r() * 9;
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + 0.5, v = p.getY(i) / d + 0.5, X = p.getX(i), Z = -p.getY(i); const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.2 + 0.014 * Math.sin(u * 37 + s1) * (1 - v) + 0.02 * Math.sin(u * 9 + v * 5 + s1); p.setXYZ(i, X, -sag + Z * tilt, Z); uv.setXY(i, u * w / 1.3, v * d / 1.3); }
+  const hem = [], hu = []; for (const [sz, h] of [[1, 0.24], [-1, 0.16]]) for (let i = 0; i < 40; i++) { const q = k => { const u = k / 40, X = (u - 0.5) * w, Z = sz * d / 2, y0 = Z * tilt - 0.02 * Math.sin(u * 9 + (sz < 0 ? 5 : 0) + s1); return [X, y0, Z, y0 - h * (0.72 + 0.28 * Math.abs(Math.sin(u * Math.PI * 7))), Z + 0.02 * Math.sin(u * 21 + s1)]; }, a = q(i), b = q(i + 1); hem.push(a[0], a[1], a[2], a[0], a[3], a[4], b[0], b[1], b[2], b[0], b[1], b[2], a[0], a[3], a[4], b[0], b[3], b[4]); for (const [e, f] of [[a, 0], [a, 1], [b, 0], [b, 0], [a, 1], [b, 1]]) hu.push((e[0] / w + 0.5) * w / 1.3, f * 0.18); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(hem, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(hu, 2)); hg.computeVertexNormals(); const g2 = g.toNonIndexed(); g2.computeVertexNormals(); const all = mergeGeometries([umCrease(g2, 1.2), hg], false); const m = new THREE.Mesh(all, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; m.updateMatrixWorld(true); scene.add(m); UM.objs.push(m); m.userData.umGeo = 1;
+}
+function umDesert(r, jit) {
+  const PI = Math.PI, L = UMLOG, d = new THREE.Object3D(); for (const k of ['dPalm', 'dTrunk', 'dRed', 'dBlue', 'dOchre', 'dJar', 'dMesa']) umHide(k);
+  // palms
+  { const G = UM.geo.palms || (UM.geo.palms = [umPalmGeo(3), umPalmGeo(17), umPalmGeo(29)]), mat = umPalmMat(), far = [[-44, -14, 6.4], [-47, 9, 5.6], [43, -9, 6.2], [48, 16, 5.4], [-12, 41, 6], [14, 44, 6.6], [-16, -42, 5.8], [20, -45, 6.3], [52, -30, 7], [-55, 30, 6.8]]; const all = L.palm.concat(far), S = [[], [], []]; all.forEach((p, i) => S[i % 3].push([p[0], -0.03, p[1], p[2], p[2], p[2], r() * TAU])); S.forEach((l, i) => { const m = umInst(G[i], mat, l); if (m) m.customDepthMaterial = UM.palmD; }); }
+  // the stalls: cloth, and what is for sale
+  const col = { dRed: 0xa5382a, dBlue: 0x2c6c8c, dOchre: 0xcf9a2e }, bask = [], fr1 = [], fr2 = [], pot1 = [], pot2 = [], v4 = [], v2 = [], tint = h => new THREE.Color(h);
+  for (const [x, z, c] of L.stall) { umAwning(x, z, 3.15, 2.35, 2.33, -0.17, umStripeMat(col[c]), r);
+    for (let i = 0; i < 4; i++) { const X = x - 1.0 + i * 0.62 + jit(-0.05, 0.05), Z = z + jit(-0.12, 0.16), q = r(); if (q < 0.62) { const ry = jit(-0.3, 0.3); bask.push([X, 1.0, Z, 1.25, 1.1, 1.2, ry]); const F = r() < 0.5 ? fr1 : fr2, a = F === fr1 ? 1 : 1.35; for (let k = 0; k < 15; k++) F.push([X + jit(-0.16, 0.16), 1.03 + (k > 9 ? 0.09 : k > 4 ? 0.05 : 0) - (F === fr2 ? -0.05 : 0), Z + jit(-0.11, 0.11), a, a, a, r() * 6, r() * 6]); } else if (q < 0.8) pot1.push([X, 1.0, Z, 0.85, 0.85, 0.85, r() * 6]); else pot2.push([X, 1.0, Z, 0.95, 0.95, 0.95, r() * 6]); } }
+  umPut('wicker_basket_01', bask); umPut('food_pomegranate_01', fr1); umPut('lemon', fr2); umPut('brass_pot_01', pot1); umPut('brass_pot_02', pot2);
+  umAwning(0, 0, 3.7, 2.4, 2.74, 0, umStripeMat(0xcf9a2e), r);
+  // jars where the jars were, a few more things by the doors
+  L.jar.forEach(([x, z, q], i) => { const c = [0xc98a5c, 0xb9714a, 0xd8b48a][i % 3], k = q * 2.6 / 0.33; (i % 2 ? v4 : v2).push([x, 0, z, k * 1.15, k, k * 1.15, r() * 6, 0, 0, tint(c)]); }); umPut('ceramic_vase_04', v4); umPut('ceramic_vase_02', v2);
+  umPut('planter_pot_clay', [[-23.2, 0, -15.5, 1.6, 1.6, 1.6, 1], [13.8, 0, -17.6, 1.5, 1.5, 1.5, 2], [-9.2, 0, -18.5, 1.7, 1.7, 1.7, 0], [15.8, 0, 8.6, 1.5, 1.5, 1.5, 4], [15.9, 0.32, 8.6, 1.2, 1.2, 1.2, 1]]);
+  umPut('wooden_bucket_01', [[1.02, 0.9, 0.35, 0.9, 0.9, 0.9, 0.5], [6.6, 0, 7.6, 1, 1, 1, 2]]); umPut('wicker_basket_02', [[-17.0, 0, -15.3, 1.7, 1.7, 1.7, 1], [9.4, 0, -6.2, 1.6, 1.6, 1.6, 2], [24.7, 0, 19.3, 1.5, 1.5, 1.5, 3]]); umPut('wooden_stool_01', [[13.6, 0, -6.6, 1, 1, 1, 0.4], [19.3, 0, -6.8, 1, 1, 1, 1.9], [-11.6, 0, -18.5, 1, 1, 1, 0]]);
+  // stones and dead wood: small ones inside, big ones only out beyond the wall
+  { const b4 = [], b2 = [], br = [], qt = []; for (let i = 0; i < 16; i++) { const s = r() < 0.5 ? 1 : -1, ax = r() < 0.5, k = jit(0.05, 0.13); const x = ax ? jit(-35, 35) : s * (35.6 - jit(0, 0.5)), z = ax ? s * (29.6 - jit(0, 0.5)) : jit(-29, 29); (r() < 0.5 ? b4 : b2).push([x, -k * 0.2, z, k, k * jit(0.6, 1), k, r() * 6]); }
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + jit(-0.25, 0.25), q = jit(190, 250), k = jit(17, 30); b2.push([Math.cos(a) * q, -4, Math.sin(a) * q, k * 1.5, k * jit(1.1, 1.9), k, r() * 6]); }          // (buttes on the horizon)
+    for (let i = 0; i < 24; i++) { const a = r() * TAU, q = jit(47, 95), k = jit(0.5, 2.1); (r() < 0.5 ? b4 : b2).push([Math.cos(a) * q * 1.1, -k * 0.25, Math.sin(a) * q, k, k * jit(0.6, 1.1), k, r() * 6]); }
+    for (let i = 0; i < 12; i++) { const a = r() * TAU; br.push([Math.cos(a) * jit(8, 33), 0, Math.sin(a) * jit(9, 27), 0.8, 0.8, 0.8, r() * 6]); }
+    for (const [x, z, k] of [[42, 4.5, 2.6], [-43, -5.4, 2.9], [5.6, 37, 2.4], [-6, -38, 2.7], [60, -6, 3.4], [-61, 14, 3.1]]) qt.push([x, -0.05, z, k, k, k, r() * 6]);
+    umPut('namaqualand_boulder_04', b4); umPut('namaqualand_boulder_02', b2); umPut('dry_branches_medium_01', br); umPut('quiver_tree_02', qt); }
+  // sand blown up against the walls
+  { const P = [], U = [], prof = [[0, 1], [0.18, 0.62], [0.42, 0.28], [0.72, 0.08], [1, 0]], drift = (x0, z0, x1, z1, nx, nz, H, W) => { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(len / 0.5)), sd = r() * 50, at = i => { const t = i / n, e = Math.min(1, Math.min(t, 1 - t) * len / 0.9), q = 0.5 + 0.5 * Math.sin(i * 0.55 + sd) * Math.sin(i * 0.21 + sd * 2); return prof.map(([a, b]) => { const w = W * (0.55 + 0.7 * q), h = H * (0.3 + 0.9 * q) * e; return [x0 + (x1 - x0) * t + nx * a * w, b * h - 0.012 - 0.02 * a, z0 + (z1 - z0) * t + nz * a * w]; }); };
+      for (let i = 0; i < n; i++) { const A = at(i), B = at(i + 1); for (let k = 0; k < 4; k++) for (const p of ((x1 - x0) * nz - (z1 - z0) * nx > 0 ? [A[k], A[k + 1], B[k], B[k], A[k + 1], B[k + 1]] : [A[k], B[k], A[k + 1], B[k], B[k + 1], A[k + 1]])) { P.push(p[0], p[1], p[2]); U.push(p[0] / 6, -p[2] / 6); } } };
+    const box = (x0, z0, x1, z1, H, W, gaps = []) => { const seg = (a, b, f) => { let c = a; for (const [g, w] of gaps.filter(q => q[2] === f[4]).map(q => [q[0], q[1]]).sort((p, q) => p[0] - q[0])) { if (g - w > c + 0.4) f[5](c, g - w); c = g + w; } if (b > c + 0.4) f[5](c, b); };
+      seg(x0, x1, [0, 0, 0, 0, 'n', (a, b) => drift(a, z0, b, z0, 0, -1, H, W)]); seg(x0, x1, [0, 0, 0, 0, 's', (a, b) => drift(a, z1, b, z1, 0, 1, H, W)]); seg(z0, z1, [0, 0, 0, 0, 'w', (a, b) => drift(x0, a, x0, b, -1, 0, H, W)]); seg(z0, z1, [0, 0, 0, 0, 'e', (a, b) => drift(x1, a, x1, b, 1, 0, H, W)]); };
+    for (const s of [-1, 1]) for (const t of [-1, 1]) { drift(t * 3.7, s * 29.95, t * 35.9, s * 29.95, 0, -s, 0.34, 1.5); drift(s * 35.95, t * 3.7, s * 35.95, t * 29.7, -s, 0, 0.34, 1.5); drift(t * 3.7, s * 30.45, t * 36.4, s * 30.45, 0, s, 0.7, 2.6); drift(s * 36.45, t * 3.7, s * 36.45, t * 30.4, s, 0, 0.7, 2.6); }
+    box(-30.18, -25.18, -18.82, -15.82, 0.2, 0.8, [[-24.5, 1.1, 's'], [-20.5, 1.1, 'e']]); box(-14.18, -26.18, -6.32, -18.82, 0.2, 0.8, [[-10.5, 1.1, 's']]); box(7.82, -26.18, 27.18, -17.82, 0.2, 0.8, [[12.5, 1.1, 's'], [22.5, 1.1, 's'], [-22, 1.1, 'e']]); box(8.82, 8.82, 20.18, 18.18, 0.2, 0.8, [[14.5, 1.1, 'n'], [13.5, 1.1, 'w']]); box(24.82, 15.82, 33.18, 26.18, 0.2, 0.8, [[21, 1.1, 'w']]); box(-10.8, 21.7, -6.2, 26.3, 0.2, 0.8, []);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(umCrease(g, 1.4), M.dSand); m.receiveShadow = true; m.userData.umGeo = 1; scene.add(m); UM.objs.push(m); }
+  { const G = [], c = new THREE.Color(); for (let i = 0; i < 1500; i++) { const k = 0.007 + 0.03 * Math.pow(r(), 3); G.push([jit(-35.5, 35.5), k * 0.3, jit(-29.5, 29.5), k * jit(0.8, 1.5), k * jit(0.5, 0.9), k, r() * 6, r() * 6, 0, c.clone().setRGB(jit(0.5, 0.9), jit(0.36, 0.62), jit(0.22, 0.42))]); } if (!UM.geo.chip) UM.geo.chip = new THREE.IcosahedronGeometry(1, 0); if (!UM.mats.peb) { UM.mats.peb = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, envMapIntensity: 0.4 }); patchStd(UM.mats.peb); } umInst(UM.geo.chip, UM.mats.peb, G, false); }
 }
 // things too small or too far to hide behind, on walls, on top of what is already solid, or outside the gates
 function umDepotProps(r, jit) {
@@ -18200,7 +18406,7 @@ function umDepotProps(r, jit) {
     if (!UM.geo.chip) UM.geo.chip = new THREE.IcosahedronGeometry(1, 0); if (!UM.mats.chip) { UM.mats.chip = new THREE.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.95, metalness: 0, envMapIntensity: 0.4 }); patchStd(UM.mats.chip); } umInst(UM.geo.chip, UM.mats.chip, L, false); }
 }
 /* ---------- what ULTRA asks of this file ---------- */
-const UMLOG = { card: [], crate: [], pallet: [], jersey: [] };
+const UMLOG = { card: [], crate: [], pallet: [], jersey: [], palm: [], stall: [], jar: [] };
 function umInit() { umPollT = setInterval(() => { try { umPoll(); } catch (e) { console.error(e); } }, 500); }
 
 window.__game = {
@@ -18214,7 +18420,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, UM, UMG, UMLOG, UM_GI, umOn, umOff, umWorldOn, umCapture, umGiMix, umDepot, lampU: LAMP_U, crateDefs, barrelDefs, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, UM, UMG, UMLOG, UM_BOOM, UM_GI, umOn, umOff, umWorldOn, umCapture, umGiMix, umDepot, lampU: LAMP_U, crateDefs, barrelDefs, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
