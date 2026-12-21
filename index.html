@@ -6627,8 +6627,8 @@ const ATTACH = {
   bipod: { slot: 'under', name: 'BIPOD', cost: 400, up: 'crouched: −40% recoil, −25% spread', down: '+10% aim time', fx: { adsTime: 1.1, bipod: 1 } },
   ext: { slot: 'mag', name: 'EXTENDED MAG', cost: 500, up: '+50% magazine', down: '+15% reload time', fx: { mag: 1.5, reload: 1.15 } },
   fast: { slot: 'mag', name: 'FAST MAG', cost: 400, up: '−30% reload time', down: '−15% magazine', fx: { reload: 0.7, mag: 0.85 } },
-  ap: { slot: 'ammo', name: 'AP ROUNDS', cost: 3000, up: 'ignores armor · goes through shields · +40% damage', down: 'no drawback', fx: { dmg: 1.4, ap: 1 } },
-  hollow: { slot: 'ammo', name: 'HOLLOW POINT', cost: 3000, up: '+60% damage to the unarmored · +15% to armor and to players', down: 'no drawback', fx: { hollow: 1 } }
+  ap: { slot: 'ammo', name: 'AP ROUNDS', cost: 4500, up: 'ignores armor · goes through shields · +40% damage', down: 'no drawback', fx: { dmg: 1.4, ap: 1 } },
+  hollow: { slot: 'ammo', name: 'HOLLOW POINT', cost: 4500, up: '+60% damage to the unarmored · +15% to armor and to players', down: 'no drawback', fx: { hollow: 1 } }
 };
 const ATTACH_KEYS = Object.keys(ATTACH);
 const canFit = (S, k) => !(S.no && S.no.includes(k)) && (!S.only || S.only.includes(k));
