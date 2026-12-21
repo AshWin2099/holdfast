@@ -583,6 +583,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @keyframes hfWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes hfIn{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#bootBar i,#menu.boot .hfMark svg,#menu.front:not(.boot) #frontRow .btn,#menu.front:not(.boot) #czRow{animation:none}#menu.front #frontRow .btn,#menu.front #frontRow .btn::before{transition:none}}
+#kcBar{position:fixed;inset:0;pointer-events:none}#kcBar.hidden{display:none}
+#kcBar.go{animation:kcIn .4s ease-out}@keyframes kcIn{0%{background:rgba(233,237,232,.5)}100%{background:rgba(233,237,232,0)}}
+#kcBar>i{position:absolute;left:0;right:0;height:9vh;background:#050607}#kcBar>i:first-child{top:0}#kcBar>i:nth-child(2){bottom:0}
+#kcTop{position:absolute;left:50%;top:4.5vh;transform:translate(-50%,-50%) scale(var(--ui));display:flex;align-items:center;gap:.8em;white-space:nowrap;font-size:22px;letter-spacing:.2em;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#kcKind{font-weight:600;color:#0b0c0e;background:var(--plate);padding:.42em .9em .3em 1.05em;text-shadow:none}#kcWho{font-size:1.25em;letter-spacing:.12em}#kcWhat{font-style:normal;color:var(--dim);font-size:.82em}
+#kcLine{position:absolute;left:0;right:0;bottom:9vh;height:3px;background:rgba(233,237,232,.14)}#kcProg{display:block;height:100%;width:0;background:var(--plate)}
+#kcSkip{position:absolute;left:50%;bottom:4.5vh;transform:translate(-50%,50%) scale(var(--ui));font-size:15px;letter-spacing:.34em;color:var(--dim);white-space:nowrap}
+#over.bp{opacity:0;pointer-events:none}
+#hud.kcam>*{visibility:hidden}#hud.kcam #killfeed,#hud.kcam #coopMsg{visibility:visible}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
@@ -721,6 +730,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="loKeys">[1–4] CHARACTER · [ARROWS] MOVE · [SPACE] PICK · [ENTER] DEPLOY · [ESC] BACK</div>
 </div></div>
 
+<div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><div id="kcSkip">SPACE TO SKIP</div></div>
 <div id="pause" class="overlay hidden"><div class="wrap">
   <h2 id="pauseTitle">PAUSED</h2>
   <div class="opts optsG"><section><h4>CONTROLS</h4><div class="optR"><span>SENSITIVITY</span><input id="sens" type="range" min="0.2" max="3" step="0.05"><span id="sensV"></span></div><div class="optR"><span>AIM SENSITIVITY</span><input id="adsSens" type="range" min="0.3" max="1.5" step="0.05"><span id="adsSensV"></span></div><div class="optR"><span>FIELD OF VIEW</span><input id="fov" type="range" min="60" max="100" step="1"><span id="fovV"></span></div><div class="optR"><span>AIM</span><select id="aimMode"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select><span></span></div><div class="optR"><span>CROUCH</span><select id="crouchMode"><option value="toggle">TOGGLE</option><option value="hold">HOLD</option></select><span></span></div></section><section><h4>SOUND</h4><div class="optR"><span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span></div><div class="optR"><span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span></div><div class="optR"><span>THEME</span><select id="musT"></select><span></span></div><div class="optR"><span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span></div><div class="optR"><span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span></div><div class="optR"><span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span></div></section><section><h4>GRAPHICS</h4><div class="optR"><span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span></div><div class="optR"><span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span></div><div class="optR"><span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span></div><h4>GAME</h4><div class="optR"><span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span></div><div class="optR"><span>UNLOCK ALL (TESTING)</span><select id="unlockAll"><option value="off">OFF</option><option value="on">ON</option></select><span></span></div><div class="optR"><span>PROGRESS</span><span><button id="resetProg" class="btn ghost">RESET PROGRESS</button></span><span id="progV"></span></div></section><section><h4>KEYS</h4><div class="keys">
@@ -5563,7 +5573,7 @@ function fireWeapon() {
       ex = o.x + _dir.x * eh.t; ey = o.y + _dir.y * eh.t; ez = o.z + _dir.z * eh.t;
       let dmg = E.dmg * lerp(1, S.minMul, sstep(E.r0, E.r1, eh.t)); if (eh.head) dmg *= E.head;
       if (E.hollow) dmg *= eh.e.T.armor ? 0.65 : 1.2;
-      if (!eh.head && shieldBlocks(eh.e, _dir)) { shieldSpark(ex, ey, ez, _dir); if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); } continue; }          // stopped by a shield
+      if (!eh.head && shieldBlocks(eh.e, _dir)) { shieldSpark(ex, ey, ez, _dir); if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) { NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); kcShotMine(ex, ey, ez); } } continue; }          // stopped by a shield
       impactFx(ex, ey, ez, -_dir.x, -_dir.y, -_dir.z, 'flesh');
       const killed = PV.on ? pvpHit(eh.e, dmg, eh.head, w) : damageEnemy(eh.e, dmg, { byPlayer: true, head: eh.head, dir: _dir, ap, weapon: w, stagger: S.stagger || 0, suppress: !!S.suppress, quiet: !!E.quiet });
       hudHitmarker(killed, eh.head); anyHit = true;
@@ -5573,7 +5583,7 @@ function fireWeapon() {
       addDecal(wx, wy, wz, wnx, wny, wnz, rand(0.08, 0.13), wc);
       if (wc.ref) damageDestructible(wc.ref, E.dmg, 'bullet');
     } else { ex = o.x + _dir.x * 300; ey = o.y + _dir.y * 300; ez = o.z + _dir.z * 300; }
-    if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); }
+    if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) { NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); kcShotMine(ex, ey, ez); } }
     if (S.suppress && !eh.e) suppressNear(o, _dir, tW);
   }
   if (anyHit) { stats.hits++; wstats.hits++; }
@@ -8511,7 +8521,7 @@ function netRunOver() {
   for (const p of NET.players.values()) { p.inRun = false; p.dead = false; p.down = false; netRemoveAvatar(p); }
   netSweep(true); netViews(); netBoxReset(); $('team').innerHTML = '';
   netTicker(false); NET.rvNear = null; NET.rvId = -1; NET.rvP = 0; setText($('coopMsg'), '');
-  if (was && (gameState === 'playing' || gameState === 'dead')) { player.down = false; player.dead = true; gameState = 'dead'; closeBuy(); H.pause.classList.add('hidden'); paused = false; showGameOver(); }
+  if (was && (gameState === 'playing' || gameState === 'dead')) { player.down = false; player.dead = true; gameState = 'dead'; closeBuy(); H.pause.classList.add('hidden'); paused = false; showGameOver(); kcOver(); }
   if (PV.on) pvpOff();
   if (NET.host) netLobbySync(); else netPaintLobby();
 }
@@ -8612,6 +8622,7 @@ function netClientRx(d) {
     case 'pw': if (live) pvpWardenShow(d); break;
     case 'mx': if (live && MAP.netMsg) MAP.netMsg(d, null); break;          // something a map keeps for itself, from the host (the Manor: money back for a trap that was already set)
     case 'pe': PV.end = d; break;
+    case 'bp': kcBestIn(d); break;
     case 'go': NET.run = true; NET.lobPh = PH.prep; NET.lobW = 0; if ((!$('lobby').classList.contains('hidden') || LY.on) && gameState === 'menu' && MAP.id === NET.map) netDeploy();          // (a player out in the parkour yard is in the lobby too)
       else netPaintLobby(); break;
     case 'ws': if (live) netWorldIn(d); break;
@@ -8796,6 +8807,7 @@ function netKillAvatar(a) {
 // any body whose player is gone (or all of them, between runs) is taken out of the world
 function netSweep(all) { for (const a of [...AVS]) { let own = false; if (!all) for (const p of NET.players.values()) if (p.av === a) { own = true; break; } if (!own) netKillAvatar(a); } if (all) for (const p of NET.players.values()) p.av = null; }
 function netShots(p, arr) {
+  if (!p.kc) { if (KC.on) return; kcShotEv(p, arr); }          // (while a replay is on, the living are neither seen nor heard firing; what is replayed comes through here marked)
   const a = p.av; if (!a || a.dying) return; const W = WEAPONS[WKEYS[p.wk]] || WEAPONS.rifle, quiet = !!(p.flags & 16);
   a.muzzle.getWorldPosition(_v4);
   for (let i = 0; i + 2 < arr.length && i < 27; i += 3) spawnTracer(_v4.x, _v4.y, _v4.z, arr[i], arr[i + 1], arr[i + 2], false, p.cos && p.cos[0]);
@@ -8894,13 +8906,13 @@ function netTeamHud() {
 /* ---------- every frame while a co-op game is on ---------- */
 function netTick(dt) {
   if (gameState === 'menu' || NET.over) return;
-  netAvatars(dt); if (PV.on) pvpTick(dt); else { netDowned(dt); netRoles(dt); } pingTick(dt); sbTick(dt);
+  netAvatars(dt); if (PV.on) { pvpTick(dt); kcRec(dt); } else { netDowned(dt); netRoles(dt); } pingTick(dt); sbTick(dt);
   NET.teamT -= dt; if (NET.teamT <= 0) { NET.teamT = 0.25; netTeamHud(); netSweep(false); }
   if (NET.host) {
     netViews();
     NET.snapT -= dt; if (NET.snapT <= 0) { NET.snapT = Math.max(0, NET.snapT + COOP.snap); netSnapshot(); }
     // everyone down: the run is over
-    if (PV.on) { pvpHostTick(dt); botTick(dt); }          // a match ends on the score or the clock, never because everyone is dead
+    if (PV.on) { pvpHostTick(dt); botTick(dt); kcHostTick(); }          // a match ends on the score or the clock, never because everyone is dead
     else { let n = 0, up = 0; for (const p of NET.players.values()) if (p.inRun) { n++; if (pUp(p)) up++; }
       if (n && !up) { NET.endT += dt; if (NET.endT > 1.9) netEndRun(); } else NET.endT = 0; }
   } else {
@@ -8915,8 +8927,9 @@ function netDeadFrame(dt) {
   camera.position.set(player.pos.x, player.pos.y + player.eyeCur, player.pos.z); camera.rotation.set(player.pitch, player.yaw, player.roll);
   vm.visible = false; updateEnemies(dt); updateWorld(dt); updateFx(dt); updateGrenades(dt);
   if (!NET.over) { updateWave(dt); eventTick(dt); hudUpdate(dt); if (!PV.on || PV.mode === 'snd') netSpectate(dt); }
-  emoDeadTick(dt);
+  if (!KC.on) emoDeadTick(dt);
   updateAudio(dt); try { netTick(dt); } catch (e) { netOops(e); }
+  try { kcTick(dt); } catch (e) { console.warn('replay', e); kcStop(); }          // (killcam, best play: last, so its camera and its stand-ins are what is drawn)
 }
 
 /* ---------- team jobs (one per character), ammo boxes, marks ---------- */
@@ -9901,7 +9914,7 @@ function pvpTick(dt) {
   if (z.mesh) { const on = PV.mode === 'zone' && z.i >= 0; z.mesh.visible = on; if (on) { z.mesh.position.set(z.x, z.y, z.z); const c = z.hold < 0 ? 0xe9ede8 : z.hold ? 0x6fb7ff : 0xff5a48; if (z.mesh.userData.c !== c) { z.mesh.userData.c = c; z.mesh.userData.mat.color.setHex(c); z.mesh.userData.rm.color.setHex(c); } z.mesh.userData.mat.opacity = 0.045 + 0.015 * Math.sin(timeNow * 3); } }
 }
 function pvpRespawn() {
-  pvpKit(); pvpSpawn(false);
+  kcStop(); pvpKit(); pvpSpawn(false);
   player.dead = false; player.down = false; player.roll = 0; player.yOff = 0; player.eyeCur = 1.65; player.crouch = false; player.climb = null; player.flinch = 0; player.invT = timeNow + PVP.protect; player.lastHurt = -99;
   gameState = 'playing'; vm.visible = true; mouse.l = mouse.r = false; PV.lastBy = -1; PV.lastT = -9; setText($('coopMsg'), '');
   if (!locked) { paused = true; showPause(false); }
@@ -9946,6 +9959,7 @@ function pvpDied() {
   PV.respT = PV.mode === 'siege' ? sgRespawn() : PVP.respawn; PV.ks = 0; PV.sweepT = -9; const by = timeNow - PV.lastT < PVP.credit ? PV.lastBy : -1, k = NET.players.get(by);          // (a streak, and its sweep, end with the life)
   hudBanner(k ? 'KILLED BY ' + k.name : 'YOU DIED', PV.mode === 'snd' ? 'You are out until the next round' : PV.mode === 'siege' ? (PV.respT < 1 ? 'Back in at once' : 'Back in ' + PV.respT + ' s') : 'Back in ' + PVP.respawn + ' s', 2.6); CAR.pd++; CAR.dirty = true;
   const m = { t: 'pd', by, w: PV.lastW, h: PV.lastH ? 1 : 0, ds: by >= 0 && WEAPONS[PV.lastW] ? Math.round(Math.hypot(player.pos.x - PV.lastX, player.pos.z - PV.lastZ)) : 0 }; if (PV.mode === 'siege' && by < 0 && (timeNow - PV.sg.aiT < PVP.credit || (PV.lastBy <= -10 && timeNow - PV.lastT < PVP.credit))) m.ai = 1; if (NET.host) pvpKillIn(0, m); else netSend(m);
+  kcDied(by);
 }
 // host: a player reports their own death
 function pvpKillIn(vid, m) {
@@ -9964,7 +9978,7 @@ function pvpKillIn(vid, m) {
     d.r = k.z | 0; d.vr = v.z | 0;
   }
   if (PV.mode === 'ctf') for (const f of PV.flags) if (f.st === 1 && f.by === vid) pvpFlagDrop(f.t);
-  netAll(d); pvpKillShow(d);
+  netAll(d); pvpKillShow(d); kcHostKill(by, vid, d);
   // the Warden is dead: whoever killed him is the Warden now; if nobody did (a fall, his own grenade), a hunter is picked at random in a moment
   if (fell) { if (by >= 0) { k.r = (k.r || 0) + 1; pvpWardenSet(by); } else { PV.wd = -1; PV.wdT = 0; PV.wdEx = vid; const m2 = { t: 'pw', id: -1, k: PV.wdK }; netAll(m2); pvpWardenShow(m2); } }
 }
@@ -10002,7 +10016,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -10032,7 +10046,7 @@ function pvpKillShow(d) {
 }
 // host: the match is over
 function pvpEnd() {
-  if (!NET.host || !PV.live) return; PV.live = false; const M = pvpMode(); let win = -1;
+  if (!NET.host || !PV.live) return; PV.live = false; kcHostSend(); const M = pvpMode(); let win = -1;
   if (M.teams) win = PV.sc[0] > PV.sc[1] ? 0 : PV.sc[1] > PV.sc[0] ? 1 : -1;
   else if (PV.mode === 'gun') { let top = 0, at = -1; for (const p of NET.players.values()) { const z = p.z | 0, t = p.zt || 0; if (z > top || (z === top && z > 0 && t > at)) { top = z; at = t; win = p.id; } } }          // highest rung; level: whoever got there first (zt is the clock, which runs down)
   else { let top = -1, n = 0; for (const p of NET.players.values()) { const k = p.k || 0; if (k > top) { top = k; win = p.id; n = 1; } else if (k === top) n++; } if (n !== 1 || top < 1) win = -1; }
@@ -12156,7 +12170,7 @@ function ulRender(dt) {
   { const g = UL.gradeMat.uniforms; g.tDiffuse.value = post.compRT.texture; g.uExposure.value = post.gradeMat.uniforms.uExposure.value; g.uAuto.value.set(F.expo && UL.adaptOk ? ULC.lref : 0, ULC.expo[0], ULC.expo[1]); q.material = UL.gradeMat; renderer.setRenderTarget(post.ldrRT); q.render(renderer); }
   const f = UL.finalMat.uniforms; f.tDiffuse.value = post.ldrRT.texture; f.uRes.value.set(post.w, post.h); f.uTime.value = (performance.now() * 0.001) % 100; f.uSharp.value = F.sharp ? (taa ? 0.45 : 0.2) : 0;
   const hurtFlash = clamp(1 - (timeNow - player.lastHurt) / 0.5, 0, 1) * 0.6, lowHp = gameState === 'menu' ? 0 : clamp((45 - player.hp) / 45, 0, 1);
-  f.uHurt.value = gameState === 'menu' ? 0 : Math.max(hurtFlash, lowHp * (0.75 + 0.2 * Math.sin(performance.now() * 0.006))); f.uLow.value = gameState === 'dead' ? 1 : lowHp * 0.7;
+  f.uHurt.value = gameState === 'menu' || KC.on ? 0 : Math.max(hurtFlash, lowHp * (0.75 + 0.2 * Math.sin(performance.now() * 0.006))); f.uLow.value = KC.on ? 0 : gameState === 'dead' ? 1 : lowHp * 0.7;
   q.material = UL.finalMat; renderer.setRenderTarget(null); q.render(renderer); ulGpEnd(7);
   ulAdapt();
 }
@@ -12948,6 +12962,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  if ((KC.on || KC.wait) && gameState !== 'dead') kcStop();          // (a replay never outlives the dead screen it plays on)
   if (ML.arm && ML.arm.visible && (gameState !== 'playing' || player.dead)) ML.arm.visible = false;
   if ((EMO.me.on || EMO.wheel.on) && gameState !== 'playing') { emoMeEnd(); emoWheelClose(false); }          // (I died, or the match ended, in the middle of a move or with the wheel up)
   wxTick(dt);
@@ -12972,7 +12987,7 @@ function render(dt) {
   post.gradeMat.uniforms.tDiffuse.value = post.compRT.texture; q.material = post.gradeMat; renderer.setRenderTarget(post.ldrRT); q.render(renderer);
   const f = post.finalMat.uniforms; f.tDiffuse.value = post.ldrRT.texture; f.uRes.value.set(post.w, post.h); f.uTime.value = (performance.now() * 0.001) % 100;
   const hurtFlash = clamp(1 - (timeNow - player.lastHurt) / 0.5, 0, 1) * 0.6, lowHp = gameState === 'menu' ? 0 : clamp((45 - player.hp) / 45, 0, 1);
-  f.uHurt.value = gameState === 'menu' ? 0 : Math.max(hurtFlash, lowHp * (0.75 + 0.2 * Math.sin(performance.now() * 0.006))); f.uLow.value = gameState === 'dead' ? 1 : lowHp * 0.7;
+  f.uHurt.value = gameState === 'menu' || KC.on ? 0 : Math.max(hurtFlash, lowHp * (0.75 + 0.2 * Math.sin(performance.now() * 0.006))); f.uLow.value = KC.on ? 0 : gameState === 'dead' ? 1 : lowHp * 0.7;
   q.material = post.finalMat; renderer.setRenderTarget(null); q.render(renderer);
 }
 
@@ -13556,7 +13571,7 @@ const wkAdd = (id, n) => { if (CZ.botKill) return; dyBump(id, n, false); wkBump(
 
 /* ---------- this match (my own game's view of it) ---------- */
 const MT = { kills: 0, hs: 0, far: 0, farW: '', run: 0, best: 0, nem: {}, vic: {}, gp: {}, up: [], wk: {}, wkDone: [], pay: {}, over: false };
-function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); emoReset(); }
+function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run = 0; MT.best = 0; MT.nem = {}; MT.vic = {}; MT.gp = {}; MT.up = []; MT.wk = {}; MT.wkDone = []; MT.pay = {}; MT.over = false; BEAM.charge = false; BEAM.until = 0; ksReset(); emoReset(); kcReset(); }
 // a kill of mine: o = { w: gun key | 'melee' | 'blast' | 'fire' | '', head, dist (m, 0 if not a shot), pvp, boss, name (of a player killed) }
 function czKill(o) {
   const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
@@ -16875,9 +16890,9 @@ function melBlend(e, dt, P) {
 }
 
 /* ---------- between players: a swing is told to everyone, so they see it and know what it was made with ---------- */
-function melSend(i) { const me = NET.players.get(NET.me); if (me) me.mel = i; if (!NET.on) return; if (NET.host) netAll({ t: 'mlx', by: NET.me, i }); else netSend({ t: 'ml', i }); }
+function melSend(i) { const me = NET.players.get(NET.me); if (me) me.mel = i; kcMelEv(NET.me, i); if (!NET.on) return; if (NET.host) netAll({ t: 'mlx', by: NET.me, i }); else netSend({ t: 'ml', i }); }
 function melAsk(p, d) { if (!p || !p.inRun) return; const now = performance.now(); if (now - (p.mlT || 0) < 250) return; p.mlT = now; const m = { t: 'mlx', by: p.id, i: clamp(d.i | 0, 0, MELS.length - 1) }; melIn(m); netAll(m, false, p.id); }
-function melIn(d) { const p = NET.players.get(d.by), m = MELS[d.i | 0]; if (!p || !m || d.by === NET.me) return; p.mel = m.i; const a = p.av; if (!a || p.dead) return; if (a.em) a.em = null; melSwing(a, m); melSnd('swing', m, a.pos); }
+function melIn(d) { const p = NET.players.get(d.by), m = MELS[d.i | 0]; if (!p || !m || d.by === NET.me) return; p.mel = m.i; const a = p.av; if (!a || p.dead) return; if (a.em) a.em = null; melSwing(a, m); melSnd('swing', m, a.pos); kcMelEv(d.by, m.i); }
 
 /* ---------- the locker: GUNS · MELEE ---------- */
 // a little picture of each, drawn flat
@@ -17042,6 +17057,181 @@ function botDie(p) {
   pvpKillIn(p.id, { by: cr ? h.by : -1, w: cr ? h.w : '', h: cr && h.h ? 1 : 0, ds: cr && WEAPONS[h.w] ? Math.round(Math.hypot(p.tx - h.x, p.tz - h.z)) : 0 });
 }
 
+/* ====================== KILLCAM AND BEST PLAY ======================
+   Every game keeps the last few seconds of a match as it saw them: where each player stood, which way they looked, what they fired.
+   Killed by a player, I am shown those seconds again from over the killer's shoulder (Space or a click ends it).
+   The host scores every run of kills; the best is cut from each game's own memory and shown to everybody when the match ends. */
+const KC = { hz: 20, keep: 14.5, pre: 3.0, rate: 1, fr: [], ev: [], recT: 0, on: false, kind: '', clip: null, t: 0, tp: 0, i: 0, who: -1, hold: 0, n: 0, L: 1.6, cam: false, pup: new Map(), wait: null, best: null, host: { ch: new Map(), best: 0, pend: null } };
+const KC_NO = { air: 1, ship: 1, sentry: 1 };          // (a killstreak's kill: the player who called it is not where it happened)
+
+function kcReset() { kcStop(); KC.fr.length = 0; KC.ev.length = 0; KC.recT = 0; KC.best = null; KC.host.ch.clear(); KC.host.best = 0; KC.host.pend = null; }
+function kcEv(e) { if (PV.on && !NET.over) KC.ev.push(e); }
+
+/* ---------- remembering ---------- */
+// [id, x, y, z, body yaw, pitch, 1 crouched | 2 dead | 4 reloading, gun] for every player, twenty times a second
+function kcRec(dt) {
+  if (!PV.on || NET.over) return; KC.recT -= dt; if (KC.recT > 0) return; KC.recT = Math.max(KC.recT + 1 / KC.hz, 0);
+  const a = [], P = player;
+  for (const p of NET.players.values()) {
+    if (!p.inRun) continue;
+    if (p.id === NET.me) a.push(p.id, P.pos.x, P.pos.y, P.pos.z, P.yaw + Math.PI, P.pitch, (P.crouch ? 1 : 0) | (P.dead ? 2 : 0) | (wp.reloadT > 0 ? 4 : 0), netWk());
+    else if (p.got) { const v = p.view; a.push(p.id, v.pos.x, v.pos.y, v.pos.z, p.av ? p.av.yaw : p.tyaw + Math.PI, v.pitch || 0, (v.crouch ? 1 : 0) | (p.dead ? 2 : 0) | (p.flags & 4 ? 4 : 0), p.wk | 0); }
+  }
+  KC.fr.push({ t: timeNow, p: a }); const t0 = timeNow - KC.keep; while (KC.fr.length && KC.fr[0].t < t0) KC.fr.shift(); while (KC.ev.length && KC.ev[0].t < t0) KC.ev.shift();
+}
+// another player's shots as they reach me, and my own as I fire them
+function kcShotEv(p, arr) { if (PV.on) kcEv({ t: timeNow, k: 's', id: p.id, a: Array.prototype.slice.call(arr, 0, 27), wk: p.wk | 0, q: p.flags & 16 ? 1 : 0 }); }
+function kcShotMine(x, y, z) {
+  if (!PV.on) return; const l = KC.ev[KC.ev.length - 1];
+  if (l && l.k === 's' && l.id === NET.me && l.t === timeNow) { if (l.a.length < 27) l.a.push(x, y, z); return; }
+  kcEv({ t: timeNow, k: 's', id: NET.me, a: [x, y, z], wk: netWk(), q: wp.cur && wp.cur.E.quiet ? 1 : 0 });
+}
+function kcKillEv(d) { if (d.v !== NET.me) kcEv({ t: timeNow, k: 'k', by: d.by, v: d.v, h: d.h ? 1 : 0 }); }
+function kcMelEv(id, i) { kcEv({ t: timeNow, k: 'm', id, i }); }
+// a piece of what I remember, with what is needed to stand everybody up again
+function kcCut(t0, t1) {
+  const fr = KC.fr.filter(f => f.t >= t0 - 0.06 && f.t <= t1 + 1e-6); if (fr.length < 8) return null;
+  const ev = KC.ev.filter(e => e.t >= fr[0].t && e.t <= t1 + 1e-6), meta = new Map();
+  for (const p of NET.players.values()) { const me = p.id === NET.me, cos = me ? cosMine() : p.cos || ['', '', '']; meta.set(p.id, { name: p.name, look: me ? skinLook('ally', cos[2]) : avLook(p), cos, camo: p.camo || null }); }
+  return { fr, ev, t0: fr[0].t, t1, meta };
+}
+
+/* ---------- the stand-ins: a body for everyone in the piece, mine included ---------- */
+function kcPup(id) {
+  let a = KC.pup.get(id); if (a) return a; const m = KC.clip && KC.clip.meta.get(id); if (!m) return null;
+  let root; try { root = newSoldier(m.look); } catch (e) { m.look = 'ally'; root = newSoldier('ally'); }
+  a = { id: -2000 - id, pid: id, kind: 'ally', look: m.look, T: m.look === 'boss' ? WARDEN_T : ALLY_T, root, pos: new THREE.Vector3(), yaw: 0, pitch: 0, alive: true, speedNow: 0, vx: 0, vz: 0, crouch: 0, lastShot: -9, throwT: 0, reloadT: 0, dist: 10, recoil: 0, lunge: 0, deadT: 0, age: 1, gk: '', dying: false, wasReload: false, seen: false, inF: false, kill: false, sawDead: false, killH: 0 };
+  rigOf(a); scene.add(root); KC.pup.set(id, a); return a;
+}
+function kcPupDrop(id) { const a = KC.pup.get(id); if (!a) return; KC.pup.delete(id); scene.remove(a.root); if (a.gunLoose) scene.remove(a.gun); try { a.skel.dispose(); } catch (e) { } }
+
+/* ---------- showing it ---------- */
+function kcBar(o) {
+  const el = $('kcBar'); if (!el) return; if (!o) { el.classList.add('hidden'); return; }
+  $('kcKind').textContent = o.kind === 'best' ? 'BEST PLAY' : 'KILLCAM'; const w = $('kcWho'); w.textContent = o.name || ''; w.style.color = o.col || '';
+  $('kcWhat').textContent = o.label || ''; $('kcProg').style.width = '0%'; el.classList.remove('hidden', 'go'); void el.offsetWidth; el.classList.add('go');
+}
+function kcStart(o) {
+  kcStop(); if (!o || !o.clip) return false;
+  KC.on = true; KC.kind = o.kind; KC.clip = o.clip; KC.t = o.clip.t0; KC.tp = o.clip.t0 - 1; KC.i = 0; KC.who = o.who; KC.hold = o.hold; KC.n = 0; KC.cam = false;
+  if (o.kind === 'best') H.over.classList.add('bp'); else { emoCamLabel(''); H.hud.classList.add('kcam'); }
+  kcBar(o); return true;
+}
+function kcStop() {
+  KC.wait = null; if (!KC.on) return; KC.on = false;
+  for (const id of [...KC.pup.keys()]) kcPupDrop(id); for (const a of AVS) a.root.visible = true;
+  kcBar(null); H.hud.classList.remove('kcam'); if (KC.kind === 'best') { H.over.classList.remove('bp'); fitOver(); }
+  KC.clip = null; KC.kind = '';
+}
+// the camera: behind the right shoulder of the player being followed, looking where they look; it comes in close rather than go through a wall
+function kcCam(s, dt) {
+  const yv = s.yaw - Math.PI, pt = clamp(s.pitch, -1.2, 1.2), hx = -Math.sin(yv), hz = -Math.cos(yv), rx = Math.cos(yv), rz = -Math.sin(yv);
+  const ex = s.pos.x, ey = s.pos.y + 1.6 - s.crouch * 0.5, ez = s.pos.z;
+  let dx = -hx * 1.7 + rx * 0.72, dy = 0.34, dz = -hz * 1.7 + rz * 0.72; const L0 = Math.hypot(dx, dy, dz); dx /= L0; dy /= L0; dz /= L0;
+  let L = L0; if (rayWorld(ex, ey, ez, dx, dy, dz, L0 + 0.3)) L = Math.max(0.2, hitRes.t - 0.3);
+  KC.L = !KC.cam || L < KC.L ? L : damp(KC.L, L, 6, dt); KC.cam = true;
+  const cp = Math.cos(pt); camera.position.set(ex + dx * KC.L, ey + dy * KC.L, ez + dz * KC.L); camera.lookAt(ex + hx * cp * 14, ey + Math.sin(pt) * 14, ez + hz * cp * 14);          // (turned in a little, so what they aim at is in the middle and they are off to the side of it)
+  s.root.visible = KC.L > 0.6;          // (hard against a wall the camera is inside them: they are not drawn)
+}
+// every frame while I am dead (in a match or at its end), after everything else has moved
+function kcTick(dt) {
+  if (EMO.tc && (KC.wait || (KC.on && KC.kind === 'kill'))) kcStop();          // (the one who killed me is taunting: that is live, and I am made to watch it instead)
+  const W = KC.wait;
+  if (W && !KC.on) { if (gameState !== 'dead' || NET.over || !PV.on) KC.wait = null; else if (timeNow >= W.at) { KC.wait = null; kcStart(W); } }
+  if (!KC.on) return;
+  if (gameState !== 'dead' || (KC.kind === 'kill' && (NET.over || !PV.on))) { kcStop(); return; }
+  const C = KC.clip, fr = C.fr; KC.t += dt * KC.rate; const t = Math.min(KC.t, C.t1), idt = 1 / Math.max(dt, 1e-4);
+  let i = KC.i; while (i + 1 < fr.length && fr[i + 1].t <= t) i++; KC.i = i;
+  const Af = fr[i], Bf = fr[Math.min(i + 1, fr.length - 1)], A = Af.p, B = Bf.p, k = Bf.t > Af.t ? clamp((t - Af.t) / (Bf.t - Af.t), 0, 1) : 0;
+  for (const a of AVS) a.root.visible = false;          // the living are put out of sight: only the stand-ins are seen
+  // what happened in this step: shots, strikes, kills
+  for (const e of C.ev) {
+    if (e.t <= KC.tp || e.t > t) continue;
+    if (e.k === 's') { const a = KC.pup.get(e.id), m = C.meta.get(e.id); if (a && a.inF && !a.dying) netShots({ kc: true, av: a, wk: e.wk, flags: e.q ? 16 : 0, cos: m && m.cos }, e.a); }
+    else if (e.k === 'm') { const a = KC.pup.get(e.id), ml = MELS[e.i | 0]; if (a && a.inF && !a.dying && ml) { melSwing(a, ml); melSnd('swing', ml, a.pos); } }
+    else if (e.k === 'k') {
+      const v = KC.pup.get(e.v); if (v) { v.kill = true; v.sawDead = false; v.killH = e.h; }
+      if (e.by === KC.who) { KC.n++; if (KC.kind === 'best') { sfxUI('kill'); if (e.h) sfxUI('head'); } const m = C.meta.get(e.by), fx = m && m.cos && m.cos[1]; if (fx && v && GFX.on) gfxKillBurst(fx, v.pos.x, v.pos.y, v.pos.z, false); }
+    }
+  }
+  KC.tp = t;
+  for (const a of KC.pup.values()) a.inF = false;
+  for (let j = 0; j < A.length; j += 8) {
+    const id = A[j], fl = A[j + 6], wk = A[j + 7]; let x = A[j + 1], y = A[j + 2], z = A[j + 3], yaw = A[j + 4], pt = A[j + 5];
+    for (let q = 0; q < B.length; q += 8) if (B[q] === id) {
+      const dx = B[q + 1] - x, dz = B[q + 3] - z;
+      if (dx * dx + dz * dz < 36) { x += dx * k; y += (B[q + 2] - y) * k; z += dz * k; let da = B[q + 4] - yaw; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; yaw += da * k; pt += (B[q + 5] - pt) * k; }
+      break;
+    }
+    let a = kcPup(id); if (!a) continue;
+    if (fl & 2) a.sawDead = true; else if (a.kill && a.sawDead) { a.kill = false; a.sawDead = false; }          // (seen dead and then not: they are back in)
+    const dead = !!(fl & 2) || a.kill;
+    if (!dead && a.dying) { kcPupDrop(id); a = kcPup(id); if (!a) continue; }
+    a.inF = true; a.root.visible = true;
+    if (dead) {
+      if (!a.dying) {
+        const first = !a.seen; if (first) { a.seen = true; a.pos.set(x, y, z); a.yaw = yaw; a.root.position.copy(a.pos); a.root.rotation.set(0, yaw, 0); }
+        a.dying = true; a.alive = false; startDeath(a, { dir: null, head: !!a.killH });
+        if (first) for (let s = 0; s < 50; s++) { a.deadT += 0.1; animateDeath(a, 0.1); }          // (already down when the piece begins: lying there, not falling)
+      }
+      a.deadT += dt; animateDeath(a, dt); continue;
+    }
+    if (!a.seen) { a.seen = true; a.pos.set(x, y, z); a.crouch = fl & 1; }
+    const ox = a.pos.x, oz = a.pos.z; a.pos.set(x, y, z);
+    if (Math.hypot(x - ox, z - oz) > 6) a.vx = a.vz = 0; else { a.vx = damp(a.vx, (x - ox) * idt, 12, dt); a.vz = damp(a.vz, (z - oz) * idt, 12, dt); }
+    a.speedNow = Math.hypot(a.vx, a.vz); a.yaw = yaw; a.pitch = pt; a.crouch = damp(a.crouch, fl & 1 ? 1 : 0, 9, dt);
+    const rl = !!(fl & 4); if (rl && !a.wasReload) a.reloadT = ALLY_T.reload; a.wasReload = rl; if (a.reloadT > 0) { a.reloadT -= dt; if (!rl) a.reloadT = 0; }
+    const m = C.meta.get(id), gk = WEAPONS[WKEYS[wk]] ? WKEYS[wk] : 'rifle', gc = (m && m.camo && m.camo[gk]) || '', gs = gk + '|' + gc; if (gs !== a.gk) { a.gk = gs; avGunSet(a, gk, gc); }
+    a.gun.visible = !a.ml; a.dist = Math.hypot(x - camera.position.x, z - camera.position.z);
+    animateSoldier(a, dt, true, clamp(pt, -1.1, 1.1));
+  }
+  for (const a of KC.pup.values()) if (!a.inF) a.root.visible = false;
+  const s = KC.pup.get(KC.who); if (s && s.inF && !s.dying) kcCam(s, dt);
+  vm.visible = false; const pr = $('kcProg'); if (pr) pr.style.width = (clamp((KC.t - C.t0) / Math.max(0.1, C.t1 + KC.hold - C.t0), 0, 1) * 100).toFixed(1) + '%';
+  if (KC.t >= C.t1 + KC.hold) kcStop();
+}
+function kcSkip() { if (KC.on && KC.t - KC.clip.t0 > 0.2) kcStop(); }
+document.addEventListener('keydown', e => { if (KC.on && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); kcSkip(); } }, true);
+document.addEventListener('mousedown', e => { if (KC.on && e.button === 0) kcSkip(); }, true);
+
+/* ---------- killcam: I have just been killed ---------- */
+function kcDied(by) {
+  if (!PV.on || NET.over) return; kcEv({ t: timeNow, k: 'k', by, v: NET.me, h: PV.lastH ? 1 : 0 });
+  const k = NET.players.get(by), w = String(PV.lastW || ''); if (!k || by === NET.me || KC_NO[w] || !KC.fr.length) return;
+  if (PV.mode !== 'snd' && PV.respT < KC.pre + 1.4) return;          // (back in too soon for it to fit)
+  const pre = Math.min(KC.pre, timeNow - KC.fr[0].t); if (pre < 1.2) return;
+  const clip = kcCut(timeNow - pre, timeNow); if (!clip) return;
+  KC.wait = { at: timeNow + 0.55, clip, kind: 'kill', who: by, hold: 0.7, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
+}
+
+/* ---------- best play ---------- */
+// host: every kill adds to its killer's run (kills within five seconds of each other, in one life); the best run so far is told to all a moment after its last kill
+function kcHostKill(by, vid, d) {
+  const HS = KC.host, now = timeNow, v = NET.players.get(vid); HS.ch.delete(vid); if (by < 0 || !v || KC_NO[d.w]) return;
+  let c = HS.ch.get(by); if (!c || now - c.tl > 5) { c = { by, n: 0, sc: 0, t0: now, tl: now, h: 0, w: '', ds: 0 }; HS.ch.set(by, c); }
+  c.n++; c.tl = now; c.w = d.w; if (d.h) c.h++; c.ds = Math.max(c.ds, d.ds | 0);
+  c.sc += (v.bot ? 55 : 100) + (d.h ? 35 : 0) + Math.min(40, (d.ds | 0) * 0.5) + (d.w === 'melee' ? 45 : 0);
+  const total = c.sc * (1 + 0.6 * (c.n - 1)); if (total > HS.best) { HS.best = total; HS.pend = { c, at: now + 1.1 }; }
+}
+function kcHostTick() { const q = KC.host.pend; if (q && timeNow >= q.at) kcHostSend(); }
+function kcHostSend() {
+  const q = KC.host.pend; if (!q || !NET.host) return; KC.host.pend = null; const c = q.c;
+  const d = { t: 'bp', id: c.by, n: c.n, h: c.h, w: c.w, ds: c.ds, pre: +Math.min(11, timeNow - c.t0 + 2.6).toFixed(2) }; netAll(d); kcBestIn(d);
+}
+// everyone: cut that run out of my own memory and keep it for the end
+function kcBestIn(d) {
+  const p = NET.players.get(d.id | 0); if (!p || !PV.on || !KC.fr.length) return; const n = d.n | 0, w = String(d.w || '');
+  const clip = kcCut(timeNow - clamp(+d.pre || 4, 2, 11), timeNow); if (!clip) return;
+  const label = n >= 2 ? (['DOUBLE KILL', 'TRIPLE KILL', 'QUAD KILL'][n - 2] || n + ' KILLS') : d.h ? 'HEADSHOT' + ((d.ds | 0) >= 30 ? ' · ' + (d.ds | 0) + ' M' : '') : w === 'melee' ? melFeed(p) : (d.ds | 0) >= 40 ? 'LONG SHOT · ' + (d.ds | 0) + ' M' : w === 'blast' ? 'FRAG' : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : 'KILL';
+  KC.best = { clip, who: p.id, name: p.name, col: pvpCol(p), n, label };
+}
+// the match is over and its table is up (behind): the best play first
+function kcOver() {
+  kcStop(); const b = KC.best; KC.best = null; KC.fr.length = 0; KC.ev.length = 0;
+  if (!b || !b.clip || b.clip.t1 - b.clip.t0 < 1.2 || gameState !== 'dead') return;
+  kcStart({ clip: b.clip, kind: 'best', who: b.who, hold: 1.3, name: b.name, col: b.col, label: b.label });
+}
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -17053,7 +17243,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, BOTS, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
