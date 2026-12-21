@@ -639,6 +639,23 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #pcKill.hidden{display:none}#pcKill u{display:block;text-decoration:none;font-size:11px;letter-spacing:.34em;color:var(--fg);margin:0 0 6px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .lbP b.pcN{display:block;padding:5px 8px 3px 9px;margin:-4px 0 -3px -4px;line-height:1.05;box-shadow:inset 0 0 0 1px rgba(233,237,232,.16);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .lbP b.pcN small{display:block;font-size:9px;font-weight:400;letter-spacing:.24em;color:var(--plate);margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* keys, the walkthrough, ready */
+.keys b.kbK{cursor:pointer;pointer-events:auto;padding:2px 7px 1px;margin:-2px 0 -1px;box-shadow:inset 0 0 0 1px rgba(233,237,232,.28);justify-self:end;white-space:nowrap}
+.keys b.kbK:hover{background:rgba(233,237,232,.14)}.keys b.kbK.chg{color:var(--plate);box-shadow:inset 0 0 0 1px var(--plate)}.keys b.kbK.cap{color:#0b0c0e;background:var(--plate);box-shadow:none}
+#kbNote{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:12px;font-size:11px;letter-spacing:.2em;color:var(--dim);text-align:left}#kbNote .btn{font-size:11px;padding:7px 14px 5px 16px;margin:0;white-space:nowrap}
+#menu.front #czRow #tutBtn{order:2;flex:0 0 auto;min-width:0;margin-left:22px;padding:6px 0 0;background:none;box-shadow:none;font-size:12px;letter-spacing:.2em;color:var(--dim);text-decoration:underline;text-decoration-color:rgba(233,237,232,.3);text-underline-offset:4px}
+#menu.front #czRow #tutBtn:hover{color:var(--plate);background:none}
+#menu.front #czRow #tutBtn.hot{order:-1;flex:1 1 100%;margin:0;padding:11px 18px 9px 16px;background:var(--plate);color:#0b0c0e;text-decoration:none;text-align:left;box-shadow:none}
+#menu.front #czRow #tutBtn.hot:hover{background:var(--fg);color:#0b0c0e}#menu.front #czRow #tutBtn.hot b{font-size:22px}#menu.front #czRow #tutBtn.hot span{color:#0b0c0e;font-weight:600}
+#tutCard{position:fixed;left:50%;top:13%;transform:translateX(-50%) scale(var(--ui));transform-origin:50% 0;width:560px;padding:14px 20px 13px;background:rgba(6,8,9,.82);box-shadow:inset 4px 0 0 var(--plate);text-align:left;pointer-events:none}
+#tutCard.hidden{display:none}#tutCard u{display:block;text-decoration:none;font-size:11px;letter-spacing:.3em;color:var(--plate)}
+#tutCard b{display:block;margin:6px 0 5px;font:900 30px/1 "HF Stencil",var(--font);letter-spacing:.03em}#tutCard span{display:block;font-size:16px;line-height:1.4;letter-spacing:.04em}
+#tutCard em{display:block;margin-top:9px;font-style:normal;font-size:10.5px;letter-spacing:.28em;color:var(--dim)}
+#hud.tut #prompt,#hud.tut #tl,#hud.tut #cash{visibility:hidden}
+#lobby #lbPlayers.pvp .lbP{grid-template-columns:22px 150px 100px 1fr 170px}
+#tutQuick>div{display:grid;grid-template-columns:auto auto auto auto;gap:9px 18px;padding:26px 30px 24px;background:rgba(6,8,9,.92);box-shadow:inset 0 0 0 1px rgba(233,237,232,.25);text-align:left;font-size:15px;letter-spacing:.14em;transform:scale(var(--ui))}
+#tutQuick b{grid-column:1/-1;font:900 30px/1 "HF Stencil",var(--font);letter-spacing:.03em;margin-bottom:8px}#tutQuick i{font-style:normal;font-weight:600;text-align:right}#tutQuick span{color:var(--dim)}
+#tutQuick em{grid-column:1/-1;font-style:normal;font-size:11px;letter-spacing:.24em;color:var(--plate);margin-top:8px}#tutQuick .btn{grid-column:1/-1;justify-self:start;margin:6px 0 0}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
@@ -685,7 +702,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="bootBar"><i></i></div>
   <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp"><b>SINGLE PLAYER</b><i>PICK A MAP AND THE WEATHER, THEN DEPLOY</i></span></div>
   <div id="frontRow"><button id="spBtn" class="btn big"><b>SINGLE PLAYER</b><span>Waves on six maps, and the campaign.</span></button><button id="mpBtn" class="btn big"><b>MULTIPLAYER</b><span>Co-op for six, versus for eight, and the castle siege.</span></button></div>
-  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="carBtn" class="btn ghost"><b>CAREER</b><span>SEASON PASS · STATS</span></button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="frSet" class="btn ghost"><b>SETTINGS</b><span>SOUND · CONTROLS</span></button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
+  <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="carBtn" class="btn ghost"><b>CAREER</b><span>SEASON PASS · STATS</span></button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="frSet" class="btn ghost"><b>SETTINGS</b><span>SOUND · CONTROLS</span></button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="tutBtn" class="btn ghost">WALKTHROUGH</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
   <div id="frCount" class="lbl hidden"></div>
   <div id="loadMsg" class="lbl">BUILDING THE MAP…</div>
   <div id="verTag"></div>
@@ -779,7 +796,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="loKeys">[1–4] CHARACTER · [ARROWS] MOVE · [SPACE] PICK · [ENTER] DEPLOY · [ESC] BACK</div>
 </div></div>
 
-<div id="pcKill" class="hidden"></div><div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><div id="kcSkip">SPACE TO SKIP</div></div>
+<div id="pcKill" class="hidden"></div><div id="tutCard" class="hidden"></div><div id="tutQuick" class="overlay hidden"></div><div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><div id="kcSkip">SPACE TO SKIP</div></div>
 <div id="pause" class="overlay hidden"><div class="wrap">
   <h2 id="pauseTitle">PAUSED</h2>
   <div class="opts optsG"><section><h4>CONTROLS</h4><div class="optR"><span>SENSITIVITY</span><input id="sens" type="range" min="0.2" max="3" step="0.05"><span id="sensV"></span></div><div class="optR"><span>AIM SENSITIVITY</span><input id="adsSens" type="range" min="0.3" max="1.5" step="0.05"><span id="adsSensV"></span></div><div class="optR"><span>FIELD OF VIEW</span><input id="fov" type="range" min="60" max="100" step="1"><span id="fovV"></span></div><div class="optR"><span>AIM</span><select id="aimMode"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select><span></span></div><div class="optR"><span>CROUCH</span><select id="crouchMode"><option value="toggle">TOGGLE</option><option value="hold">HOLD</option></select><span></span></div></section><section><h4>SOUND</h4><div class="optR"><span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span></div><div class="optR"><span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span></div><div class="optR"><span>THEME</span><select id="musT"></select><span></span></div><div class="optR"><span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span></div><div class="optR"><span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span></div><div class="optR"><span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span></div></section><section><h4>GRAPHICS</h4><div class="optR"><span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span></div><div class="optR"><span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span></div><div class="optR"><span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span></div><h4>GAME</h4><div class="optR"><span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span></div><div class="optR"><span>UNLOCK ALL (TESTING)</span><select id="unlockAll"><option value="off">OFF</option><option value="on">ON</option></select><span></span></div><div class="optR"><span>PROGRESS</span><span><button id="resetProg" class="btn ghost">RESET PROGRESS</button></span><span id="progV"></span></div></section><section><h4>KEYS</h4><div class="keys">
@@ -5627,8 +5644,8 @@ function fireWeapon() {
     if (eh.e) {
       ex = o.x + _dir.x * eh.t; ey = o.y + _dir.y * eh.t; ez = o.z + _dir.z * eh.t;
       let dmg = E.dmg * lerp(1, S.minMul, sstep(E.r0, E.r1, eh.t)); if (eh.head) dmg *= E.head;
-      if (E.hollow) dmg *= eh.e.T.armor ? 0.65 : 1.2;
-      if (!eh.head && shieldBlocks(eh.e, _dir)) { shieldSpark(ex, ey, ez, _dir); if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) { NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); kcShotMine(ex, ey, ez); } } continue; }          // stopped by a shield
+      if (E.hollow) dmg *= eh.e.T.armor || PV.on ? 1.15 : 1.6;          // (hollow point: far more to bare flesh; a little more to armour, and to a player)
+      if (!eh.head && !(E.ap >= 1) && shieldBlocks(eh.e, _dir)) { shieldSpark(ex, ey, ez, _dir); if (p % 3 === 0) { spawnTracer(_muz.x, _muz.y, _muz.z, ex, ey, ez, false, COS.t); if (NET.on) { NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); kcShotMine(ex, ey, ez); } } continue; }          // stopped by a shield
       impactFx(ex, ey, ez, -_dir.x, -_dir.y, -_dir.z, 'flesh');
       const killed = PV.on ? pvpHit(eh.e, dmg, eh.head, w) : damageEnemy(eh.e, dmg, { byPlayer: true, head: eh.head, dir: _dir, ap, weapon: w, stagger: S.stagger || 0, suppress: !!S.suppress, quiet: !!E.quiet });
       hudHitmarker(killed, eh.head); anyHit = true;
@@ -6610,8 +6627,8 @@ const ATTACH = {
   bipod: { slot: 'under', name: 'BIPOD', cost: 400, up: 'crouched: −40% recoil, −25% spread', down: '+10% aim time', fx: { adsTime: 1.1, bipod: 1 } },
   ext: { slot: 'mag', name: 'EXTENDED MAG', cost: 500, up: '+50% magazine', down: '+15% reload time', fx: { mag: 1.5, reload: 1.15 } },
   fast: { slot: 'mag', name: 'FAST MAG', cost: 400, up: '−30% reload time', down: '−15% magazine', fx: { reload: 0.7, mag: 0.85 } },
-  ap: { slot: 'ammo', name: 'AP ROUNDS', cost: 700, up: 'ignores armor · +10% damage', down: '−25% reserve ammo', fx: { dmg: 1.1, ap: 1, reserve: 0.75 } },
-  hollow: { slot: 'ammo', name: 'HOLLOW POINT', cost: 600, up: '+20% damage to unarmored', down: '−35% against armor · −10% range', fx: { hollow: 1, range: 0.9 } }
+  ap: { slot: 'ammo', name: 'AP ROUNDS', cost: 3000, up: 'ignores armor · goes through shields · +40% damage', down: 'no drawback', fx: { dmg: 1.4, ap: 1 } },
+  hollow: { slot: 'ammo', name: 'HOLLOW POINT', cost: 3000, up: '+60% damage to the unarmored · +15% to armor and to players', down: 'no drawback', fx: { hollow: 1 } }
 };
 const ATTACH_KEYS = Object.keys(ATTACH);
 const canFit = (S, k) => !(S.no && S.no.includes(k)) && (!S.only || S.only.includes(k));
@@ -8432,15 +8449,16 @@ function netInitAllies() {
   warmUp(); PV.zone.mesh.visible = false; for (const f of PV.flags) f.mesh.visible = f.base.visible = false; scene.remove(tag); tag.material.map.dispose(); tag.material.dispose(); vm.visible = false; H.hud.classList.add('hidden');
 }
 function netLobbySync() {
-  if (!NET.host) return; botSync(); const P = [];
-  for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0, p.camo || 0, p.bot ? 1 : 0]);
+  if (!NET.host) return; botSync(); lrSync(); const P = [];
+  for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0, p.camo || 0, p.bot ? 1 : 0, p.lr ? 1 : 0]);
   netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery, PV.bots | 0, PV.botLv | 0], map: NET.map, wx: WX.id, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
 }
 function netLobbyIn(d) {
+  tutQuick();
   wxNet(d.wx); NET.map = d.map; NET.run = !!d.run; NET.lobW = d.w; NET.lobPh = d.ph; NET.lobVets = Array.isArray(d.v) ? d.v : []; NET.lobRid = d.rid || 0; const seen = new Set();
   if (Array.isArray(d.g)) { PV.mode = PVP.modes[d.g[0]] ? d.g[0] : 'coop'; PV.score = +d.g[1] || 30; PV.mins = +d.g[2] || PVP.mins; for (let k = 0; k < 5; k++) PV.sgW[k] = clamp(d.g[3 + k] | 0, 0, 9); PV.sgEvery = clamp(d.g[8] | 0 || PVP.sgWaveEvery, 1, 600); PV.bots = clamp(d.g[9] | 0, 0, PVP.max); PV.botLv = clamp(d.g[10] | 0, 0, BOTS.lv.length - 1); netLoSync(); }
   for (const a of d.p) {
-    let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.camo = camoClean(a[11]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; p.bot = !!a[12]; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
+    let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.camo = camoClean(a[11]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; p.bot = !!a[12]; p.lr = !!a[13]; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
     if (p.id !== NET.me) { p.inRun = !!a[4]; if (!p.inRun) p.dead = false; } seen.add(p.id);
   }
   for (const p of [...NET.players.values()]) if (!seen.has(p.id)) { netRemoveAvatar(p); NET.players.delete(p.id); if (gameState === 'playing' || gameState === 'dead') feed(`<b>${escH(p.name)}</b><span>LEFT THE GAME</span>`); }
@@ -8455,7 +8473,7 @@ function netPaintLobby() {
   for (let i = 0; i < pvpCap(); i++) {
     const p = list[i];
     if (!p) { h += `<div class="lbP empty"><i></i><b>OPEN SLOT</b><span></span><span></span><em></em></div>`; continue; }
-    let st = pm ? (p.id === 0 ? 'HOST · ' : '') + (pm.teams ? TEAM[p.team ? 1 : 0].name : 'ON THEIR OWN') + (p.inRun ? ' · IN THE MATCH' : '') : p.id === 0 ? (p.inRun ? 'HOST · IN THE FIGHT' : 'HOST') : p.inRun ? 'IN THE FIGHT' : 'IN THE LOBBY'; if (p.busy && !p.inRun && p.id !== NET.me) st = 'LOADING…'; if (p.bot) st = pm && pm.teams ? TEAM[p.team ? 1 : 0].name + ' · BOT' : 'BOT · ' + botLv().name;
+    let st = pm ? (p.id === 0 ? 'HOST · ' : '') + (pm.teams ? TEAM[p.team ? 1 : 0].name : 'ON THEIR OWN') + (p.inRun ? ' · IN THE MATCH' : '') : p.id === 0 ? (p.inRun ? 'HOST · IN THE FIGHT' : 'HOST') : p.inRun ? 'IN THE FIGHT' : 'IN THE LOBBY'; if (p.busy && !p.inRun && p.id !== NET.me) st = 'LOADING…'; if (p.bot) st = pm && pm.teams ? TEAM[p.team ? 1 : 0].name + ' · BOT' : 'BOT · ' + botLv().name; st = lrText(p, st);
     h += `<div class="lbP${p.id === NET.me ? ' me' : ''}"><i style="background:${pm && pm.teams ? TEAM[p.team ? 1 : 0].col : ALLY_COL[p.id % ALLY_COL.length]}"></i>${pcRow(p)}<span>${CHAR_BY[p.char].name}${pm ? '' : ' · ' + (ROLE[p.char] ? ROLE[p.char][0] : '')}</span><span>${p.perks.map(id => perkIcon(PERK_BY[id])).join('')}</span><em>${st}</em></div>`;
   }
   $('lbPlayers').innerHTML = h;
@@ -8469,6 +8487,7 @@ function netPaintLobby() {
   else if (PHN[NET.lobPh] === 'wave' && NET.lobVets.indexOf(netName()) >= 0) { txt = 'DEPLOY'; msg = 'YOU WERE IN THIS RUN · DEPLOY TO GET BACK IN'; }
   else if (PHN[NET.lobPh] === 'wave') { txt = 'DEPLOY'; ok = false; msg = `WAVE ${pad2(NET.lobW)} IS BEING FOUGHT · YOU DROP IN WHEN IT IS CLEARED`; }
   else { txt = 'DEPLOY'; msg = pm ? 'THE MATCH IS ON · DEPLOY TO JOIN IT' : 'THE RUN IS ON · DEPLOY TO JOIN IT'; }
+  { const b = lrButton(list); if (b) { txt = b[0]; ok = !loading && b[1]; msg = b[2]; } }
   if (loading) msg = 'BUILDING THE MAP…';
   go.textContent = txt; go.disabled = !ok; go.style.opacity = ok ? '' : '0.35'; go.style.pointerEvents = ok ? '' : 'none';
   const lm = $('lbMsg'); if (!lm.classList.contains('bad')) lm.textContent = msg;
@@ -8501,6 +8520,7 @@ function netBegin() {
 }
 function netStart() {
   if (!NET.host || NET.run || gameState !== 'menu' || MAP.id !== NET.map) return;
+  if (lrWaiting().length) { netPaintLobby(); return; }          // (somebody has not said they are ready)
   const moved = pvpMode() ? pvpEvenSides() : []; if (moved.length) netLobbySync();          // (PvP: uneven sides are put right first, and everyone is told their side before they are sent in)
   NET.run = true; for (const p of NET.players.values()) { p.inRun = false; p.dead = false; p.down = false; }
   NET.ready.clear(); NET.vets.clear(); NET.rid = 1 + Math.floor(Math.random() * 1e9); netBegin(); netViews(); netAll({ t: 'go' }); netLobbySync();
@@ -8579,7 +8599,7 @@ function netRunOver() {
   netTicker(false); NET.rvNear = null; NET.rvId = -1; NET.rvP = 0; setText($('coopMsg'), '');
   if (was && (gameState === 'playing' || gameState === 'dead')) { player.down = false; player.dead = true; gameState = 'dead'; closeBuy(); H.pause.classList.add('hidden'); paused = false; showGameOver(); kcOver(); }
   if (PV.on) pvpOff();
-  if (NET.host) netLobbySync(); else netPaintLobby();
+  lrClear(); if (NET.host) netLobbySync(); else netPaintLobby();          // (back in the lobby: everyone readies again for the next one)
 }
 function netToLobby() {
   const k = NET.on; NET.on = false; toMenu(); NET.on = k; NET.over = false;
@@ -8640,6 +8660,7 @@ function netHostRx(c, d) {
     case 'mx': if (MAP.netMsg && p.inRun) MAP.netMsg(d, p); break;          // something a map keeps for itself (the Manor's traps)
     case 'dep': if (NET.run && !p.inRun && (phase !== 'wave' || NET.vets.has(p.name))) { p.inRun = true; p.dead = false; p.down = false; p.got = false; p.flags = 2; p.psQ = 0; p.rxT = performance.now(); NET.vets.add(p.name); c.send(netWorldOut()); netViews(); netLobbySync(); feed(`<b>${escH(p.name)}</b><span>JOINED THE FIGHT</span>`); } break;
     case 'lo': netSetLoadout(p, d.lo); netLobbySync(); break;
+    case 'lr': lrIn(p, d); break;
     case 'lb': boardIn(d, p); break;          // leaderboard cards
     case 'ch': if (typeof d.x === 'string') socSayHost(p, d.x); break;          // a line of lobby chat
     case 'tm': if (pvpTeams() && (!NET.run || (!p.inRun && pvpCanSwitch(p)))) { p.team = p.team ? 0 : 1; netLobbySync(); } break;          // PvP: change sides in the lobby (and, while a match is on, a player who has not gone in yet, so long as the sides stay within one of each other)
@@ -9082,7 +9103,7 @@ function initNetUi() {
   cd.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'NumpadEnter') { initAudio(); netJoin(cd.value); } });
   $('lbLeave').onclick = () => toMenu();
   $('lbLoadout').onclick = () => openLoadout('lobby');
-  $('lbGo').onclick = () => { if (NET.host) netStart(); else netDeploy(); };
+  $('lbGo').onclick = () => { if (NET.host) netStart(); else if (!NET.run) lrToggle(); else netDeploy(); };
   $('overLobbyBtn').onclick = () => { if (NET.on) netToLobby(); else toMenu(); };
   addEventListener('pagehide', () => { if (NET.host) netAll({ t: 'bye' }); });
   document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && NET.on && gameState === 'dead' && !NET.over) NET.specKey = true; });          // spectating: next teammate
@@ -13020,6 +13041,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  tutTick(dt);
   pcTick();
   if ((KC.on || KC.wait) && gameState !== 'dead') kcStop();          // (a replay never outlives the dead screen it plays on)
   if (ML.arm && ML.arm.visible && (gameState !== 'playing' || player.dead)) ML.arm.visible = false;
@@ -13889,7 +13911,7 @@ function savLoad() {
   savSay('LOADED · STARTING AGAIN WITH IT'); setTimeout(() => location.reload(), 500);
 }
 function initChaseUi() {
-  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit(); uiInit(); spInit();
+  mtReset(); wkNow(); CZ.granted = bankGrant(); czPaintMenu(); czFinish(); initMusic(); gfxUiInit(); sndUiInit(); uiInit(); spInit(); qolInit();
   { const v = $('verTag'); v.textContent = 'VERSION ' + PROTO; $('czRow').appendChild(v); }          // (it sits at the end of the row under the menu)
   $('czBtn').onclick = () => { if (gameState === 'menu') czOpen('menu'); }; $('lbChase').onclick = () => smithOpen('lobby'); $('czBack').onclick = czClose;
   $('storeBtn').onclick = () => { if (gameState === 'menu') smithOpen('menu'); }; $('stBack').onclick = storeClose; $('stChase').onclick = () => czOpen(CZ.from); $('czStore').onclick = () => storeOpen(CZ.from);
@@ -17745,6 +17767,148 @@ function boltTick(dt) {
 }
 function boltClear() { for (const b of G2.bolts) { scene.remove(b.m); G2.pool.push(b.m); } G2.bolts.length = 0; }
 
+/* ====================== KEYS YOU CAN CHANGE · READY IN THE LOBBY · A FIRST-MATCH WALKTHROUGH ====================== */
+
+/* ---------- keys ----------
+   The game reads fixed key codes everywhere. So a changed key is translated at the door: the key you press is turned into the key
+   the game expects, before anything else hears it. Mouse buttons, Esc and ` are not changed. */
+var KB_ACTS = [
+  ['fwd', 'FORWARD', 'KeyW'], ['back', 'BACK', 'KeyS'], ['left', 'LEFT', 'KeyA'], ['right', 'RIGHT', 'KeyD'], ['jump', 'JUMP', 'Space'], ['crouch', 'CROUCH', 'KeyC'], ['sprint', 'SPRINT', 'ShiftLeft'], ['reload', 'RELOAD', 'KeyR'],
+  ['melee', 'MELEE STRIKE', 'KeyV'], ['use', 'USE · BUY · REVIVE', 'KeyE'], ['nade', 'GRENADE', 'KeyG'], ['smoke', 'SMOKE · PVP PERK', 'KeyH'], ['w1', 'WEAPON 1', 'Digit1'], ['w2', 'WEAPON 2', 'Digit2'], ['w3', 'WEAPON 3', 'Digit3'], ['last', 'LAST WEAPON', 'KeyQ'],
+  ['aim', 'AIM (OR RIGHT CLICK)', 'KeyF'], ['ping', 'PING FOR YOUR SIDE', 'KeyZ'], ['scores', 'SCORES', 'Tab'], ['armory', 'ARMORY', 'KeyB'], ['beam', 'GOY BEAM · PVP PERK', 'KeyX'], ['ks1', 'KILLSTREAK 1', 'Digit4'], ['ks2', 'KILLSTREAK 2', 'Digit5'], ['ks3', 'KILLSTREAK 3', 'Digit6'],
+  ['wheel', 'EMOTE WHEEL · HOLD', 'KeyN'], ['taunt', 'TAUNT', 'KeyM'], ['box', 'DROP AMMO BOX · CO-OP', 'KeyT']
+];
+var KB = { p2d: {}, any: false, cap: '', fixed: { Escape: 1, Backquote: 1, Enter: 1, NumpadEnter: 1, MetaLeft: 1, MetaRight: 1 } };
+const kbName = c => !c ? '—' : /^Key[A-Z]$/.test(c) ? c[3] : /^Digit\d$/.test(c) ? c[5] : ({ Space: 'SPACE', ShiftLeft: 'L SHIFT', ShiftRight: 'R SHIFT', ControlLeft: 'L CTRL', ControlRight: 'R CTRL', AltLeft: 'L ALT', AltRight: 'R ALT', Tab: 'TAB', CapsLock: 'CAPS', ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Backspace: 'BACKSPACE', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\' })[c] || c.replace(/^Numpad/, 'NUM ').toUpperCase();
+const kbOf = id => { const a = KB_ACTS.find(x => x[0] === id), b = settings.binds || {}; return a ? (typeof b[id] === 'string' && b[id] ? b[id] : a[2]) : ''; };          // the key an action is on now
+// physical key -> the key the game expects ('' = a key whose own job has moved away and that has been given no other)
+function kbBuild() {
+  const p2d = {}; let any = false; for (const a of KB_ACTS) p2d[a[2]] = '';
+  for (const a of KB_ACTS) { const k = kbOf(a[0]); p2d[k] = a[2]; if (k !== a[2]) any = true; }
+  KB.p2d = p2d; KB.any = any;
+}
+function kbEv(e) {
+  if (e.kbx) return;
+  if (KB.cap) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown' && !e.repeat) kbTake(e.code); return; }
+  if (!KB.any) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  const d = KB.p2d[e.code]; if (d === undefined || d === e.code) return;
+  e.stopImmediatePropagation(); if (e.code === 'Tab' || e.code === 'Space') e.preventDefault(); if (!d) return;
+  const s = new KeyboardEvent(e.type, { code: d, key: e.key, repeat: e.repeat, bubbles: true, cancelable: true }); s.kbx = true; (t && t.dispatchEvent ? t : document).dispatchEvent(s); if (s.defaultPrevented) e.preventDefault();
+}
+// a key was pressed while an action waits for one: it is that action's now; the action that had it gets the one given up
+function kbTake(code) {
+  const id = KB.cap; KB.cap = ''; if (code === 'Escape') { kbPaint(); return; }
+  if (KB.fixed[code]) { kbPaint(kbName(code) + ' CANNOT BE USED'); return; }
+  const b = settings.binds = Object.assign({}, settings.binds || {}), old = kbOf(id), other = KB_ACTS.find(a => a[0] !== id && kbOf(a[0]) === code);
+  const set = (i, k) => { const a = KB_ACTS.find(x => x[0] === i); if (k === a[2]) delete b[i]; else b[i] = k; };
+  set(id, code); if (other) set(other[0], old);
+  saveSettings(); kbBuild(); kbPaint(other ? other[1] + ' IS NOW ON ' + kbName(old) : ''); sfxUI('click');
+}
+function kbReset() { settings.binds = {}; saveSettings(); kbBuild(); KB.cap = ''; kbPaint('EVERY KEY IS BACK TO THE STANDARD ONE'); }
+// the list on the settings screen: click a key, then press the new one
+function kbPaint(msg) {
+  const el = document.querySelector('#pause .keys'); if (!el) return;
+  const fix = (k, t) => `<b>${k}</b><span>${t}</span>`;
+  el.innerHTML = fix('MOUSE', 'LOOK') + fix('LEFT CLICK', 'FIRE') + fix('RIGHT CLICK', 'AIM') + fix('WHEEL', 'NEXT WEAPON') +
+    KB_ACTS.map(a => { const k = kbOf(a[0]); return `<b class="kbK${KB.cap === a[0] ? ' cap' : k !== a[2] ? ' chg' : ''}" data-kb="${a[0]}">${KB.cap === a[0] ? 'PRESS A KEY' : kbName(k)}</b><span>${a[1]}</span>`; }).join('') + fix('ESC', 'PAUSE + SETTINGS');
+  let n = $('kbNote'); if (!n) { n = document.createElement('div'); n.id = 'kbNote'; el.parentNode.appendChild(n); n.addEventListener('click', e => { if (e.target.id === 'kbReset') kbReset(); }); }
+  n.innerHTML = `<span>${msg ? escH(msg) : KB.cap ? 'PRESS THE KEY YOU WANT · ESC LEAVES IT AS IT IS' : 'CLICK A KEY TO CHANGE IT · A KEY ALREADY IN USE SWAPS PLACES' + (KB.any ? ' · HINTS ON SCREEN STILL NAME THE STANDARD KEYS' : '')}</span>` + (KB.any ? '<button id="kbReset" class="btn ghost">RESET KEYS</button>' : '');
+}
+function kbInit() {
+  kbBuild(); window.addEventListener('keydown', kbEv, true); window.addEventListener('keyup', kbEv, true);
+  const el = document.querySelector('#pause .keys'); if (el) el.addEventListener('click', e => { const t = e.target.closest('[data-kb]'); if (!t) return; KB.cap = KB.cap === t.dataset.kb ? '' : t.dataset.kb; kbPaint(); });
+  new MutationObserver(() => { if (H.pause.classList.contains('hidden') && KB.cap) KB.cap = ''; else if (!H.pause.classList.contains('hidden')) kbPaint(); }).observe(H.pause, { attributes: true, attributeFilter: ['class'] });
+  kbPaint();
+}
+
+/* ---------- ready in the lobby ----------
+   Before a match (not while one is on), everyone but the host marks themselves ready; the host's START stays shut until they all have.
+   Bots are always ready. Changing the mode or the map puts everyone back to not ready, so nobody is sent into something they did not agree to. */
+var LR = { sig: '' };
+const lrNeeds = p => !p.bot && p.id !== 0 && !p.inRun;
+function lrWaiting() { const out = []; if (NET.run) return out; for (const p of NET.players.values()) if (lrNeeds(p) && !p.lr) out.push(p.name); return out; }
+// host: the room's settings as one string; when it changes, all are unready again
+function lrSync() { if (!NET.host) return; const s = PV.mode + '|' + NET.map; if (s !== LR.sig) { LR.sig = s; for (const p of NET.players.values()) p.lr = false; } }
+function lrClear() { for (const p of NET.players.values()) p.lr = false; }
+function lrToggle() { const me = NET.players.get(NET.me); if (!me || !NET.client || NET.run) return; me.lr = !me.lr; netSend({ t: 'lr', r: me.lr ? 1 : 0 }); sfxUI(me.lr ? 'buy' : 'click'); netPaintLobby(); }
+function lrIn(p, d) { if (!NET.host || !p || NET.run) return; p.lr = !!d.r; netLobbySync(); }
+const lrText = (p, st) => NET.run || !lrNeeds(p) ? st : st + (p.lr ? ' · READY' : ' · NOT READY');
+// the lobby's big button and the line over it: [text, may it be pressed, the line] or null to leave them as they are
+function lrButton(list) {
+  if (NET.run) return null; const me = NET.players.get(NET.me);
+  if (NET.host) { const w = lrWaiting(); return w.length ? ['START', false, 'WAITING FOR ' + w.slice(0, 4).join(', ') + (w.length > 4 ? ' AND ' + (w.length - 4) + ' MORE' : '') + ' TO READY UP'] : list.length > 1 && list.some(p => lrNeeds(p)) ? ['START', true, 'EVERYONE IS READY'] : null; }
+  return me && me.lr ? ['READY ✓', true, 'YOU ARE READY · CLICK AGAIN IF YOU ARE NOT · THE HOST STARTS WHEN EVERYONE IS'] : ['READY UP', true, 'MARK YOURSELF READY · THE HOST CANNOT START UNTIL EVERYONE HAS'];
+}
+
+/* ---------- the walkthrough ----------
+   A short run alone on the Depot with nothing coming: one thing to do at a time, each ticked off when it is done.
+   Offered on the front screen to anyone with no kills and no runs yet; ENTER skips a step; leaving by the pause screen is always possible. */
+var TUT = { on: false, i: 0, t: 0, v: {}, mark: null, dummy: null, done: false };
+const tutSeen = () => { try { return !!localStorage.getItem('holdfast_tut'); } catch (e) { return true; } }, tutNew = () => !tutSeen() && CAR.kills === 0 && CAR.runs === 0 && CAR.pm === 0;
+const TUT_STEPS = [
+  { t: 'LOOK AROUND', s: 'Move the mouse. Turn until you have looked right round.', go(v) { v.turn = 0; v.yaw = player.yaw; }, ok(v) { v.turn += Math.abs(player.yaw - v.yaw); v.yaw = player.yaw; return v.turn > 4.5; } },
+  { t: 'MOVE', s: () => `${kbName(kbOf('fwd'))} ${kbName(kbOf('left'))} ${kbName(kbOf('back'))} ${kbName(kbOf('right'))} move you. Walk to the yellow light.`, go() { tutMark(-6, 6); }, ok() { return Math.hypot(player.pos.x - TUT.mark.position.x, player.pos.z - TUT.mark.position.z) < 1.6; } },
+  { t: 'RUN AND JUMP', s: () => `Hold ${kbName(kbOf('sprint'))} to run (it tires you). ${kbName(kbOf('jump'))} jumps. Run to the next light and jump on the way.`, go(v) { tutMark(-17, -6); v.run = 0; v.jump = false; }, ok(v, dt) { if (player.sprint) v.run += dt; if (!player.onGround && player.vel.y > 1) v.jump = true; return v.run > 0.6 && v.jump && Math.hypot(player.pos.x - TUT.mark.position.x, player.pos.z - TUT.mark.position.z) < 2; } },
+  { t: 'SHOOT', s: 'Left click fires. Hold right click to aim. Put down the man standing by the light. He will not shoot back.', go() { tutDummy(false); }, ok() { return !!TUT.dummy && !TUT.dummy.alive; } },
+  { t: 'RELOAD AND CHANGE GUNS', s: () => `${kbName(kbOf('reload'))} reloads. ${kbName(kbOf('w1'))} and ${kbName(kbOf('w2'))} pick a gun (so does the wheel). Do both.`, go(v) { v.rl = false; v.sw = false; v.slot = wp.slot; if (wp.cur && wp.cur.mag >= wp.cur.E.mag) wp.cur.mag = Math.max(1, wp.cur.mag - 6); }, ok(v) { if (wp.reloadT > 0) v.rl = true; if (wp.slot !== v.slot) v.sw = true; return v.rl && v.sw; } },
+  { t: 'GRENADE AND STRIKE', s: () => `${kbName(kbOf('nade'))} throws a grenade (hold it to cook it). ${kbName(kbOf('melee'))} strikes with what is in your other hand. Do both.`, go(v) { v.n = player.nades = Math.max(player.nades, 2); v.g = false; v.m = false; }, ok(v) { if (player.nades < v.n) v.g = true; if (wp.meleeA > 0) v.m = true; return v.g && v.m; } },
+  { t: 'A LIVE ONE', s: () => `This one shoots back. ${kbName(kbOf('crouch'))} crouches: use the crates. Your vitals come back when you are not being hit. Kill him.`, go() { tutDummy(true); }, ok() { return !!TUT.dummy && !TUT.dummy.alive; } },
+  { t: 'THAT IS THE GAME', s: () => `In a match: ${kbName(kbOf('scores'))} shows the scores, ${kbName(kbOf('wheel'))} your emotes, ${kbName(kbOf('armory'))} the armory between waves. Keys can be changed in SETTINGS. Your friends are under MULTIPLAYER.`, end: true, go() { tutMark(null); }, ok() { return false; } }
+];
+const tutFree = (x, z) => { const c = nearestFree(navCell(x, z)); return c >= 0 ? [cellX(c), cellZ(c)] : [x, z]; };          // the nearest ground that can be stood on
+function tutMark(x, z) {
+  if (TUT.mark) { scene.remove(TUT.mark); TUT.mark = null; } if (x === null) return; [x, z] = tutFree(x, z);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 5, 20, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.2), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  m.position.set(x, groundH(x, z) + 2.5, z); scene.add(m); TUT.mark = m;
+}
+// a hostile to shoot: stood still by the light, or (live) free to fight, with a weak gun
+function tutDummy(live) {
+  const P = player, a = P.yaw, [sx, sz] = tutFree(clamp(P.pos.x - Math.sin(a) * 13, -20, -2), clamp(P.pos.z - Math.cos(a) * 13, -11, 11));
+  const e = spawnEnemy('rifle', { x: sx, z: sz }); e.pos.set(sx, groundH(sx, sz), sz); if (live) e.T = Object.assign({}, e.T, { dmg: 4, acc: 0.3 }); else e.stun = 1e9; TUT.dummy = e; tutMark(sx, sz);
+}
+function tutStart() {
+  if (gameState !== 'menu' || NET.on || TUT.wait) return;
+  if (MAP.id !== 'depot') { pickMap('depot', true); TUT.wait = setInterval(() => { if (gameState === 'menu' && MAP.id === 'depot') { clearInterval(TUT.wait); TUT.wait = 0; tutGo(); } }, 120); return; }          // (it is laid out on the Depot: that is built first)
+  tutGo();
+}
+function tutGo() { TUT.on = true; TUT.i = -1; TUT.done = false; TUT.dummy = null; newRun(); H.hud.classList.add('tut'); tutNext(); }
+function tutNext() { TUT.i++; TUT.t = 0; TUT.v = {}; const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(true); return; } s.go(TUT.v); tutCard(); sfxUI('buy'); }
+function tutCard() {
+  const el = $('tutCard'), s = TUT_STEPS[TUT.i]; if (!el) return; if (!TUT.on || !s) { el.classList.add('hidden'); return; }
+  el.innerHTML = `<u>WALKTHROUGH · ${TUT.i + 1} OF ${TUT_STEPS.length}</u><b>${s.t}</b><span>${escH(typeof s.s === 'function' ? s.s() : s.s)}</span><em>${s.end ? 'ENTER · BACK TO THE FRONT SCREEN' : 'ENTER · SKIP THIS STEP'}</em>`; el.classList.remove('hidden');
+}
+// every frame that is drawn
+function tutTick(dt) {
+  if (!TUT.on) return;
+  if (gameState === 'menu') { tutEnd(false); return; }
+  if (gameState !== 'playing') return;
+  phase = 'prep'; phaseT = 999; if (player.hp < 45) player.hp = 100; TUT.t += dt;          // (nothing is coming, and nobody dies in here)
+  if (TUT.mark) TUT.mark.material.opacity = 0.26 + 0.1 * Math.sin(performance.now() * 0.005);
+  const s = TUT_STEPS[TUT.i]; if (s && !paused && s.ok(TUT.v, dt)) tutNext();
+}
+function tutEnd(finished) {
+  const was = TUT.on; TUT.on = false; tutMark(null); TUT.dummy = null; H.hud.classList.remove('tut'); const el = $('tutCard'); if (el) el.classList.add('hidden'); if (!was) return;
+  if (finished) { let first = false; try { first = !localStorage.getItem('holdfast_tut'); localStorage.setItem('holdfast_tut', '1'); } catch (e) { } if (first) { BANK.hb += 200; BANK.all += 200; bankSave(); } if (gameState !== 'menu') toMenu(); tutMenu(first ? 'WALKTHROUGH DONE · 200 ' + COIN.tag + ' TO START YOU OFF' : ''); }
+  else tutMenu('');
+}
+// ENTER in the walkthrough: skip the step, or leave at the end (it never starts a wave in here)
+function tutKey(e) { if (!TUT.on || e.code !== 'Enter' && e.code !== 'NumpadEnter' || gameState !== 'playing' || paused) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown' && !e.repeat) tutNext(); }
+// the front screen: a plate for a new player, a quiet link for anyone else
+function tutMenu(msg) {
+  const b = $('tutBtn'); if (!b) return; const n = tutNew(); b.classList.toggle('hot', n); b.innerHTML = n ? '<b>FIRST TIME HERE?</b><span>TAKE THE TWO-MINUTE WALKTHROUGH</span>' : msg ? escH(msg) : 'WALKTHROUGH';
+  czPaintMenu();
+}
+// someone new who came straight into a lobby by an invite: the keys on one card, once
+function tutQuick() {
+  if (!tutNew() || TUT.quick) return; TUT.quick = true; const el = $('tutQuick'); if (!el) return;
+  el.innerHTML = '<div><b>NEW HERE? THE KEYS</b>' + [['W A S D', 'MOVE'], ['MOUSE', 'LOOK'], ['LEFT CLICK', 'FIRE'], ['RIGHT CLICK', 'AIM'], ['L SHIFT', 'RUN'], ['SPACE', 'JUMP'], ['C', 'CROUCH'], ['R', 'RELOAD'], ['1 2 3', 'PICK A GUN'], ['G', 'GRENADE'], ['V', 'STRIKE'], ['TAB', 'SCORES']].map(k => `<i>${k[0]}</i><span>${k[1]}</span>`).join('') +
+    '<em>THERE IS A TWO-MINUTE WALKTHROUGH ON THE FRONT SCREEN FOR LATER</em><button class="btn" id="tutQuickOk">GOT IT</button></div>'; el.classList.remove('hidden'); $('tutQuickOk').onclick = () => el.classList.add('hidden');
+}
+function qolInit() {
+  kbInit(); window.addEventListener('keydown', tutKey, true); window.addEventListener('keyup', tutKey, true);
+  const b = $('tutBtn'); if (b) b.onclick = () => { initAudio(); tutStart(); }; tutMenu('');
+}
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -17756,7 +17920,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
