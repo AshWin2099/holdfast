@@ -684,7 +684,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <h1 class="hfMark" aria-label="Holdfast"><svg viewBox="0 0 700 172" aria-hidden="true"><defs><mask id="hfCut" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="172"><rect width="700" height="172" fill="#fff"/><g fill="#000"><path d="M-8 172h20L52 0H32z"/><path d="M30 172h20L90 0H70z"/><path d="M68 172h20L128 0h-20z"/><text x="150" y="141" font-family="HF Stencil,Impact,sans-serif" font-weight="900" font-size="152" textLength="522" lengthAdjust="spacingAndGlyphs">HOLDFAST</text></g></mask></defs><rect width="700" height="172" fill="#f2b90f" mask="url(#hfCut)"/></svg></h1>
   <div id="bootBar"><i></i></div>
   <div class="sub"><span class="fr">WAVE DEFENSE · CAMPAIGN · CO-OP · PLAYER AGAINST PLAYER</span><span class="sp"><b>SINGLE PLAYER</b><i>PICK A MAP AND THE WEATHER, THEN DEPLOY</i></span></div>
-  <div id="frontRow"><button id="spBtn" class="btn big"><b>SINGLE PLAYER</b><span>Waves on five maps, and the campaign.</span></button><button id="mpBtn" class="btn big"><b>MULTIPLAYER</b><span>Co-op for six, versus for eight, and the castle siege.</span></button></div>
+  <div id="frontRow"><button id="spBtn" class="btn big"><b>SINGLE PLAYER</b><span>Waves on six maps, and the campaign.</span></button><button id="mpBtn" class="btn big"><b>MULTIPLAYER</b><span>Co-op for six, versus for eight, and the castle siege.</span></button></div>
   <div id="czRow"><button id="czBtn" class="btn ghost">THIS WEEK</button><button id="carBtn" class="btn ghost"><b>CAREER</b><span>SEASON PASS · STATS</span></button><button id="storeBtn" class="btn ghost">STORE</button><button id="smBtn" class="btn ghost">GUNSMITH</button><button id="frSet" class="btn ghost"><b>SETTINGS</b><span>SOUND · CONTROLS</span></button><button id="savBtn" class="btn ghost">BACK UP OR LOAD PROGRESS</button><button id="musBtn" class="btn ghost">MUSIC</button></div>
   <div id="frCount" class="lbl hidden"></div>
   <div id="loadMsg" class="lbl">BUILDING THE MAP…</div>
@@ -5205,6 +5205,7 @@ function initFx() {
   initSmoke();
 }
 function resetFx() {
+  boltClear();
   partAdd.clear(); partNorm.clear(); _dummy.scale.set(0, 0, 0); _dummy.updateMatrix();
   for (let i = 0; i < DECALS; i++) { decalMesh.setMatrixAt(i, _dummy.matrix); decalOwner[i] = null; } decalMesh.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < CASINGS; i++) { casings[i].on = false; casingMesh.setMatrixAt(i, _dummy.matrix); } casingMesh.instanceMatrix.needsUpdate = true;
@@ -5413,6 +5414,7 @@ function updateGrenades(dt) {
   return nearest;
 }
 function updateFx(dt) {
+  boltTick(dt);
   partAdd.update(dt); partNorm.update(dt); updateSmoke(dt); gfxFxStep(dt);
   for (const t of tracers) {
     if (t.tf > 0) { t.tf -= dt; if (t.tf <= 0) t.tr.visible = false; else { const k = t.tf / 0.4; t.tr.scale.x = t.tr.scale.y = t.tw * k; } }          // (the trail thins away once the round has gone)
@@ -5471,7 +5473,10 @@ const WEAPONS = {
   burst: { name: 'TRIAD B3', cls: 'BURST RIFLE', auto: false, burst: 3, burstGap: 0.26, rpm: 900, dmg: 41, head: 2.2, mag: 30, reserve: 150, reload: 2.2, hip: 2.6, ads: 0.06, rv: 0.72, rh: 0.25, adsFov: 40, adsTime: 0.21, pellets: 1, r0: 45, r1: 110, minMul: 0.75, snd: 'burst', move: 0.99, relief: 0.14, hipPos: [0.125, -0.158, -0.3], cost: 1100, no: ['bipod'], rl: { px: -0.05, py: 0.085, pz: -0.2, rx: 0.1, ry: -0.42, rz: 0.5 } },
   sniper: { name: 'HIGHTOWER 338', cls: 'BOLT-ACTION', auto: false, rpm: 46, dmg: 260, head: 2.5, mag: 5, reserve: 30, reload: 3.3, hip: 6.0, ads: 0.0, rv: 5.2, rh: 0.8, adsFov: 13, adsTime: 0.38, pellets: 1, r0: 150, r1: 250, minMul: 0.9, snd: 'bolt', move: 0.9, relief: 0.05, hipPos: [0.14, -0.172, -0.3], cost: 1900, ap: 0.7, pump: 1.0, boltAct: true, no: ['cqb', 'grip'], rl: { px: -0.03, py: 0.06, pz: -0.05, rx: 0.14, ry: 0, rz: 0.42 } },
   hornet: { name: 'HORNET', cls: 'MACHINE PISTOL', auto: true, rpm: 1050, dmg: 29, head: 1.9, mag: 25, reserve: 250, reload: 1.25, hip: 0.95, ads: 0.24, rv: 1.5, rh: 0.8, adsFov: 60, adsTime: 0.09, pellets: 1, r0: 10, r1: 26, minMul: 0.4, snd: 'hornet', move: 1.1, draw: 0.6, relief: 0.3, hipPos: [0.1, -0.12, -0.36], cost: 2000, side: true, no: ['long', 'short', 'scope', 'grip', 'bipod', 'comp'] },
-  launcher: { name: 'RAMPART GL-40', cls: 'GRENADE LAUNCHER', auto: false, rpm: 70, dmg: 210, head: 1, mag: 1, reserve: 6, reload: 2.3, hip: 1.2, ads: 0.3, rv: 3.6, rh: 0.5, adsFov: 62, adsTime: 0.2, pellets: 1, r0: 100, r1: 200, minMul: 1, snd: 'launcher', move: 0.94, relief: 0.2, hipPos: [0.13, -0.165, -0.27], cost: 2400, launcher: true, radius: 5.6, vel: 34, only: ['long', 'short', 'cqb'] }
+  launcher: { name: 'RAMPART GL-40', cls: 'GRENADE LAUNCHER', auto: false, rpm: 70, dmg: 210, head: 1, mag: 1, reserve: 6, reload: 2.3, hip: 1.2, ads: 0.3, rv: 3.6, rh: 0.5, adsFov: 62, adsTime: 0.2, pellets: 1, r0: 100, r1: 200, minMul: 1, snd: 'launcher', move: 0.94, relief: 0.2, hipPos: [0.13, -0.165, -0.27], cost: 2400, launcher: true, radius: 5.6, vel: 34, only: ['long', 'short', 'cqb'] },
+  // xbow = one silent bolt that drops as it flies: no falloff, a body hit kills an unarmoured player. mini = spins up, then pours it out; slow in the hand
+  xbow: { name: 'QUARREL', cls: 'CROSSBOW', auto: false, rpm: 60, dmg: 240, head: 1.6, mag: 1, reserve: 24, reload: 1.9, hip: 1.1, ads: 0.05, rv: 1.4, rh: 0.3, adsFov: 44, adsTime: 0.22, pellets: 1, r0: 200, r1: 300, minMul: 1, snd: 'xbow', move: 1.0, relief: 0.14, hipPos: [0.12, -0.15, -0.3], cost: 1800, bolt: 85, boltG: 9.8, quiet: true, only: [] },
+  mini: { name: 'TEMPEST M6', cls: 'MINIGUN', auto: true, rpm: 1500, dmg: 17, head: 1.5, mag: 200, reserve: 400, reload: 4.6, hip: 3.4, ads: 2.0, rv: 0.32, rh: 0.3, adsFov: 68, adsTime: 0.42, pellets: 1, r0: 22, r1: 65, minMul: 0.5, snd: 'mini', move: 0.74, relief: 0.14, hipPos: [0.13, -0.19, -0.2], cost: 3000, spin: 0.75, suppress: true, only: [] }
 };
 WEAPONS.pistol.side = true; WEAPONS.pistol.no = ['long', 'short', 'scope', 'grip', 'bipod'];
 WEAPONS.smg.no = ['bipod']; WEAPONS.shotgun.no = ['supp', 'scope', 'grip', 'bipod', 'fast']; WEAPONS.dmr.no = ['comp', 'supp', 'cqb'];
@@ -5612,6 +5617,7 @@ function fireWeapon() {
     _v2.copy(o).addScaledVector(_fwd, Math.min(0.6, out)).addScaledVector(_up, -0.06); _v3.copy(_dir).multiplyScalar(E.vel); _v3.y += 0.9;
     const gr = throwGrenade(_v2, _v3, 'player', 5); if (gr) { gr.impact = true; gr.radius = E.radius; gr.dmg = E.dmg; gr.grav = 9; gr.wpn = w; gr.cluster = perkOffMode('cluster') ? false : 2; }
   }
+  else if (S.bolt) { if (boltShot(w, o, spread)) anyHit = true; }          // (the crossbow: a bolt that falls as it flies)
   else for (let p = 0; p < S.pellets; p++) {
     const a = rand(TAU), r = Math.sqrt(Math.random()) * (spread + E.pelletSpread * DEG), tr = Math.tan(r);
     _dir.copy(_fwd).addScaledVector(_right, Math.cos(a) * tr).addScaledVector(_up, Math.sin(a) * tr).normalize();
@@ -5643,6 +5649,7 @@ function fireWeapon() {
   const kk = lerp(1, 0.45, ads) * (S.pellets > 1 ? 2.2 : Math.min(2.7, S.rv)) * (E.rv / S.rv);
   wp.kz += 0.022 * kk; wp.krx += 0.026 * kk; wp.krz += rand(-0.012, 0.012) * kk; wp.bloom = Math.min(3, wp.bloom + 0.34); wp.slideK = 1;
   if (S.pump) { wp.pumpT = S.pump; wp.pumpS = false; }
+  if (S.bolt) { boltAfter(w); return; }
   const big = (S.pellets > 1 ? 1.6 : FLASH_SIZE[S.snd] || 1) * (E.quiet ? 0.4 : 1);
   FEEL.heat = Math.min(1.6, FEEL.heat + 0.13 * big); if (w.mag === 0 && !S.launcher && E.mag > 1) sfxG('last');
   mflash.visible = true; mflashT = 0.05; mflash.rotation.z = rand(TAU); const fs = rand(0.7, 1.05) * big; mflash.scale.set(fs, fs, fs * rand(0.8, 1.4));
@@ -5844,7 +5851,7 @@ function updateWeapons(dt) {
   // fire
   wp.fireCD -= dt; if (wp.pumpT > 0) wp.pumpT -= dt;
   if (mouse.lPressed) wp.trigBuf = 0.14; else if (wp.trigBuf > 0) wp.trigBuf -= dt;
-  const trig = !pvpHold() && (S.auto ? mouse.l : wp.trigBuf > 0), ready = wp.reloadT <= 0 && wp.switchT <= 0 && wp.meleeA <= 0 && wp.sprintT < 0.35 && wp.fireCD <= 0 && (!S.pump || wp.pumpT < 0.12);
+  const trig = !pvpHold() && (S.auto ? mouse.l : wp.trigBuf > 0), ready = (!S.spin || miniSpin(S, w, trig, dt)) && wp.reloadT <= 0 && wp.switchT <= 0 && wp.meleeA <= 0 && wp.sprintT < 0.35 && wp.fireCD <= 0 && (!S.pump || wp.pumpT < 0.12);
   if (wp.burstLeft > 0) {          // finish a burst that is already under way
     if (wp.reloadT > 0 || wp.switchT > 0 || !w.mag) wp.burstLeft = 0;
     else if (ready) { fireWeapon(); if (--wp.burstLeft === 0) wp.fireCD = S.burstGap; }
@@ -6384,7 +6391,7 @@ function buildLauncher() {
   gunOptions('launcher', g, P, { br: 0.028, alt: ['cqb'] });
   return finishGun(g, P);
 }
-const GUN_BUILDERS = { rifle: buildRifle, pistol: buildPistol, smg: buildSmg, shotgun: buildShotgun, dmr: buildDmr, lmg: buildLmg, burst: buildBurst, sniper: buildSniper, hornet: buildHornet, launcher: buildLauncher };
+const GUN_BUILDERS = { xbow: buildXbow, mini: buildMini, rifle: buildRifle, pistol: buildPistol, smg: buildSmg, shotgun: buildShotgun, dmr: buildDmr, lmg: buildLmg, burst: buildBurst, sniper: buildSniper, hornet: buildHornet, launcher: buildLauncher };
 // show the attachments, optic and finish that belong to this particular weapon
 function refreshModel(w) {
   const m = w.model, P = m.P, mods = w.mods, S = w.S, on = k => !!mods[k] && canFit(S, k);
@@ -6618,7 +6625,7 @@ const gunName = w => w.S.name + LVL_NAME[w.lvl];
 function calcStats(w, mods, lvl) {
   if (!mods) mods = w.mods; if (!lvl) lvl = w.lvl;
   const S = w.S, L = lvl - 1, f = { dmg: 1 + LVL_DMG * L, mag: 1 + LVL_MAG * L, reload: 1 - LVL_RELOAD * L, recoil: 1, adsTime: 1, range: 1, spread: 1, hip: 1, ads: 1, move: 1, zoom: 1, reserve: 1 };
-  let ap = S.ap || 0, hollow = 0, quiet = 0, bipod = 0, adsMove = 0.6;
+  let ap = S.ap || 0, hollow = 0, quiet = S.quiet ? 1 : 0, bipod = 0, adsMove = 0.6;
   for (const k in mods) {
     if (!mods[k] || !ATTACH[k] || !canFit(S, k)) continue; const fx = ATTACH[k].fx;
     for (const s in fx) { const v = fx[s]; if (s === 'ap') ap = 1; else if (s === 'hollow') hollow = 1; else if (s === 'quiet') quiet = 1; else if (s === 'bipod') bipod = 1; else if (s === 'adsMove') adsMove = v; else f[s] *= v; }
@@ -14825,6 +14832,7 @@ function sfxWhip(pan = 0, vol = 1, other) {
 function shotWarm(keys) { if (!shotLive()) return; for (const [k, f] of keys) if (SHOTS[k]) { shotDryRecs(k, f); if (!(f & 2) && !(f & 4)) { shotPlaceRecs(k, 'in'); shotPlaceRecs(k, 'out'); } } }
 // o.mine: my own gun (the action is heard, and the hills answer); o.quiet: a suppressor; the rest as before (pan, vol, lp, send, noTail)
 function sfxShot(k, o = {}) {
+  if (k === 'xbow') return sfxXbow(o);          // (a crossbow is a string and two limbs, not a gunshot)
   sndKick(o.mine ? 0.045 : 0.03 * Math.min(1, o.vol === undefined ? 1 : o.vol));          // (shooting, mine or theirs, heats the fight up)
   if (!SND.on || settings.gunSound === 'classic') return sfxShot0(k, o);
   if (!AU.ctx || !SHOTS[k]) return; const ctx = AU.ctx, t = ctx.currentTime, P = SHOTS[k], X = SHOT_X[k] || SHOT_X.rifle, quiet = !!o.quiet;
@@ -17488,6 +17496,255 @@ function spInit() {
   spRoll(); spMenu();
 }
 
+/* ====================== DESERT TOWN: a small walled town for four to six ======================
+   Two streets cross at a square with a well. Six buildings stand in the four quarters: houses you can go into, a market arcade,
+   a tower. Two of the houses and the tower have roofs you can climb to by outside stairs (players only: hostiles and bots stay on the ground).
+   Four gates in the wall are where hostiles come in on a wave run. */
+function desertTex() {
+  if (M.dSand) return; const N = 256, n1 = fbmField(N, 4, 811, 5), n2 = fbmField(N, 5, 812, 22);
+  // sand: fine grain with wind ripples; adobe: hand-smoothed mud plaster
+  TX.sand = buildMaps(N, (x, y, u, v, o, i) => { const rp = Math.sin((v * 9 + n1[i] * 1.6) * TAU), t = 0.6 + 0.07 * n1[i] + 0.05 * n2[i] + 0.035 * rp; o[0] = t; o[1] = t; o[2] = t; o[3] = 0.5 + 0.22 * rp + 0.28 * n2[i]; o[4] = 0.95; o[5] = 0; }, { ns: 1.1 });
+  TX.adobe = buildMaps(N, (x, y, u, v, o, i) => { const t = 0.6 + 0.13 * n1[i] + 0.07 * n2[i]; o[0] = t; o[1] = t; o[2] = t; o[3] = n2[i] * 0.55 + n1[i] * 0.45; o[4] = 0.93; o[5] = 0; }, { ns: 1.5 });
+  const m = (tx, r, g, b, o) => { const k = stdMat(tx, Object.assign({ envMapIntensity: 0.08 }, o || {})); k.color.setRGB(r, g, b); return k; };
+  M.dSand = m(TX.sand, 0.66, 0.5, 0.31); M.dPave = m(TX.conc, 1.02, 0.88, 0.7); M.dWall = m(TX.adobe, 0.74, 0.54, 0.34); M.dWall2 = m(TX.adobe, 0.82, 0.77, 0.66); M.dWall3 = m(TX.adobe, 0.7, 0.39, 0.25);
+  M.dWood = m(TX.crate, 0.62, 0.48, 0.36); M.dTrunk = m(TX.crate, 0.5, 0.42, 0.32);
+  const cloth = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.1 });
+  M.dRed = cloth(0xa5382a); M.dBlue = cloth(0x2c6c8c); M.dOchre = cloth(0xcf9a2e); M.dPalm = cloth(0x4d6a2b); M.dWater = new THREE.MeshStandardMaterial({ color: 0x16313a, roughness: 0.15, metalness: 0.6, envMapIntensity: 0.8 });
+}
+const DZ = { stairs: [] };
+function buildDesert() {
+  desertTex(); DZ.stairs.length = 0;
+  const T = 0.36;
+  // a wall with openings: [centre, width, bottom, top] (a door starts at the ground and gets a wooden lintel)
+  const wall = (key, alongX, fixed, a, b, H, th, ops) => {
+    let cur = a; const seg = (u0, u1, y0, y1) => { if (u1 - u0 < 0.02 || y1 - y0 < 0.02) return; const len = u1 - u0, cu = (u0 + u1) / 2; if (alongX) addBox(key, cu, (y0 + y1) / 2, fixed, len, y1 - y0, th, { mat: 'concrete', tile: 3 }); else addBox(key, fixed, (y0 + y1) / 2, cu, th, y1 - y0, len, { mat: 'concrete', tile: 3 }); };
+    for (const [c, w, y0, y1] of (ops || []).slice().sort((p, q) => p[0] - q[0])) {
+      const s = c - w / 2, e = c + w / 2; seg(cur, s, 0, H); if (y0 > 0) seg(s, e, 0, y0); seg(s, e, y1, H); cur = e;
+      if (alongX) addBox('dWood', c, y1 + 0.07, fixed, w + 0.36, 0.14, th + 0.1, { col: false }); else addBox('dWood', fixed, y1 + 0.07, c, th + 0.1, 0.14, w + 0.36, { col: false });
+    }
+    seg(cur, b, 0, H);
+  };
+  const door = c => [c, 1.7, 0, 2.3], win = c => [c, 1.3, 1.1, 2.1];
+  // a house: four walls with their openings, a flat roof, beam ends under it; par: a parapet round the roof with a gap [side, from, to] where the stairs arrive
+  const house = (key, x0, z0, x1, z1, H, o) => {
+    wall(key, true, z0, x0 - T / 2, x1 + T / 2, H, T, o.n); wall(key, true, z1, x0 - T / 2, x1 + T / 2, H, T, o.s); wall(key, false, x0, z0 + T / 2, z1 - T / 2, H, T, o.w); wall(key, false, x1, z0 + T / 2, z1 - T / 2, H, T, o.e);
+    addBox(key, (x0 + x1) / 2, H + 0.11, (z0 + z1) / 2, x1 - x0 + 0.7, 0.22, z1 - z0 + 0.7, { mat: 'concrete', tile: 3 });
+    addBox('dPave', (x0 + x1) / 2, 0.015, (z0 + z1) / 2, x1 - x0 - T, 0.03, z1 - z0 - T, { col: false, tile: 2 });
+    for (let x = x0 + 0.9; x < x1 - 0.5; x += 1.5) { addCyl('dWood', 0.065, 0.55, x, H - 0.3, z1 + T / 2 + 0.2, 'z', 6); addCyl('dWood', 0.065, 0.55, x, H - 0.3, z0 - T / 2 - 0.2, 'z', 6); }
+    if (o.par) {
+      const P = 0.62, y = H + 0.22 + P / 2, g = o.gap || ['', 0, 0], run = (alongX, fixed, a, b, side) => {
+        const parts = g[0] === side ? [[a, g[1]], [g[2], b]] : [[a, b]];
+        for (const [u0, u1] of parts) { if (u1 - u0 < 0.1) continue; if (alongX) addBox(key, (u0 + u1) / 2, y, fixed, u1 - u0, P, 0.3, { mat: 'concrete', tile: 3 }); else addBox(key, fixed, y, (u0 + u1) / 2, 0.3, P, u1 - u0, { mat: 'concrete', tile: 3 }); }
+      };
+      run(true, z0 - 0.2, x0 - 0.35, x1 + 0.35, 'n'); run(true, z1 + 0.2, x0 - 0.35, x1 + 0.35, 's'); run(false, x0 - 0.2, z0 - 0.35, z1 + 0.35, 'w'); run(false, x1 + 0.2, z0 - 0.35, z1 + 0.35, 'e');
+    }
+  };
+  // outside stairs to a roof: solid steps for players; hostiles are kept off them (see navExtras)
+  const steps = (key, x0, z0, x1, z1, top, dir) => { stairs(key, x0, z0, x1, z1, top, dir); WALKS.pop(); DZ.stairs.push([x0, z0, x1, z1]); };
+  const palm = (x, z, h) => {
+    addCyl('dTrunk', 0.2, h, x, h / 2, z, 'y', 8, 0.13); addCol(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2, 'wood');
+    for (let k = 0; k < 8; k++) { const g = new THREE.BoxGeometry(0.55, 0.03, 2.7); g.translate(0, 0, 1.4); g.rotateX(0.35 + sr(0, 0.45)); g.rotateY(k / 8 * TAU + sr(-0.2, 0.2)); g.translate(x, h - 0.05, z); pushGeo('dPalm', g); }
+  };
+  const stall = (x, z, cloth) => {
+    addBox('dWood', x, 0.5, z, 2.6, 1.0, 0.8, { mat: 'wood' });
+    for (const [dx, dz, hh] of [[-1.4, -1.0, 2.5], [1.4, -1.0, 2.5], [-1.4, 1.0, 2.15], [1.4, 1.0, 2.15]]) addBox('dWood', x + dx, hh / 2, z + dz, 0.1, hh, 0.1, { col: false });
+    const g = new THREE.BoxGeometry(3.1, 0.04, 2.3); g.rotateX(0.17); g.translate(x, 2.34, z); pushGeo(cloth, g);
+  };
+  const low = (alongX, x, z, len, h = 1.1) => alongX ? addBox('dWall2', x, h / 2, z, len, h, 0.45, { mat: 'concrete', tile: 3 }) : addBox('dWall2', x, h / 2, z, 0.45, h, len, { mat: 'concrete', tile: 3 });
+
+  // ---------- the ground, the town wall and its four gates ----------
+  { const g = new THREE.PlaneGeometry(900, 900); g.rotateX(-Math.PI / 2); scaleUV(g, 150); g.translate(0, -0.02, 0); pushGeo('dSand', g); }
+  addBox('dPave', 0, 0.01, 0, 15, 0.04, 13, { col: false, tile: 2.5 });
+  const WX = 36.2, WZ = 30.2, WH2 = 3.6, gate = [[0, 5, 0, 3.0]];
+  wall('dWall', true, -WZ, -WX - 0.25, WX + 0.25, WH2, 0.5, gate); wall('dWall', true, WZ, -WX - 0.25, WX + 0.25, WH2, 0.5, gate); wall('dWall', false, -WX, -WZ + 0.25, WZ - 0.25, WH2, 0.5, gate); wall('dWall', false, WX, -WZ + 0.25, WZ - 0.25, WH2, 0.5, gate);
+  for (const s of [-1, 1]) {          // nobody playing leaves by a gate, or over the wall from a roof
+    addCol(-2.6, 0, s * WZ - 0.3, 2.6, 6, s * WZ + 0.3, 'concrete', { playerOnly: true }); addCol(s * WX - 0.3, 0, -2.6, s * WX + 0.3, 6, 2.6, 'concrete', { playerOnly: true });
+    addCol(-WX - 0.5, WH2, s * WZ - 0.3, WX + 0.5, 16, s * WZ + 0.3, 'concrete', { playerOnly: true }); addCol(s * WX - 0.3, WH2, -WZ - 0.5, s * WX + 0.3, 16, WZ + 0.5, 'concrete', { playerOnly: true });
+    for (const t of [-1, 1]) { addBox('dWall3', t * 3.1, 2.0, s * WZ, 1.0, 4.0, 1.0, { mat: 'concrete' }); addBox('dWall3', s * WX, 2.0, t * 3.1, 1.0, 4.0, 1.0, { mat: 'concrete' }); }          // gate posts
+  }
+
+  // ---------- the square: a well under a little roof ----------
+  addCyl('dWall3', 1.35, 0.9, 0, 0.45, 0, 'y', 18); addCyl('dWater', 1.05, 0.04, 0, 0.9, 0, 'y', 18); addCol(-1.25, 0, -1.25, 1.25, 0.9, 1.25, 'concrete');
+  for (const s of [-1, 1]) { addBox('dWood', s * 1.5, 1.3, 0, 0.16, 2.6, 0.16, { mat: 'wood' }); } addBox('dWood', 0, 2.62, 0, 3.4, 0.14, 0.2, { col: false }); { const g = new THREE.BoxGeometry(3.6, 0.05, 2.2); g.translate(0, 2.74, 0); pushGeo('dOchre', g); }
+
+  // ---------- north-west: a house with a roof to climb to, and a small one ----------
+  house('dWall', -30, -25, -19, -16, 3.4, { n: [win(-27), win(-22)], s: [door(-24.5)], e: [door(-20.5)], par: 1, gap: ['w', -25.4, -23.3] });
+  steps('dWall', -31.6, -24.6, -30.2, -16.4, 3.62, 'z-');
+  house('dWall2', -14, -26, -6.5, -19, 3.0, { s: [door(-10.5)], e: [win(-22.5)], w: [win(-22.5)] });
+  low(true, -16.5, -17.5, 4.2); low(false, -4.2, -13, 3.2);
+
+  // ---------- north-east: a long house of two rooms, market stalls on the street in front of it ----------
+  house('dWall3', 8, -26, 27, -18, 3.4, { n: [win(12.5), win(22.5)], s: [door(12.5), door(22.5)], e: [door(-22)] });
+  wall('dWall3', false, 17.5, -26 + T / 2, -18 - T / 2, 3.4, 0.3, [door(-22)]);
+  stall(11, -7.6, 'dRed'); stall(16.6, -7.6, 'dBlue'); stall(22.2, -7.6, 'dOchre'); low(true, 13, -4.2, 3.2); low(false, 30.5, -10, 4);
+
+  // ---------- south-west: the market arcade (open on three sides) and the tower ----------
+  for (const x of [-29, -21, -13]) for (const z of [9, 15, 21]) addBox('dWall2', x, 1.8, z, 0.8, 3.6, 0.8, { mat: 'concrete' });
+  addBox('dWall2', -21, 3.75, 15, 17.4, 0.3, 13.4, { mat: 'concrete', tile: 3 }); wall('dWall2', false, -29.5, 9.4, 20.6, 3.6, 0.3, [win(12), win(18)]);
+  addBox('dPave', -21, 0.015, 15, 16.5, 0.03, 12.5, { col: false, tile: 2 });
+  addBox('dWall2', -8.5, 2.2, 24, 4.6, 4.4, 4.6, { mat: 'concrete', tile: 3 });
+  for (const [x, z, w, d] of [[-8.5, 21.85, 4.6, 0.3], [-10.65, 24, 0.3, 4.6], [-8.5, 26.15, 4.6, 0.3], [-6.35, 23.0, 0.3, 2.6]]) addBox('dWall2', x, 4.4 + 0.33, z, w, 0.66, d, { mat: 'concrete' });
+  steps('dWall2', -6.2, 17.4, -4.9, 26.3, 4.4, 'z+');
+  low(true, -12, 4.2, 3.2);
+
+  // ---------- south-east: another house with a roof to climb to, a small one, a cart ----------
+  house('dWall', 9, 9, 20, 18, 3.4, { n: [door(14.5)], w: [door(13.5)], s: [win(14.5)], par: 1, gap: ['e', 16.1, 18.3] });
+  steps('dWall', 20.2, 9.4, 21.6, 17.6, 3.62, 'z+');
+  house('dWall3', 25, 16, 33, 26, 3.0, { w: [door(21)], n: [win(29)] });
+  low(false, 4.2, 14, 3.2); addBox('dWood', 5.2, 0.75, 6.6, 2.3, 0.5, 1.3, { mat: 'wood' }); addBox('dWood', 5.2, 0.25, 6.6, 1.9, 0.5, 0.9, { mat: 'wood' });
+  for (const [dx, dz] of [[-0.8, -0.72], [0.8, -0.72], [-0.8, 0.72], [0.8, 0.72]]) addCyl('dWood', 0.42, 0.1, 5.2 + dx, 0.42, 6.6 + dz, 'z', 12);
+
+  // ---------- palms, crates, drums, jars ----------
+  for (const [x, z, h] of [[-4.6, 5.2, 5.2], [4.9, -5.4, 4.6], [-33, 27, 5.6], [33, -27, 5], [-33.5, -3.8, 4.8], [32.6, 4.4, 5.4], [2.6, 23, 4.8], [-2.4, -23.5, 5.2], [22.5, 4.6, 4.4]]) palm(x, z, h);
+  for (const [x, z, s, up] of [[-6.2, -5.6, 1.2], [-5.1, -6.6, 1.0], [-6.1, -5.7, 0.8, 1.2], [6.4, 5.4, 1.2], [7.4, 4.5, 0.8], [-24, 12.5, 1.2], [-22.8, 12.4, 1.0], [-18, 18, 1.2], [-17.9, 18.1, 0.8, 1.2], [-25.5, 18.5, 1.0], [15, -22, 1.0], [22, -23.5, 1.2], [-25, -21, 1.0], [29, 20, 1.0], [14, 15, 1.0], [-1.8, 26.5, 1.2], [1.6, -26.6, 1.2], [-32.4, 1.8, 1.0], [32.5, -1.9, 1.0], [-9.6, -14.6, 1.2], [26.5, 8.2, 1.2], [27.6, 8.4, 0.8]]) crateAt(x, z, s, up || 0);
+  for (const [x, z, k] of [[-12.6, -12.4, 'red'], [-13.2, -12.9, 'olive'], [9.6, 5.2, 'blue'], [18.4, -15.6, 'red'], [18.9, -16.2, 'grey'], [-14.6, 8.2, 'red'], [2.4, 12.6, 'olive'], [-28, -13.6, 'blue'], [30.6, 13.4, 'red'], [31.2, 13.9, 'red'], [-2.6, -9.6, 'grey'], [23.6, -2.6, 'olive']]) barrelAt(x, z, k, 0);
+  for (const [x, z] of [[-18.2, -15.2], [-17.6, -15.5], [7.2, -17.2], [28, -17.3], [24.2, 17.2], [8.2, 18.8], [-12.2, 21.6], [10.2, -6.4], [23.2, -6.3], [-5.6, -18.2]]) { const r = sr(0.2, 0.3); addCyl('dWall3', r, r * 2.6, x, r * 1.3, z, 'y', 10, r * 0.55); }
+
+  // ---------- far off: dunes, and a few mesas on the horizon ----------
+  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + sr(-0.1, 0.1), r = sr(98, 190), rr = sr(14, 30), g = new THREE.SphereGeometry(rr, 14, 7, 0, TAU, 0, Math.PI / 2); g.scale(1.5, sr(0.14, 0.3), 1); g.rotateY(sr(0, TAU)); g.translate(Math.cos(a) * r, -0.3, Math.sin(a) * r); pushGeo('dSand', g); }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + sr(-0.3, 0.3), r = sr(200, 260), w = sr(40, 90), h = sr(18, 34); addBox('dWall3', Math.cos(a) * r, h / 2 - 1, Math.sin(a) * r, w, h, sr(30, 60), { col: false, tile: 14 }); }
+  return [];
+}
+MAPS.desert = {
+  id: 'desert', name: 'DESERT TOWN', title: 'DRY WELLS', tag: 'Streets, houses and rooftops · close to mid range', hold: 'HOLD THE TOWN', intro: 'Hold the square. Hostiles at the gates.', loading: 'BUILDING THE TOWN…', seed: 31007,
+  spawns: [{ x: 0, z: -33.8 }, { x: 0, z: 33.8 }, { x: -39.8, z: 0 }, { x: 39.8, z: 0 }],
+  start: { x: -3.2, z: 3.6, yaw: -2.3 }, cam: [-9.5, 2.3, 8.5, 0.03, -2.25], bounds: { x: 35, z: 29 },
+  indoor: () => false, inBox: [-100, -100, 0],
+  look: { fog: [0xd8c7a6, 0.0044], sun: 8.8, hemi: [0xdfe3e2, 0x8c6c48, 2.2], amb: 1, lamp: 0, bounce: 0 },
+  build: buildDesert,
+  navExtras() { for (const [x0, z0, x1, z1] of DZ.stairs) for (let z = z0 - 0.2; z <= z1 + 0.2; z += 0.25) for (let x = x0 - 0.2; x <= x1 + 0.2; x += 0.25) { const c = navCell(x, z); if (c >= 0) navBlocked[c] = 1; } }          // (the roof stairs are not for hostiles or bots)
+};
+MAP_ORDER.push('desert'); AMB.desert = { wind: 1.2, flag: 0.5, crows: 0.2 };
+
+/* ====================== TWO MORE GUNS: THE QUARREL CROSSBOW AND THE TEMPEST MINIGUN ======================
+   Crossbow: one bolt at a time, almost silent, kills an unarmoured player with one hit to the body. The bolt is not a ray: it
+   leaves at 85 m/s and falls as it flies (about half a metre at 25 m, over two at 50), so a far target is aimed over.
+   Minigun: the barrels have to spin up (three quarters of a second on the trigger) before it fires; then 1,500 rounds a minute
+   from a 200-round box. It is slow to carry and to aim.
+   (Their lines in the weapon table, and the two hooks in the firing code, are in gun2_patch.py.) */
+SHOTS.mini = { hp: 1900, body: 620, th: 165, len: 0.075, tail: 1250, tailLen: 0.22, g: 0.5 }; SHOT_X.mini = { sub: 0.75, low: 0.65, drive: 1.3, mech: 1 };
+SHOTS.xbow = SHOTS.pistol; FLASH_SIZE.mini = 1.05;
+ALLY_GUN.mini = { hg: 0.3, barrel: 0.3, mag: 'box', optic: null, fat: true }; ALLY_GUN.xbow = { hg: 0.3, barrel: 0.02, mag: 'none', optic: 'dot' };
+STORE_GUNS.xbow = 2000; STORE_GUNS.mini = 3500; GUN_SHOP.push('xbow', 'mini');
+GUN_DESC.xbow = 'Crossbow · silent, one bolt, kills in one hit · the bolt drops: aim over a far target'; GUN_DESC.mini = 'Minigun · spins up, then 1,500 rounds a minute · slow to carry and to aim';
+WKL.gun.xbow = 'k_long'; WKL.gun.mini = 'k_lmg';
+
+/* ---------- the models (in the hand; the body others see carries the same shape) ---------- */
+function buildMini() {
+  const g = new THREE.Group(), P = {}, by = 0.006;
+  prof(g, GM.metal, [[0.16, -0.03], [0.16, 0.04], [0.14, 0.05], [-0.13, 0.05], [-0.13, -0.045], [0.05, -0.045], [0.065, -0.03]], 0.066, 0.005);
+  gcyl(g, GM.dark, 0.047, 0.09, 0, by, -0.175, 'z', 20); gcyl(g, GM.metal, 0.05, 0.012, 0, by, -0.135, 'z', 20); gcyl(g, GM.metal, 0.05, 0.01, 0, by, -0.218, 'z', 20);
+  // six barrels round a spindle: this is what turns
+  P.spin = new THREE.Group(); P.spin.position.set(0, by, 0); P.spin.name = 'spin'; g.add(P.spin);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; gcyl(P.spin, GM.metal, 0.0082, 0.48, Math.cos(a) * 0.027, Math.sin(a) * 0.027, -0.46, 'z', 8); }
+  gcyl(P.spin, GM.dark, 0.008, 0.48, 0, 0, -0.46, 'z', 8); for (const zz of [-0.3, -0.5, -0.685]) gcyl(P.spin, GM.dark, 0.0405, 0.014, 0, 0, zz, 'z', 18);
+  P.muzzle = new THREE.Object3D(); P.muzzle.position.set(0, by, -0.71); g.add(P.muzzle);
+  // the carrying handle over the top, the grip and trigger behind, a plate at the back
+  prof(g, GM.dark, [[-0.02, 0.05], [-0.03, 0.088], [-0.2, 0.088], [-0.21, 0.05], [-0.198, 0.05], [-0.19, 0.078], [-0.04, 0.078], [-0.032, 0.05]], 0.016, 0.003);
+  triggerSet(g, 0.03, -0.006); prof(g, GM.poly, mv(GRIP, 0.03, -0.006), 0.031, 0.006); rbox(g, GM.dark, 0.056, 0.074, 0.03, 0, 0.004, 0.172, 0.006);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) gbox(g, GM.dark, 0.0008, 0.05, 0.006, s * 0.0335, 0.004, 0.02 + i * 0.03);
+  // the ammunition box hangs under the left side, with its chute into the gun
+  P.mag = new THREE.Group(); P.mag.position.set(-0.04, -0.05, -0.03); g.add(P.mag); P.magY = -0.05;
+  rbox(P.mag, GM.olive, 0.085, 0.118, 0.15, 0, -0.058, 0, 0.01); rbox(P.mag, GM.dark, 0.087, 0.012, 0.152, 0, -0.002, 0, 0.003); gbox(P.mag, GM.metal, 0.03, 0.05, 0.05, 0.03, 0.02, 0.0); gbox(P.mag, GM.brass, 0.026, 0.004, 0.046, 0.03, 0.046, 0.0);
+  rbox(g, GM.dark, 0.014, 0.008, 0.01, 0, 0.092, 0.0, 0.002); gbox(g, GM.dark, 0.003, 0.034, 0.004, 0, 0.073, -0.2);
+  P.opticY = 0.094; P.opticRearZ = 0.0; regOptic(P, 'base', null, P.opticY, P.opticRearZ); P.rail = [0.05, 0.03];
+  P.eject = new THREE.Vector3(0.045, 0.0, -0.05); P.magWell = new THREE.Vector3(-0.04, -0.12, -0.03);
+  handRight(g, { zf0: 0.086, y0: -0.036, rake: 0.404, hw: 0.0155, zb: 0.134 }); handLeftCup(g, P, -0.3, -0.04, 0.03);
+  gunOptions('mini', g, P, { br: 0.03, alt: [], supp: 1.3 });
+  return finishGun(g, P);
+}
+function buildXbow() {
+  const g = new THREE.Group(), P = {}, top = 0.04;
+  rbox(g, GM.poly, 0.03, 0.032, 0.47, 0, 0.022, -0.08, 0.004);          // the tiller: the rail the bolt lies on
+  gbox(g, GM.dark, 0.008, 0.002, 0.3, 0, 0.0385, -0.15);
+  prof(g, GM.poly, [[0.15, 0.036], [0.37, 0.03], [0.38, 0.02], [0.38, -0.09], [0.365, -0.095], [0.345, -0.04], [0.2, -0.02], [0.15, -0.012]], 0.036, 0.005);
+  prof(g, GM.dark, [[0.38, 0.022], [0.392, 0.018], [0.392, -0.092], [0.38, -0.094]], 0.038, 0.003);
+  triggerSet(g, 0.03, -0.006); prof(g, GM.poly, mv(GRIP, 0.03, -0.006), 0.031, 0.006);
+  // the bow across the front: two limbs swept back, a wheel on each tip, the string drawn back to the latch
+  rbox(g, GM.metal, 0.07, 0.03, 0.03, 0, 0.022, -0.3, 0.004);
+  for (const s of [-1, 1]) {
+    gbox(g, GM.dark, 0.3, 0.014, 0.024, s * 0.165, 0.024, -0.262, 0, -s * 0.3, 0); gcyl(g, GM.metal, 0.022, 0.012, s * 0.3, 0.024, -0.218, 'y', 14); gcyl(g, GM.dark, 0.007, 0.016, s * 0.3, 0.024, -0.218, 'y', 8);
+    gbox(g, GM.dark, 0.385, 0.0022, 0.0022, s * 0.15, 0.04, -0.1, 0, s * 0.675, 0);
+  }
+  gbox(g, GM.dark, 0.012, 0.012, 0.02, 0, 0.044, 0.02); gcyl(g, GM.metal, 0.03, 0.006, 0, 0.0, -0.345, 'x', 14);          // the latch; the stirrup at the nose
+  // the bolt: this is the "magazine" (it is put on when you load)
+  P.mag = new THREE.Group(); P.mag.position.set(0, 0.0445, -0.13); g.add(P.mag); P.magY = 0.0445;
+  gcyl(P.mag, GM.metal, 0.0034, 0.32, 0, 0, 0, 'z', 6); gcyl(P.mag, GM.dark, 0.0052, 0.03, 0, 0, -0.172, 'z', 6, 0.0006);
+  for (const a of [0, 2.094, 4.189]) gbox(P.mag, GM.brass, 0.0008, 0.012, 0.04, Math.sin(a) * 0.006, Math.cos(a) * 0.006, 0.135, 0, 0, -a);
+  P.muzzle = new THREE.Object3D(); P.muzzle.position.set(0, 0.0445, -0.33); g.add(P.muzzle);
+  railTeeth(g, 0.13, 0.02, top); opticHolo(g, P, top + 0.0046, 0.06);
+  P.eject = new THREE.Vector3(0.03, 0.04, -0.05); P.magWell = new THREE.Vector3(0, 0.1, -0.13);
+  handRight(g, { zf0: 0.086, y0: -0.036, rake: 0.404, hw: 0.0155, zb: 0.134 }); handLeftCup(g, P, -0.19, 0.004, 0.02);
+  gunOptions('xbow', g, P, { br: 0.006, alt: [], supp: 0.6 });
+  return finishGun(g, P);
+}
+
+/* ---------- the minigun's spin ---------- */
+const G2 = { rot: 0, whine: 0, bolts: [], pool: [] };
+// called every frame the minigun is in hand, before it may fire: true once the barrels are up to speed
+function miniSpin(S, w, trig, dt) {
+  if (wp.spinW !== w) { wp.spinW = w; wp.spin = 0; }
+  const want = trig && wp.reloadT <= 0 && wp.switchT <= 0 && wp.meleeA <= 0 && w.mag > 0, was = wp.spin;
+  wp.spin = clamp(wp.spin + (want ? dt / S.spin : -dt / (S.spin * 1.6)), 0, 1); G2.rot += dt * (4 + 40 * wp.spin) * (wp.spin > 0 ? 1 : 0);
+  const P = w.model.P; if (P.spin) P.spin.rotation.z = G2.rot;
+  if (want && was === 0) miniWhine(true); else if (!want && was >= 1) miniWhine(false);
+  return wp.spin >= 1;
+}
+// the motor: a rising whine as it comes up, a falling one as it runs down
+function miniWhine(up) {
+  if (!AU.ctx) return; const c = AU.ctx, t = c.currentTime, out = sOut(0.05, 0.5, 0.1), d = up ? 0.7 : 0.9;
+  sTone(out, t, { type: 'sawtooth', f: up ? 90 : 520, f2: up ? 520 : 70, dur: d, gain: 0.07 }); sTone(out, t, { type: 'triangle', f: up ? 180 : 1040, f2: up ? 1040 : 140, dur: d, gain: 0.05 }); sNoise(out, t, { f: 2400, q: 0.8, dur: d, gain: 0.03 });
+}
+
+/* ---------- the crossbow's bolt ---------- */
+const _bo = new THREE.Vector3(), _bd = new THREE.Vector3();
+// fired: the bolt's whole flight is worked out at once, in short straight pieces that bend downward; what the first piece to touch something touches is hit
+function boltShot(w, o, spread) {
+  const S = w.S, E = w.E, a = rand(TAU), r = Math.sqrt(Math.random()) * spread, tr = Math.tan(r), h = 0.045, G = S.boltG;
+  _dir.copy(_fwd).addScaledVector(_right, Math.cos(a) * tr).addScaledVector(_up, Math.sin(a) * tr).normalize();
+  let px = o.x, py = o.y, pz = o.z, vx = _dir.x * S.bolt, vy = _dir.y * S.bolt, vz = _dir.z * S.bolt, any = false, ex = px, ey = py, ez = pz, stick = null;
+  const pts = [_muz.x, _muz.y, _muz.z];
+  for (let i = 0; i < 70; i++) {
+    const qx = px + vx * h, qy = py + vy * h - 0.5 * G * h * h, qz = pz + vz * h, L = Math.hypot(qx - px, qy - py, qz - pz); _bo.set(px, py, pz); _bd.set((qx - px) / L, (qy - py) / L, (qz - pz) / L);
+    const hw = rayWorld(px, py, pz, _bd.x, _bd.y, _bd.z, L), tW = hw ? hitRes.t : L, wc = hitRes.col, wx = hitRes.x, wy = hitRes.y, wz = hitRes.z, wnx = hitRes.nx, wny = hitRes.ny, wnz = hitRes.nz;
+    const eh = PV.on ? enemyRay(_bo, _bd, tW, null, PV.foes) : enemyRay(_bo, _bd, tW);
+    if (eh.e) {
+      ex = px + _bd.x * eh.t; ey = py + _bd.y * eh.t; ez = pz + _bd.z * eh.t; let dmg = E.dmg; if (eh.head) dmg *= E.head;
+      if (!eh.head && shieldBlocks(eh.e, _bd)) shieldSpark(ex, ey, ez, _bd);
+      else { impactFx(ex, ey, ez, -_bd.x, -_bd.y, -_bd.z, 'flesh'); const killed = PV.on ? pvpHit(eh.e, dmg, eh.head, w) : damageEnemy(eh.e, dmg, { byPlayer: true, head: eh.head, dir: _bd, ap: E.ap, weapon: w, stagger: S.stagger || 0, quiet: true }); hudHitmarker(killed, eh.head); any = true; }
+      pts.push(ex, ey, ez); break;
+    }
+    if (hw) { ex = wx; ey = wy; ez = wz; impactFx(wx, wy, wz, wnx, wny, wnz, wc.mat); sfxImpact(wc.mat, wx, wy, wz); addDecal(wx, wy, wz, wnx, wny, wnz, 0.05, wc); stick = [_bd.x, _bd.y, _bd.z]; pts.push(ex, ey, ez); break; }
+    px = qx; py = qy; pz = qz; vy -= G * h; ex = qx; ey = qy; ez = qz; pts.push(qx, qy, qz);
+  }
+  boltFly(pts, stick, S.bolt);
+  if (NET.on) { NET.shots.push(+ex.toFixed(1), +ey.toFixed(1), +ez.toFixed(1)); kcShotMine(ex, ey, ez); }
+  return any;
+}
+// the rest of a crossbow shot: no flash, no smoke, no case; the thump of the string
+function boltAfter(w) { sfxShot('xbow', { pan: 0.06, mine: 1, quiet: 1 }); fxShake = Math.max(fxShake, 0.03); wp.slideK = 0; G2.rlT = timeNow + 0.3; }
+function sfxXbow(o) {
+  if (!AU.ctx) return; const t = AU.ctx.currentTime, v = o.vol === undefined ? 1 : o.vol, out = sOut(o.pan || 0, 0.5 * v, 0.12);
+  sTone(out, t, { type: 'triangle', f: 210, f2: 95, dur: 0.13, gain: 0.42 }); sTone(out, t, { type: 'sine', f: 620, f2: 380, dur: 0.05, gain: 0.16 });
+  sNoise(out, t, { type: 'lowpass', f: 700, dur: 0.05, gain: 0.5 }); sNoise(out, t + 0.01, { f: 2100, q: 1.2, dur: 0.16, gain: 0.1 });
+}
+// the bolt seen in the air: a thin dark shaft that runs along the path it was given, then stays where it struck for a while
+function boltMesh() { let m = G2.pool.pop(); if (!m) { const ge = new THREE.CylinderGeometry(0.008, 0.008, 0.5, 5); ge.rotateX(Math.PI / 2); m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0x1b1d1f, roughness: 0.6, metalness: 0.5 })); m.frustumCulled = false; } scene.add(m); return m; }
+function boltFly(pts, stick, speed) { if (pts.length < 6) return; G2.bolts.push({ pts, stick, speed, d: 0, i: 0, m: boltMesh(), rest: 0 }); }
+function boltTick(dt) {
+  { const w = wp.cur; if (w && w.S.bolt) { w.model.P.mag.visible = w.mag > 0 || wp.reloadT > 0; if (G2.rlT && timeNow >= G2.rlT) { G2.rlT = 0; if (w.mag === 0 && w.reserve > 0 && gameState === 'playing' && !player.dead) startReload(); } } else G2.rlT = 0; }          // (the bolt is on the rail only when it is loaded; a new one goes on by itself after a shot)
+  for (let k = G2.bolts.length - 1; k >= 0; k--) {
+    const b = G2.bolts[k], p = b.pts, n = p.length / 3;
+    if (b.rest > 0) { b.rest -= dt; if (b.rest <= 0) { scene.remove(b.m); G2.pool.push(b.m); G2.bolts.splice(k, 1); } continue; }
+    b.d += b.speed * dt; let i = b.i, done = false;
+    for (;;) { if (i >= n - 1) { done = true; break; } const L = Math.hypot(p[i * 3 + 3] - p[i * 3], p[i * 3 + 4] - p[i * 3 + 1], p[i * 3 + 5] - p[i * 3 + 2]); if (b.d < L) break; b.d -= L; i++; }
+    b.i = Math.min(i, n - 2); const j = b.i * 3, L = Math.hypot(p[j + 3] - p[j], p[j + 4] - p[j + 1], p[j + 5] - p[j + 2]) || 1, u = done ? 1 : b.d / L, dx = (p[j + 3] - p[j]) / L, dy = (p[j + 4] - p[j + 1]) / L, dz = (p[j + 5] - p[j + 2]) / L;
+    b.m.position.set(p[j] + (p[j + 3] - p[j]) * u - dx * 0.2, p[j + 1] + (p[j + 4] - p[j + 1]) * u - dy * 0.2, p[j + 2] + (p[j + 5] - p[j + 2]) * u - dz * 0.2); b.m.lookAt(b.m.position.x + dx, b.m.position.y + dy, b.m.position.z + dz);
+    if (done) { if (b.stick) b.rest = 8; else { scene.remove(b.m); G2.pool.push(b.m); G2.bolts.splice(k, 1); } }
+  }
+}
+function boltClear() { for (const b of G2.bolts) { scene.remove(b.m); G2.pool.push(b.m); } G2.bolts.length = 0; }
+
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
   nearestFree, pvpWardenSet, pvpWardenTick, pvpTough, avLook, SOC, SOCIAL, socStatus, socRows, socInvite, socJoin, socSay, socStart, socStop, socText, socBoardChanged, FO, gunNow, pvpGun, netKitRestore, netKitSave, netName, ALLY_COL, coopMul, PASS, PA, passWater, passFlow, passDeck, passH, passFloor, passRiverZ, passRoute, LAY, LINKS, MANOR, MN, MZ, MY, M, TX, manorDoor, manorTrap, manorRehang, manorRide, layH, layAt, layCi, layRoute, aStar, manorH, manorLake, navTouchy, navTouch, menuScreen, get navSeen() { return navSeen; },
@@ -17499,7 +17756,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, G2, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
