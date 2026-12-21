@@ -7033,7 +7033,7 @@ function enemyShoot(e, sniper) {
   if (sniper) { ch = ps > 5.5 ? 0.25 : ps > 2.5 ? 0.5 : 0.88; if (!TP.onGround) ch *= 0.6; }
   else {
     ch = T.acc * clamp(1.3 - dist / T.eff, 0.12, 1.05) * e.aimSettle;
-    if (ps > 5.5) ch *= 0.5; else if (ps > 2.5) ch *= 0.72; if (TP.crouch) ch *= 0.82; if (!TP.onGround) ch *= 0.7; if (e.moving) ch *= 0.55;
+    { const tk = T.track || 0; if (ps > 5.5) ch *= lerp(0.5, 1, tk); else if (ps > 2.5) ch *= lerp(0.72, 1, tk); if (TP.crouch) ch *= 0.82; if (!TP.onGround) ch *= 0.7; if (e.moving) ch *= lerp(0.55, 1, tk); }
     if (dist > 25) ch *= (TP.mod || MOD).farAcc;
     ch = Math.min(ch * waveAcc, 0.8);
   }
@@ -9795,6 +9795,7 @@ function pvpMapInit() {
     return out;
   };
   PV.spawns = [pick(A[0] * B.x, A[1] * B.x, A[2] * B.z, A[3] * B.z, 10, 3, 9173), pick(-A[1] * B.x, -A[0] * B.x, A[2] * B.z, A[3] * B.z, 10, 3, 5519)];
+  PV.open = pick(-0.94 * B.x, 0.94 * B.x, -0.94 * B.z, 0.94 * B.z, 26, 9, 7331);          // (places all over the map, nine metres apart at least)
   PV.spots = [];
   for (const [fx, fz] of (PVP_ZONES[MAP.id] || PVP_ZONES.def)) {
     let best = -1, bs = -1; const tx = fx * B.x, tz = fz * B.z;
@@ -9818,14 +9819,15 @@ function pvpMapInit() {
     const x = best >= 0 ? cellX(best) : tx, z = best >= 0 ? cellZ(best) : tz; PV.sites.push([x, groundH(x, z), z]);
   }
 }
+const pvpList = t => pvpTeams() ? PV.spawns[t] || [] : PV.open && PV.open.length >= 8 ? PV.open : (PV.spawns[0] || []).concat(PV.spawns[1] || []);          // where a player of side t may come in
 function pvpSpawn(first) {
   if (PV.mode === 'siege') { sgSpawn(); return; }
   const me = NET.players.get(NET.me), tm = me && me.team ? 1 : 0, t = PV.mode === 'snd' ? (tm === PV.sd.att ? 0 : 1) : tm, teams = pvpTeams();
-  let list = teams ? PV.spawns[t] : PV.spawns[0].concat(PV.spawns[1]); if (!list.length) list = [[MAP.start.x, MAP.start.z]];
+  let list = pvpList(t); if (!list.length) list = [[MAP.start.x, MAP.start.z]];
   let best = list[(teams ? NET.me : NET.me * 3) % list.length], bs = -1;
   if (!first) for (const s of list) {          // back in away from whoever would shoot you
     let d = 1e9; for (const p of NET.players.values()) if (p.inRun && !p.dead && pvpFoe(p.id)) d = Math.min(d, Math.hypot(p.view.pos.x - s[0], p.view.pos.z - s[1]));
-    const sc = Math.min(d, 45) + Math.random() * 6; if (sc > bs) { bs = sc; best = s; }
+    const sc = Math.min(d, 22) + Math.random() * 6; if (sc > bs) { bs = sc; best = s; }          // (any place 22 m or more from every opponent is as good as another)
   }
   player.pos.set(best[0], groundH(best[0], best[1]), best[1]); player.vel.set(0, 0, 0); player.yaw = Math.atan2(best[0], best[1]); player.pitch = 0;
 }
@@ -16999,11 +17001,11 @@ const BOTS = {
   gun: { rifle: { eff: 55, engage: 24, burst: [3, 6] }, smg: { eff: 30, engage: 12, burst: [4, 8] }, burst: { eff: 60, engage: 26, burst: [3, 3] }, lmg: { eff: 55, engage: 26, burst: [6, 12] }, shotgun: { eff: 15, engage: 7, burst: [1, 2] }, dmr: { eff: 95, engage: 40, burst: [1, 2] } },
   // by skill: acc, share of rounds that land when settled and close; settle, how fast the aim comes on; pause, seconds between bursts; head, share of hits to the head;
   // turn, how fast it turns; flinch, how often it turns on whoever shoots it; cover, does it use cover (if not it walks at you firing)
-  lv: [
-    { id: 'recruit', name: 'RECRUIT', acc: 0.25, settle: 0.6, pause: [0.7, 1.3], run: 4.1, walk: 2.5, head: 0.02, turn: 5, flinch: 0.3, cover: false },
-    { id: 'regular', name: 'REGULAR', acc: 0.38, settle: 1.0, pause: [0.5, 0.9], run: 4.7, walk: 2.8, head: 0.07, turn: 7, flinch: 0.55, cover: true },
-    { id: 'skilled', name: 'SKILLED', acc: 0.54, settle: 1.3, pause: [0.3, 0.6], run: 5.2, walk: 3.1, head: 0.14, turn: 9, flinch: 0.8, cover: true },
-    { id: 'topg', name: 'TOP G', acc: 0.64, settle: 1.9, pause: [0.2, 0.45], run: 5.7, walk: 3.4, head: 0.24, turn: 12, flinch: 1, cover: true }
+  lv: [          // (track: how much of the penalty for a moving target, and for firing on the move, this skill is spared)
+    { id: 'recruit', name: 'RECRUIT', acc: 0.38, settle: 1.0, pause: [0.5, 0.9], run: 4.7, walk: 2.8, head: 0.07, turn: 7, flinch: 0.55, cover: true, track: 0 },
+    { id: 'regular', name: 'REGULAR', acc: 0.54, settle: 1.3, pause: [0.3, 0.6], run: 5.2, walk: 3.1, head: 0.14, turn: 9, flinch: 0.8, cover: true, track: 0 },
+    { id: 'skilled', name: 'SKILLED', acc: 0.64, settle: 1.9, pause: [0.2, 0.45], run: 5.7, walk: 3.4, head: 0.24, turn: 12, flinch: 1, cover: true, track: 0 },
+    { id: 'topg', name: 'TOP G', acc: 0.8, settle: 2.8, pause: [0.1, 0.26], run: 6.2, walk: 3.7, head: 0.38, turn: 16, flinch: 1, cover: true, track: 0.6 }
   ]
 };
 const botModeOk = () => BOTS.modes.indexOf(PV.mode) >= 0;
@@ -17035,19 +17037,26 @@ function botChips() {
 }
 
 /* ---------- the match (host): a brain for each ---------- */
-function botBegin(fresh) { if (!NET.host || !fresh) return; for (const p of botList()) { p.inRun = botModeOk(); p.dead = false; p.down = false; p.brain = null; if (p.inRun) botBrain(p, true); } }
+function botBegin(fresh) { if (!NET.host || !fresh) return; const L = botList(); for (const p of L) { p.inRun = botModeOk(); p.dead = false; p.down = false; p.brain = null; } for (const p of L) if (p.inRun) botBrain(p, true); }          // (all are cleared first, so nobody is placed by where somebody stood last match)
 function botEnd() { for (const p of NET.players.values()) if (p.bot) { p.brain = null; p.inRun = false; p.dead = false; } }
 // where a bot comes in: on its side's ground, away from whoever would shoot it (the first time: away from everyone, so nobody stands in anybody)
 function botSpot(p, first) {
-  const teams = pvpTeams(); let list = teams ? PV.spawns[p.team ? 1 : 0] : PV.spawns[0].concat(PV.spawns[1]); if (!list || !list.length) list = [[MAP.start.x, MAP.start.z]];
+  const teams = pvpTeams(); let list = pvpList(p.team ? 1 : 0); if (!list || !list.length) list = [[MAP.start.x, MAP.start.z]];
+  const at = [];          // where everybody else is (a bot: its brain; a player at the very start: the place his own game will put him)
+  for (const q of NET.players.values()) {
+    if (q === p || !q.inRun || !(first || !teams || q.team !== p.team)) continue;
+    if (q.bot) { if (q.brain && !q.dead) at.push([q.brain.pos.x, q.brain.pos.z]); }
+    else if (first) { const L = pvpList(q.team ? 1 : 0); if (L.length) at.push(L[(teams ? q.id : q.id * 3) % L.length]); }
+    else if (!pDead(q)) at.push([q.view.pos.x, q.view.pos.z]);
+  }
   let best = list[0], bs = -1;
-  for (const s of list) { let d = 1e9; for (const q of NET.players.values()) if (q !== p && q.inRun && !pDead(q) && (first || !teams || q.team !== p.team)) d = Math.min(d, Math.hypot(q.view.pos.x - s[0], q.view.pos.z - s[1])); const sc = Math.min(d, 45) + Math.random() * 6; if (sc > bs) { bs = sc; best = s; } }
+  for (const s of list) { let d = 1e9; for (const o of at) d = Math.min(d, Math.hypot(o[0] - s[0], o[1] - s[1])); const sc = Math.min(d, 22) + Math.random() * 6; if (sc > bs) { bs = sc; best = s; } }          // (any place 22 m or more from everybody is as good as another: which of them is chance)
   return best;
 }
 function botBrain(p, first) {
   const lv = botLv(), s = botSpot(p, first), k = BOTS.guns[(Math.random() * BOTS.guns.length) | 0], W = WEAPONS[k], G = BOTS.gun[k];
   let e = p.brain; if (!e || enemies.indexOf(e) < 0) { e = p.brain = spawnEnemy('rifle', { x: s[0], z: s[1] }); e.bot = p; e.root.visible = false; }
-  e.T = Object.assign({}, ETYPES.rifle, { name: 'BOT', hp: BOTS.hp, speed: lv.walk, run: lv.run, rof: 60 / W.rpm, burst: G.burst, pause: lv.pause, acc: lv.acc, eff: G.eff, engage: G.engage, cover: lv.cover, cash: 0, mag: W.mag, reload: W.reload, turn: lv.turn, settle: lv.settle, dmg: 0 });
+  e.T = Object.assign({}, ETYPES.rifle, { name: 'BOT', hp: BOTS.hp, speed: lv.walk, run: lv.run, rof: 60 / W.rpm, burst: G.burst, pause: lv.pause, acc: lv.acc, eff: G.eff, engage: G.engage, cover: lv.cover, cash: 0, mag: W.mag, reload: W.reload, turn: lv.turn, settle: lv.settle, track: lv.track || 0, dmg: 0 });
   if (e.cover) releaseCover(e);
   e.pos.set(s[0], groundH(s[0], s[1]), s[1]); e.root.position.copy(e.pos); e.yaw = Math.atan2(-s[0], -s[1]); e.hp = e.hpMax = BOTS.hp; e.alive = true; e.botOff = false; e.botK = k; e.botLv = lv;
   Object.assign(e, { state: lv.cover ? 'advance' : 'march', path: null, pi: 0, repathT: 0, goalX: 1e9, goalZ: 1e9, hasLOS: false, seenT: 9, aimSettle: 0.2, wantFire: false, burstLeft: 0, burstsLeft: 0, shotT: 0, mag: W.mag, reloadT: 0, crouch: 0, crouchT: 0, cover: null, peek: null, stun: 0, tgt: null, tgtT: 0, nadeT: 1e9, stuckT: 0, vx: 0, vz: 0, age: 1, halt: false, charge: 0 });
@@ -17490,7 +17499,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
