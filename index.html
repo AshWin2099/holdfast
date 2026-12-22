@@ -511,7 +511,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .opts.optsG{display:grid;grid-template-columns:repeat(3,390px);gap:0 44px;align-items:start;margin:22px 0 26px;font-size:13.5px}.optsG section:last-child{grid-column:1/-1;margin-top:24px}
 .optsG h4{margin:0 0 13px;padding:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.32em;color:var(--plate);box-shadow:inset 0 -1px 0 rgba(233,237,232,.18)}.optsG .optR+h4{margin-top:26px}
 .optR{display:grid;grid-template-columns:150px 1fr 50px;gap:12px;align-items:center;min-height:33px;margin:0 0 7px}
-.optR>:nth-child(3){color:var(--dim);font-size:12px;white-space:nowrap}.optR select{width:100%}.optR>#ulBenchV{grid-column:1/-1;white-space:normal;text-align:right;line-height:1.45}.optR>#ulBenchV:empty{display:none}#ulErr{font-size:11px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#ulErr:not(:empty){margin:4px 0 10px}
+.optR>:nth-child(3){color:var(--dim);font-size:12px;white-space:nowrap}.optR select{width:100%}#glxMsg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(4,6,7,.93);color:#e9ede8;text-align:center}#glxMsg>div{max-width:560px;padding:0 24px}#glxMsg b{font-size:26px;letter-spacing:.14em}#glxMsg p{font-size:16px;line-height:1.5;margin:14px 0 22px;letter-spacing:.02em}.optR>#qualV:empty{display:none}.optR>#qualV{grid-column:1/-1;white-space:normal;text-align:right}.optR>#ulBenchV{grid-column:1/-1;white-space:normal;text-align:right;line-height:1.45}.optR>#ulBenchV:empty{display:none}#ulErr{font-size:11px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#ulErr:not(:empty){margin:4px 0 10px}
 .optsG .keys{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:5px 12px;margin:0;font-size:11.5px;letter-spacing:.12em}.optsG .keys span:nth-child(n){font-size:11.5px;color:var(--dim)}
 #smith.lk #smMsg{min-height:0;margin:0;font-size:.95em;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gvBench{height:150px;margin-bottom:5px;background:radial-gradient(ellipse at 50% 46%,rgba(58,63,70,.9),rgba(12,13,15,.9) 76%);box-shadow:inset 0 0 0 1px rgba(233,237,232,.12);overflow:hidden}
@@ -11796,6 +11796,7 @@ const ULC = {
 const _ulA = new THREE.Vector3(), _ulB = new THREE.Vector3();
 // can ULTRA run here at all? (why not, for the settings screen)
 function ulCan() {
+  if (renderer.getContext().isContextLost()) { UL.why = 'THE GRAPHICS STOPPED · RELOAD THE PAGE'; return false; }
   if (UL.fail) { UL.why = 'COULD NOT START ON THIS GPU'; return false; }
   if (UL.can === undefined) {
     const gl = renderer.getContext(), ok2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
@@ -12836,7 +12837,7 @@ function ulUi() {
     const bb = $('ulBench'); if (bb) bb.onclick = ulBench; }
   const show = settings.quality === 'ultra' || settings.quality === 'ultramax'; fx.classList.toggle('hidden', !show); lab.classList.toggle('hidden', !show);
   for (const b of fx.children) b.classList.toggle('on', !!UL.f[b.dataset.k]);
-  { let e = $('ulErr'); if (!e) { e = document.createElement('div'); e.id = 'ulErr'; fx.parentNode.parentNode.insertBefore(e, fx.parentNode.nextSibling); } e.textContent = show && UL.err ? (UL.lean ? 'SOME EFFECTS COULD NOT START: ' : 'ONE EFFECT COULD NOT START: ') + UL.err : ''; }
+  { let e = $('ulErr'); if (!e) { e = document.createElement('div'); e.id = 'ulErr'; fx.parentNode.parentNode.insertBefore(e, fx.parentNode.nextSibling); } e.textContent = !UL.err || !show ? glxNote() : show && UL.err ? (UL.lean ? 'SOME EFFECTS COULD NOT START: ' : 'ONE EFFECT COULD NOT START: ') + UL.err : ''; }
   const bb = $('ulBench'); if (bb) bb.disabled = gameState !== 'menu' && gameState !== 'loading';
 }
 // one effect off or on (for seeing what each one does, and what it costs)
@@ -12894,7 +12895,7 @@ function ulAdapt() {
   if (fps < ULC.fps[0]) { A.good = 0;
     if (post.scale > ULC.minScale + 0.01) { post.scale = Math.max(ULC.minScale, Math.round(post.scale * clamp(Math.sqrt(fps / 60), 0.8, 0.94) * 20) / 20); setRenderSize(); umScaleKeep(); A.warm = 1; A.low = 0; if (A.up) { A.lock = 90; A.up = false; } }
     else if (fps < 30) { A.low += el; if (A.low > 6 && !UL.told) { UL.told = true; ulOfferHigh(); } } else A.low = 0; }
-  else if (fps > ULC.fps[1] && post.scale < post.maxScale - 0.01 && A.lock <= 0 && (!UM.on || post.scale < 0.99 || gameState !== 'playing')) { if (++A.good >= (UM.on ? 4 : 6)) { post.scale = Math.min(post.maxScale, post.scale + (UM.on ? 0.15 : 0.05)); setRenderSize(); umScaleKeep(); A.good = 0; A.warm = 1; A.up = true; } }
+  else if (fps > ULC.fps[1] && post.scale < post.maxScale - 0.01 && A.lock <= 0 && (!UM.on || post.scale < 0.99 || gameState !== 'playing')) { if (++A.good >= (UM.on ? 4 : 6)) { post.scale = Math.min(post.maxScale, post.scale + (UM.on ? 0.1 : 0.05)); setRenderSize(); umScaleKeep(); A.good = 0; A.warm = 1; A.up = true; } }
   else { A.good = 0; A.low = 0; A.up = false; }
 }
 function ulOfferHigh() {
@@ -17941,16 +17942,16 @@ const UM_SURF = [
 ];
 const UM_TILE = ['corr', 'floor', 'concw', 'asph', 'cont', 'metal', 'wood', 'wood2'], UM_MODEL = ['barrelr', 'barrel', 'card', 'barr1', 'barr2', 'utility_box_01', 'utility_box_02', 'metal_trash_can', 'metal_trash_can_rust', 'old_tyre', 'metal_tool_chest', 'WetFloorSign_01', 'portable_generator', 'covered_car', 'industrial_wall_lamp', 'small_oil_can_01', 'security_camera_01', 'wooden_crate_02', 'power_box_01', 'ext', 'pipes1', 'pipes2'];
 const UM_GI = { depot: 1, desert: 1 };          // the levels whose light has been worked out
-const UM_SKYMAX = 6.1;
+const UM_SKYMAX = 6.1, UM_VER = '?v=3';          // (raised when the files change, so that a browser does not go on using its old copies)
 
 // files only one level needs: fetched when that level is on
 const UM_PACK = { desert: { tile: ['sand', 'adobe', 'plast', 'redpl', 'pave'], model: ['planter_pot_clay', 'ceramic_vase_04', 'ceramic_vase_02', 'wicker_basket_01', 'wicker_basket_02', 'brass_pot_01', 'brass_pot_02', 'wooden_bucket_01', 'dry_branches_medium_01', 'wooden_stool_01', 'food_pomegranate_01', 'lemon', 'boulder_04', 'boulder_02', 'quiver_tree_02'], bin: 'models_desert.bin' } };
 /* ---------- fetching ---------- */
 function umBases() { const rel = 'um/', site = 'https://ashwin2099.github.io/holdfast/um/'; return location.protocol === 'file:' ? [rel, site] : [rel]; }
 function umImg(name, srgb, tile) {
-  return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (tile) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error('missing ' + name)); im.src = UM.base + name + '.webp'; });
+  return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (tile) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error('missing ' + name)); im.src = UM.base + name + '.webp' + UM_VER; });
 }
-async function umBin(name) { const r = await fetch(UM.base + name); if (!r.ok) throw new Error(name + ' ' + r.status); return r; }
+async function umBin(name) { const r = await fetch(UM.base + name + UM_VER); if (!r.ok) throw new Error(name + ' ' + r.status); return r; }
 async function umGz(name) { const r = await umBin(name); return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
 async function umModels(file) {
   const buf = await (await umBin(file)).arrayBuffer(), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), o0 = 4 + hl; UM.models = UM.models || {};
@@ -17991,6 +17992,7 @@ function umPoll() {
     return; }
   if (!umWant() || !UL.on || UM.fail) return; if (!UM.ready) { umLoad(); return; }
   if (gameState !== 'menu' || UM.starting) return; UM.starting = true; umSay(); gameState = 'loading';
+  glxTry(true); setTimeout(() => glxTry(false), 25000);
   setTimeout(async () => { try { await umGet(MAP.id).catch(e => console.warn('ULTRAMAX level', e)); umOn(); warmUp(); umSpin(); vm.visible = false; } catch (e) { console.error(e); UM.fail = 'ULTRAMAX COULD NOT START HERE · DRAWING ULTRA'; try { umOff(); } catch (e2) { } } gameState = 'menu'; lastFrame = performance.now(); UM.starting = false; perfReset(); showQual(); umSay(); }, 60);
 }
 
@@ -18019,9 +18021,9 @@ function umSpin() { const r = camera.rotation.clone(), p = camera.position.clone
 
 /* ---------- how sharp ---------- */
 // (what it settled on last time is where it starts next time)
-function umMaxScale() { return Math.max(1, Math.min(1.6, window.devicePixelRatio || 1)); }
-function umStartScale() { let v = 0; try { v = +localStorage.getItem('holdfast_umscale') || 0; } catch (e) { } return Math.min(umMaxScale(), Math.max(0.7, v || 1.3)); }
-function umScaleKeep() { if (UM.on && !UL.small) try { localStorage.setItem('holdfast_umscale', String(Math.round(post.scale * 100) / 100)); } catch (e) { } }
+function umMaxScale() { return UM.safe ? 1 : Math.max(1, Math.min(1.35, window.devicePixelRatio || 1)); }
+function umStartScale() { let v = 0; try { v = +localStorage.getItem('holdfast_umsize') || 0; } catch (e) { } return Math.min(umMaxScale(), Math.max(0.7, v || 1.15)); }
+function umScaleKeep() { if (UM.on && !UL.small) try { localStorage.setItem('holdfast_umsize', String(Math.round(post.scale * 100) / 100)); } catch (e) { } }
 
 /* ---------- soldiers: finer gear and weapons, and their full bodies seen from farther off ---------- */
 function umSoldier(k) {
@@ -18133,7 +18135,7 @@ function umOn() {
 }
 function umOff() {
   if (!UM.on) return; UM.on = false; umGuns(false); umSoldiers(false); umFx(false); post.maxScale = 1; post.scale = Math.min(post.scale, 1); setRenderSize(); for (const s of UM.sw) { const m = s.m; m.map = s.map; m.normalMap = s.normalMap; m.roughnessMap = s.roughnessMap; m.metalnessMap = s.metalnessMap; m.color.copy(s.color); m.roughness = s.roughness; m.metalness = s.metalness; m.normalScale.copy(s.ns); m.envMapIntensity = s.env; } UM.sw.length = 0;
-  for (const m of ULM) m.needsUpdate = true; if (UL.on) { ulUnmap(); ulMap(); } else umWorldOff(); if (MAP) applyMapLook(); UL.histOk = false; UL.adaptOk = false;
+  for (const m of ULM) m.needsUpdate = true; if (UL.on) { ulUnmap(); ulMap(); } else umWorldOff(); umFree(); if (MAP) applyMapLook(); UL.histOk = false; UL.adaptOk = false;
 }
 
 /* ---------- the light of a level: worked out beforehand, on a grid, by following light round the level (see umsrc/bake.c) ----------
@@ -18301,7 +18303,13 @@ function umBarrels() {
   if (!UM.inst.length || !barrelMesh || UM.barV === barrelMesh.instanceMatrix.version) return; UM.barV = barrelMesh.instanceMatrix.version; const a = new THREE.Matrix4(), s = new THREE.Matrix4();
   for (const m of UM.inst) { const k = m.userData.red ? 1.02 : 0.945; s.makeScale(k, k * (m.userData.red ? 0.99 : 1), k); m.userData.ids.forEach((i, j) => { barrelMesh.getMatrixAt(i, a); m.setMatrixAt(j, a.multiply(s)); }); m.instanceMatrix.needsUpdate = true; }
 }
+// what is on the graphics card is let go whenever a level or the setting changes: whatever the next level draws goes back on by itself, the rest does not
+function umFree() {
+  const T = new Set(); for (const k in UM.tx) T.add(UM.tx[k]); for (const k in UM.mats) { const m = UM.mats[k]; for (const q of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (m[q]) T.add(m[q]); } for (const t of T) t.dispose();
+  if (!UM.on) { if (UM.giT) { UM.giT.dispose(); UM.giT = null; UM.giKey = ''; } for (const k in UM.geo) { const g = UM.geo[k]; if (Array.isArray(g)) g.forEach(x => x.dispose()); else g.dispose(); } if (UM.models) for (const k in UM.models) for (const q of UM.models[k]) q.g.dispose(); for (const k in UM.hiG || {}) if (UM.hiG[k]) UM.hiG[k].traverse(o => { if (o.isMesh) o.geometry.dispose(); }); for (const k in LOOK) { const h = LOOK[k].umHi; if (h) { h.geo[0].dispose(); h.geo[1].dispose(); h.gunGeo.dispose(); } } }
+}
 function umWorldOff() {
+  umFree();
   for (const o of UM.objs) { scene.remove(o); if (o.isInstancedMesh) o.dispose(); if (o.userData.umGeo) o.geometry.dispose(); } UM.objs.length = 0; UM.inst.length = 0; for (const o of UM.hid) o.visible = true; UM.hid.length = 0;
   if (UM.crate0 && crateMesh) { crateMesh.geometry = UM.crate0.g; crateMesh.material = UM.crate0.m; } UM.crate0 = null; if (barrelMesh) barrelMesh.visible = true;
   if (UM.envIn) { UM.envIn.dispose(); UM.envIn = null; }
@@ -18407,7 +18415,30 @@ function umDepotProps(r, jit) {
 }
 /* ---------- what ULTRA asks of this file ---------- */
 const UMLOG = { card: [], crate: [], pallet: [], jersey: [], palm: [], stall: [], jar: [] };
-function umInit() { umPollT = setInterval(() => { try { umPoll(); } catch (e) { console.error(e); } }, 500); }
+/* ---------- when the graphics stop ----------
+   A browser takes the graphics away from a page that asks too much of the card. The page cannot draw again until it is loaded afresh:
+   it says so, steps down one setting, and loads itself again if nobody is in a match. */
+const GLX = { key: 'holdfast_gfx', trying: 'holdfast_umtry', lost: false };
+function glxGet() { try { return JSON.parse(localStorage.getItem(GLX.key) || '{}') || {}; } catch (e) { return {}; } }
+function glxPut(o) { try { localStorage.setItem(GLX.key, JSON.stringify(o)); } catch (e) { } }
+function glxTry(on) { try { if (on) localStorage.setItem(GLX.trying, String(Date.now())); else localStorage.removeItem(GLX.trying); } catch (e) { } }
+function glxDown(from) {          // one step down, and what is remembered about it
+  const o = glxGet(), again = from === 'ultramax' && !o.safe; o.at = Date.now(); o.n = (o.n || 0) + 1; o.from = from; if (from === 'ultramax') o.safe = 1;
+  const to = again ? 'ultra' : from === 'ultramax' ? 'ultra' : from === 'ultra' ? 'high' : from === 'high' || from === 'auto' ? 'medium' : 'low'; o.to = to; o.say = 1; glxPut(o); settings.quality = to; saveSettings(); return to;
+}
+function glxLost(e) {
+  if (e) e.preventDefault(); if (GLX.lost) return; GLX.lost = true; const from = UM.on || umWant() ? 'ultramax' : settings.quality, last = glxGet().at || 0; glxTry(false); const to = glxDown(from), idle = gameState !== 'playing' && !(NET && NET.on);
+  let d = document.createElement('div'); d.id = 'glxMsg'; d.innerHTML = `<div><b>THE GRAPHICS STOPPED</b><p>${from.toUpperCase()} asked more of this computer's graphics than it would give. The game has to load again, and will come back on ${to.toUpperCase()}.</p><button class="btn" id="glxGo">RELOAD NOW</button></div>`; document.body.appendChild(d); $('glxGo').onclick = () => location.reload(); try { document.exitPointerLock(); } catch (er) { }
+  if (idle && Date.now() - last > 60000) setTimeout(() => location.reload(), 2500);
+}
+function glxInit() {
+  renderer.domElement.addEventListener('webglcontextlost', glxLost, false); if (renderer.getContext().isContextLost()) { glxLost(); return; }
+  let t = 0; try { t = +localStorage.getItem(GLX.trying) || 0; } catch (e) { } if (t) { glxTry(false); if (umWant()) { glxDown('ultramax'); const q = $('qual'); if (q) q.value = settings.quality; try { applyQuality(true); } catch (e) { } } }          // (the page went down while ULTRAMAX was starting)
+  addEventListener('pagehide', () => glxTry(false)); UM.safe = !!glxGet().safe;
+}
+// what happened last time, on the settings screen, until another setting is chosen
+function glxNote() { const o = glxGet(); return o.say && settings.quality === o.to ? 'THE GRAPHICS STOPPED ON ' + (o.from || '').toUpperCase() + ', SO THIS IS ' + o.to.toUpperCase() + ' · ' + (o.from || '').toUpperCase() + ' CAN BE CHOSEN AGAIN' : ''; }
+function umInit() { glxInit();  umPollT = setInterval(() => { try { umPoll(); } catch (e) { console.error(e); } }, 500); }
 
 window.__game = {
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
