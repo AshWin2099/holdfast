@@ -1,1 +1,3 @@
 Textures, models and sky in this folder: Poly Haven (https://polyhaven.com), CC0. Processed for this game.
+Furniture and fittings of Depot and Desert Town (m_atl_*, models_*2.bin): also Poly Haven, CC0, reduced and put on one picture per level. The sacking, the rug and the laptop's screen in those pictures are our own.
+Vehicles, wreck, rubble and wall marks are made in code (um2.js); rubble_*: Poly Haven, CC0.
