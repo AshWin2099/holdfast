@@ -1481,7 +1481,7 @@ const hitRes = { t: 0, nx: 0, ny: 0, nz: 0, col: null, x: 0, y: 0, z: 0 };
 function rayWorld(ox, oy, oz, dx, dy, dz, maxT) {
   if (Math.abs(dx) < 1e-9) dx = 1e-9; if (Math.abs(dy) < 1e-9) dy = 1e-9; if (Math.abs(dz) < 1e-9) dz = 1e-9;
   const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
-  let best = maxT, bc = null, bax = 0;
+  let best = maxT, bc = null, bax = 0, fnx = 0, fny = 0, fnz = 0;
   for (let i = 0, n = colliders.length; i < n; i++) {
     const c = colliders[i]; if (c.dead || c.playerOnly) continue;
     let a = (c.x0 - ox) * ix, b = (c.x1 - ox) * ix; let tn = a < b ? a : b, tf = a < b ? b : a, ax = 0;
@@ -1491,13 +1491,14 @@ function rayWorld(ox, oy, oz, dx, dy, dz, maxT) {
     a = (c.z0 - oz) * iz; b = (c.z1 - oz) * iz; lo = a < b ? a : b; hi = a < b ? b : a;
     if (lo > tn) { tn = lo; ax = 2; } if (hi < tf) tf = hi;
     if (tn > tf || tn < 0 || tn >= best) continue;
+    if (c.fine) { const t = hitFine(c, ox, oy, oz, dx, dy, dz); if (t < 0 || t >= best) continue; best = t; bc = c; bax = 4; fnx = _fn.x; fny = _fn.y; fnz = _fn.z; continue; }
     best = tn; bc = c; bax = ax;
   }
   hitRes.nx = hitRes.ny = hitRes.nz = 0;
   if (TERR.on) { const tg = terrRay(ox, oy, oz, dx, dy, dz, best); if (tg >= 0) { best = tg; bc = TERR.flat && isIndoor(ox + dx * tg, oz + dz * tg) ? GROUND_IN : GROUND_OUT; bax = 3; } }
   else if (dy < 0) { const tg = -oy * iy; if (tg >= 0 && tg < best) { best = tg; bc = isIndoor(ox + dx * tg, oz + dz * tg) ? GROUND_IN : GROUND_OUT; bax = 1; } }
   if (!bc) return false;
-  if (bax === 0) hitRes.nx = dx > 0 ? -1 : 1; else if (bax === 1) hitRes.ny = dy > 0 ? -1 : 1; else if (bax === 2) hitRes.nz = dz > 0 ? -1 : 1; else terrNormal(ox + dx * best, oz + dz * best, hitRes);
+  if (bax === 0) hitRes.nx = dx > 0 ? -1 : 1; else if (bax === 1) hitRes.ny = dy > 0 ? -1 : 1; else if (bax === 2) hitRes.nz = dz > 0 ? -1 : 1; else if (bax === 4) { hitRes.nx = fnx; hitRes.ny = fny; hitRes.nz = fnz; } else terrNormal(ox + dx * best, oz + dz * best, hitRes);
   hitRes.t = best; hitRes.col = bc; hitRes.x = ox + dx * best; hitRes.y = oy + dy * best; hitRes.z = oz + dz * best;
   return true;
 }
@@ -1513,7 +1514,7 @@ function losClear(ax, ay, az, bx, by, bz) {
     if (lo > tn) tn = lo; if (hi < tf) tf = hi; if (tn > tf) continue;
     a = (c.z0 - az) * iz; b = (c.z1 - az) * iz; lo = a < b ? a : b; hi = a < b ? b : a;
     if (lo > tn) tn = lo; if (hi < tf) tf = hi;
-    if (tn > tf || tf < 0 || tn >= dist) continue;
+    if (tn > tf || tf < 0 || tn >= dist) continue; if (c.fine) { const t = hitFine(c, ax, ay, az, dx, dy, dz); if (t < 0 || t >= dist) continue; }
     return false;
   }
   if (TERR.on && terrRay(ax, ay, az, dx, dy, dz, dist - 0.05) >= 0) return false;      // hills block sight and shots
@@ -2259,7 +2260,7 @@ function terrRay(ox, oy, oz, dx, dy, dz, maxT) {
   const top = TERR.max + 0.05; let t = 0, tEnd = maxT;
   if (oy > top) { if (dy >= 0) return -1; t = (top - oy) / dy; if (t >= maxT) return -1; }
   if (dy > 0) { const tu = (top - oy) / dy; if (tu < tEnd) tEnd = tu; }
-  const hl = Math.hypot(dx, dz), st = 0.7 / Math.max(hl, 0.35), rate = 1.3 * hl + Math.abs(dy) + 1e-6;
+  const hl = Math.hypot(dx, dz), st = (MAP.steep ? 0.3 : 0.7) / Math.max(hl, 0.35), rate = (MAP.steep || 1.3) * hl + Math.abs(dy) + 1e-6;
   let pt = t, d = oy + dy * t - terrH(ox + dx * t, oz + dz * t);
   if (d < -0.05) return t;
   while (t < tEnd) {
@@ -2812,8 +2813,8 @@ function pineMeshes(trees, logs) {
     const y = terrH(t.x, t.z), c0 = y + t.H * 0.34;
     _dummy.position.set(t.x, y - 0.5, t.z); _dummy.rotation.set(0, t.ry, 0); _dummy.scale.set(t.rt, t.H * 0.62 + 0.5, t.rt); _dummy.updateMatrix(); trunkM.setMatrixAt(i, _dummy.matrix);
     _dummy.position.set(t.x, c0, t.z); _dummy.scale.set(t.R, t.H * 0.66, t.R); _dummy.updateMatrix(); canM.setMatrixAt(i, _dummy.matrix); const v = sr(0.75, 1.2); canM.setColorAt(i, c3.setRGB(v * sr(0.9, 1.1), v, v * sr(0.85, 1.05)));
-    addCol(t.x - t.rt * 0.85, y - 1, t.z - t.rt * 0.85, t.x + t.rt * 0.85, c0 + 1, t.z + t.rt * 0.85, 'wood');
-    addCol(t.x - t.R * 0.5, c0 + t.H * 0.06, t.z - t.R * 0.5, t.x + t.R * 0.5, c0 + t.H * 0.4, t.z + t.R * 0.5, 'wood', { noDecal: true, crown: true });      // the thick middle of the crown stops shots and sight both ways
+    hitTrunk(addCol(t.x - t.rt * 0.85, y - 1, t.z - t.rt * 0.85, t.x + t.rt * 0.85, c0 + 1, t.z + t.rt * 0.85, 'wood'), t.x, t.z, y - 1, c0 + 1, t.rt * 1.02, t.rt * 0.72);
+    hitTrunk(addCol(t.x - t.R * 0.5, c0 + t.H * 0.06, t.z - t.R * 0.5, t.x + t.R * 0.5, c0 + t.H * 0.4, t.z + t.R * 0.5, 'wood', { noDecal: true, crown: true }), t.x, t.z, c0 + t.H * 0.06, c0 + t.H * 0.4, t.R * 0.5, t.R * 0.26);      // the thick middle of the crown stops shots and sight both ways
   });
   logs.forEach((l, i) => {
     const y = terrH(l.x, l.z) + l.r * 0.8; _dummy.position.set(l.x - (l.ax === 'x' ? l.len / 2 : 0), y, l.z - (l.ax === 'z' ? l.len / 2 : 0)); _dummy.rotation.set(l.ax === 'z' ? Math.PI / 2 : 0, 0, l.ax === 'x' ? -Math.PI / 2 : 0); _dummy.scale.set(l.r, l.len, l.r); _dummy.updateMatrix(); trunkM.setMatrixAt(trees.length + i, _dummy.matrix);
@@ -2840,9 +2841,9 @@ function boulderMeshes(rocks) {
   rocks.forEach((r, i) => {
     const y = terrH(r.x, r.z), lo = Math.min(terrH(r.x - r.w / 2, r.z - r.d / 2), terrH(r.x + r.w / 2, r.z + r.d / 2), terrH(r.x - r.w / 2, r.z + r.d / 2), terrH(r.x + r.w / 2, r.z - r.d / 2)) - 0.4, top = y + r.h;
     _dummy.position.set(r.x, (lo + top) / 2, r.z); _dummy.rotation.set(0, 0, 0); _dummy.scale.set(r.w, top - lo, r.d); _dummy.updateMatrix(); rockM.setMatrixAt(i, _dummy.matrix);
-    addCol(r.x - r.w * 0.47, lo, r.z - r.d * 0.47, r.x + r.w * 0.47, top - 0.04, r.z + r.d * 0.47, 'concrete');
+    r.col = hitStone(addCol(r.x - r.w * 0.47, lo, r.z - r.d * 0.47, r.x + r.w * 0.47, top - 0.04, r.z + r.d * 0.47, 'concrete'), _dummy.matrix.elements);
   });
-  _dummy.scale.set(1, 1, 1); _dummy.rotation.set(0, 0, 0); scene.add(rockM);
+  _dummy.scale.set(1, 1, 1); _dummy.rotation.set(0, 0, 0); rockM.userData.cols = rocks.map(r => r.col); scene.add(rockM);
 }
 function buildForest() {
   forestTex();
@@ -6813,6 +6814,7 @@ function enemyRay(o, d, maxT, skip, list = enemies) {          // (list: PvP pas
         }
       }
     }
+    if (eHit.e !== e) { const t = hitLimbs(e, o, d, best); if (t >= 0) { best = t; eHit.e = e; eHit.head = false; } }          // (an arm, a leg stretched out: he is hit where he is seen)
   }
   eHit.t = best; return eHit;
 }
@@ -18290,6 +18292,8 @@ function hpBlast(x, y, z, R, D, o) { if (!HP.on || NET.client) return; for (let 
 function hpPlainPanel(i) { const p = HP.panels[i]; if (!p.mesh) return; p.mesh.visible = p.st < 3; p.mesh.material = p.st > 1 ? M.hpC2 : p.st ? M.hpC1 : M.hpIceThin; }
 // the mountainside above a ledge: nobody walks there (but for the two gates)
 function hpAbove(x, z) { const N = z < 0, n = hpNear(N ? HPN : HPS2, x, z); if (n.d < 1.9 || (n.s > 0) === N) return false; return Math.abs(x - (N ? -22 : 30)) > 4.5; }
+// too steep to stand on: the footholds in a rock face are no way up it (the river's own banks are: whoever is in it has to get out)
+function hpSteep(x, z) { if (Math.abs(z - passRiverZ(x)) <= 4) return false; const h = terrH(x, z), r = 0.3; let m = 0; for (let k = 0; k < 8; k++) { const a = k * 0.7854; m = Math.max(m, Math.abs(terrH(x + Math.cos(a) * r, z + Math.sin(a) * r) - h) / r); } return m > 1.05; }
 /* ---------- the level ---------- */
 function hpPlainTex() {          // (stand-ins, where the look has none of its own)
   if (typeof hpLookTex === 'function') { hpLookTex(); return; } const g = (c, r, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: 0 }, o || {}));
@@ -18441,7 +18445,7 @@ function hpHost(dt) {
 function hpReset() { PA.carry = false; PA.peak = player.pos.y; PA.ground = true; PA.msgT = 0; HP.coldT = 0; HP.landV = 0; HP.sent = {}; HP.panels.forEach((p, i) => { p.hp = HPS.ice; p.q = 99; p.by = undefined; p.ram = -1; hpSet(i, 0, true); }); }
 // fast water and open water are never part of a route; ice is, though a hostile would sooner take the ford
 function hpNav(ax, az, bx, bz) {
-  for (let cz = az; cz <= bz; cz++) for (let cx = ax; cx <= bx; cx++) { const i = cz * NAV.w + cx; if (navBlocked[i]) continue; const x = cellX(i), z = cellZ(i), k = hpWater(x, z), s = LAY.sid[0][i]; if (Math.abs(z) > 28 && hpAbove(x, z)) { navBlocked[i] = 1; continue; } if (s > 1) { navCost[i] = k === 1 ? 0 : 3; continue; } if (k && k !== 1 && navY[i] < passFloor(x, passRiverZ(x)) - 0.45) navBlocked[i] = 1; }
+  for (let cz = az; cz <= bz; cz++) for (let cx = ax; cx <= bx; cx++) { const i = cz * NAV.w + cx; if (navBlocked[i]) continue; const x = cellX(i), z = cellZ(i), k = hpWater(x, z), s = LAY.sid[0][i]; if (Math.abs(z) > 28 && hpAbove(x, z) || s === 1 && hpSteep(x, z)) { navBlocked[i] = 1; continue; } if (s > 1) { navCost[i] = k === 1 ? 0 : 3; continue; } if (k && k !== 1 && navY[i] < passFloor(x, passRiverZ(x)) - 0.45) navBlocked[i] = 1; }
 }
 function hpNavAll() { hpNav(0, 0, NAV.w - 1, NAV.h0 - 1); navSeal(MAP.start.x, MAP.start.z); navCover(); }
 // up on a tower, a ledge or a bridge the floors sort the way out by themselves; only from valley floor to valley floor is the nearer ramp picked first
@@ -18450,7 +18454,7 @@ function hpRoute(ax, az, bx, bz) { if (terrH(ax, az) > passFloor(ax, az) + 2.5 |
 function hpOut(m) { for (let i = 0; i < HP.panels.length; i += 12) { let v = 0; for (let k = 0; k < 12 && i + k < HP.panels.length; k++) v |= HP.panels[i + k].st << (k * 2); m.push(v); } }
 function hpIn(m, k) { for (let i = 0; i < HP.panels.length; i += 12) { const v = m[k++] | 0; for (let q = 0; q < 12 && i + q < HP.panels.length; q++) hpSet(i + q, (v >> (q * 2)) & 3); } }
 function hpMsg(d, p) { if (d.k !== 'ice' || !NET.host || !Array.isArray(d.l)) return; for (const [i, a] of d.l.slice(0, 40)) hpHurt(i | 0, clamp(+a || 0, 0, 999), p ? p.id : undefined); }
-Object.assign(MAPS.pass, { build: buildHighPass, reset: hpReset, update: hpUpdate, route: hpRoute, navExtras: hpNavAll, navFix: hpNav, netOut: hpOut, netIn: hpIn, netMsg: hpMsg, snow: true, stairsClear: true,
+Object.assign(MAPS.pass, { build: buildHighPass, reset: hpReset, update: hpUpdate, route: hpRoute, navExtras: hpNavAll, navFix: hpNav, netOut: hpOut, netIn: hpIn, netMsg: hpMsg, snow: true, stairsClear: true, steep: 4.4,
   nav: { x0: -76, z0: -63, w: 304, h: 252, n: 2 }, start: { x: 25, z: 13.5, yaw: 1.06 }, cam: [27, 4, 13, 0.06, 1.25],
   tag: 'Frozen mountain pass · rope bridges, cliff ledges · ice that breaks', hold: 'HOLD THE PASS', intro: 'Hold the pass. Watch the ice.', loading: 'FREEZING THE RIVER…',
   slow: (x, z) => { const i = hpPanelAt(x, z); return i >= 0 && HP.panels[i].st > 2 && hpWater(x, z) > 1 ? PASS.wade : passWater(x, z) > 2 && i < 0 ? PASS.wade : 1; },
@@ -18509,10 +18513,19 @@ uniform vec3 hplSnow;
 `;
 // what lies on everything else: [how far a surface must face up for snow to start on it, to be covered, how ragged the edge is]
 const HPL_COVER = { d: [0.5, 0.74, 0.5], pine: [0.3, 0.62, 0.75], roof: [0.3, 0.5, 0.35], bark: [0.42, 0.66, 0.5], plank: [0.72, 0.98, 0.9], rope: [0.45, 0.9, 0.9] };
-const hplCover = (c, side) => `
+const hplCover = (c, side, pine) => `
 { vec3 hP = ( uViewInv * vec4( - vViewPosition, 1.0 ) ).xyz, hG = normalize( mat3( uViewInv ) * nonPerturbedNormal ), hN = normalize( mat3( uViewInv ) * normal );
   float n1 = hplN( hP.xz * 1.9 + hP.y * 0.7 ), n2 = hplN( hP.xz * 8.3 - hP.y * 5.1 ), up = mix( hG.y, hN.y, 0.35 );
   float k = smoothstep( ${c[0].toFixed(3)}, ${c[1].toFixed(3)}, up + ( n1 * 0.6 + n2 * 0.4 - 0.5 ) * ${c[2].toFixed(3)} );
+  ${pine ? `
+  #ifdef USE_ALPHAMAP          // the detailed pine: snow lies along each bough, broken up as finely as its needles, and the solid middle of the tree stays dark
+  { float mid = step( 0.76, vMapUv.x ), rg = hplN( vMapUv * vec2( 64.0, 88.0 ) + floor( hP.xz ) ) * 0.6 + hplN( vMapUv * vec2( 150.0, 190.0 ) ) * 0.4;
+    k = smoothstep( 0.34, 0.6, up + ( n1 * 0.3 + rg * 0.7 - 0.5 ) * 0.95 + 0.12 * ( 1.0 - abs( vMapUv.x - 0.37 ) * 2.7 ) );
+    if ( mid > 0.5 ) { float a = hP.x + hP.z, e = hP.x - hP.z, d = hP.y + 0.22 * hplN( vec2( a, e ) * 3.0 ), w = fract( d * 2.6 ), nd = hplN( vec2( a * 19.0, hP.y * 6.0 ) ) * 0.5 + hplN( vec2( e * 23.0 + 7.0, hP.y * 7.0 ) ) * 0.5;
+      k = 0.75 * smoothstep( 0.62, 0.9, nd * 0.75 + 0.55 * w * w ); diffuseColor.rgb *= ( 0.55 + 0.9 * nd ) * ( 0.7 + 0.6 * w ); } }
+  #else
+  k = smoothstep( 0.3, 0.6, up + ( n1 * 0.35 + hplN( hP.xz * 21.0 + hP.y * 9.0 ) * 0.4 + hplN( hP.zx * 47.0 - hP.y * 23.0 ) * 0.25 - 0.5 ) * 0.8 );
+  #endif` : ''}
   ${side ? 'k = max( k, 0.9 * smoothstep( 0.72, 0.9, - hG.x * 0.8 - hG.z * 0.3 + ( hplN( vec2( ( hP.z + hP.x ) * 3.0, hP.y * 0.55 ) ) * 0.45 + hplN( vec2( ( hP.z + hP.x ) * 17.0, hP.y * 8.0 ) ) * 0.35 + hplN( vec2( ( hP.z + hP.x ) * 41.0, hP.y * 23.0 ) ) * 0.2 - 0.5 ) * 1.7 ) );' : ''}
   k *= hplOut( hP );
   diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - 0.45 * k * ( 1.0 - k ) * 4.0 * step( 0.02, k ) ), hplSnow * ( 0.9 + 0.12 * n1 ), k );
@@ -18581,7 +18594,7 @@ float hplLeft( vec4 c, vec2 h ) { vec2 m = c.zw / 1.25 - hplB.xy; float b = min(
 // ice. thin: black and clear, cracks and bubbles at several depths; thick: white-blue, dusted; fall: columns
 const HPL_ICE = (kind, sky) => `
 { vec3 hP = ( uViewInv * vec4( - vViewPosition, 1.0 ) ).xyz, hG = normalize( mat3( uViewInv ) * nonPerturbedNormal ), hV = normalize( hP - cameraPosition ), hN = hG; float hD = length( vViewPosition ), hW = 0.0;
-  float n1 = hplN( hP.xz * 0.55 ), n2 = hplN( hP.xz * 2.4 + 9.0 ), n3 = hplN( hP.xz * 9.0 ); vec3 c;
+  float n1 = hplN( hP.xz * 0.55 ), n2 = hplN( hP.xz * 2.4 + 9.0 ), n3 = hplN( mat2( 0.80, 0.60, -0.60, 0.80 ) * hP.xz * 7.0 ) * 0.5 + hplN( mat2( 0.52, 0.854, -0.854, 0.52 ) * hP.xz * 19.0 + 4.0 ) * 0.32 + hplN( mat2( 0.94, -0.342, 0.342, 0.94 ) * hP.xz * 47.0 ) * 0.18; vec3 c;          // (three turned layers: one alone shows its squares)
   ${kind === 'fall' ? `
   vec2 u = vec2( hP.z * 0.9 + hP.x * 0.35, hP.y * 0.16 ); float s1 = hplN( u * vec2( 3.0, 1.0 ) ), s2 = hplN( u * vec2( 11.0, 2.3 ) + 5.0 ), s3 = hplN( u * vec2( 31.0, 5.0 ) );
   float q = s1 * 0.5 + s2 * 0.33 + s3 * 0.17, rm = pow( 1.0 - max( dot( hG, - hV ), 0.0 ), 2.0 );
@@ -18636,7 +18649,7 @@ function hplKind(m) {
 const hplKey = m => { const k = hplKind(m); return k ? 'hpl' + k + (UL.on ? 'U' : '') : ''; };
 function hplPatch(m, sh) {
   const k = hplKind(m); if (!k) return; Object.assign(sh.uniforms, HPLU); let f = sh.fragmentShader, v = sh.vertexShader, pars = HPL_PARS, main = '';
-  if (k.startsWith('c:')) { const c = k.slice(2); main = hplCover(HPL_COVER[c] || HPL_COVER.d, c === 'bark'); }
+  if (k.startsWith('c:')) { const c = k.slice(2); main = hplCover(HPL_COVER[c] || HPL_COVER.d, c === 'bark', c === 'pine'); }
   else if (k === 'T' || k === 'R') { if (k === 'R') f = '#define HPL_FACET\n' + f; pars += HPL_T_PARS; main = HPL_T; v = v.replace('#include <common>', '#include <common>\nattribute float aWorn; varying float hplTr;').replace('#include <begin_vertex>', '#include <begin_vertex>\n hplTr = aWorn;'); }
   else { const kind = { I: 'thin', J: 'thick', L: 'fall', P: 'panel', Q: 'water' }[k]; pars += HPL_I_PARS; main = HPL_ICE(kind, !UL.on && kind !== 'thick'); m.envMapIntensity = UL.on ? (kind === 'thick' ? 0.3 : 0.62) : 0.12;
     if (k === 'P') { f = '#define HPL_PANEL\n' + f; v = v.replace('#include <common>', '#include <common>\nattribute float hplSt; varying vec3 hplQ; varying vec4 hplB;').replace('#include <begin_vertex>', '#include <begin_vertex>\n hplQ = vec3( position.xz * 2.0, hplSt ); hplB = vec4( instanceMatrix[ 3 ].x, instanceMatrix[ 3 ].z, instanceMatrix[ 0 ].x * 0.5, instanceMatrix[ 2 ].z * 0.5 );'); } }
@@ -18702,11 +18715,11 @@ function hplBoulderGeo(seed) {
   const g = new THREE.BoxGeometry(1, 1, 1, 9, 9, 9); g.deleteAttribute('normal'); g.deleteAttribute('uv'); const q = mergeVertices(g, 1e-4), p = q.attributes.position, r = mulberry32(seed), pl = [];
   for (let i = 0; i < 15; i++) { const a = r() * TAU, y = r() * 1.5 - 0.55, h = Math.sqrt(Math.max(0, 1 - y * y)), v = [Math.cos(a) * h, y, Math.sin(a) * h], l = Math.hypot(...v), sup = (Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2])) / l * 0.5; pl.push([v[0] / l, v[1] / l, v[2] / l, lerp(0.43, sup * 0.86, 0.35 + 0.5 * r())]); }
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); for (let k = 0; k < 2; k++) for (const [a, b, c, d] of pl) { const e = a * x + b * y + c * z - d; if (e > 0) { x -= a * e; y -= b * e; z -= c * e; } } const n = 0.012 * (hplR3(x * 90, y * 90, z * 90) - 0.5); p.setXYZ(i, x + n, y - n, z + n); }
-  q.computeVertexNormals(); return q;
+  q.computeVertexNormals(); q.userData.P = HIT_CUBE.concat(...pl); return q;
 }
 function hplBoulders() {
-  for (const o of scene.children.slice()) { if (!o.isInstancedMesh || o.material !== M.rock) continue; const R = new THREE.Matrix4().makeRotationY(Math.PI), sets = [[], [], []]; for (let i = 0; i < o.count; i++) { const x = new THREE.Matrix4(); o.getMatrixAt(i, x); if (i & 4) x.multiply(R); sets[i % 3].push(x); } o.visible = false; o.castShadow = false; o.count = 0;
-    sets.forEach((L, k) => { if (!L.length) return; const m = new THREE.InstancedMesh(hplBoulderGeo(4100 + k * 77), M.hpRock, L.length); L.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.hpl = 1; scene.add(m); }); }
+  for (const o of scene.children.slice()) { if (!o.isInstancedMesh || o.material !== M.rock) continue; const R = new THREE.Matrix4().makeRotationY(Math.PI), sets = [[], [], []], G = [0, 1, 2].map(k => hplBoulderGeo(4100 + k * 77)), cols = o.userData.cols || []; for (let i = 0; i < o.count; i++) { const x = new THREE.Matrix4(); o.getMatrixAt(i, x); if (cols[i]) hitStone(cols[i], x.elements, G[i % 3].userData.P, i & 4 ? -1 : 1); if (i & 4) x.multiply(R); sets[i % 3].push(x); } o.visible = false; o.castShadow = false; o.count = 0;
+    sets.forEach((L, k) => { if (!L.length) return; const m = new THREE.InstancedMesh(G[k], M.hpRock, L.length); L.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.hpl = 1; scene.add(m); }); }
 }
 
 /* ---------- drifts: snow heaped round whatever stands in it, longer on the lee side (the wind is from the west) ---------- */
@@ -18932,7 +18945,7 @@ function hpaSheets(list) {          // [x, y, z, kind, length, height, cover, se
         float adv = sm > 0.5 ? uT * 2.6 : uAdv * 0.9; vec2 u = vec2( ( m.x - adv ) * ( sm > 0.5 ? 0.11 : 0.042 ), m.y * ( sm > 0.5 ? 0.13 : 0.14 ) ) + vS * 7.3;
         float n = texture2D( uNz, u ).r, n2 = texture2D( uNz, u * vec2( 2.6, 2.9 ) + n * 0.09 ).g, v = n * 0.6 + n2 * 0.4, a;
         if ( sm > 0.5 ) { float e = 1.0 - abs( q.y - 0.5 ) * 2.0; a = smoothstep( 0.3, 0.6, v + e * 0.42 - 0.14 - q.x * 0.1 ) * smoothstep( 0.0, 0.6, e ) * smoothstep( 0.0, 0.05, q.x ) * ( 1.0 - q.x ) * vA; vec3 c = mix( uCol * vec3( 0.88, 0.96, 1.08 ) * ( 0.2 + 0.62 * n2 ), uFog, vF ); gl_FragColor = vec4( c * a, a ); return; }
-        float top = vK.x < 0.5 ? smoothstep( 1.0, 0.35, q.y ) * smoothstep( 0.0, 0.3, q.y ) : pow( 1.0 - q.y, 1.6 ) * smoothstep( 0.0, 0.12, q.y );
+        float top = vK.x < 0.5 ? smoothstep( 1.0, 0.35, q.y ) * smoothstep( 0.0, 0.3, q.y ) : pow( 1.0 - q.y, 1.6 ) * smoothstep( 0.06, 0.4, q.y ) * 1.35;
         a = smoothstep( 0.4 - 0.08 * uG, 0.72, v ) * top * smoothstep( 0.0, vK.x < 0.5 ? 0.04 : 0.25, q.x ) * smoothstep( 1.0, 0.55, q.x ) * vA; gl_FragColor = vec4( mix( uCol * 1.02, uFog, vF ) * a, a ); }` }));
   return new THREE.Mesh(g, m);
 }
@@ -18944,12 +18957,12 @@ function hpaDrift() {
   const m = new THREE.ShaderMaterial(Object.assign({}, HPA_BLEND, { side: THREE.FrontSide, uniforms: hpaU(),
     vertexShader: `varying vec3 vP; varying float vA; varying float vF; ${HPA_PARS}
       void main(){ vec2 xz = floor( uCam.xz ) + position.xz; float h = gh( xz ); vec2 s = vec2( gh( xz + vec2( 1.0, 0.0 ) ) - gh( xz - vec2( 1.0, 0.0 ) ), gh( xz + vec2( 0.0, 1.0 ) ) - gh( xz - vec2( 0.0, 1.0 ) ) ) * 0.5;
-        vP = vec3( xz.x, h + 0.07, xz.y ); float d = distance( vP, uCam ); vA = ( 1.0 - smoothstep( 24.0, 37.0, distance( xz, uCam.xz ) ) ) * ( 1.0 - smoothstep( 0.7, 1.5, length( s ) ) ) * ( 1.0 - dryAt( vP + vec3( 0.0, 0.3, 0.0 ) ) ); vF = fogK( d );
+        vP = vec3( xz.x, h + 0.07, xz.y ); float d = distance( vP, uCam ); vA = ( 1.0 - smoothstep( 24.0, 37.0, distance( xz, uCam.xz ) ) ) * ( 1.0 - smoothstep( 0.18, 0.55, length( s ) ) ) * ( 1.0 - dryAt( vP + vec3( 0.0, 0.3, 0.0 ) ) ); vF = fogK( d ); vA *= smoothstep( 1.5, 6.0, d );
         vec2 u = xz - uTerr.xy; if ( u.x < 0.5 || u.y < 0.5 || u.x > uTerr.z - 1.5 || u.y > uTerr.w - 1.5 ) vA = 0.0; gl_Position = projectionMatrix * viewMatrix * vec4( vP, 1.0 ); }`,
     fragmentShader: `uniform vec3 uCol; uniform vec3 uFog; uniform vec3 uWarmC; uniform vec4 uWarm[ 8 ]; uniform sampler2D uNz; uniform float uAdv; uniform float uG; uniform vec2 uW; varying vec3 vP; varying float vA; varying float vF;
       void main(){ vec2 q = vec2( dot( vP.xz, uW ), dot( vP.xz, vec2( - uW.y, uW.x ) ) ); q.y += sin( q.x * 0.11 ) * 1.1;
         float n = texture2D( uNz, vec2( ( q.x - uAdv ) * 0.021, q.y * 0.11 ) ).r, n2 = texture2D( uNz, vec2( ( q.x - uAdv * 1.25 ) * 0.07, q.y * 0.6 + n * 0.3 ) ).g;
-        float a = smoothstep( 0.46 - 0.08 * uG, 0.78 - 0.06 * uG, n * 0.5 + n2 * 0.5 ) * mix( 0.42, 0.66, uG ) * vA; vec3 w = vec3( 0.0 );
+        float a = smoothstep( 0.36 - 0.08 * uG, 0.86, n * 0.5 + n2 * 0.5 ) * mix( 0.1, 0.22, uG ) * vA; vec3 w = vec3( 0.0 );
         for ( int i = 0; i < 8; i ++ ) { vec3 l = uWarm[ i ].xyz - vP; float d2 = dot( l, l ), r2 = uWarm[ i ].w * uWarm[ i ].w; float k = max( 1.0 - d2 / r2, 0.0 ); w += uWarmC * ( k * k * 0.15 / ( 1.0 + d2 * 0.16 ) ); }
         vec3 c = uCol * 0.84; gl_FragColor = vec4( mix( c, uFog, vF ) * a + w * ( 1.0 - vF ), a ); }` }));
   return new THREE.Mesh(g, m);
@@ -18975,7 +18988,6 @@ function hpAirBuild() {
   if (warm.length && typeof PA !== 'undefined' && PA.cabin) { const c = PA.cabin, y = c.y + 1.5; for (const [x, z, w, h, a] of [[0, 2.9, 1.3, 1, 1], [-3.65, 0, 1.3, 1, 1], [3.65, 0, 1.3, 1, 1], [0, -2.9, 1.5, 2.1, 0.7]]) { const l = Math.hypot(x, z); put(c.x + x, h > 2 ? c.y + 0.05 : c.y + 1, c.z + z, 5, w, h, a, x / l, z / l); put(c.x + x * 1.06, y, c.z + z * 1.06, 3, 3, 0, a * 0.22); } }          // (the cabin's windows and its door, seen from outside)
   // (a lamp in a room: a small halo; a fire: a bigger one, and a flame)
   for (const [x, z, y, dx, dz, sag, k] of hpaEdges()) put(x, y, z, 0, J(8, 13) * k, J(2.6, 3.8) * k, J(0.6, 0.85), dx, dz, sag);
-  for (let x = -62; x < 62; x += 15) { if (x > 0 && x < 14) continue; const z = passRiverZ(x) + J(-1.5, 1.5), q = passRiverD(x); put(x, passFloor(x, z) - 0.2, z, 0, J(13, 18), J(1.2, 1.7), J(0.5, 0.7), 1, q); }          // (low streamers down the river's ice)
   { const c = H && H.smoke; if (c) put(c[0], c[1], c[2], 1, 13, 3.4, 0.7); }
   for (let i = 0; i < HPAC.curt; i++) put(r(), 0, r(), 2, J(14, 22), J(2.6, 4.6), J(0.55, 0.8));
   HPA.scene = new THREE.Scene(); HPA.drift = hpaDrift(); HPA.sheet = hpaSheets(L); HPA.flake = hpaFlakes(); [HPA.drift, HPA.sheet, HPA.flake].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i; m.matrixAutoUpdate = false; HPA.scene.add(m); });
@@ -19094,6 +19106,46 @@ function sfxIce(x, y, z, st = 1) {
 function hpaCreak(out, t, f, f2, dur, bp, g) { const c = AU.ctx, o = c.createOscillator(), b = c.createBiquadFilter(), v = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f2, t + dur * 0.6); o.frequency.linearRampToValueAtTime(f * 0.92, t + dur); b.type = 'bandpass'; b.frequency.value = bp; b.Q.value = 5; v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + dur * 0.3); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(b); b.connect(v); v.connect(out); o.start(t); o.stop(t + dur + 0.03); }
 function hpaBridgeSnd(out, t) { const d = rand(0.32, 0.55), f = rand(30, 42); hpaCreak(out, t, f, f * 1.7, d, rand(620, 820), 0.9); hpaCreak(out, t + 0.03, f * 1.9, f * 2.6, d * 0.8, rand(1250, 1600), 0.32); sTone(out, t + d * 0.55, { f: rand(230, 290), f2: 160, dur: 0.06, gain: 0.35 }); sNoise(out, t + d * 0.55, { f: 700, q: 2, dur: 0.035, gain: 0.35 }); }
 function sfxBridge(x, y, z) { if (!AU.ctx) return; const t = AU.ctx.currentTime, s = spat(x, y, z); hpaBridgeSnd(sOut(s.pan, clamp(1.5 / (1 + s.dist * 0.12), 0.05, 1) * 0.42, 0.2, clamp(9000 - s.dist * 160, 1500, 9000)), t + 0.005); }
+/* =====================================================================
+   WHAT IS SEEN IS WHAT IS HIT. A man is his limbs as they are drawn this frame, not only a post down his
+   middle; a trunk is a tapering round, a tree's crown a cone, a boulder the stone that is on the screen.
+   (Walking still uses the plain boxes.)
+   ===================================================================== */
+// from bone, to bone, thickness (metres, at a man's own size)
+const HIT_LIMBS = [['Hips', 'Spine2', 0.17], ['Spine2', 'Neck', 0.19], ['LeftShoulder', 'LeftArm', 0.1], ['RightShoulder', 'RightArm', 0.1], ['LeftArm', 'LeftForeArm', 0.078], ['RightArm', 'RightForeArm', 0.078], ['LeftForeArm', 'LeftHand', 0.066], ['RightForeArm', 'RightHand', 0.066],
+  ['LeftUpLeg', 'LeftLeg', 0.115], ['RightUpLeg', 'RightLeg', 0.115], ['LeftLeg', 'LeftFoot', 0.088], ['RightLeg', 'RightFoot', 0.088], ['LeftFoot', 'LeftToeBase', 0.07], ['RightFoot', 'RightToeBase', 0.07]];
+let hitIdx = null;
+// the nearest point along the ray (o, d) at which it enters one of his limbs, or -1
+function hitLimbs(e, o, d, max) {
+  if (!e.bones) return -1; if (!hitIdx) hitIdx = HIT_LIMBS.map(([a, b, r]) => [SOL.bi[a], SOL.bi[b], r]).filter(v => v[0] !== undefined && v[1] !== undefined);
+  const s = e.T.scale, mx = e.pos.x - o.x, my = e.pos.y + 0.95 * s - o.y, mz = e.pos.z - o.z, tm = mx * d.x + my * d.y + mz * d.z; if (tm < -1.3 * s) return -1; { const q = mx * mx + my * my + mz * mz - tm * tm; if (q > 1.7 * s * s) return -1; }
+  let best = -1; for (let i = 0; i < hitIdx.length; i++) {
+    const L = hitIdx[i], A = e.bones[L[0]].matrixWorld.elements, B = e.bones[L[1]].matrixWorld.elements, r = L[2] * s, ux = B[12] - A[12], uy = B[13] - A[13], uz = B[14] - A[14], wx = A[12] - o.x, wy = A[13] - o.y, wz = A[14] - o.z;
+    const uu = ux * ux + uy * uy + uz * uz, ud = ux * d.x + uy * d.y + uz * d.z, wd = wx * d.x + wy * d.y + wz * d.z, uw = ux * wx + uy * wy + uz * wz, den = uu - ud * ud; let k = den > 1e-7 ? (ud * wd - uw) / den : 0; k = k < 0 ? 0 : k > 1 ? 1 : k;
+    const px = wx + ux * k, py = wy + uy * k, pz = wz + uz * k, t = px * d.x + py * d.y + pz * d.z, q = r * r - (px * px + py * py + pz * pz - t * t); if (q < 0 || t < 0) continue; const h = Math.max(0, t - Math.sqrt(q)); if (h < max && (best < 0 || h < best)) best = h; }
+  return best;
+}
+/* ---------- things that are not boxes: c.fine is { k: 'cone', x, z, y0, y1, r0, r1 } or { k: 'hull', c: [x, y, z], s: [w, h, d], f: 1 or -1 (turned half round), P: [nx, ny, nz, dist, ...] } ---------- */
+const _fn = { x: 0, y: 0, z: 0 };
+function hitFine(c, ox, oy, oz, dx, dy, dz) {          // where the ray goes in, or -1; _fn: the way that face looks
+  const F = c.fine;
+  if (F.k === 'cone') {
+    const m = (F.r1 - F.r0) / (F.y1 - F.y0), wx = ox - F.x, wz = oz - F.z, r = F.r0 + m * (oy - F.y0), a = dx * dx + dz * dz - m * m * dy * dy, b = wx * dx + wz * dz - r * m * dy, cc = wx * wx + wz * wz - r * r; let t = -1;
+    const q = b * b - a * cc; if (q >= 0 && Math.abs(a) > 1e-9) { const s = Math.sqrt(q), t0 = (-b - s) / a, t1 = (-b + s) / a; for (const u of t0 < t1 ? [t0, t1] : [t1, t0]) { const y = oy + dy * u; if (u >= 0 && y >= F.y0 && y <= F.y1 && F.r0 + m * (y - F.y0) > 0) { t = u; break; } } if (cc < 0) t = t; }
+    if (t >= 0) { const nx = wx + dx * t, nz = wz + dz * t, l = Math.hypot(nx, nz) || 1; _fn.x = nx / l; _fn.y = 0; _fn.z = nz / l; }
+    if (dy !== 0) { const y = dy > 0 ? F.y0 : F.y1, u = (y - oy) / dy, rr = dy > 0 ? F.r0 : F.r1; if (u >= 0 && (t < 0 || u < t)) { const x = wx + dx * u, z = wz + dz * u; if (x * x + z * z < rr * rr) { t = u; _fn.x = 0; _fn.y = dy > 0 ? -1 : 1; _fn.z = 0; } } }
+    return t;
+  }
+  const f = F.f, x = (ox - F.c[0]) / F.s[0] * f, y = (oy - F.c[1]) / F.s[1], z = (oz - F.c[2]) / F.s[2] * f, u = dx / F.s[0] * f, v = dy / F.s[1], w = dz / F.s[2] * f, P = F.P; let a = 0, b = 1e9, n = -1;
+  for (let i = 0; i < P.length; i += 4) { const e = P[i] * x + P[i + 1] * y + P[i + 2] * z - P[i + 3], g = P[i] * u + P[i + 1] * v + P[i + 2] * w; if (Math.abs(g) < 1e-12) { if (e > 0) return -1; continue; } const t = -e / g; if (g < 0) { if (t > a) { a = t; n = i; } } else if (t < b) b = t; if (a > b) return -1; }
+  if (n < 0) return -1; { const nx = P[n] / F.s[0] * f, ny = P[n + 1] / F.s[1], nz = P[n + 2] / F.s[2] * f, l = Math.hypot(nx, ny, nz) || 1; _fn.x = nx / l; _fn.y = ny / l; _fn.z = nz / l; } return a;
+}
+// the faces of a unit stone: the cube's six, and whatever is cut off it
+const HIT_CUBE = [1, 0, 0, 0.5, -1, 0, 0, 0.5, 0, 1, 0, 0.5, 0, -1, 0, 0.5, 0, 0, 1, 0.5, 0, 0, -1, 0.5];
+// the game's own boulder is a cube with its edges and corners rubbed off (|x|^5 + |y|^5 + |z|^5 = 0.5^5): the planes that touch it along its edges and corners
+const HIT_STONE = (() => { const P = HIT_CUBE.slice(); for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const n = Math.abs(x) + Math.abs(y) + Math.abs(z); if (n < 2) continue; for (const k of n === 2 ? [[1, 1, 1], [1, 0.45, 1], [0.45, 1, 0.45]] : [[1, 1, 1]]) { const a = x * k[0], b = y * k[1], c = z * k[2], l = Math.hypot(a, b, c); P.push(a / l, b / l, c / l, 0.5 * Math.pow((Math.abs(a / l) ** 1.25 + Math.abs(b / l) ** 1.25 + Math.abs(c / l) ** 1.25), 0.8)); } } return P; })();
+const hitTrunk = (c, x, z, y0, y1, r0, r1) => { c.fine = { k: 'cone', x, z, y0, y1, r0, r1 }; return c; };
+const hitStone = (c, m, P, f) => { c.fine = { k: 'hull', c: [m[12], m[13], m[14]], s: [Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])], f: f || 1, P: P || HIT_STONE }; return c; };
 
 /* ====================== TWO MORE GUNS: THE QUARREL CROSSBOW AND THE TEMPEST MINIGUN ======================
    Crossbow: one bolt at a time, almost silent, kills an unarmoured player with one hit to the body. The bolt is not a ray: it
@@ -20961,7 +21013,7 @@ window.__game = {
   PING, PINGS, pingPress, pingShow, pingOn, SB, sbHtml, sbTick, sbReset,
   SMOKE, smokeStart, smokeBlocks, smokeBurst, smokeClear, throwSmoke, nadeSmoke, LOS, get LO_KIND() { return LO_KIND; }, loUse, loKind, perkWhy, perkDesc, PERK_N, PERK_OFF, PERK_BY, UNLOCKS, pickPerk, pickChar, sanitizeLoadout, applyLoadout, saveLoadout, netLoSync, calcStats, newWeapon, pvpKit, hudPerks, openLoadout, closeLoadout,
   start() { newRun(); lockPointer(); }, newRun, toMenu, startWave, spawnEnemy, SPAWNS, openBuy, buyItem, closeBuy, damagePlayer, damageEnemy, applyQuality, explode, throwPlayerNade, fireWeapon, giveWeapon, switchWeapon, equip, keys, mouse, render, simulate, frame, aliveCount, rayWorld, clearEnemies,
-  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, HPA, HPAC, hpAirBuild, hpAirOff, hpaGust, hpaSurf, hpaDraw, hpSplash, sfxIce, sfxBridge, hpaWindBuild, hpaWindSet, sfxImpact, impactFx, terrH, groundH, UM, UMG, ML2, UMH, LAMP_U, UMLOG, UM_BOOM, UM_GI, umOn, umOff, umWorldOn, umCapture, umGiMix, umDepot, lampU: LAMP_U, ML2, USES, PRESS, HPL, HPLU, UM6, hpPanelLook, HP, HPS, HPN, HPS2, HPT, hpHurt, hpSet, hpH, hpPanelAt, hpInWater, hpBridgeY, PA, passRiverZ, passWater, crateDefs, barrelDefs, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, BOLTS, ATTACH, boltPoison, boltPvp, boltKit, refreshStats, storeItems, storeBuy, BANK, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
+  UL, ulApply, warmUp, THREE, get menuT() { return menuT; }, VMV, VMK, GFX, FEEL, sfxG, gfxKill, hudHitmarker, CHX, CH_REG, CH_ARMS, SKIN_BY, chNeck, chArms, chLook, chGear, chGeo, chIslands, chFlat, chDyed, applyArms, get LO() { return LO; }, armNow: () => GM.arm && GM.arm.map, GV_models: () => GV.models, gvDraw, gvShowSoldier, gvSoldier, gvSize, gvAttach, sampleClip, writePose, get P0() { return P0; }, H0, WX, WXU, WX_LIST, wxSet, wxTop, wxBakeTop, wxTick, wxAcc, wxLook, SND, AMB, SHOTS, SHOT_X, AU, MUS_STEM, sfxShot, sfxShot0, sfxRender, sfxStep, sfxThunder, ambBuild, ambTick, sndKick, sndTick, musShape, musMixFor, musRenderFight, musPlay, GV, SM, CAMOS, TRACERS, KILLFX, SKINS, COS, cosMine, cosClean, cosApply, skinLook, gfxKillFx, gfxKillBurst, trMat, tracers, spawnTracer, vmSeen, flashOf: () => [mflash, muzzleLight, blastLight], gvShow, sfxWhip, trTrail, HPA, HPAC, hpAirBuild, hpAirOff, hpaGust, hpaSurf, hpaDraw, hpSplash, sfxIce, sfxBridge, hpaWindBuild, hpaWindSet, sfxImpact, impactFx, terrH, groundH, UM, UMG, ML2, UMH, LAMP_U, UMLOG, UM_BOOM, UM_GI, umOn, umOff, umWorldOn, umCapture, umGiMix, umDepot, lampU: LAMP_U, ML2, USES, PRESS, enemyRay, eHit, M, colliders, HPL, HPLU, UM6, hpPanelLook, HP, HPS, HPN, HPS2, HPT, hpHurt, hpSet, hpH, hpPanelAt, hpInWater, hpBridgeY, PA, passRiverZ, passWater, crateDefs, barrelDefs, KB, KB_ACTS, kbOf, kbName, kbBuild, kbTake, kbReset, kbPaint, LR, lrWaiting, lrToggle, TUT, TUT_STEPS, tutStart, tutNext, tutEnd, tutNew, netStart, G2, BOLTS, ATTACH, boltPoison, boltPvp, boltKit, refreshStats, storeItems, storeBuy, BANK, boltShot, boltTick, miniSpin, buildMini, buildXbow, STORE_GUNS, GUN_BUILDERS, SEASON, SP_TRACK, SPS, PC_BAN, PC_TTL, spXp, spAt, spNeed, spMatch, spSync, spSeason, spOpen, spClose, spPaint, spSave, spRows, pcMine, pcOf, pcKilled, cosMine, cosClean, BANK, CAR, KC, kcRec, kcTick, kcStart, kcStop, kcSkip, kcCut, kcDied, kcBestIn, kcHostKill, kcHostSend, kcOver, kcReset, pvpHit, AVS, BOTS, pvpList, pvpSpawn, botSpot, botSync, botList, botBegin, botBrain, botTick, botTarget, botDeal, botHurt, botDie, botCycle, botChips, botModeOk, pvpDeliver, netLobbySync, netToLobby, netEndRun, MELS, MEL_BY, ML, MELEE, melMine, melOwned, melFeed, melBuild, melStrike, melLand, melTarget, melTick, melSwing, melIn, melSnd, melHtml, melClick, melPic, EMO, EMOS, EMO_BY, EMO_LINES, EMO_MUS, emoRig, emoPose, emoSolve, emoPic, emoStart, emoStop, emoPlay, emoTaunt, emoMeStop, emoTick, emoDeadTick, emoWheelOpen, emoWheelMove, emoWheelClose, emoKey, emoKeyUp, emoIn, emoKill, emoMine, emoSave, emoOwned, emoGot, emoHtml, emoClick, emoGv, emoBeat, emoHit, emoLineShow, emoReset, emoMeEnd, emoBody, emoBlend, emoSound, lockPointer, KS, KSX, KS_DEF, KSM, ksOn, ksKill, ksUse, ksTick, ksIn, ksReset, ksAir, ksDrop, ksOnRoof, ksTopY, ksMapBake, ksMapOpen, ksMapClose, ksMapMove, ksMapWheel, ksMapClick, ksMapKey, ksMapDraw, ksRunMake, ksRunTick, ksRunEnd, ksPlaneMake, ksSnd, ksSndStick, ksSndWhistle, ksEngine, ksMapTurn, CRATES, CR, crPool, crRoll, crOpen, crateHtml, DY, FUN, dyPicks, dyBump, dyIdx, dyHtml, RARITY, SKINS, CAMOS, SHOT_REC, SHOT_Q, shotLive, shotDryRecs, shotPlaceRecs, shotPlay, shotDry, musFeed, musStop, musStart, musUse, avGunGeo, avGunSet, avCamoMat, camoMap, AVG, EM, setPausedFree, uiFitWrap, smithOpen, smithClose, smithPaint, smithFit, smithRegion, gvShowSoldier, gvHeld, GV_HOLD, SM_TOP_OF, storeItems, storeBuy, storeOpen, gunLook, camoId, bankSave, gvBench,
   CZ, MT, MAST, WKL, AWD, GM, PROTO, HOSTED, HOME_URL, BANK, COIN, STORE, STORE_GUNS, MUS, MUS_THEMES, musScore, musRender, musTick, musSet, musHz, musChange, musNow, BEAM, beamFire, beamAsk, beamIn, beamSkip, netSend, pickPerk2: pickPerk, bankPay, bankSave, bankGrant, gunOpen, storeItems, storeBuy, storeOpen, storeClose, storePrice, unlocked2: unlocked, itemState, pvpPickGun, calcStats2: calcStats, applyLoadout2: applyLoadout, LO, PERKS, PERK_BY2: PERK_BY, waveCleared, wkPicks, wkIdx, wkAdd, wkMax, wkNow, wkText, czKill, czDied, czSave, czFinish, czOpen, czClose, czPaint, mastTier, mastSum, mastBar, savCode, savRead, savDescribe, savOpen, awardsPvp, awardsCoop, awardPick, awardsHtml, nemesisHtml, progressHtml, pvpMs, pvpMsOut, inviteLink, linkBoot, fitOver, stats, killReward, ETYPES, WEAPONS, sbOf, sbKill, pvpKillIn, pvpKillShow, pvpDeliver, pvpBegin,
   set(k, v) { if (k === 'menuT') menuT = v; if (k === 'phaseT') phaseT = v; if (k === 'paused') paused = v; if (k === 'wave') waveNum = v; if (k === 'quality') { settings.quality = v; post.autoTier = 'high'; perfReset(); applyQuality(true); } }
 };
