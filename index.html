@@ -30390,12 +30390,15 @@ function sk8lTick(dt) {
 const SN8 = { slots: [], mat: null, u: null, rim: null, warm: null, own: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), f: new THREE.Vector3(), s: new THREE.Vector3(), q: new THREE.Vector3() };
 const sn8S = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function sn8Mat() {
-  if (SN8.mat) return SN8.mat; const M = sk8lSeaMat(false), v3 = () => ({ value: new THREE.Vector3() }), u = SN8.u = Object.assign({}, M.uniforms, { uA: v3(), uB: v3(), uC: v3(), uD: v3(), uDir: v3(), uSide: v3(), uK: { value: new THREE.Vector4() }, uJ: { value: new THREE.Vector4() }, uP: { value: 0 } });
+  if (SN8.mat) return SN8.mat; const M = sk8lSeaMat(false), v3 = () => ({ value: new THREE.Vector3() }), u = SN8.u = Object.assign({}, M.uniforms, { uA: v3(), uB: v3(), uC: v3(), uD: v3(), uDir: v3(), uSide: v3(), uK: { value: new THREE.Vector4() }, uJ: { value: new THREE.Vector4() }, uP: { value: 0 }, uH: { value: new THREE.Vector4() }, uQ: v3() });
   const rep = (s, a, b) => { if (!s.includes(a)) throw new Error('snatch: the serpent has changed: ' + a.slice(0, 60)); return s.replace(a, b); };
   let v = M.vertexShader;
   // uK: how far out of the coil (0..1), how thick, how much it winds, its clock. uJ: jaw, light, power, how far it fades out near the eye
-  v = rep(v, 'void main() {', `uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uD; uniform vec3 uDir; uniform vec3 uSide; uniform vec4 uK; uniform vec4 uJ;
-vec3 sn8P( float u ) { float w = 1.0 - u, e = uK.z * sin( u * 3.1416 ) * ( 0.35 + 0.65 * w ), a = u * 17.0 - uK.w; return uA * w * w * w + uB * 3.0 * w * w * u + uC * 3.0 * w * u * u + uD * u * u * u + ( uSide * sin( a ) + vec3( 0.0, 1.0, 0.0 ) * cos( a ) * 0.7 ) * e; }
+  v = rep(v, 'void main() {', `uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uD; uniform vec3 uDir; uniform vec3 uSide; uniform vec4 uK; uniform vec4 uJ; uniform vec4 uH; uniform vec3 uQ;
+// uH: how much it holds (0..1), how wide the coil, how big the head then, from which side it comes. uQ: his waist. Up to 0.5 it is an arc to him, then it winds one and a half times round him, then the neck rises to the head
+vec3 sn8Q( float u ) { float v = clamp( ( u - 0.50 ) / 0.36, 0.0, 1.0 ), a = uH.w + v * 9.4248; vec3 k = uQ + vec3( cos( a ) * uH.y, ( v - 0.5 ) * 0.20, sin( a ) * uH.y ); if ( u < 0.50 ) { float t = u * 2.0, w = 1.0 - t; return uA * w * w * w + uB * 3.0 * w * w * t + uC * 3.0 * w * t * t + k * t * t * t; } float n = clamp( ( u - 0.86 ) / 0.14, 0.0, 1.0 ), m = 1.0 - n; vec3 tg = vec3( - sin( a ), 0.35, cos( a ) ) * uH.y * 0.9; return u < 0.86 ? k : k * m * m + ( k + tg ) * 2.0 * m * n + uD * n * n; }
+vec3 sn8P0( float u ) { float w = 1.0 - u, e = uK.z * sin( u * 3.1416 ) * ( 0.35 + 0.65 * w ), a = u * 17.0 - uK.w; return uA * w * w * w + uB * 3.0 * w * w * u + uC * 3.0 * w * u * u + uD * u * u * u + ( uSide * sin( a ) + vec3( 0.0, 1.0, 0.0 ) * cos( a ) * 0.7 ) * e; }
+vec3 sn8P( float u ) { return uH.x < 0.001 ? sn8P0( u ) : mix( sn8P0( u ), sn8Q( u ), uH.x ); }
 void main() {`);
   v = rep(v, ' vC = aC; sk8lRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 );', ` vC = aC;
 #ifdef USE_SKINNING
@@ -30405,15 +30408,15 @@ void main() {`);
 #endif`);
   v = rep(v, ' vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); vVp = mvPosition.xyz; vNo = normalMatrix * objectNormal; vQ = vec4( skD.x, skD.y, skPh, u );', ` vec3 wr = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, nr = normalize( mat3( modelMatrix ) * objectNormal + vec3( 1e-5 ) ), ws, ns; float W = uK.x;
  { vec3 c = sn8P( u ), t = sn8P( min( u + 0.004, 1.0 ) ) - sn8P( max( u - 0.004, 0.0 ) ); t /= max( length( t ), 1e-5 ); if ( k > 1.5 ) t = normalize( mix( t, uDir, 0.75 ) + vec3( 1e-5 ) );
-  vec3 up = cross( uSide, t ); up /= max( length( up ), 1e-4 ); vec3 ri = cross( up, t ); float rr = uK.y * ( 0.10 + 0.90 * smoothstep( 0.0, 0.25, u ) ) * ( 1.0 - 0.22 * smoothstep( 0.85, 0.99, u ) );
+  vec3 up = cross( uSide, t ); up /= max( length( up ), 1e-4 ); float co = uH.x * smoothstep( 0.40, 0.52, u ) * ( 1.0 - smoothstep( 0.88, 0.97, u ) ); { vec3 o = vec3( c.x - uQ.x, 0.0, c.z - uQ.z ); o -= t * dot( o, t ); up = mix( up, o / max( length( o ), 1e-4 ), co ); up -= t * dot( up, t ); up /= max( length( up ), 1e-4 ); } vec3 ri = cross( up, t ); float rr = uK.y * ( 0.10 + 0.90 * smoothstep( 0.0, 0.25, u ) ) * ( 1.0 - 0.22 * smoothstep( 0.85, 0.99, u ) ) * ( 1.0 - 0.34 * uH.x * smoothstep( 0.35, 0.60, u ) );
   if ( k < 0.5 ) { float a = cos( aC.z ), b = sin( aC.z ); ns = up * a + ri * b; ws = c + ( up * a * 1.12 + ri * b ) * rr; }
   else if ( k < 1.5 ) { ns = ri; ws = c + up * ( rr * 0.95 + aC.z * rr * 1.9 ) - t * aC.z * rr * 1.2; }
-  else { vec3 p = position, n = aN; bool lo = k == 3.0 || k == 5.5; float j = lo ? uJ.x : - uJ.x * 0.45, a = cos( j ), b = sin( j ), y = p.y + ( lo ? 0.016 : 0.0 ), z = p.z + 0.030; p.yz = vec2( y * a - z * b - ( lo ? 0.016 : 0.0 ), y * b + z * a - 0.030 ); n.yz = vec2( n.y * a - n.z * b, n.y * b + n.z * a ); if ( k == 6.0 ) p.xy *= 1.25; ns = ri * n.x + up * n.y + t * n.z; ws = c + ( ri * p.x + up * p.y + t * p.z ) * ( uK.y < 0.08 ? uK.y * 27.0 : 1.08 + uK.y * 13.5 + max( uK.y - 0.08, 0.0 ) * 6.0 ); } }
+  else { vec3 p = position, n = aN; bool lo = k == 3.0 || k == 5.5; float j = lo ? uJ.x : - uJ.x * 0.45, a = cos( j ), b = sin( j ), y = p.y + ( lo ? 0.016 : 0.0 ), z = p.z + 0.030; p.yz = vec2( y * a - z * b - ( lo ? 0.016 : 0.0 ), y * b + z * a - 0.030 ); n.yz = vec2( n.y * a - n.z * b, n.y * b + n.z * a ); if ( k == 6.0 ) p.xy *= 1.25; ns = ri * n.x + up * n.y + t * n.z; ws = c + ( ri * p.x + up * p.y + t * p.z ) * mix( uK.y < 0.08 ? uK.y * 27.0 : 1.08 + uK.y * 13.5 + max( uK.y - 0.08, 0.0 ) * 6.0, uH.z, uH.x ); } }
  vec4 mvPosition = viewMatrix * vec4( mix( wr, ws, W ), 1.0 ); vVp = mvPosition.xyz; vNo = mat3( viewMatrix ) * mix( nr, ns, W ); vQ = vec4( max( skD.x, uJ.y * W ), max( skD.y, uJ.z * W ), skPh, u );`);
-  let f = M.fragmentShader; f = rep(f, ' c *= uG;', ' float nz = smoothstep( uJ.w * 0.35, max( uJ.w, 1e-3 ), - vVp.z ); if ( k < 0.5 ) { al = max( al, uK.x * ( uP > 0.5 ? 0.34 : 0.70 ) * smoothstep( 0.0, 0.1, u ) ); c *= mix( 1.0, 0.50, uP ); } else if ( k < 1.5 ) c *= mix( 1.0, 0.35, uP ); else if ( k < 3.5 ) al = max( al, uK.x * 0.80 );\n c *= nz * mix( 0.62, 1.0, smoothstep( 0.6, 3.0, - vVp.z ) ); al *= nz;\n c *= uG;'); f = rep(f, 'void main() {', 'uniform vec4 uJ; uniform vec4 uK; uniform float uP;\nvoid main() {\n if ( uP > 0.5 && vC.x > 5.7 ) discard;'); f = rep(f, 'x = sqrt( max( 0.0, 1.0 - ds * ds ) )', 'x = mix( sqrt( max( 0.0, 1.0 - ds * ds ) ), abs( sin( vC.z ) ), uP * step( vC.x, 0.4 ) )');
+  let f = M.fragmentShader; f = rep(f, ' c *= uG;', ' float nz = smoothstep( uJ.w * 0.35, max( uJ.w, 1e-3 ), - vVp.z ); if ( k < 0.5 ) { al = max( al, uK.x * mix( 0.70, 0.34, uP ) * smoothstep( 0.0, 0.1, u ) ); c *= mix( 1.0, 0.50, uP ); } else if ( k < 1.5 ) c *= mix( 1.0, 0.35, uP ); else if ( k < 3.5 ) al = max( al, uK.x * 0.80 );\n c *= nz * mix( 0.62, 1.0, smoothstep( 0.6, 3.0, - vVp.z ) ); al *= nz;\n c *= uG;'); f = rep(f, 'void main() {', 'uniform vec4 uJ; uniform vec4 uK; uniform float uP;\nvoid main() {\n if ( uP > 0.5 && vC.x > 5.7 ) discard;'); f = rep(f, 'x = sqrt( max( 0.0, 1.0 - ds * ds ) )', 'x = mix( sqrt( max( 0.0, 1.0 - ds * ds ) ), abs( sin( vC.z ) ), uP * step( vC.x, 0.4 ) )');
   return SN8.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, blending: M.blending, blendEquation: M.blendEquation, blendSrc: M.blendSrc, blendDst: M.blendDst, blendSrcAlpha: M.blendSrcAlpha, blendDstAlpha: M.blendDstAlpha, uniforms: u, defines: Object.assign({}, M.defines), vertexShader: v, fragmentShader: f });
 }
-function sn8Pre() { const S = this.userData.sn8, u = SN8.u; if (S.kept) S.kept.call(this); if (!S.on) return; u.uA.value.copy(S.A); u.uB.value.copy(S.B); u.uC.value.copy(S.C); u.uD.value.copy(S.D); u.uDir.value.copy(S.dir); u.uSide.value.copy(S.side); u.uK.value.copy(S.K); u.uJ.value.copy(S.J); u.uP.value = S.pv; SN8.mat.uniformsNeedUpdate = true; }
+function sn8Pre() { const S = this.userData.sn8, u = SN8.u; if (S.kept) S.kept.call(this); if (!S.on) return; u.uA.value.copy(S.A); u.uB.value.copy(S.B); u.uC.value.copy(S.C); u.uD.value.copy(S.D); u.uDir.value.copy(S.dir); u.uSide.value.copy(S.side); u.uK.value.copy(S.K); u.uJ.value.copy(S.J); u.uP.value = S.pv; u.uH.value.copy(S.H); u.uQ.value.copy(S.Q); SN8.mat.uniformsNeedUpdate = true; }
 // what the prey sees: water and teeth at the edges of the picture, the middle left free
 function sn8Rim() {
   if (SN8.rim) return SN8.rim; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, uniforms: { uT: SK7.t, uV: { value: 0 }, uAs: { value: 1.6 }, uDay: SK8L.day }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
@@ -30425,10 +30428,10 @@ void main() { float r = length( v * vec2( 0.80, 0.86 ) ), an = atan( v.y, v.x + 
  float s = v.y > 0.0 ? 1.0 : 0.0, x = v.x * uAs * mix( 4.6, 5.4, s ) + 0.5 * s + sign( v.x ) * ( 1.0 - abs( v.y ) ) * 1.6, i = floor( x ), f = abs( fract( x ) - 0.5 ) * 2.0, h = ( 0.12 + 0.36 * h2( vec2( i, s ) ) ) * uV * ( 0.55 + 0.45 * abs( v.x ) ) + 0.04 * v.x * v.x, d = 1.0 - abs( v.y ), t = d / max( h, 1e-3 ), k = ( 1.0 - smoothstep( 0.0, 0.06, f - ( 0.30 + 0.28 * h2( vec2( i, s + 7.0 ) ) ) * pow( max( 0.0, 1.0 - t ), 0.85 ) ) ) * step( t, 1.0 );
  vec3 tc = mix( vec3( 0.20, 0.23, 0.20 ), vec3( 0.02, 0.05, 0.06 ), f * 1.2 ) * ( 0.20 + 0.9 * t ) * ( 0.25 + 0.7 * uDay ); tc += vec3( 0.30, 0.55, 0.55 ) * exp( - abs( fract( x ) - 0.44 ) * 22.0 ) * t * ( 0.3 + 0.7 * uDay ); c = mix( c, tc, k ); a = max( a, k * 0.92 ); gl_FragColor = vec4( c, a * uV ); }` })); m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.visible = false; return SN8.rim = m;
 }
-const sn8Slot = id => { for (const S of SN8.slots) if (S.on && S.id === id) return S; for (const S of SN8.slots) if (!S.on) return S; if (SN8.slots.length >= 8) return null; const S = { on: false, id: 0, ph: '', at: 0, sea: null, sn: null, kept: null, own: null, spray: 0, prey: false, pv: 0, A: new THREE.Vector3(), B: new THREE.Vector3(), C: new THREE.Vector3(), D: new THREE.Vector3(), from: new THREE.Vector3(), dir: new THREE.Vector3(), side: new THREE.Vector3(), K: new THREE.Vector4(), J: new THREE.Vector4() }; SN8.slots.push(S); return S; };
-function sn8Off(S) { if (S.sea) { S.sea.material = S.sn; S.sea.onBeforeRender = S.kept; S.sea.frustumCulled = S.cull; delete S.sea.userData.sn8; S.sea = S.sn = S.kept = null; } if (S.own) { scene.remove(S.own); } S.on = false; S.ph = ''; if (S.prey) { S.prey = false; if (SN8.rim && !SN8.slots.some(q => q.on && q.prey)) { SN8.rim.visible = false; scene.remove(SN8.rim); } } }
+const sn8Slot = id => { for (const S of SN8.slots) if (S.on && S.id === id) return S; for (const S of SN8.slots) if (!S.on) return S; if (SN8.slots.length >= 8) return null; const S = { on: false, id: 0, ph: '', at: 0, sea: null, sn: null, kept: null, own: null, spray: 0, prey: false, pv: 0, drop: false, pr: null, leg: 0, t: 0, H: new THREE.Vector4(), Q: new THREE.Vector3(), A: new THREE.Vector3(), B: new THREE.Vector3(), C: new THREE.Vector3(), D: new THREE.Vector3(), from: new THREE.Vector3(), dir: new THREE.Vector3(), side: new THREE.Vector3(), K: new THREE.Vector4(), J: new THREE.Vector4() }; SN8.slots.push(S); return S; };
+function sn8Off(S) { S.pr = null; S.leg = 0; if (S.sea) { S.sea.material = S.sn; S.sea.onBeforeRender = S.kept; S.sea.frustumCulled = S.cull; delete S.sea.userData.sn8; S.sea = S.sn = S.kept = null; } if (S.own) { scene.remove(S.own); } S.on = false; S.ph = ''; if (S.prey) { S.prey = false; if (SN8.rim && !SN8.slots.some(q => q.on && q.prey)) { SN8.rim.visible = false; scene.remove(SN8.rim); } } }
 function sn8Take(S, o) {
-  const mat = sn8Mat(), sea = o.root && o.root.userData.rig && o.root.userData.rig.sea; S.on = true; S.id = o.id; S.ph = ''; S.spray = 0;
+  const mat = sn8Mat(), sea = o.root && o.root.userData.rig && o.root.userData.rig.sea; S.on = true; S.id = o.id; S.ph = ''; S.spray = 0; S.drop = false; S.H.set(0, 0.3, 1, 0); S.leg = 0; S.t = 0;
   if (sea && !sea.userData.sn8) { S.sea = sea; S.sn = sea.material; S.kept = sea.onBeforeRender; S.cull = sea.frustumCulled; sea.material = mat; sea.frustumCulled = false; sea.userData.sn8 = S; sea.onBeforeRender = sn8Pre; }
   else { if (!S.own) { S.own = new THREE.Mesh(sk8lSeaGeo(), mat); S.own.frustumCulled = false; S.own.renderOrder = 7.1; S.own.userData.noAO = true; S.own.userData.sn8 = S; S.own.onBeforeRender = sn8Pre; } scene.add(S.own); }
   if (o.prey) { S.prey = true; const r = sn8Rim(); if (r.parent !== scene) scene.add(r); }
@@ -30437,8 +30440,8 @@ function sn8Snd(ph, x, y, z, hit, mine) {
   if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.05, 1.15) * (mine ? 0.8 : ph === 'wind' ? 1.45 : 1), o = sOut(p.pan, v, 0.25, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
   if (ph === 'wind') { sNoise(o, t, { f: 1500, f2: 6200, q: 1.2, dur: 0.16, gain: 0.55, attack: 0.42 }); sTone(o, t, { type: 'sawtooth', f: 58, f2: 122, dur: 0.14, gain: 0.30, attack: 0.40 }); sTone(o, t, { type: 'sawtooth', f: 62, f2: 131, dur: 0.14, gain: 0.24, attack: 0.40 }); sNoise(o, t, { type: 'lowpass', f: 240, f2: 760, dur: 0.14, gain: 0.45, attack: 0.38 }); }
   else if (ph === 'out') { sNoise(o, t, { type: 'highpass', f: 3600, f2: 700, dur: 0.13, gain: 0.55, attack: 0.002 }); sNoise(o, t, { type: 'lowpass', f: 2200, f2: 260, dur: 0.24, gain: 0.7, attack: 0.004 }); sTone(o, t, { f: 260, f2: 70, dur: 0.18, gain: 0.45 }); }
-  else if (ph === 'pull') { sNoise(o, t, { type: 'lowpass', f: 1300, f2: 220, dur: 0.09, gain: 0.9, attack: 0.001 }); sTone(o, t, { f: 150, f2: 46, dur: 0.16, gain: 0.7 }); sNoise(o, t + 0.03, { f: 2700, f2: 1400, q: 3, dur: 0.05, gain: 0.35 }); sNoise(o, t + 0.05, { f: 420, f2: 900, q: 0.8, dur: 0.40, gain: 0.42, attack: 0.10 }); }
-  else if (hit) { sNoise(o, t, { type: 'lowpass', f: 2600, f2: 300, dur: 0.38, gain: 0.55, attack: 0.006 }); sTone(o, t, { f: 190, f2: 60, dur: 0.22, gain: 0.35 }); for (let i = 0; i < 4; i++) sTone(o, t + 0.08 + i * 0.06, { f: 330 + i * 70, f2: 720 + i * 90, dur: 0.05, gain: 0.09, attack: 0.006 }); }
+  else if (ph === 'pull') { sNoise(o, t, { type: 'lowpass', f: 1300, f2: 220, dur: 0.09, gain: 0.9, attack: 0.001 }); sTone(o, t, { f: 150, f2: 46, dur: 0.16, gain: 0.7 }); sNoise(o, t + 0.03, { f: 2700, f2: 1400, q: 3, dur: 0.05, gain: 0.35 }); sNoise(o, t + 0.05, { f: 420, f2: 900, q: 0.8, dur: 0.40, gain: 0.42, attack: 0.10 }); sNoise(o, t + 0.2, { f: 1900, f2: 1100, q: 0.7, dur: 0.7, gain: 0.16, attack: 0.3 }); sTone(o, t + 0.12, { type: 'triangle', f: 74, f2: 108, dur: 0.6, gain: 0.26, attack: 0.3 }); }
+  else if (hit) { sNoise(o, t + 0.2, { type: 'lowpass', f: 2600, f2: 300, dur: 0.38, gain: 0.55, attack: 0.006 }); sTone(o, t + 0.2, { f: 190, f2: 60, dur: 0.22, gain: 0.35 }); for (let i = 0; i < 4; i++) sTone(o, t + 0.28 + i * 0.06, { f: 330 + i * 70, f2: 720 + i * 90, dur: 0.05, gain: 0.09, attack: 0.006 }); }
   else { sNoise(o, t, { f: 2100, q: 5, dur: 0.035, gain: 0.7, attack: 0.001 }); sTone(o, t, { f: 420, f2: 150, dur: 0.05, gain: 0.35 }); sNoise(o, t + 0.04, { type: 'lowpass', f: 1200, f2: 260, dur: 0.28, gain: 0.3, attack: 0.02 }); }
 }
 function sn8Frame(o) {
@@ -30453,18 +30456,33 @@ function sn8Frame(o) {
     if (ph === 'pull' || ph === 'back' && o.hit) sn8Burst(o.tx, o.ty, o.tz, ph === 'pull' ? 34 : 16); S.ph = ph; }
   if (ph === 'wind') { w = sn8S(0, 0.55, u); jaw = lerp(0.15, 1.40, sn8S(0.15, 0.7, u)); lit = 1.6 * u; S.D.copy(b); if (fp) S.D.addScaledVector(f, -1.3 * (1 - sn8S(0, 0.6, u))); }
   else if (ph === 'out') { const e = u * u * (2 - u); S.D.lerpVectors(b, q, e); S.D.y += Math.sin(e * Math.PI) * 0.16; S.D.addScaledVector(s, (fp ? -0.35 : 0.30) * Math.sin(e * Math.PI)); if (o.prey) { const c = camera.position; q.set(c.x - f.x * 0.75, c.y - 0.16, c.z - f.z * 0.75); S.D.lerp(q, sn8S(0.55, 1, u)); } jaw = u < 0.86 ? 1.2 : lerp(1.2, 0.18, (u - 0.86) / 0.14); wind = 0.10; }
-  else if (taut) { S.D.copy(q); jaw = 0.22; wind = 0.035 * (1 - 0.5 * u); S.D.addScaledVector(q.subVectors(S.D, a).normalize(), o.prey ? -0.45 : fp ? -0.18 : -0.36);          // (the jaws are round him, the snout does not come out behind)
-    S.spray += dt; while (S.spray > 0.022) { S.spray -= 0.022; const k = Math.random(), x = lerp(o.ax, o.tx, k), z = lerp(o.az, o.tz, k); partAdd.spawn(x + rand(-0.1, 0.1), lerp(o.ay + 1.1, o.ty, k) - 0.05, z + rand(-0.1, 0.1), rand(-0.6, 0.6), rand(-0.2, 0.9), rand(-0.6, 0.6), rand(0.2, 0.45), 0.045, 0.012, 0.15, 0.75, 0.9, 0.55, 7, 0.4); const g = o.ty - 1.2; partAdd.spawn(o.tx + rand(-0.25, 0.25), g + 0.06, o.tz + rand(-0.25, 0.25), rand(-1.2, 1.2), rand(0.8, 2.4), rand(-1.2, 1.2), rand(0.2, 0.42), 0.10, 0.03, 0.26, 0.75, 0.88, 0.65, 9, 0.4); } }
-  else { const e = sn8S(0, 0.75, u); S.D.lerpVectors(S.from, b, e); S.D.y += Math.sin(e * Math.PI) * 0.25; if (fp) S.D.addScaledVector(f, -2.0 * sn8S(0.55, 1, u)); w = 1 - sn8S(0.45, 1, u); jaw = lerp(0.35, 0.12, u); lit = 1 - u; wind = 0.12; }
-  S.A.copy(a); q.subVectors(S.D, a); const L = q.length(); if (!fp) thick *= clamp(1 + (L - 1) * 0.03, 1, 1.3); if (o.prey && taut) thick *= 0.62;
+  else if (taut) {          // bitten, lifted, carried: the front of it winds round his waist, the head rears beside his shoulder
+    S.t += dt; const h = sn8S(0, 0.24, S.t), P = S.Q; S.H.x = h; P.copy(q); S.D.copy(q);
+    if (o.prey) { const e = camera.position; P.set(e.x, e.y - 0.66, e.z); S.D.set(e.x, e.y - 0.20, e.z).addScaledVector(f, -1.05).addScaledVector(s, -1.22); S.H.y = 0.86; S.H.z = 1.15; }
+    else { P.y -= 0.30; S.D.addScaledVector(s, -0.50).addScaledVector(f, -0.10); S.D.y += 0.34 + 0.03 * Math.sin(S.t * 5); S.H.y = fp ? 0.27 : 0.30; S.H.z = fp ? 1.0 : 1.75; }
+    if (h < 1) S.D.lerp(q, 1 - h); S.H.w = Math.atan2(-f.z * 0.5 - s.z, -f.x * 0.5 - s.x); jaw = lerp(0.2, 0.55 + 0.12 * Math.sin(S.t * 4), h); wind = 0.03;
+    const g = o.ay; S.spray += dt; while (S.spray > 0.02) { S.spray -= 0.02; partAdd.spawn(o.tx + rand(-0.26, 0.26), o.ty - rand(0.3, 1.0), o.tz + rand(-0.26, 0.26), rand(-0.3, 0.3), rand(-0.6, 0.2), rand(-0.3, 0.3), rand(0.3, 0.5), 0.07, 0.035, 0.20, 0.80, 0.95, o.prey ? 0.3 : 0.7, 9, 0.2); if (Math.random() < 0.4) partAdd.spawn(o.tx + rand(-0.3, 0.3), g + 0.05, o.tz + rand(-0.3, 0.3), rand(-0.9, 0.9), rand(0.5, 1.4), rand(-0.9, 0.9), rand(0.15, 0.3), 0.06, 0.02, 0.22, 0.65, 0.78, 0.5, 9, 0.4); } S.leg = h; S.pr = o.pr || null; }
+  else { const e = sn8S(0, 0.75, u); S.D.lerpVectors(S.from, b, e); S.D.y += Math.sin(e * Math.PI) * 0.25; if (fp) S.D.addScaledVector(f, -2.0 * sn8S(0.55, 1, u)); w = 1 - sn8S(0.45, 1, u); jaw = lerp(0.35, 0.12, u); lit = 1 - u; wind = 0.12; const h = 1 - sn8S(0, 0.40, u); S.H.x = Math.min(S.H.x, h); S.leg = Math.min(S.leg, h); if (S.t > 0 && !S.drop && u > 0.7) { S.drop = true; sn8Burst(S.Q.x, o.ay + 0.12, S.Q.z, 30); } }
+  S.A.copy(a); q.subVectors(S.D, a); const L = q.length(); if (!fp) thick *= clamp(1 + (L - 1) * 0.03, 1, 1.3); if (o.prey && taut) thick *= 0.62; if (!o.prey) thick = lerp(thick, fp ? 0.050 : 0.140, S.H.x);
   // the two points between: rearing it stands in an S behind him, striking it runs over the shoulder and straightens
-  const k = ph === 'wind' ? 0 : ph === 'out' ? sn8S(0, 0.6, u) : ph === 'pull' ? 1 : 1 - sn8S(0.3, 0.9, u); S.B.copy(a).addScaledVector(f, lerp(-0.85, 0.0, k)); S.B.y += lerp(0.35, 0.75, k); S.B.addScaledVector(s, (fp ? -0.25 : 0.40)); S.C.copy(b).addScaledVector(f, lerp(-0.75, 0.55, k)); S.C.y += lerp(0.45, 0.05, k); S.C.lerp(S.D, 0.30 * k);
-  S.dir.set(o.tx, o.ty, o.tz).sub(ph === 'out' || taut ? a : S.D); if (S.dir.lengthSq() < 0.05) S.dir.copy(f); S.dir.normalize(); S.side.crossVectors(S.dir, q.set(0, 1, 0)); if (S.side.lengthSq() < 0.01) S.side.copy(s); S.side.normalize();
-  S.K.set(fp ? 1 : w, thick, wind, (S.at * 0.012) % 6283.1853); S.J.set(jaw, taut ? (o.prey ? 0.1 : 1.0) : lit, o.prey && taut ? 0.35 : 0.95, fp ? 0.85 : o.prey ? 1.2 : 0.05);
+  const k = ph === 'wind' ? 0 : ph === 'out' ? sn8S(0, 0.6, u) : ph === 'pull' ? 1 : 1 - sn8S(0.3, 0.9, u), H = S.H.x; S.B.copy(a).addScaledVector(f, lerp(-0.85, 0.0, k)); S.B.y += lerp(0.35, 0.75, k); S.B.addScaledVector(s, (fp ? -0.25 : 0.40)); S.C.copy(b).addScaledVector(f, lerp(-0.75, 0.55, k)); S.C.y += lerp(0.45, 0.05, k); S.C.lerp(S.D, 0.30 * k);
+  if (H > 0) { const far = clamp(L / 7, 0, 1); q.copy(a).lerp(S.Q, 0.35); q.y += lerp(1.35, 0.95, far); if (fp) { q.copy(a).addScaledVector(f, 0.9).addScaledVector(s, -0.55); q.y += 0.05; } S.B.lerp(q, H); q.copy(S.Q).addScaledVector(s, fp ? -1.15 : -0.62).addScaledVector(f, -0.55); q.y += fp ? -0.30 : lerp(0.85, 0.35, far); S.C.lerp(q, H); }
+  if (H > 0.5) S.dir.set(o.prey ? camera.position.x : o.tx, o.prey ? camera.position.y : o.ty + 0.24, o.prey ? camera.position.z : o.tz).sub(S.D); else S.dir.set(o.tx, o.ty, o.tz).sub(ph === 'out' ? a : S.D); if (S.dir.lengthSq() < 0.05) S.dir.copy(f); S.dir.normalize(); S.side.crossVectors(S.dir, q.set(0, 1, 0)); if (S.side.lengthSq() < 0.01) S.side.copy(s); S.side.normalize();
+  S.K.set(fp ? 1 : w, thick, wind, (S.at * 0.012) % 6283.1853); S.J.set(jaw, taut ? (o.prey ? 0.1 : 1.0) : lit, o.prey && taut ? 0.35 : 0.95, fp ? 0.85 : o.prey ? lerp(1.2, 0.45, S.H.x) : 0.05);
   if (ph === 'wind' && u > 0.15 && !fp) partAdd.spawn(S.D.x + S.dir.x * 0.16, S.D.y - 0.03 + S.dir.y * 0.16, S.D.z + S.dir.z * 0.16, 0, 0, 0, 0.07, 0.20 + 0.50 * u, 0.16 + 0.40 * u, 1.5, 0.28, 0.08, Math.min(1, 0.55 * u * dt / 0.016));
   if (ph === 'wind' && u > 0.3 && Math.random() < dt * 34) partAdd.spawn(S.D.x + rand(-0.35, 0.35), S.D.y + rand(-0.3, 0.3), S.D.z + rand(-0.35, 0.35), 0, 0.15, 0, 0.22, 0.05, 0.01, 0.1, 0.8, 1.0, 0.6);
-  S.pv = o.prey && taut ? 1 : 0; if (S.prey) { const r = sn8Rim(), to = ph === 'out' ? sn8S(0.7, 1, u) : taut ? 1 : ph === 'back' ? 1 - sn8S(0, 0.6, u) : 0; r.material.uniforms.uV.value = to; r.material.uniforms.uAs.value = camera.aspect; r.visible = to > 0.01; }
+  S.pv = o.prey && taut ? 1 : fp ? 0.42 * S.H.x : 0; if (S.prey) { const r = sn8Rim(), to = ph === 'out' ? sn8S(0.7, 1, u) : taut ? lerp(1, 0.15, sn8S(0.15, 0.45, S.t)) : ph === 'back' ? (S.t > 0 ? 0.15 : 1) * (1 - sn8S(0, 0.6, u)) : 0; r.material.uniforms.uV.value = to; r.material.uniforms.uAs.value = camera.aspect; r.visible = to > 0.01; }
 }
+// the legs of a carried man hang and kick. Worked out just before the picture is drawn, after the game has posed him, and undone before it does so again
+const SN8L = { list: Array.from({ length: 48 }, () => ({ b: null, was: new THREE.Quaternion(), set: new THREE.Quaternion() })), n: 0, p: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), f: new THREE.Vector3() };
+function sn8LegsBack() { for (let i = 0; i < SN8L.n; i++) { const e = SN8L.list[i]; if (e.b.quaternion.equals(e.set)) e.b.quaternion.copy(e.was); e.b = null; } SN8L.n = 0; }
+function sn8Bend(b, child, x, w) {          // turn b so that it points down, x radians ahead of that
+  const L = SN8L; if (!b || !child || L.n >= L.list.length) return; b.updateWorldMatrix(true, true); L.p.setFromMatrixPosition(b.matrixWorld); L.c.setFromMatrixPosition(child.matrixWorld).sub(L.p); if (L.c.lengthSq() < 1e-8) return; L.c.normalize(); L.d.set(0, -Math.cos(x), 0).addScaledVector(L.f, Math.sin(x)).lerp(L.c, 1 - w).normalize();
+  L.q.setFromUnitVectors(L.c, L.d); b.parent.getWorldQuaternion(L.w); const e = L.list[L.n++]; e.b = b; e.was.copy(b.quaternion); b.quaternion.premultiply(L.w).premultiply(L.q).premultiply(L.w.invert()); e.set.copy(b.quaternion);
+}
+function sn8Legs() { sn8LegsBack(); for (const S of SN8.slots) { const R = S.on && S.pr && S.leg > 0.01 && S.pr.userData.rig; if (!R) continue; const B = R.bones, i = SOL.bi, t = S.at * 0.011; SN8L.f.set(0, 0, 1).applyQuaternion(S.pr.quaternion); SN8L.f.y = 0; SN8L.f.normalize();
+  for (const [U, K, F, T, g] of SN8_LEG) { const k = Math.sin(t + g) * 0.42; sn8Bend(B[i[U]], B[i[K]], 0.22 + k, S.leg); sn8Bend(B[i[K]], B[i[F]], -0.45 + k * 0.6 + 0.25 * Math.sin(t + g - 1.1), S.leg); sn8Bend(B[i[F]], B[i[T]], 0.45, S.leg); } } }
+const SN8_LEG = [['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 0], ['RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase', 3.1]];
 function sn8Burst(x, y, z, n) { for (let i = 0; i < n; i++) partAdd.spawn(x, y, z, rand(-2.4, 2.4), rand(-0.4, 2.8), rand(-2.4, 2.4), rand(0.22, 0.5), 0.12, 0.03, 0.22, 0.85, 1.0, 0.75, 8, 0.5); }
 const sn8Done = id => { for (const S of SN8.slots) if (S.on && S.id === id) sn8Off(S); };
 function sn8Prep() {
@@ -30472,7 +30490,7 @@ function sn8Prep() {
   g.position.copy(camera.position).addScaledVector(SN8.q.set(0, 0, 1).applyQuaternion(camera.quaternion), 4); scene.add(g); SN8.warm = { g, rig: root.userData.rig, n: 2 };
 }
 // (put away what was forgotten: nobody has asked for it for half a second)
-{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (SN8.warm && --SN8.warm.n < 1) { scene.remove(SN8.warm.g); SN8.warm.rig.skel.dispose(); SN8.warm = null; } for (const S of SN8.slots) if (S.on && performance.now() - S.at > 500 && !paused) sn8Off(S); }; }
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (SN8.warm && --SN8.warm.n < 1) { scene.remove(SN8.warm.g); SN8.warm.rig.skel.dispose(); SN8.warm = null; } for (const S of SN8.slots) if (S.on && performance.now() - S.at > 500 && !paused) sn8Off(S); sn8Legs(); }; }
 { const r0 = resetFx; resetFx = function () { r0(); for (const S of SN8.slots) if (S.on) sn8Off(S); }; }
 if (typeof MYTH !== 'undefined') MYTH.snatch = { frame: sn8Frame, done: sn8Done, prep: sn8Prep, S: SN8 };
 
@@ -30852,7 +30870,7 @@ queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { czOver 
 // hostiles; a player who is caught is dragged by his own game.  What it looks like is MYTH.snatch (sk8_snatch.js).
 const MYP = {
   hold: 0.2,                                 // V held this long is the power; let go sooner it is a strike
-  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 0.55, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 1.5, off: 1.0, slack: 3 },
+  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 1.3, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 2.2, up: 1.2, held: 0.5, off: 1.3, cone: 0.88, slack: 3 },
   // ERUPTION: everyone within r of him, then they burn.  burn: [how many times, how much, on hostiles]
   magma: { name: 'ERUPTION', cd: 20, wind: 0.45, out: 0.6, back: 1.4, r: 4, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
   // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
@@ -30886,14 +30904,15 @@ function mypPick(P) {
   _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); const o = camera.position; let best = null, bs = 1e9; const reach = PV.on ? P.reach : P.reachAi;
   for (const e of PV.on ? PV.foes : enemies) {
     if (!e.alive || e.suit) continue; const s = e.T.scale, dx = e.pos.x - o.x, dy = e.pos.y + 1.15 * s - o.y, dz = e.pos.z - o.z, d = Math.hypot(dx, dy, dz); if (d > reach) continue;
-    const along = dx * _fwd.x + dy * _fwd.y + dz * _fwd.z, off = Math.sqrt(Math.max(0, d * d - along * along)); if (along <= 0 || off > P.off * s) continue;
-    if (!losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.15 * s, e.pos.z) && !losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.6 * s, e.pos.z)) continue; const sc = off * 3 + d * 0.2; if (sc < bs) { bs = sc; best = e; }
+    const along = dx * _fwd.x + dy * _fwd.y + dz * _fwd.z, off = Math.sqrt(Math.max(0, d * d - along * along)); if (along <= 0 || (off > P.off * s && along < d * (P.cone || 1))) continue;
+    if (!losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.15 * s, e.pos.z) && !losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.6 * s, e.pos.z)) continue; const sc = off / d * 9 + d * 0.2; if (sc < bs) { bs = sc; best = e; }
   }
   if (best) return { e: best, x: best.pos.x, y: best.pos.y + 1.15 * best.T.scale, z: best.pos.z };
   const k = rayWorld(o.x, o.y, o.z, _fwd.x, _fwd.y, _fwd.z, reach) ? Math.max(1, Math.hypot(hitRes.x - o.x, hitRes.y - o.y, hitRes.z - o.z) - 0.3) : reach; return { e: null, x: o.x + _fwd.x * k, y: o.y + _fwd.y * k, z: o.z + _fwd.z * k };
 }
 function mypLoose(s) {
-  const P = MYP[s.c], g = P.reach ? mypPick(P) : { e: null, x: player.pos.x, y: player.pos.y, z: player.pos.z }, m = { t: 'my', k: 'o', v: -1, e: -1, x: r1(g.x), y: r1(g.y), z: r1(g.z) };
+  const P = MYP[s.c]; let g = P.reach ? mypPick(P) : { e: null, x: player.pos.x, y: player.pos.y, z: player.pos.z }; if (!g.e && s.c === 'levi' && s.last && s.last.alive && timeNow - s.lastT < 0.3) g = { e: s.last, x: s.last.pos.x, y: s.last.pos.y + 1.15, z: s.last.pos.z };          // (just out of the cone or behind a post: he is still taken)
+  const m = { t: 'my', k: 'o', v: -1, e: -1, x: r1(g.x), y: r1(g.y), z: r1(g.z) };
   if (g.e) { if (PV.on) m.v = -1 - g.e.id; else m.e = g.e.id; } fxShake = Math.max(fxShake, 0.25);
   if (!NET.on || NET.host) mypJudge(mypMe(), m); else { mypOut(s, m, !!g.e); if (g.e && s.c === 'odin') s.ids = [PV.on ? m.v : m.e]; netSend(m); }
 }
@@ -30949,17 +30968,23 @@ function mypBite(s) {
   if (PV.on) pvpDeliver({ to: s.v, a: P.dmg, by: s.by, w: 'serpent', x: r1(a.x), z: r1(a.z) });
   else { const e = enemies.find(e => e.id === s.e); if (!e || !e.alive) return; const dx = a.x - e.pos.x, dz = a.z - e.pos.z, d = Math.hypot(dx, dz) || 1; const inf = { byPlayer: true, head: false, ap: 0, melee: true, stagger: 0.9, weapon: null, wkey: 'serpent', dir: new THREE.Vector3(dx / d, 0, dz / d) }; if (NET.on) inf.by = s.by; damageEnemy(e, P.dmgAi, inf); }
 }
-// a body the host moves (a bot, a hostile): straight at the owner, stopped by anything knee high
-function mypDrag(e, a, left, dt, P) {
-  if (!e || !e.alive || e.kind === 'boss' || e.T.armor || e.botOff) return; e.stun = Math.max(e.stun, 0.6); e.wantFire = false;
-  const dx = a.x - e.pos.x, dz = a.z - e.pos.z, d = Math.hypot(dx, dz), go = d - P.stop; if (go <= 0.02) return;
-  const st = Math.min(go, Math.min(26, go / Math.max(0.05, left)) * dt), nx = dx / d, nz = dz / d; if (rayWorld(e.pos.x, e.pos.y + 0.55, e.pos.z, nx, 0, nz, st + 0.45)) return;
-  const x = e.pos.x + nx * st, z = e.pos.z + nz * st, y = groundH(x, z, e.pos.y); if (Math.abs(y - e.pos.y) > 0.8) return; if (e.cover) releaseCover(e);
-  e.pos.set(x, y, z); e.path = null; e.repathT = 0; e.state = 'advance'; e.crouch = 0;
+// picked up and carried: where the prey should be now.  Up in the first moments, through the air to a place in front of the owner, held there, then let go
+const _mc = { x: 0, y: 0, z: 0 };
+function mypCarry(s, a, P) {
+  const u = clamp(s.t / P.pull, 0, 1), k = sstep(0.1, 0.8, u); let dx = s.sx - a.x, dz = s.sz - a.z; const d = Math.hypot(dx, dz) || 1, stop = Math.min(d, P.stop);
+  _mc.x = lerp(s.sx, a.x + dx / d * stop, k); _mc.z = lerp(s.sz, a.z + dz / d * stop, k); _mc.y = lerp(s.sy, a.y, k) + lerp(P.up, P.held, k) * sstep(0, 0.16, u); return _mc;
 }
-function mypDragMe(a, left, P) {
-  if (player.dead || player.climb) return; const dx = a.x - player.pos.x, dz = a.z - player.pos.z, d = Math.hypot(dx, dz), go = d - P.stop; if (go <= 0.02) { player.vel.x *= 0.3; player.vel.z *= 0.3; return; }
-  const v = Math.min(26, go / Math.max(0.05, left)); player.vel.x = dx / d * v; player.vel.z = dz / d * v; player.sprint = false;
+const mypHeavy = e => e.kind === 'boss' || !!e.T.armor || !!e.sg;
+// a body the host moves (a bot, a hostile): after it has done its own walking for the frame.  He may shoot all the while
+function mypDrag(s, e, a, P) {
+  if (!e || !e.alive || mypHeavy(e) || e.botOff) return; const c = mypCarry(s, a, P); if (s.px === undefined) { s.px = s.sx; s.pz = s.sz; }
+  const dx = c.x - s.px, dz = c.z - s.pz, st = Math.hypot(dx, dz); if (st > 1e-4 && !rayWorld(s.px, c.y + 0.5, s.pz, dx / st, 0, dz / st, st + 0.35)) { s.px = c.x; s.pz = c.z; }
+  if (e.cover) releaseCover(e); e.pos.set(s.px, Math.max(c.y, groundH(s.px, s.pz, c.y)), s.pz); if (e.root) e.root.position.copy(e.pos); e.path = null; e.repathT = 0.2; e.crouch = 0; if (e.state === 'cover' || e.state === 'peek') e.state = 'advance';
+}
+{ const u0 = updateEnemies; updateEnemies = function (dt) { u0(dt); if (!MYS.on.size || (NET.on && !NET.host)) return; for (const s of MYS.on.values()) if (s.c === 'levi' && s.ph === 'pull' && s.hit) { const a = mypPos(s.by), e = s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e); if (a && e) mypDrag(s, e, a, MYP.levi); } }; }
+// me: my own game carries me; I look and shoot as I like
+function mypDragMe(s, a, P, dt) {
+  if (player.dead) return; player.climb = null; const c = mypCarry(s, a, P), p = player.pos, h = Math.max(dt, 0.008), lim = v => clamp(v, -26, 26); player.vel.set(lim((c.x - p.x) / h), lim((c.y - p.y) / h) + 16 * h, lim((c.z - p.z) / h)); player.onGround = false; player.sprint = false;
 }
 function mypTick(dt) {
   if (MYS.press >= 0) { if (!mypCan()) MYS.press = -1; else if (!keys.KeyV) { MYS.press = -1; melStrike(); } else if (timeNow - MYS.press >= MYP.hold) mypStart(); }
@@ -30967,19 +30992,20 @@ function mypTick(dt) {
   const me = mypMe(); if (mypBurns.length) mypBurnTick(dt);
   for (const s of [...MYS.on.values()]) {
     const P = MYP[s.c], mine = s.by === me, a = mypPos(s.by); s.t += dt; if (!a || (!mypUp(s.by) && s.ph !== 'back')) { mypEnd(s.by); continue; }
-    if (mine && s.ph !== 'back' && !(s.c === 'eclipse' && s.ph === 'out')) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
+    if (mine && (s.ph === 'wind' || (s.ph === 'out' && s.c !== 'eclipse'))) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
+    if (mine && s.c === 'levi' && s.ph === 'wind') { const q = mypPick(P); if (q.e) { s.last = q.e; s.lastT = timeNow; } }
     if (s.ph === 'wind' && s.t >= P.wind) { if (mine) mypLoose(s); else if (s.t > P.wind + 1.2) { mypEnd(s.by); continue; } }
     if (s.c !== 'levi') { mypRest(s, P, mine, a, dt); continue; }
     let prey = s.ph === 'out' || s.ph === 'pull' ? s.hit ? mypPrey(s) : null : null;
-    if (s.ph === 'out' && s.t >= P.out) { if (s.hit && prey) { s.ph = 'pull'; s.t = 0; mypBite(s); if (s.v === me && !player.dead) { player.vel.y = Math.max(player.vel.y, 1.6); player.onGround = false; } } else { s.ph = 'back'; s.t = 0; } }
+    if (s.ph === 'out' && s.t >= P.out) { if (s.hit && prey) { s.ph = 'pull'; s.t = 0; mypBite(s); s.sx = prey.x; s.sy = prey.y; s.sz = prey.z; } else { s.ph = 'back'; s.t = 0; } }
     if (s.ph === 'pull') {
       const dead = s.v >= 0 ? (s.v === me ? player.dead : pDead(NET.players.get(s.v) || { dead: true })) : !(enemies.find(e => e.id === s.e) || {}).alive;
       if (dead || !prey || s.t >= P.pull) { s.ph = 'back'; s.t = 0; }
-      else { const left = P.pull * 0.85 - s.t; if (s.v === me) mypDragMe(a, left, P); else if (!NET.on || NET.host) mypDrag(s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e), a, left, dt, P); }
+      else if (s.v === me) mypDragMe(s, a, P, dt);
     }
     if (prey) { s.x = prey.x; s.y = prey.y + 1.15; s.z = prey.z; }
     if (s.ph === 'back' && s.t >= P.back) { mypEnd(s.by); continue; }
-    if (MYTH.snatch) { const o = s.o, p = NET.players.get(s.by), T = P[s.ph]; o.mine = mine; o.prey = s.v === me && s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.hit = s.hit; o.ph = s.ph; o.u = clamp(s.t / T, 0, 1); o.dt = dt; MYTH.snatch.frame(o); }
+    if (MYTH.snatch) { const o = s.o, p = NET.players.get(s.by), T = P[s.ph]; o.mine = mine; o.prey = s.v === me && s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.hit = s.hit; o.ph = s.ph; o.u = clamp(s.t / T, 0, 1); o.dt = dt; { const q = s.v >= 0 && s.v !== me ? NET.players.get(s.v) : null, e = s.v < 0 && s.e >= 0 ? enemies.find(e => e.id === s.e) : null; o.pr = !s.hit ? null : q ? q.av && q.av.root : e ? e.root : null; } MYTH.snatch.frame(o); }
   }
   mypHud();
 }
