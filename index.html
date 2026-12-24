@@ -7845,7 +7845,7 @@ function onKeyDown(e) {
   else if (c === 'Digit4') ksUse(0); else if (c === 'Digit5') ksUse(1); else if (c === 'Digit6') ksUse(2);
   else if (c === PING.key) pingPress();
   else if (c === 'KeyF') onAimPress();
-  else if (c === 'KeyV') melStrike();
+  else if (c === 'KeyV') mypPress();
   else if (c === 'KeyE') doUse();
   else if (c === 'KeyT') netDropBox();
   else if (c === 'KeyC' && settings.crouchToggle) { if (player.crouch) { if (headClear(1.8)) player.crouch = false; } else player.crouch = true; }
@@ -8249,7 +8249,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 42, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 43, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -8519,12 +8519,12 @@ function netInitAllies() {
 function netLobbySync() {
   if (!NET.host) return; botSync(); lrSync(); const P = [];
   for (const p of NET.players.values()) P.push([p.id, p.name, p.char, p.perks, p.inRun ? 1 : 0, pDead(p) ? 1 : 0, p.team ? 1 : 0, p.k || 0, p.d || 0, p.busy && !p.inRun ? 1 : 0, p.cos || 0, p.camo || 0, p.bot ? 1 : 0, p.lr ? 1 : 0]);
-  netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery, PV.bots | 0, PV.botLv | 0], map: NET.map, wx: WX.id, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
+  netAll({ t: 'lob', g: [PV.mode, PV.score, PV.mins, ...PV.sgW, PV.sgEvery, PV.bots | 0, PV.botLv | 0, PV.myth === 0 ? 0 : 1], map: NET.map, wx: WX.id, run: NET.run ? 1 : 0, w: waveNum, ph: PH[phase] || 0, p: P, v: [...NET.vets], rid: NET.rid }); netPaintLobby();
 }
 function netLobbyIn(d) {
   tutQuick();
   wxNet(d.wx); NET.map = d.map; NET.run = !!d.run; NET.lobW = d.w; NET.lobPh = d.ph; NET.lobVets = Array.isArray(d.v) ? d.v : []; NET.lobRid = d.rid || 0; const seen = new Set();
-  if (Array.isArray(d.g)) { PV.mode = PVP.modes[d.g[0]] ? d.g[0] : 'coop'; PV.score = +d.g[1] || 30; PV.mins = +d.g[2] || PVP.mins; for (let k = 0; k < 5; k++) PV.sgW[k] = clamp(d.g[3 + k] | 0, 0, 9); PV.sgEvery = clamp(d.g[8] | 0 || PVP.sgWaveEvery, 1, 600); PV.bots = clamp(d.g[9] | 0, 0, PVP.max); PV.botLv = clamp(d.g[10] | 0, 0, BOTS.lv.length - 1); netLoSync(); }
+  if (Array.isArray(d.g)) { PV.mode = PVP.modes[d.g[0]] ? d.g[0] : 'coop'; PV.score = +d.g[1] || 30; PV.mins = +d.g[2] || PVP.mins; for (let k = 0; k < 5; k++) PV.sgW[k] = clamp(d.g[3 + k] | 0, 0, 9); PV.sgEvery = clamp(d.g[8] | 0 || PVP.sgWaveEvery, 1, 600); PV.bots = clamp(d.g[9] | 0, 0, PVP.max); PV.botLv = clamp(d.g[10] | 0, 0, BOTS.lv.length - 1); PV.myth = d.g[11] === 0 ? 0 : 1; netLoSync(); }
   for (const a of d.p) {
     let p = NET.players.get(a[0]); if (!p) p = netPlayer(a[0], cleanName(a[1])); p.name = cleanName(a[1]); p.char = CHAR_BY[a[2]] ? a[2] : 'breacher'; p.cos = cosClean(a[10]); p.camo = camoClean(a[11]); p.perks = (a[3] || []).filter(id => PERK_BY[id]); p.team = a[6] ? 1 : 0; p.bot = !!a[12]; p.lr = !!a[13]; if (!NET.inRun) { p.k = a[7] | 0; p.d = a[8] | 0; } if (p.id !== NET.me) p.busy = a[9] ? 1 : 0;
     if (p.id !== NET.me) { p.inRun = !!a[4]; if (!p.inRun) p.dead = false; } seen.add(p.id);
@@ -8707,6 +8707,7 @@ function netHostRx(c, d) {
       damageEnemy(e, clamp(+d.a || 0, 0, 3000), { byPlayer: true, by: p.id, head: !!d.h, ap: d.ap === 1 ? true : +d.ap || 0, stagger: +d.st || 0, suppress: !!d.su, quiet: !!d.q, melee: !!d.m, dir: d.d ? new THREE.Vector3(+d.d[0] || 0, 0, +d.d[1] || 0) : null, weapon: null, wkey: String(d.w || '') });
       break;
     }
+    case 'my': mypHostRx(p, d); break;          // mythic powers (myp.js)
     case 'xb': xbHostRx(p, d); break;          // the crossbow (xbow2.js)
     case 'su': { const e = netEnemy(d.i); if (e && e.alive) { e.aimSettle = Math.min(e.aimSettle, 0.3); e.supT = 0.8; } break; }
     case 'dd': { const o = destructibles[d.i | 0]; if (o && p.inRun) damageDestructible(o, clamp(+d.a || 0, 0, 3000), d.s ? 'explosion' : 'bullet', p.id); break; }
@@ -8796,6 +8797,7 @@ function netClientRx(d) {
     case 'emx': if (live) emoIn(d); break;
     case 'mlx': if (live) melIn(d); break;
     case 'sk': if (live) pvpSmokeIn(d); break;
+    case 'my': if (live) mypRx(d); break;
     case 'xb': if (live) xbRx(d); break;
     case 'et': { const e = live && netEnemy(d.i); if (e && e.alive) e.throwT = 0.6; break; }
     case 'fi': if (live) addFire(d.x, d.z, d.r, d.d, undefined, d.y, d.s); break;
@@ -9841,7 +9843,7 @@ function pvpPaintLobby() {
   const r = $('lbRules'); r.classList.toggle('hidden', !M); r.classList.toggle('guest', !host);
   const how = PV.mode === 'ctf' ? 'TOUCH THEIR FLAG TO TAKE IT · BRING IT TO YOUR BASE WHILE YOURS IS HOME · THE CARRIER CANNOT SPRINT AND SHOWS ON THE COMPASS · ' : PV.mode === 'gun' ? 'A KILL MOVES YOU UP A GUN · A MELEE KILL [V] KNOCKS THE VICTIM DOWN ONE · NO GRENADES · ' : PV.mode === 'warden' ? 'ONE PLAYER IS THE WARDEN, WITH MANY TIMES YOUR HEALTH · ONLY HIS KILLS SCORE · KILL HIM AND YOU ARE THE WARDEN · HUNTERS CANNOT HURT EACH OTHER · ' : PV.mode === 'snd' ? `ONE LIFE A ROUND · THE ATTACKERS PLANT THE CHARGE ON A OR B: HOLD [E] ${PVP.sndPlant} S · IT GOES OFF ${PVP.sndFuse} S LATER UNLESS A DEFENDER HOLDS [E] ON IT FOR ${PVP.sndDefuse} S · SIDES SWAP EVERY ${PVP.sndSwap} ROUNDS · ` : PV.mode === 'siege' ? `ONE SIDE HOLDS THE CASTLE · THE OTHER BREAKS IN AND PLANTS A CHARGE IN THE KEEP · ATTACKERS ARE BACK AT ONCE, DEFENDERS IN ${PVP.sgRespawn.join(' / ')} S · ` : '';
   if (M && PV.mode === 'siege') r.innerHTML = `<button class="chip" data-rule="score"><b style="color:${TEAM[sgDef()].col}">${TEAM[sgDef()].name}</b> DEFENDS</button><span class="chip fix"><b>${PVP.sgLayer / 60}</b> MINUTES A LAYER</span><button class="chip help" data-help="1">HOW TO PLAY</button><span>ATTACKERS GET, EVERY</span><button class="chip" data-rule="wev"><b>${sgEveryTxt()}</b></button>` + PVP.sgWaveNames.map((nm, k) => `<button class="chip" data-rule="w${k}"><b>${PV.sgW[k]}</b> ${nm}</button>`).join('') + `<span>CLICK YOUR OWN ROW TO CHANGE SIDES · ${how}MAP: THE CASTLE</span>`;
-  else if (M) r.innerHTML = (M.fixed ? `<span class="chip fix"><b>${PV.score}</b> RUNGS</span>` : `<button class="chip" data-rule="score">FIRST TO <b>${PV.score}</b> ${M.what.toUpperCase()}</button>`) + (M.rounds ? `<span class="chip fix"><b>${PVP.sndRound / 60}</b> MINUTE ROUNDS</span>` : `<button class="chip" data-rule="mins"><b>${PV.mins}</b> MINUTES</button>`) + botChips() + `<span>${M.teams ? 'CLICK YOUR OWN ROW TO CHANGE SIDES · ' : ''}${how}NO HOSTILES${M.rounds ? '' : ' · BACK IN ' + PVP.respawn + ' S AFTER A DEATH'}</span>`;
+  else if (M) r.innerHTML = (M.fixed ? `<span class="chip fix"><b>${PV.score}</b> RUNGS</span>` : `<button class="chip" data-rule="score">FIRST TO <b>${PV.score}</b> ${M.what.toUpperCase()}</button>`) + (M.rounds ? `<span class="chip fix"><b>${PVP.sndRound / 60}</b> MINUTE ROUNDS</span>` : `<button class="chip" data-rule="mins"><b>${PV.mins}</b> MINUTES</button>`) + botChips() + mypChip() + `<span>${M.teams ? 'CLICK YOUR OWN ROW TO CHANGE SIDES · ' : ''}${how}NO HOSTILES${M.rounds ? '' : ' · BACK IN ' + PVP.respawn + ' S AFTER A DEATH'}</span>`;
   if (M && PV.mode === 'siege' && !settings.sgHelp && gameState === 'menu' && !$('lobby').classList.contains('hidden')) sgHelpOpen();          // (the first time I am in a siege lobby, the card opens by itself)
   const g = $('lbGun'); g.classList.toggle('hidden', !M);
   if (M && PV.mode === 'gun') g.innerHTML = '<span>THE LADDER</span>' + PVP.ladder.map((k, i) => `<span class="chip fix">${i + 1} ${pvpLadderName(k)}</span>`).join('');
@@ -9852,7 +9854,7 @@ function pvpPaintLobby() {
 }
 function initPvpUi() {
   $('lbMode').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) pvpSetMode(b.dataset.mode); };
-  $('lbRules').onclick = e => { if (e.target.closest('[data-help]')) { sgHelpOpen(); sfxUI('hover'); return; } const b = e.target.closest('[data-rule]'); if (b) pvpCycle(b.dataset.rule); };
+  $('lbRules').onclick = e => { if (e.target.closest('[data-help]')) { sgHelpOpen(); sfxUI('hover'); return; } const b = e.target.closest('[data-rule]'); if (b && b.dataset.rule === 'myth') { if (NET.host && !NET.run) mypCycle(); } else if (b) pvpCycle(b.dataset.rule); };
   $('sgHelpClose').onclick = () => { sgHelpClose(); sfxUI('hover'); }; $('pauseHelp').onclick = () => { sgHelpOpen(); sfxUI('hover'); };
   $('lbGun').onclick = e => { const b = e.target.closest('[data-gun]'); if (b) pvpPickGun(b.dataset.gun); else if (e.target.closest('[data-lo]') && !NET.inRun) openLoadout('lobby'); };
   $('lbPlayers').addEventListener('click', e => { if (e.target.closest('.lbP.me')) pvpSwitch(); });
@@ -10167,7 +10169,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'tree' ? 'FALLING TREE' : d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'tree' ? 'FALLING TREE' : d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'serpent' ? 'SERPENT' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -13727,7 +13729,7 @@ const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3,
 const mastPts = k => CZ.gk[k] || 0;
 function mastTier(k) { const p = mastPts(k); let t = 0; while (t < MAST.tiers.length && p >= MAST.tiers[t][1]) t++; return t; }
 const mastSum = () => { let n = 0; for (const k in WEAPONS) n += mastTier(k); return n; };
-const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'sentry' ? 'SENTRY' : 'KILL';
+const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'serpent' ? 'SERPENT' : k === 'sentry' ? 'SENTRY' : 'KILL';
 
 /* ---------- weekly challenges ---------- */
 // [id, group, target, text]   one from each group every week; '#' in the text is the target. Group 0: a kind of gun. 1: a skill. 2: a way of playing.
@@ -17436,7 +17438,7 @@ function kcDied(by) {
   if (PV.mode !== 'snd' && PV.respT < KC.pre + 1.4) return;          // (back in too soon for it to fit)
   const pre = Math.min(KC.pre, timeNow - KC.fr[0].t); if (pre < 1.2) return;
   const clip = kcCut(timeNow - pre, timeNow); if (!clip) return;
-  KC.wait = { at: timeNow + 0.55, clip, kind: 'kill', who: by, hold: 0.7, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
+  KC.wait = { at: timeNow + 0.55, clip, kind: 'kill', who: by, hold: 0.7, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
 }
 
 /* ---------- best play ---------- */
@@ -30271,7 +30273,7 @@ void main() {
  else if ( k == 6.0 ) { float v = vC.z; al = 0.60 * den; c = wa * al * 0.7 + mix( hu, mix( VI, CR, 0.5 * pw ), v ) * ( 0.05 + 0.34 * x3 + 0.24 * v ) * lv; }
  else { // its head: darker and thicker water, hollows round the eyes, the mouth raw and dark towards the gullet
   float mth = smoothstep( 0.15, 0.50, k == 3.0 ? vC.w : - vC.w ) * smoothstep( - 0.02, 0.02, vLp.z ); if ( ds < 0.0 && mth < 0.5 ) discard; float w = n2( vec2( vLp.z * 60.0 - ph * 0.9, vLp.x * 40.0 ) ), sc = n2( vec2( vLp.z * 190.0, atan( vLp.x, vLp.y + 0.02 ) * 14.0 ) ), so = 1.0 - smoothstep( 0.008, 0.024, length( vec2( abs( vLp.x ) - 0.040, vLp.y - 0.0225 ) ) + abs( vLp.z - 0.060 ) * 0.6 ), gu = smoothstep( 0.030, 0.190, vLp.z );
-  al = ( 0.66 + 0.30 * x3 ) * mix( 0.72, 0.96, pw ); c = wa * al * 0.75 + mix( hu, GR, 0.20 ) * ( x6 * 0.85 + x3 * 0.08 + 0.018 + 0.030 * w + 0.055 * sc * sc ) * lv * ( 1.0 - 0.9 * so ); c = mix( c, CR * ( 0.04 + 0.42 * gu ) * ( 0.40 + 0.35 * pw + 0.5 * hot ) * ( 0.70 + 0.5 * n2( vec2( vLp.z * 150.0, 3.0 ) ) ), mth * 0.95 ); al = mix( al, 0.94, mth ); }
+  al = ( 0.66 + 0.30 * x3 ) * mix( 0.72, 0.96, pw ); c = wa * al * 0.75 + mix( hu, GR, 0.20 ) * ( x6 * 0.30 + x3 * 0.05 + 0.020 + 0.045 * w + 0.110 * sc * sc ) * lv * ( 1.0 - 0.9 * so ); c = mix( c, CR * ( 0.04 + 0.42 * gu ) * ( 0.40 + 0.35 * pw + 0.5 * hot ) * ( 0.70 + 0.5 * n2( vec2( vLp.z * 150.0, 3.0 ) ) ), mth * 0.95 ); al = mix( al, 0.94, mth ); }
  c *= uG; float fo = 1.0;
 #ifdef USE_FOG
  #ifdef FOG_EXP2
@@ -30378,6 +30380,101 @@ function sk8lTick(dt) {
   if (SK8L.q.length && !SK7Q.length && !SK7.out) try { sk8lStep(); } catch (e) { console.warn('LEVIATHAN', e); }
 }
 { const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); sk8lTick(dt); }; }
+/* =====================================================================
+   SNATCH: Leviathan's serpent shoots out, bites and drags the prey in. This file is what is seen and heard; the rules are elsewhere.
+   MYTH.snatch.frame(o) once a frame for every snatch under way, done(id), prep().
+   For the others the serpent that winds round him IS the one that strikes: it keeps its mesh and its bones and only changes its material, whose shader
+   bends it out of its coil and back into it (so there is no jump, and not one more draw). In first person, where there is no body, it is a mesh of its own.
+   The path is a curve through four points in the world; sent for each serpent just before it is drawn, all from one material.
+   ===================================================================== */
+const SN8 = { slots: [], mat: null, u: null, rim: null, warm: null, own: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), f: new THREE.Vector3(), s: new THREE.Vector3(), q: new THREE.Vector3() };
+const sn8S = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function sn8Mat() {
+  if (SN8.mat) return SN8.mat; const M = sk8lSeaMat(false), v3 = () => ({ value: new THREE.Vector3() }), u = SN8.u = Object.assign({}, M.uniforms, { uA: v3(), uB: v3(), uC: v3(), uD: v3(), uDir: v3(), uSide: v3(), uK: { value: new THREE.Vector4() }, uJ: { value: new THREE.Vector4() }, uP: { value: 0 } });
+  const rep = (s, a, b) => { if (!s.includes(a)) throw new Error('snatch: the serpent has changed: ' + a.slice(0, 60)); return s.replace(a, b); };
+  let v = M.vertexShader;
+  // uK: how far out of the coil (0..1), how thick, how much it winds, its clock. uJ: jaw, light, power, how far it fades out near the eye
+  v = rep(v, 'void main() {', `uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uD; uniform vec3 uDir; uniform vec3 uSide; uniform vec4 uK; uniform vec4 uJ;
+vec3 sn8P( float u ) { float w = 1.0 - u, e = uK.z * sin( u * 3.1416 ) * ( 0.35 + 0.65 * w ), a = u * 17.0 - uK.w; return uA * w * w * w + uB * 3.0 * w * w * u + uC * 3.0 * w * u * u + uD * u * u * u + ( uSide * sin( a ) + vec3( 0.0, 1.0, 0.0 ) * cos( a ) * 0.7 ) * e; }
+void main() {`);
+  v = rep(v, ' vC = aC; sk8lRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 );', ` vC = aC;
+#ifdef USE_SKINNING
+ sk8lRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 );
+#else
+ skD = vec4( 0.0, uJ.z, 0.0, 0.0 ); skPh = uK.w * 0.2;
+#endif`);
+  v = rep(v, ' vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); vVp = mvPosition.xyz; vNo = normalMatrix * objectNormal; vQ = vec4( skD.x, skD.y, skPh, u );', ` vec3 wr = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, nr = normalize( mat3( modelMatrix ) * objectNormal + vec3( 1e-5 ) ), ws, ns; float W = uK.x;
+ { vec3 c = sn8P( u ), t = sn8P( min( u + 0.004, 1.0 ) ) - sn8P( max( u - 0.004, 0.0 ) ); t /= max( length( t ), 1e-5 ); if ( k > 1.5 ) t = normalize( mix( t, uDir, 0.75 ) + vec3( 1e-5 ) );
+  vec3 up = cross( uSide, t ); up /= max( length( up ), 1e-4 ); vec3 ri = cross( up, t ); float rr = uK.y * ( 0.10 + 0.90 * smoothstep( 0.0, 0.25, u ) ) * ( 1.0 - 0.22 * smoothstep( 0.85, 0.99, u ) );
+  if ( k < 0.5 ) { float a = cos( aC.z ), b = sin( aC.z ); ns = up * a + ri * b; ws = c + ( up * a * 1.12 + ri * b ) * rr; }
+  else if ( k < 1.5 ) { ns = ri; ws = c + up * ( rr * 0.95 + aC.z * rr * 1.9 ) - t * aC.z * rr * 1.2; }
+  else { vec3 p = position, n = aN; bool lo = k == 3.0 || k == 5.5; float j = lo ? uJ.x : - uJ.x * 0.45, a = cos( j ), b = sin( j ), y = p.y + ( lo ? 0.016 : 0.0 ), z = p.z + 0.030; p.yz = vec2( y * a - z * b - ( lo ? 0.016 : 0.0 ), y * b + z * a - 0.030 ); n.yz = vec2( n.y * a - n.z * b, n.y * b + n.z * a ); if ( k == 6.0 ) p.xy *= 1.25; ns = ri * n.x + up * n.y + t * n.z; ws = c + ( ri * p.x + up * p.y + t * p.z ) * ( uK.y < 0.08 ? uK.y * 27.0 : 1.08 + uK.y * 13.5 + max( uK.y - 0.08, 0.0 ) * 6.0 ); } }
+ vec4 mvPosition = viewMatrix * vec4( mix( wr, ws, W ), 1.0 ); vVp = mvPosition.xyz; vNo = mat3( viewMatrix ) * mix( nr, ns, W ); vQ = vec4( max( skD.x, uJ.y * W ), max( skD.y, uJ.z * W ), skPh, u );`);
+  let f = M.fragmentShader; f = rep(f, ' c *= uG;', ' float nz = smoothstep( uJ.w * 0.35, max( uJ.w, 1e-3 ), - vVp.z ); if ( k < 0.5 ) { al = max( al, uK.x * ( uP > 0.5 ? 0.34 : 0.70 ) * smoothstep( 0.0, 0.1, u ) ); c *= mix( 1.0, 0.50, uP ); } else if ( k < 1.5 ) c *= mix( 1.0, 0.35, uP ); else if ( k < 3.5 ) al = max( al, uK.x * 0.80 );\n c *= nz * mix( 0.62, 1.0, smoothstep( 0.6, 3.0, - vVp.z ) ); al *= nz;\n c *= uG;'); f = rep(f, 'void main() {', 'uniform vec4 uJ; uniform vec4 uK; uniform float uP;\nvoid main() {\n if ( uP > 0.5 && vC.x > 5.7 ) discard;'); f = rep(f, 'x = sqrt( max( 0.0, 1.0 - ds * ds ) )', 'x = mix( sqrt( max( 0.0, 1.0 - ds * ds ) ), abs( sin( vC.z ) ), uP * step( vC.x, 0.4 ) )');
+  return SN8.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, blending: M.blending, blendEquation: M.blendEquation, blendSrc: M.blendSrc, blendDst: M.blendDst, blendSrcAlpha: M.blendSrcAlpha, blendDstAlpha: M.blendDstAlpha, uniforms: u, defines: Object.assign({}, M.defines), vertexShader: v, fragmentShader: f });
+}
+function sn8Pre() { const S = this.userData.sn8, u = SN8.u; if (S.kept) S.kept.call(this); if (!S.on) return; u.uA.value.copy(S.A); u.uB.value.copy(S.B); u.uC.value.copy(S.C); u.uD.value.copy(S.D); u.uDir.value.copy(S.dir); u.uSide.value.copy(S.side); u.uK.value.copy(S.K); u.uJ.value.copy(S.J); u.uP.value = S.pv; SN8.mat.uniformsNeedUpdate = true; }
+// what the prey sees: water and teeth at the edges of the picture, the middle left free
+function sn8Rim() {
+  if (SN8.rim) return SN8.rim; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, uniforms: { uT: SK7.t, uV: { value: 0 }, uAs: { value: 1.6 }, uDay: SK8L.day }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    fragmentShader: `varying vec2 v; uniform float uT; uniform float uV; uniform float uAs; uniform vec3 uDay;
+float h2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float n2( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + 1.0 ), f.x ), f.y ); }
+void main() { float r = length( v * vec2( 0.80, 0.86 ) ), an = atan( v.y, v.x + 1e-5 ), w = n2( vec2( an * 5.0, r * 5.0 - uT * 5.0 ) ) * 0.6 + n2( vec2( an * 13.0, r * 9.0 - uT * 8.0 ) ) * 0.4, e = smoothstep( 0.78, 1.12, r + ( w - 0.5 ) * 0.22 ), l = 1.0 - abs( w * 2.0 - 1.0 ); l *= l; l *= l;
+ vec3 c = vec3( 0.003, 0.026, 0.036 ) * uDay * 2.0 + vec3( 0.01, 0.30, 0.42 ) * l * 0.55 + vec3( 0.05, 0.40, 0.48 ) * exp( - abs( e - 0.35 ) * 14.0 ) * 0.5; float a = e * 0.80;
+ float s = v.y > 0.0 ? 1.0 : 0.0, x = v.x * uAs * mix( 4.6, 5.4, s ) + 0.5 * s + sign( v.x ) * ( 1.0 - abs( v.y ) ) * 1.6, i = floor( x ), f = abs( fract( x ) - 0.5 ) * 2.0, h = ( 0.12 + 0.36 * h2( vec2( i, s ) ) ) * uV * ( 0.55 + 0.45 * abs( v.x ) ) + 0.04 * v.x * v.x, d = 1.0 - abs( v.y ), t = d / max( h, 1e-3 ), k = ( 1.0 - smoothstep( 0.0, 0.06, f - ( 0.30 + 0.28 * h2( vec2( i, s + 7.0 ) ) ) * pow( max( 0.0, 1.0 - t ), 0.85 ) ) ) * step( t, 1.0 );
+ vec3 tc = mix( vec3( 0.20, 0.23, 0.20 ), vec3( 0.02, 0.05, 0.06 ), f * 1.2 ) * ( 0.20 + 0.9 * t ) * ( 0.25 + 0.7 * uDay ); tc += vec3( 0.30, 0.55, 0.55 ) * exp( - abs( fract( x ) - 0.44 ) * 22.0 ) * t * ( 0.3 + 0.7 * uDay ); c = mix( c, tc, k ); a = max( a, k * 0.92 ); gl_FragColor = vec4( c, a * uV ); }` })); m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.visible = false; return SN8.rim = m;
+}
+const sn8Slot = id => { for (const S of SN8.slots) if (S.on && S.id === id) return S; for (const S of SN8.slots) if (!S.on) return S; if (SN8.slots.length >= 8) return null; const S = { on: false, id: 0, ph: '', at: 0, sea: null, sn: null, kept: null, own: null, spray: 0, prey: false, pv: 0, A: new THREE.Vector3(), B: new THREE.Vector3(), C: new THREE.Vector3(), D: new THREE.Vector3(), from: new THREE.Vector3(), dir: new THREE.Vector3(), side: new THREE.Vector3(), K: new THREE.Vector4(), J: new THREE.Vector4() }; SN8.slots.push(S); return S; };
+function sn8Off(S) { if (S.sea) { S.sea.material = S.sn; S.sea.onBeforeRender = S.kept; S.sea.frustumCulled = S.cull; delete S.sea.userData.sn8; S.sea = S.sn = S.kept = null; } if (S.own) { scene.remove(S.own); } S.on = false; S.ph = ''; if (S.prey) { S.prey = false; if (SN8.rim && !SN8.slots.some(q => q.on && q.prey)) { SN8.rim.visible = false; scene.remove(SN8.rim); } } }
+function sn8Take(S, o) {
+  const mat = sn8Mat(), sea = o.root && o.root.userData.rig && o.root.userData.rig.sea; S.on = true; S.id = o.id; S.ph = ''; S.spray = 0;
+  if (sea && !sea.userData.sn8) { S.sea = sea; S.sn = sea.material; S.kept = sea.onBeforeRender; S.cull = sea.frustumCulled; sea.material = mat; sea.frustumCulled = false; sea.userData.sn8 = S; sea.onBeforeRender = sn8Pre; }
+  else { if (!S.own) { S.own = new THREE.Mesh(sk8lSeaGeo(), mat); S.own.frustumCulled = false; S.own.renderOrder = 7.1; S.own.userData.noAO = true; S.own.userData.sn8 = S; S.own.onBeforeRender = sn8Pre; } scene.add(S.own); }
+  if (o.prey) { S.prey = true; const r = sn8Rim(); if (r.parent !== scene) scene.add(r); }
+}
+function sn8Snd(ph, x, y, z, hit, mine) {
+  if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.05, 1.15) * (mine ? 0.8 : ph === 'wind' ? 1.45 : 1), o = sOut(p.pan, v, 0.25, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
+  if (ph === 'wind') { sNoise(o, t, { f: 1500, f2: 6200, q: 1.2, dur: 0.16, gain: 0.55, attack: 0.42 }); sTone(o, t, { type: 'sawtooth', f: 58, f2: 122, dur: 0.14, gain: 0.30, attack: 0.40 }); sTone(o, t, { type: 'sawtooth', f: 62, f2: 131, dur: 0.14, gain: 0.24, attack: 0.40 }); sNoise(o, t, { type: 'lowpass', f: 240, f2: 760, dur: 0.14, gain: 0.45, attack: 0.38 }); }
+  else if (ph === 'out') { sNoise(o, t, { type: 'highpass', f: 3600, f2: 700, dur: 0.13, gain: 0.55, attack: 0.002 }); sNoise(o, t, { type: 'lowpass', f: 2200, f2: 260, dur: 0.24, gain: 0.7, attack: 0.004 }); sTone(o, t, { f: 260, f2: 70, dur: 0.18, gain: 0.45 }); }
+  else if (ph === 'pull') { sNoise(o, t, { type: 'lowpass', f: 1300, f2: 220, dur: 0.09, gain: 0.9, attack: 0.001 }); sTone(o, t, { f: 150, f2: 46, dur: 0.16, gain: 0.7 }); sNoise(o, t + 0.03, { f: 2700, f2: 1400, q: 3, dur: 0.05, gain: 0.35 }); sNoise(o, t + 0.05, { f: 420, f2: 900, q: 0.8, dur: 0.40, gain: 0.42, attack: 0.10 }); }
+  else if (hit) { sNoise(o, t, { type: 'lowpass', f: 2600, f2: 300, dur: 0.38, gain: 0.55, attack: 0.006 }); sTone(o, t, { f: 190, f2: 60, dur: 0.22, gain: 0.35 }); for (let i = 0; i < 4; i++) sTone(o, t + 0.08 + i * 0.06, { f: 330 + i * 70, f2: 720 + i * 90, dur: 0.05, gain: 0.09, attack: 0.006 }); }
+  else { sNoise(o, t, { f: 2100, q: 5, dur: 0.035, gain: 0.7, attack: 0.001 }); sTone(o, t, { f: 420, f2: 150, dur: 0.05, gain: 0.35 }); sNoise(o, t + 0.04, { type: 'lowpass', f: 1200, f2: 260, dur: 0.28, gain: 0.3, attack: 0.02 }); }
+}
+function sn8Frame(o) {
+  const S = sn8Slot(o.id); if (!S) return; if (!S.on) sn8Take(S, o); S.at = performance.now();
+  const u = clamp(o.u, 0, 1), ph = o.ph, { a, b, f, s, q } = SN8, dt = Math.min(o.dt || 0.016, 0.05), fp = !S.sea && o.mine;
+  f.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); s.set(Math.cos(o.yaw), 0, -Math.sin(o.yaw)); q.set(o.tx, o.ty, o.tz);
+  // where it rears: over his shoulder; in first person over my left one, at the edge of the picture
+  if (fp) { const e = camera.position; a.set(e.x, e.y - 0.30, e.z).addScaledVector(f, -0.75).addScaledVector(s, -0.45); b.set(e.x, e.y + 0.10, e.z).addScaledVector(f, 1.05 - 0.22 * u).addScaledVector(s, -0.86); }
+  else { a.set(o.ax, o.ay + 0.86, o.az).addScaledVector(f, -0.24); b.set(o.ax, o.ay + 2.50 + 0.30 * u, o.az).addScaledVector(f, 0.10 - 0.45 * u).addScaledVector(s, 0.46); }
+  let w = 1, jaw = 1.05, lit = 1.2, wind = 0.05, thick = fp ? 0.058 : lerp(0.085, 0.150, ph === 'wind' ? sn8S(0.1, 0.7, u) : ph === 'back' ? 1 - u : 1); const taut = ph === 'pull';
+  if (ph !== S.ph) { if (ph === 'back') S.from.copy(S.D); sn8Snd(ph, ph === 'wind' || ph === 'out' ? b.x : o.tx, ph === 'wind' || ph === 'out' ? b.y : o.ty, ph === 'wind' || ph === 'out' ? b.z : o.tz, o.hit, o.mine);
+    if (ph === 'pull' || ph === 'back' && o.hit) sn8Burst(o.tx, o.ty, o.tz, ph === 'pull' ? 34 : 16); S.ph = ph; }
+  if (ph === 'wind') { w = sn8S(0, 0.55, u); jaw = lerp(0.15, 1.40, sn8S(0.15, 0.7, u)); lit = 1.6 * u; S.D.copy(b); if (fp) S.D.addScaledVector(f, -1.3 * (1 - sn8S(0, 0.6, u))); }
+  else if (ph === 'out') { const e = u * u * (2 - u); S.D.lerpVectors(b, q, e); S.D.y += Math.sin(e * Math.PI) * 0.16; S.D.addScaledVector(s, (fp ? -0.35 : 0.30) * Math.sin(e * Math.PI)); if (o.prey) { const c = camera.position; q.set(c.x - f.x * 0.75, c.y - 0.16, c.z - f.z * 0.75); S.D.lerp(q, sn8S(0.55, 1, u)); } jaw = u < 0.86 ? 1.2 : lerp(1.2, 0.18, (u - 0.86) / 0.14); wind = 0.10; }
+  else if (taut) { S.D.copy(q); jaw = 0.22; wind = 0.035 * (1 - 0.5 * u); S.D.addScaledVector(q.subVectors(S.D, a).normalize(), o.prey ? -0.45 : fp ? -0.18 : -0.36);          // (the jaws are round him, the snout does not come out behind)
+    S.spray += dt; while (S.spray > 0.022) { S.spray -= 0.022; const k = Math.random(), x = lerp(o.ax, o.tx, k), z = lerp(o.az, o.tz, k); partAdd.spawn(x + rand(-0.1, 0.1), lerp(o.ay + 1.1, o.ty, k) - 0.05, z + rand(-0.1, 0.1), rand(-0.6, 0.6), rand(-0.2, 0.9), rand(-0.6, 0.6), rand(0.2, 0.45), 0.045, 0.012, 0.15, 0.75, 0.9, 0.55, 7, 0.4); const g = o.ty - 1.2; partAdd.spawn(o.tx + rand(-0.25, 0.25), g + 0.06, o.tz + rand(-0.25, 0.25), rand(-1.2, 1.2), rand(0.8, 2.4), rand(-1.2, 1.2), rand(0.2, 0.42), 0.10, 0.03, 0.26, 0.75, 0.88, 0.65, 9, 0.4); } }
+  else { const e = sn8S(0, 0.75, u); S.D.lerpVectors(S.from, b, e); S.D.y += Math.sin(e * Math.PI) * 0.25; if (fp) S.D.addScaledVector(f, -2.0 * sn8S(0.55, 1, u)); w = 1 - sn8S(0.45, 1, u); jaw = lerp(0.35, 0.12, u); lit = 1 - u; wind = 0.12; }
+  S.A.copy(a); q.subVectors(S.D, a); const L = q.length(); if (!fp) thick *= clamp(1 + (L - 1) * 0.03, 1, 1.3); if (o.prey && taut) thick *= 0.62;
+  // the two points between: rearing it stands in an S behind him, striking it runs over the shoulder and straightens
+  const k = ph === 'wind' ? 0 : ph === 'out' ? sn8S(0, 0.6, u) : ph === 'pull' ? 1 : 1 - sn8S(0.3, 0.9, u); S.B.copy(a).addScaledVector(f, lerp(-0.85, 0.0, k)); S.B.y += lerp(0.35, 0.75, k); S.B.addScaledVector(s, (fp ? -0.25 : 0.40)); S.C.copy(b).addScaledVector(f, lerp(-0.75, 0.55, k)); S.C.y += lerp(0.45, 0.05, k); S.C.lerp(S.D, 0.30 * k);
+  S.dir.set(o.tx, o.ty, o.tz).sub(ph === 'out' || taut ? a : S.D); if (S.dir.lengthSq() < 0.05) S.dir.copy(f); S.dir.normalize(); S.side.crossVectors(S.dir, q.set(0, 1, 0)); if (S.side.lengthSq() < 0.01) S.side.copy(s); S.side.normalize();
+  S.K.set(fp ? 1 : w, thick, wind, (S.at * 0.012) % 6283.1853); S.J.set(jaw, taut ? (o.prey ? 0.1 : 1.0) : lit, o.prey && taut ? 0.35 : 0.95, fp ? 0.85 : o.prey ? 1.2 : 0.05);
+  if (ph === 'wind' && u > 0.15 && !fp) partAdd.spawn(S.D.x + S.dir.x * 0.16, S.D.y - 0.03 + S.dir.y * 0.16, S.D.z + S.dir.z * 0.16, 0, 0, 0, 0.07, 0.20 + 0.50 * u, 0.16 + 0.40 * u, 1.5, 0.28, 0.08, Math.min(1, 0.55 * u * dt / 0.016));
+  if (ph === 'wind' && u > 0.3 && Math.random() < dt * 34) partAdd.spawn(S.D.x + rand(-0.35, 0.35), S.D.y + rand(-0.3, 0.3), S.D.z + rand(-0.35, 0.35), 0, 0.15, 0, 0.22, 0.05, 0.01, 0.1, 0.8, 1.0, 0.6);
+  S.pv = o.prey && taut ? 1 : 0; if (S.prey) { const r = sn8Rim(), to = ph === 'out' ? sn8S(0.7, 1, u) : taut ? 1 : ph === 'back' ? 1 - sn8S(0, 0.6, u) : 0; r.material.uniforms.uV.value = to; r.material.uniforms.uAs.value = camera.aspect; r.visible = to > 0.01; }
+}
+function sn8Burst(x, y, z, n) { for (let i = 0; i < n; i++) partAdd.spawn(x, y, z, rand(-2.4, 2.4), rand(-0.4, 2.8), rand(-2.4, 2.4), rand(0.22, 0.5), 0.12, 0.03, 0.22, 0.85, 1.0, 0.75, 8, 0.5); }
+const sn8Done = id => { for (const S of SN8.slots) if (S.on && S.id === id) sn8Off(S); };
+function sn8Prep() {
+  const key = sk8lTag(); if (SN8.warmed === key || SN8.warm) return; SN8.warmed = key; const g = new THREE.Group(), own = new THREE.Mesh(sk8lSeaGeo(), sn8Mat()), r = new THREE.Mesh(sn8Rim().geometry, sn8Rim().material), root = newSoldier(skinLook('ally', 'levi')); r.material.uniforms.uV.value = 0; root.userData.rig.sea.material = SN8.mat; for (const m of root.userData.rig.lods) m.visible = false; g.add(own, r, root); g.traverse(o => { o.frustumCulled = false; o.castShadow = false; });
+  g.position.copy(camera.position).addScaledVector(SN8.q.set(0, 0, 1).applyQuaternion(camera.quaternion), 4); scene.add(g); SN8.warm = { g, rig: root.userData.rig, n: 2 };
+}
+// (put away what was forgotten: nobody has asked for it for half a second)
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (SN8.warm && --SN8.warm.n < 1) { scene.remove(SN8.warm.g); SN8.warm.rig.skel.dispose(); SN8.warm = null; } for (const S of SN8.slots) if (S.on && performance.now() - S.at > 500 && !paused) sn8Off(S); }; }
+{ const r0 = resetFx; resetFx = function () { r0(); for (const S of SN8.slots) if (S.on) sn8Off(S); }; }
+if (typeof MYTH !== 'undefined') MYTH.snatch = { frame: sn8Frame, done: sn8Done, prep: sn8Prep, S: SN8 };
 
 /* =====================================================================
    GUN PARTS AGAINST PLAYERS
@@ -30410,6 +30507,122 @@ const ppPaint0 = smithPaint; smithPaint = function () {
 };
 const ppClick0 = smithClick; smithClick = function (e) { const x = e.target.closest('[data-pp]'); if (x) { ppToggle(x.dataset.pp); smithPaint(); return; } ppClick0(e); };
 queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { czOver }); });          // (for the tests: what a finished match pays)
+/* ===================== MYTHIC POWERS (hold V) ===================== */
+// One power for each mythic, on a cooldown.  So far: LEVIATHAN's SNATCH.  The owner's game picks the prey, the host judges it and does the damage and the dragging of bots and
+// hostiles; a player who is caught is dragged by his own game.  What it looks like is MYTH.snatch (sk8_snatch.js).
+const MYP = {
+  hold: 0.2,                                 // V held this long is the power; let go sooner it is a strike
+  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 0.55, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 1.5, off: 1.0, slack: 3 }
+};
+const MYS = { press: -1, readyAt: -99, on: new Map(), say: '' };          // on: owner's id -> the snatch under way
+const mypOn = () => !(CAM.on || (MAP && MAP.camp) || (typeof LY !== 'undefined' && LY.on)) && !(PV.on && (PV.myth === 0 || PV.mode === 'gun' || PV.mode === 'siege'));
+const mypMine = () => { const c = sk8pChar(COS.s); return MYP[c] && c !== 'hold' ? c : ''; };
+const mypMe = () => (NET.on ? NET.me : 0);
+const mypUp = id => { if (id === mypMe()) return !player.dead && !player.down; const p = NET.players.get(id); return !!p && p.inRun && pUp(p); };
+const mypPos = id => { if (id === mypMe()) return player.pos; const p = NET.players.get(id); return p && (p.brain ? p.brain.pos : p.av && p.av.root ? p.av.root.position : p.view.pos); };
+const mypCan = () => gameState === 'playing' && !paused && !buyOpen && !player.dead && !player.down && !player.climb && mypOn() && !!mypMine();
+const mypReady = () => mypCan() && timeNow >= MYS.readyAt && !MYS.on.has(mypMe()) && !pvpHold();
+
+function mypPress() { if (mypReady()) MYS.press = timeNow; else melStrike(); }
+function mypStart() {
+  MYS.press = -1; const c = mypMine(), P = MYP[c]; if (!c) return; MYS.readyAt = timeNow + P.cd; if (EMO.me.on) emoMeStop(true);
+  mypAdd(mypMe(), c); mypTell({ t: 'my', k: 'w' });
+}
+function mypTell(m) { if (!NET.on) return; if (NET.host) { m.by = NET.me; netAll(m); } else netSend(m); }
+function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, o: { id: by } }; MYS.on.set(by, s); return s; }
+function mypEnd(by) { if (!MYS.on.delete(by)) return; if (MYTH.snatch && MYTH.snatch.done) MYTH.snatch.done(by); }
+function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); MYS.press = -1; MYS.readyAt = -99; }
+
+/* ---------- the owner: who is in front of me ---------- */
+function mypPick(P) {
+  _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); const o = camera.position; let best = null, bs = 1e9; const reach = PV.on ? P.reach : P.reachAi;
+  for (const e of PV.on ? PV.foes : enemies) {
+    if (!e.alive || e.suit) continue; const s = e.T.scale, dx = e.pos.x - o.x, dy = e.pos.y + 1.15 * s - o.y, dz = e.pos.z - o.z, d = Math.hypot(dx, dy, dz); if (d > reach) continue;
+    const along = dx * _fwd.x + dy * _fwd.y + dz * _fwd.z, off = Math.sqrt(Math.max(0, d * d - along * along)); if (along <= 0 || off > P.off * s) continue;
+    if (!losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.15 * s, e.pos.z) && !losClear(o.x, o.y, o.z, e.pos.x, e.pos.y + 1.6 * s, e.pos.z)) continue; const sc = off * 3 + d * 0.2; if (sc < bs) { bs = sc; best = e; }
+  }
+  if (best) return { e: best, x: best.pos.x, y: best.pos.y + 1.15 * best.T.scale, z: best.pos.z };
+  const k = rayWorld(o.x, o.y, o.z, _fwd.x, _fwd.y, _fwd.z, reach) ? Math.max(1, Math.hypot(hitRes.x - o.x, hitRes.y - o.y, hitRes.z - o.z) - 0.3) : reach; return { e: null, x: o.x + _fwd.x * k, y: o.y + _fwd.y * k, z: o.z + _fwd.z * k };
+}
+function mypLoose(s) {
+  const P = MYP[s.c], g = mypPick(P), m = { t: 'my', k: 'o', v: -1, e: -1, x: r1(g.x), y: r1(g.y), z: r1(g.z) };
+  if (g.e) { if (PV.on) m.v = -1 - g.e.id; else m.e = g.e.id; } fxShake = Math.max(fxShake, 0.25);
+  if (!NET.on || NET.host) mypJudge(mypMe(), m); else { mypOut(s, m, !!g.e); netSend(m); }
+}
+/* ---------- the host: could it be true ---------- */
+function mypJudge(by, m) {
+  const s = MYS.on.get(by); if (!s || s.sure) return; const P = MYP[s.c], a = mypPos(by); let ok = false;
+  if (PV.on) { const v = NET.players.get(m.v), b = v && mypPos(m.v); ok = PV.live && !!v && v.id !== by && v.inRun && !pDead(v) && !(pvpTeams() && v.team === (NET.players.get(by) || {}).team) && !(PV.mode === 'warden' && (v.id === PV.wd) === (by === PV.wd)) && !(PV.mode === 'snd' && !sdLive()) && !(v.bot && timeNow < (v.botInv || 0)) && !!b && Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < P.reach + P.slack; }
+  else { const e = enemies.find(e => e.id === m.e); ok = !!e && e.alive && Math.hypot(e.pos.x - a.x, e.pos.z - a.z) < P.reachAi + P.slack; }
+  s.sure = true; mypOut(s, m, ok); if (NET.on) netAll({ t: 'my', k: 'o', by, v: m.v, e: m.e, h: ok ? 1 : 0, x: m.x, y: m.y, z: m.z });
+}
+function mypOut(s, m, hit) { if (s.ph === 'wind') { s.ph = 'out'; s.t = 0; } s.v = m.v | 0; s.e = m.e | 0; s.hit = hit; s.x = +m.x || 0; s.y = +m.y || 0; s.z = +m.z || 0; }
+function mypHostRx(p, d) {
+  if (!p.inRun || pDead(p) || !mypOn()) return; const c = sk8pChar(cosOf(p.id)[2]), P = MYP[c]; if (!P || !P.cd) return;
+  if (d.k === 'w') { if (timeNow - (p.mypT === undefined ? -99 : p.mypT) < P.cd - 1.5) return; p.mypT = timeNow; mypAdd(p.id, c); netAll({ t: 'my', k: 'w', by: p.id }, false, p.id); }
+  else if (d.k === 'o') { const s = MYS.on.get(p.id); if (s && s.ph === 'wind') mypJudge(p.id, { v: d.v === undefined ? -1 : d.v | 0, e: d.e === undefined ? -1 : d.e | 0, x: +d.x || 0, y: +d.y || 0, z: +d.z || 0 }); }
+}
+function mypRx(d) {
+  const by = d.by | 0; if (d.k === 'w') { const c = sk8pChar(cosOf(by)[2]); if (by !== NET.me && MYP[c]) mypAdd(by, c); return; }
+  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
+}
+/* ---------- the bite, and the dragging ---------- */
+const mypPrey = s => s.v >= 0 ? mypPos(s.v) : s.e >= 0 || !PV.on ? (enemies.find(e => e.id === s.e) || {}).pos : null;
+function mypBite(s) {
+  const P = MYP[s.c], a = mypPos(s.by); if (NET.on && !NET.host) { if (s.by === mypMe()) hudHitmarker(false, false); return; }
+  if (s.by === mypMe()) hudHitmarker(false, false);
+  if (PV.on) pvpDeliver({ to: s.v, a: P.dmg, by: s.by, w: 'serpent', x: r1(a.x), z: r1(a.z) });
+  else { const e = enemies.find(e => e.id === s.e); if (!e || !e.alive) return; const dx = a.x - e.pos.x, dz = a.z - e.pos.z, d = Math.hypot(dx, dz) || 1; const inf = { byPlayer: true, head: false, ap: 0, melee: true, stagger: 0.9, weapon: null, wkey: 'serpent', dir: new THREE.Vector3(dx / d, 0, dz / d) }; if (NET.on) inf.by = s.by; damageEnemy(e, P.dmgAi, inf); }
+}
+// a body the host moves (a bot, a hostile): straight at the owner, stopped by anything knee high
+function mypDrag(e, a, left, dt, P) {
+  if (!e || !e.alive || e.kind === 'boss' || e.T.armor || e.botOff) return; e.stun = Math.max(e.stun, 0.6); e.wantFire = false;
+  const dx = a.x - e.pos.x, dz = a.z - e.pos.z, d = Math.hypot(dx, dz), go = d - P.stop; if (go <= 0.02) return;
+  const st = Math.min(go, Math.min(26, go / Math.max(0.05, left)) * dt), nx = dx / d, nz = dz / d; if (rayWorld(e.pos.x, e.pos.y + 0.55, e.pos.z, nx, 0, nz, st + 0.45)) return;
+  const x = e.pos.x + nx * st, z = e.pos.z + nz * st, y = groundH(x, z, e.pos.y); if (Math.abs(y - e.pos.y) > 0.8) return; if (e.cover) releaseCover(e);
+  e.pos.set(x, y, z); e.path = null; e.repathT = 0; e.state = 'advance'; e.crouch = 0;
+}
+function mypDragMe(a, left, P) {
+  if (player.dead || player.climb) return; const dx = a.x - player.pos.x, dz = a.z - player.pos.z, d = Math.hypot(dx, dz), go = d - P.stop; if (go <= 0.02) { player.vel.x *= 0.3; player.vel.z *= 0.3; return; }
+  const v = Math.min(26, go / Math.max(0.05, left)); player.vel.x = dx / d * v; player.vel.z = dz / d * v; player.sprint = false;
+}
+function mypTick(dt) {
+  if (MYS.press >= 0) { if (!mypCan()) MYS.press = -1; else if (!keys.KeyV) { MYS.press = -1; melStrike(); } else if (timeNow - MYS.press >= MYP.hold) mypStart(); }
+  const live = gameState === 'playing' || gameState === 'dead'; if (!live) { if (MYS.on.size) mypClear(); mypHud(); return; }
+  const me = mypMe();
+  for (const s of [...MYS.on.values()]) {
+    const P = MYP[s.c], mine = s.by === me, a = mypPos(s.by); s.t += dt; if (!a || (!mypUp(s.by) && s.ph !== 'back')) { mypEnd(s.by); continue; }
+    if (mine && s.ph !== 'back') { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
+    if (s.ph === 'wind' && s.t >= P.wind) { if (mine) mypLoose(s); else if (s.t > P.wind + 1.2) { mypEnd(s.by); continue; } }
+    let prey = s.ph === 'out' || s.ph === 'pull' ? s.hit ? mypPrey(s) : null : null;
+    if (s.ph === 'out' && s.t >= P.out) { if (s.hit && prey) { s.ph = 'pull'; s.t = 0; mypBite(s); if (s.v === me && !player.dead) { player.vel.y = Math.max(player.vel.y, 1.6); player.onGround = false; } } else { s.ph = 'back'; s.t = 0; } }
+    if (s.ph === 'pull') {
+      const dead = s.v >= 0 ? (s.v === me ? player.dead : pDead(NET.players.get(s.v) || { dead: true })) : !(enemies.find(e => e.id === s.e) || {}).alive;
+      if (dead || !prey || s.t >= P.pull) { s.ph = 'back'; s.t = 0; }
+      else { const left = P.pull * 0.85 - s.t; if (s.v === me) mypDragMe(a, left, P); else if (!NET.on || NET.host) mypDrag(s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e), a, left, dt, P); }
+    }
+    if (prey) { s.x = prey.x; s.y = prey.y + 1.15; s.z = prey.z; }
+    if (s.ph === 'back' && s.t >= P.back) { mypEnd(s.by); continue; }
+    if (MYTH.snatch) { const o = s.o, p = NET.players.get(s.by), T = P[s.ph]; o.mine = mine; o.prey = s.v === me && s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.hit = s.hit; o.ph = s.ph; o.u = clamp(s.t / T, 0, 1); o.dt = dt; MYTH.snatch.frame(o); }
+  }
+  mypHud();
+}
+/* ---------- what I see of it: ready or how long, under the grenades ---------- */
+let _mypEl = null;
+function mypHud() {
+  const c = mypMine(), show = !!c && (gameState === 'playing') && mypOn() && !player.dead, P = MYP[c], left = show ? Math.max(0, MYS.readyAt - timeNow) : 0, say = show ? (left > 0 ? P.name + '  ' + Math.ceil(left) + ' S' : 'HOLD [V]  ' + P.name) : '';
+  if (say === MYS.say) return; if (!_mypEl) { _mypEl = document.createElement('div'); _mypEl.id = 'mypHud'; const s = $('slots'); s.parentNode.insertBefore(_mypEl, s); }
+  if (say && left <= 0 && / S$/.test(MYS.say)) sfxUI('tick'); MYS.say = say; _mypEl.textContent = say; _mypEl.className = !say ? 'hidden' : left > 0 ? 'wait' : '';
+}
+{ const st = document.createElement('style'); st.textContent = '#mypHud{margin-top:4px;font-size:12px;letter-spacing:.14em;color:#7ff0e6;white-space:pre;text-shadow:0 1px 3px #000}#mypHud.wait{color:#9aa3a8}'; document.head.appendChild(st); }
+{ const m0 = melTick; melTick = function (dt) { m0(dt); mypTick(dt); }; }
+{ const n0 = netDeadFrame; netDeadFrame = function (dt) { n0(dt); mypTick(dt); }; }          // (dead and waiting: the others' go on, and a host still judges and drags)
+{ const t0 = toMenu; toMenu = function () { mypClear(); return t0.apply(this, arguments); }; }
+{ const o0 = pvpOff; pvpOff = function () { mypClear(); return o0.apply(this, arguments); }; }
+/* ---------- the lobby switch ---------- */
+const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">MYTHIC POWERS <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
+function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; saveSettings(); netLobbySync(); sfxUI('hover'); }
+queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. LEVIATHAN HAS A POWER: HOLD [V] AND THE SERPENT DRAGS SOMEONE TO YOU.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos }); });
 
 window.__game = {
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
