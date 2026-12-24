@@ -10076,7 +10076,7 @@ function pvpHit(a, dmg, head, w) {
   if (a.suit) return mnpHurt(a, dmg, { byPlayer: true, head, ap: w ? w.E.ap || 0 : 0, weapon: w, melee: !w });
   if (a.sg) return damageEnemy(a, dmg, { byPlayer: true, head, dir: _dir, ap: w ? w.E.ap || 0 : 0, weapon: w, melee: !w });
   const pid = -1 - a.id, p = NET.players.get(pid); if (!p || !pvpFoe(pid)) return false;
-  let amt = dmg * PVP.dmg; if (head && w && w.E.head > PVP.headMax) amt *= PVP.headMax / w.E.head;
+  let amt = dmg * PVP.dmg; if (w && w.mods && w.mods.ap) amt *= PP_AP / ATTACH.ap.fx.dmg; if (head && w && w.E.head > PVP.headMax) amt *= PVP.headMax / w.E.head;
   if (!w && PV.mode === 'gun') amt = PVP.ladderMelee;
   const m = { t: 'ph', to: pid, a: r1(amt), h: head ? 1 : 0, w: w ? w.key : 'melee', x: r1(player.pos.x), z: r1(player.pos.z) };
   if (NET.host) { m.by = 0; pvpDeliver(m); } else netSend(m);
@@ -28596,9 +28596,10 @@ function sk7Tick(dt) {
    The crossbow had this first (xbow2.js): its parts keep their own list and go by the same price.
    ===================================================================== */
 const PP_TIMES = 2;
+const PP_AP = 1.15;          // AP Rounds against another player: this much of the gun's plain damage, where a hostile takes the full 1.4 (pvpHit)
 for (const k of ATTACH_KEYS) ATTACH[k].gb = ATTACH[k].cost * PP_TIMES;
 // what a part does differently against players, said on its row
-const PP_VS = { ap: 'AGAINST PLAYERS · +40% damage, but armor still counts', hollow: 'AGAINST PLAYERS · +15% damage' };
+const PP_VS = { ap: 'AGAINST PLAYERS · +15% damage, and armor still counts', hollow: 'AGAINST PLAYERS · +15% damage' };
 const ppFits = (key, k) => !!ATTACH[k] && !ATTACH[k].xb && ATTACH[k].slot !== 'bolt' && canFit(WEAPONS[key], k);
 function ppMods(key) { const m = {}, a = settings.pm && typeof settings.pm === 'object' ? settings.pm[key] : null; if (a && typeof a === 'object') for (const s in a) { const k = a[s]; if (typeof k === 'string' && ATTACH[k] && ATTACH[k].slot === s && ppFits(key, k) && boltOwned(k)) m[k] = true; } return m; }
 // every life: the guns he comes in with carry what he has put on them (not in Gun Game, where everyone has the same)
