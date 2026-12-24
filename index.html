@@ -7172,6 +7172,7 @@ function updateFire(e, dt) {
 
 /* ---------- per-frame update ---------- */
 function updateEnemies(dt) {
+  if (!PV.on) sgE = null;          // (nobody from a match against players is left to speak for these)
   if (NET.client) { netClientEnemies(dt); return; }
   pathBudget = 2; pathMs = 0; enemyNadeCD -= dt;
   const idt = 1 / Math.max(dt, 1e-4);
@@ -9952,7 +9953,7 @@ function pvpBegin() {
   if (fresh) { PV.live = true; if (PV.mode === 'zone') pvpZoneNext(); }
   botBegin(fresh);
 }
-function pvpOff() { botEnd(); sgOff(); sgOff2(); smokeClear(); pingClear(); PV.ks = 0; PV.sweepT = -9; sdReset(); for (const m of PV.siteMesh) if (m) m.visible = false; if (PV.chargeMesh) PV.chargeMesh.visible = false; PV.on = false; PV.live = false; PV.tab = false; PV.carry = -1; PV.wd = -1; PV.foes.length = 0; H.hud.classList.remove('pvp'); $('pvpBoard').classList.add('hidden'); if (PV.zone.mesh) PV.zone.mesh.visible = false; for (const f of PV.flags) if (f.mesh) f.mesh.visible = f.base.visible = false; }
+function pvpOff() { sgE = null; botEnd(); sgOff(); sgOff2(); smokeClear(); pingClear(); PV.ks = 0; PV.sweepT = -9; sdReset(); for (const m of PV.siteMesh) if (m) m.visible = false; if (PV.chargeMesh) PV.chargeMesh.visible = false; PV.on = false; PV.live = false; PV.tab = false; PV.carry = -1; PV.wd = -1; PV.foes.length = 0; H.hud.classList.remove('pvp'); $('pvpBoard').classList.add('hidden'); if (PV.zone.mesh) PV.zone.mesh.visible = false; for (const f of PV.flags) if (f.mesh) f.mesh.visible = f.base.visible = false; }
 
 /* ---------- Capture the Flag: the host decides who has which flag ---------- */
 function pvpFlagHome(t) { const f = PV.flags[t]; f.st = 0; f.by = -1; f.x = f.hx; f.y = f.hy; f.z = f.hz; f.left = 0; }
@@ -17185,7 +17186,7 @@ const BOTS = {
 const botModeOk = () => BOTS.modes.indexOf(PV.mode) >= 0;
 const botList = () => [...NET.players.values()].filter(p => p.bot);
 const botLv = () => BOTS.lv[clamp(PV.botLv | 0, 0, BOTS.lv.length - 1)];
-const botSkin = () => { const L = SKINS.filter(s => !s.only && (s.char || s.tones)); const s = L[(Math.random() * (L.length + 3)) | 0]; return cosClean(['', '', s ? (s.tones ? s.id + '_t' + ((Math.random() * s.tones) | 0) : s.id) : '']); };
+const botSkin = () => { const L = SKINS.filter(s => !s.only && (s.rar === 'common' || s.rar === 'rare') && (s.char || s.tones)); const s = L[(Math.random() * (L.length + 3)) | 0]; return cosClean(['', '', s ? (s.tones ? s.id + '_t' + ((Math.random() * s.tones) | 0) : s.id) : '']); };
 
 /* ---------- the lobby (host): how many, how good ---------- */
 // the room holds as many bots as were asked for, and as there is room for beside the people
@@ -28587,6 +28588,36 @@ function sk7Tick(dt) {
   if (SK7.mine !== COS.s + MAP.id) { SK7.mine = COS.s + MAP.id; if (sk7Of(COS.s)) sk7Ask(COS.s, true); }
   if (SK7Q.length) try { sk7Step(); } catch (e) { console.warn('mythic skin', e); }
 }
+
+/* =====================================================================
+   GUN PARTS AGAINST PLAYERS
+   In waves, co-op and the campaign a part is bought with cash during the match. Against players there is no shop, so a part is bought here once,
+   for PP_TIMES its cash price in the store's money. It is then his for good, on every gun it fits, and he says on which guns it is.
+   The crossbow had this first (xbow2.js): its parts keep their own list and go by the same price.
+   ===================================================================== */
+const PP_TIMES = 2;
+for (const k of ATTACH_KEYS) ATTACH[k].gb = ATTACH[k].cost * PP_TIMES;
+// what a part does differently against players, said on its row
+const PP_VS = { ap: 'AGAINST PLAYERS · +40% damage, but armor still counts', hollow: 'AGAINST PLAYERS · +15% damage' };
+const ppFits = (key, k) => !!ATTACH[k] && !ATTACH[k].xb && ATTACH[k].slot !== 'bolt' && canFit(WEAPONS[key], k);
+function ppMods(key) { const m = {}, a = settings.pm && typeof settings.pm === 'object' ? settings.pm[key] : null; if (a && typeof a === 'object') for (const s in a) { const k = a[s]; if (typeof k === 'string' && ATTACH[k] && ATTACH[k].slot === s && ppFits(key, k) && boltOwned(k)) m[k] = true; } return m; }
+// every life: the guns he comes in with carry what he has put on them (not in Gun Game, where everyone has the same)
+const ppKit0 = boltKit; boltKit = function () { ppKit0(); if (PV.mode === 'gun') return; for (const w of wp.inv) if (w && !w.S.bolt) { w.mods = ppMods(w.key); refreshStats(w); w.mag = w.E.mag; w.reserve = w.E.reserveMax; refreshModel(w); } };
+function ppPut(key, k, on) { if (!settings.pm || typeof settings.pm !== 'object') settings.pm = {}; if (!settings.pm[key] || typeof settings.pm[key] !== 'object') settings.pm[key] = {}; settings.pm[key][ATTACH[k].slot] = on ? k : ''; saveSettings(); }
+function ppToggle(k) { const key = SM.key; if (!ppFits(key, k) || !boltOwned(k)) return; const on = !ppMods(key)[k]; ppPut(key, k, on); if (on) SM.mods = smWith(SM.mods, k); sfxUI('hover'); smithSay(ATTACH[k].name + (on ? ' · ON YOUR ' + WEAPONS[key].name + ' AGAINST PLAYERS' : ' · OFF')); }
+const ppItems0 = storeItems; storeItems = function () { return ppItems0().concat(ATTACH_KEYS.filter(k => !ATTACH[k].xb && ATTACH[k].slot !== 'bolt').map(k => ['b_' + k, 'part', ATTACH[k].name, ATTACH[k].up, ATTACH[k].gb, boltOwned(k)])); };
+const ppBuy0 = storeBuy; storeBuy = function (id) { const r = ppBuy0(id), k = String(id).slice(2); if (r && String(id).slice(0, 2) === 'b_' && ATTACH[k] && !ATTACH[k].xb && ATTACH[k].slot !== 'bolt') { if (ppFits(SM.key, k)) { ppPut(SM.key, k, true); SM.mods = smWith(SM.mods, k); smithSay('BOUGHT · ' + ATTACH[k].name + ' · ON YOUR ' + WEAPONS[SM.key].name + ' AGAINST PLAYERS'); } else smithSay('BOUGHT · ' + ATTACH[k].name); smithPaint(); } return r; };
+const ppPaint0 = smithPaint; smithPaint = function () {
+  const L = $('smList'), top = L ? L.scrollTop : 0; ppPaint0(); if ($('smith').classList.contains('hidden')) return;
+  if (SM.tab === 'pk') { const n = document.createElement('div'); n.className = 'smNote'; n.textContent = 'AMMUNITION AND GUN PARTS FOR MATCHES AGAINST PLAYERS ARE UNDER GUNS · PARTS.'; L.prepend(n); return; }
+  if (SM.tab !== 'att' || SM.key === 'xbow') return;
+  const key = SM.key, S = WEAPONS[key], on = ppMods(key), ks = ATTACH_KEYS.filter(k => ppFits(key, k)); if (!ks.length) { L.innerHTML = '<div class="smNote">THIS GUN TAKES NO PARTS.</div>'; return; }
+  let h = '<div class="smNote">CLICK A PART TO TRY IT. IN WAVES AND CO-OP YOU BUY IT WITH CASH DURING THE MATCH. AGAINST PLAYERS THERE IS NO SHOP: BUY IT HERE ONCE, KEEP IT, AND PUT IT ON ANY GUN IT FITS.</div>';
+  for (const [slot, title] of SM_SLOTS) { const q = ks.filter(k => ATTACH[k].slot === slot); if (!q.length) continue;
+    h += `<h3 data-h="${slot}" class="${SM.slot === slot ? 'on' : ''}">${title}</h3>` + q.map(k => { const a = ATTACH[k], own = boltOwned(k), id = 'b_' + k; return `<div class="smI xbR${SM.mods[k] ? ' on' : ''}" data-att="${k}" role="button" tabindex="0"><b>${a.name}</b><em>${SM.mods[k] ? 'ON THE GUN' : '$' + a.cost.toLocaleString('en-US') + ' IN A MATCH'}</em><span><u>${a.up}</u> · <s>${a.down}</s>${PP_VS[k] ? '<br>' + PP_VS[k] : ''}</span><button class="xbP${on[k] ? ' on' : own ? ' own' : BANK.hb < a.gb ? ' poor' : ''}" ${own ? 'data-pp="' + k + '"' : 'data-buy="' + id + '"'}>${on[k] ? 'AGAINST PLAYERS: ON' : own ? 'YOURS · PUT IT ON' : CZ.stAsk === id ? 'CLICK AGAIN TO BUY' : 'AGAINST PLAYERS · ' + hbText(a.gb)}</button></div>`; }).join(''); }
+  L.innerHTML = h; L.scrollTop = top;
+};
+const ppClick0 = smithClick; smithClick = function (e) { const x = e.target.closest('[data-pp]'); if (x) { ppToggle(x.dataset.pp); smithPaint(); return; } ppClick0(e); };
 
 window.__game = {
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
