@@ -25642,7 +25642,8 @@ const XBN = {
   ambush: 1.35,                                         // quiet string: damage to a hostile that has not noticed you
   hush: 14,                                             // quiet string: a player farther off than this hears nothing
   bay: { dmg: 120, pvp: 134, reach: 2.6 },              // the strike with the bayonet on (a plain one: 55, 100, 1.9)
-  guide: { cone: 2.6, keep: 6.5, range: 75, time: 0.95, timeTri: 1.3, grace: 0.25, v: 64, turn: 0.5, lag: 0.22, lead: 0.95, out: 4, life: 2.6, dmg: 0.85, pvp: 0.66, pvpTri: 0.5, cap: 96, capExp: 62, blast: 0.5, head: 0.2, again: 0.35 },          // (cap: whatever is fitted, one steered shot, all its bolts together, never takes more than this off a player at once; with explosive bolts less, and half the blast)
+  guide: { cone: 2.6, keep: 6.5, range: 75, time: 0.95, timeTri: 1.3, grace: 0.25, v: 64, turn: 0.5, lag: 0.22, lead: 0.95, out: 4, life: 2.6, graceW: 0.7, keepW: 9, off: 1.5, offOn: 3, swap: 0.35, swapOn: 1, pass: 0.75, passPvp: 0.5, fade: 0.9, dmg: 0.85, pvp: 0.66, pvpTri: 0.5, cap: 96, capExp: 62, blast: 0.5, head: 0.2, again: 0.35 },          // (cap: whatever is fitted, one steered shot, all its bolts together, never takes more than this off a player at once; with explosive bolts less, and half the blast)
+  // graceW, keepW: the same two for hostiles in waves and missions (hidden for a moment; running off sideways). off (offOn: once locked): how many degrees off the one he holds, and swap (swapOn: once locked) for how many seconds on another, before the hold goes over to that other; pass (passPvp: against players): how much of the lock goes over with it; fade: how much of a lost lock is gone a second later
   // the seeker: degrees off the middle it takes hold at, and lets go at; metres; seconds to lock; seconds out of sight before it lets go; the bolt's speed with plain limbs; how fast it turns
   // (radians a second; a faster bolt turns less, so heavy limbs do not make it any harder to dodge); how late it sees a change of direction (s); how much of the lead it takes; how many degrees it may already be turned as it leaves; the longest flight; its share of the damage; how much of the head's extra it keeps; the lock left after a shot
   max: 40, rest: 8                                      // bolts drawn at once; seconds one stays where it struck
@@ -25979,7 +25980,7 @@ function xbShot(w, o, spread) {
     const a = rand(TAU), r = Math.sqrt(Math.random()) * spread, tr = Math.tan(r), s = i - (n - 1) / 2; _xf.copy(_fwd).addScaledVector(_right, Math.cos(a) * tr + (fan ? Math.tan(s * fan) : 0)).addScaledVector(_up, Math.sin(a) * tr).normalize();
     if (tgt) xbGuide(w, o, _xf, tgt, s); else if (xbTrace(w, o, _xf, s)) any = true;
   }
-  if (tgt) { xbLockSay(3); L.on = false; L.p = E.mag > 1 ? XBN.guide.again : 0; } return any;
+  if (tgt) { xbLockSay(3); L.on = false; L.p = E.mag > 1 ? XBN.guide.again : 0; L.sw = 0; } return any;
 }
 // the rest of a shot: no flash, no smoke, no case; the thump of the string
 function xbAfter(w) { sfxShot('xbow', { pan: 0.06, mine: 1, quiet: 1 }); fxShake = Math.max(fxShake, w.E.nb > 1 ? 0.06 : 0.03); wp.slideK = 0; G2.rlT = timeNow + 0.3; }
@@ -26024,18 +26025,22 @@ function xbLockTick(dt) {
   _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion);
   if (L.e) {
     { const c = xbChest(L.e), q = 1 - Math.exp(-dt / T.lag), id = 1 / Math.max(dt, 1e-3); L.vx += ((c.x - L.lx) * id - L.vx) * q; L.vy += ((c.y - L.ly) * id - L.vy) * q; L.vz += ((c.z - L.lz) * id - L.vz) * q; L.lx = c.x; L.ly = c.y; L.lz = c.z; }          // (which way he is going)
-    const [a, d] = xbOff(L.e), ok = L.e.alive && a < Math.max(T.keep, Math.atan(0.6 / d) / DEG) && d < T.range * 1.1 && (!PV.on || PV.foes.indexOf(L.e) >= 0) && xbSees(L.e); L.lose = ok ? 0 : L.lose + dt; if (!L.e.alive || L.lose > T.grace) xbLose(true);
+    const [a, d] = xbOff(L.e), near = a < Math.max(PV.on ? T.keep : T.keepW, Math.atan(0.6 / d) / DEG) && d < T.range * 1.1 && (!PV.on || PV.foes.indexOf(L.e) >= 0), ok = near && L.e.alive && xbSees(L.e); L.lose = ok ? 0 : L.lose + dt; if (!L.e.alive || L.lose > (near && !PV.on ? T.graceW : T.grace)) xbLose(true, true);
   }
-  if (!L.e || !L.on) {          // the one nearest the middle; another nearer it takes over only while nothing is locked
-    let b = null, ba = 1e9; for (const e of xbFoes()) { if (!e.alive || e.bot || (e.root && !e.root.visible)) continue; const [a, d] = xbOff(e); if (d > T.range || a > Math.max(T.cone, Math.atan(0.42 / d) / DEG) || a >= ba) continue; if (e !== L.e && !xbSees(e)) continue; ba = a; b = e; }
-    if (b && b !== L.e) { const keep = L.e ? 0 : L.p; L.e = b; L.p = E.mag > 1 ? Math.min(keep, T.again) : 0; L.on = false; L.lose = 0; L.beep = 0; const c = xbChest(b); L.lx = c.x; L.ly = c.y; L.lz = c.z; L.vx = L.vy = L.vz = 0; } else if (!b && !L.e) L.p = Math.max(0, L.p - dt * 1.5);
-  }
-  if (L.e && !L.on && !L.lose) { L.p += dt / (E.nb > 1 ? T.timeTri : T.time); L.beep -= dt; if (L.beep <= 0) { L.beep = lerp(0.24, 0.09, L.p); xbSound('tick', 0, 0, 0, L.p); } if (L.p >= 1) { L.p = 1; L.on = true; L.beep = 0.5; xbSound('locked'); } }
+  // Who it holds. Nobody yet: the one nearest the middle. Somebody already: he stays, however many stand round him or run past, until the middle has been clearly on another
+  // for a moment (then he means that other), and what has been done of the lock goes over with it instead of starting again from nothing.
+  { const cur = L.e, ca = cur ? xbOff(cur) : null, away = cur ? ca[0] > Math.max(L.on ? T.offOn : T.off, Math.atan(0.55 / ca[1]) / DEG) : true; let b = null, ba = 1e9;
+    if (away) for (const e of xbFoes()) { if (e === cur || !e.alive || e.bot || (e.root && !e.root.visible)) continue; const [a, d] = xbOff(e), body = Math.atan(0.42 / d) / DEG; if (d > T.range || a > (cur ? Math.max(1, body) : Math.max(T.cone, body)) || a >= ba || (cur && a > ca[0] * 0.6) || !xbSees(e)) continue; ba = a; b = e; }
+    L.sw = cur ? (b ? (L.sw || 0) + dt : Math.max(0, (L.sw || 0) - dt * 4)) : 0;
+    if (b && (!cur || L.sw > (L.on ? T.swapOn : T.swap))) { if (cur && L.sent) xbLockSay(0); const same = b === L.last; L.e = b; L.p = Math.min(L.p, same ? 1 : PV.on ? T.passPvp : T.pass, 0.98); L.on = false; L.lose = 0; L.sw = 0; L.sent = 0; L.beep = 0; const c = xbChest(b); L.lx = c.x; L.ly = c.y; L.lz = c.z; L.vx = L.vy = L.vz = 0; }
+    else if (!cur && !b) L.p = Math.max(0, L.p - dt * T.fade); }
+  if (L.e && !L.on && !L.lose && !(L.sw > 0.08)) { L.p += dt / (E.nb > 1 ? T.timeTri : T.time); L.beep -= dt; if (L.beep <= 0) { L.beep = lerp(0.24, 0.09, L.p); xbSound('tick', 0, 0, 0, L.p); } if (L.p >= 1) { L.p = 1; L.on = true; L.beep = 0.5; xbSound('locked'); } }
   else if (L.on) { L.beep -= dt; if (L.beep <= 0) { L.beep = 0.62; xbSound('hold'); } }
   if (L.e) { L.sentT -= dt; const s = L.on ? 2 : L.p > 0.2 ? 1 : 0; if (s && (s !== L.sent || L.sentT <= 0)) xbLockSay(s); }
   xbLockHud();
 }
-function xbLose(say) { const L = XB.lock; if (say && L.p > 0.3) xbSound('lost'); if (L.sent && L.e) xbLockSay(0); L.e = null; L.p = 0; L.on = false; L.lose = 0; L.sent = 0; }
+// left: what was done of the lock is not gone at once, it fades (against players at most half of it is left: getting out of sight has to help)
+function xbLose(say, left) { const L = XB.lock; if (say && L.p > 0.3) xbSound('lost'); if (L.sent && L.e) xbLockSay(0); L.last = left ? L.e : null; L.e = null; L.p = left ? Math.min(L.p, PV.on ? XBN.guide.passPvp : 0.98) : 0; L.sw = 0; L.on = false; L.lose = 0; L.sent = 0; }
 // (against players: the one I am locking on to is told. s: 0 let go, 1 taking hold, 2 locked, 3 a bolt is on its way)
 function xbLockSay(s) { const L = XB.lock; L.sent = s === 3 ? 0 : s; L.sentT = 0.4; if (!PV.on || !L.e || L.e.sg) return; xbTell({ t: 'xb', k: 'l', to: -1 - L.e.id, s, x: r1(player.pos.x), z: r1(player.pos.z) }); }
 
