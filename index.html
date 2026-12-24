@@ -590,8 +590,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #kcKind{font-weight:600;color:#0b0c0e;background:var(--plate);padding:.42em .9em .3em 1.05em;text-shadow:none}#kcWho{font-size:1.25em;letter-spacing:.12em}#kcWhat{font-style:normal;color:var(--dim);font-size:.82em}
 #kcLine{position:absolute;left:0;right:0;bottom:9vh;height:3px;background:rgba(233,237,232,.14)}#kcProg{display:block;height:100%;width:0;background:var(--plate)}
 #kcSkip{position:absolute;left:50%;bottom:4.5vh;transform:translate(-50%,50%) scale(var(--ui));font-size:15px;letter-spacing:.34em;color:var(--dim);white-space:nowrap}
+#kcYou{position:absolute;transform:translate(-50%,-100%) scale(var(--ui));transform-origin:50% 100%;font-size:15px;font-weight:600;letter-spacing:.2em;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
 #over.bp{opacity:0;pointer-events:none}
 #hud.kcam>*{visibility:hidden}#hud.kcam #killfeed,#hud.kcam #coopMsg{visibility:visible}
+#hud.kcam #coopMsg{top:auto;bottom:2.6vh;left:auto;right:2vw;transform:scale(var(--ui));transform-origin:100% 100%;background:none}#pcKill.kc{left:2vw;bottom:11.5vh;transform:scale(calc(var(--ui)*.8));transform-origin:0 100%}
 /* career: season pass, stats, player card */
 #menu.front #czRow .btn{min-width:300px}
 #career{display:block;text-align:left;font-size:calc(16px*var(--lk,1));background:radial-gradient(ellipse 70% 80% at 50% 38%,rgba(34,38,43,.93),rgba(9,11,13,.975) 72%)}
@@ -800,7 +802,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div id="loKeys">[1–4] CHARACTER · [ARROWS] MOVE · [SPACE] PICK · [ENTER] DEPLOY · [ESC] BACK</div>
 </div></div>
 
-<div id="pcKill" class="hidden"></div><div id="tutCard" class="hidden"></div><div id="tutQuick" class="overlay hidden"></div><div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><div id="kcSkip">SPACE TO SKIP</div></div>
+<div id="pcKill" class="hidden"></div><div id="tutCard" class="hidden"></div><div id="tutQuick" class="overlay hidden"></div><div id="kcBar" class="hidden"><i></i><i></i><div id="kcTop"><b id="kcKind">KILLCAM</b><span id="kcWho"></span><em id="kcWhat"></em></div><div id="kcLine"><u id="kcProg"></u></div><b id="kcYou" style="display:none">YOU</b><div id="kcSkip">SPACE TO SKIP</div></div>
 <div id="pause" class="overlay hidden"><div class="wrap">
   <h2 id="pauseTitle">PAUSED</h2>
   <div class="opts optsG"><section><h4>CONTROLS</h4><div class="optR"><span>SENSITIVITY</span><input id="sens" type="range" min="0.2" max="3" step="0.05"><span id="sensV"></span></div><div class="optR"><span>AIM SENSITIVITY</span><input id="adsSens" type="range" min="0.3" max="1.5" step="0.05"><span id="adsSensV"></span></div><div class="optR"><span>FIELD OF VIEW</span><input id="fov" type="range" min="60" max="100" step="1"><span id="fovV"></span></div><div class="optR"><span>AIM</span><select id="aimMode"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select><span></span></div><div class="optR"><span>CROUCH</span><select id="crouchMode"><option value="toggle">TOGGLE</option><option value="hold">HOLD</option></select><span></span></div></section><section><h4>SOUND</h4><div class="optR"><span>VOLUME</span><input id="vol" type="range" min="0" max="1" step="0.02"><span id="volV"></span></div><div class="optR"><span>MUSIC</span><input id="mus" type="range" min="0" max="1" step="0.05"><span id="musV"></span></div><div class="optR"><span>THEME</span><select id="musT"></select><span></span></div><div class="optR"><span>IN ROUNDS</span><select id="musM"><option value="on">FOLLOWS THE FIGHT</option><option value="steady">STEADY</option><option value="off">MUSIC OFF</option></select><span></span></div><div class="optR"><span>GUN SOUND</span><select id="gunS"><option value="heavy">HEAVY</option><option value="classic">CLASSIC</option></select><span></span></div><div class="optR"><span>MAP SOUNDS</span><select id="ambS"><option value="on">ON</option><option value="off">OFF</option></select><span></span></div></section><section><h4>GRAPHICS</h4><div class="optR"><span>GRAPHICS</span><select id="qual"><option value="auto">AUTO</option><option value="ultramax">ULTRAMAX</option><option value="ultra">ULTRA</option><option value="high">HIGH</option><option value="medium">MEDIUM</option><option value="low">LOW</option></select><span id="qualV"></span></div><div class="optR"><span></span><span><button id="ulBench" class="btn ghost">BENCHMARK</button></span><span id="ulBenchV"></span></div><div class="optR"><span id="ulFxL" class="hidden">ULTRA EFFECTS</span><span id="ulFx" class="hidden" style="grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px"></span></div><h4>GAME</h4><div class="optR"><span>APPEAR ONLINE</span><select id="onlineMode"><option value="yes">YES · FRIENDS SEE YOU</option><option value="no">NO</option></select><span></span></div><div class="optR"><span>UNLOCK ALL (TESTING)</span><select id="unlockAll"><option value="off">OFF</option><option value="on">ON</option></select><span></span></div><div class="optR"><span>PROGRESS</span><span><button id="resetProg" class="btn ghost">RESET PROGRESS</button></span><span id="progV"></span></div></section><section><h4>KEYS</h4><div class="keys">
@@ -8957,7 +8959,7 @@ function netKillAvatar(a) {
 function netSweep(all) { for (const a of [...AVS]) { let own = false; if (!all) for (const p of NET.players.values()) if (p.av === a) { own = true; break; } if (!own) netKillAvatar(a); } if (all) for (const p of NET.players.values()) p.av = null; }
 function netShots(p, arr) {
   p.view.mnF = timeNow;          // (a muzzle flash gives him away in the dark: the Manor)
-  if (!p.kc) { if (KC.on) return; kcShotEv(p, arr); }          // (while a replay is on, the living are neither seen nor heard firing; what is replayed comes through here marked)
+  if (!p.kc) { kcShotEv(p, arr); if (KC.on) return; }          // (while a replay is on, the living are neither seen nor heard firing, only remembered; what is replayed comes through here marked)
   const a = p.av; if (!a || a.dying) return; if (WKEYS[p.wk & 255] === 'xbow') { xbNetShots(p, arr); return; } const W = WEAPONS[WKEYS[p.wk]] || WEAPONS.rifle, quiet = !!(p.flags & 16);
   a.muzzle.getWorldPosition(_v4);
   for (let i = 0; i + 2 < arr.length && i < 27; i += 3) spawnTracer(_v4.x, _v4.y, _v4.z, arr[i], arr[i + 1], arr[i + 2], false, p.cos && p.cos[0]);
@@ -17298,23 +17300,26 @@ function botDie(p) {
    Every game keeps the last few seconds of a match as it saw them: where each player stood, which way they looked, what they fired.
    Killed by a player, I am shown those seconds again from over the killer's shoulder (Space or a click ends it).
    The host scores every run of kills; the best is cut from each game's own memory and shown to everybody when the match ends. */
-const KC = { hz: 20, keep: 14.5, pre: 3.0, rate: 1, fr: [], ev: [], recT: 0, on: false, kind: '', clip: null, t: 0, tp: 0, i: 0, who: -1, hold: 0, n: 0, L: 1.6, cam: false, pup: new Map(), wait: null, best: null, host: { ch: new Map(), best: 0, pend: null } };
+const KC = { hz: 20, keep: 14.5, pre: 2.7, rate: 1, slow: 0.35, side: 1, D: 14, fov: 1, nm: [], pw: new Set(), fr: [], ev: [], recT: 0, on: false, kind: '', clip: null, t: 0, tp: 0, i: 0, who: -1, hold: 0, n: 0, L: 1.6, cam: false, pup: new Map(), wait: null, best: null, host: { ch: new Map(), best: 0, pend: null } };
 const KC_NO = { air: 1, ship: 1, sentry: 1 };          // (a killstreak's kill: the player who called it is not where it happened)
 
 function kcReset() { kcStop(); KC.fr.length = 0; KC.ev.length = 0; KC.recT = 0; KC.best = null; KC.host.ch.clear(); KC.host.best = 0; KC.host.pend = null; }
 function kcEv(e) { if (PV.on && !NET.over) KC.ev.push(e); }
 
 /* ---------- remembering ---------- */
-// [id, x, y, z, body yaw, pitch, 1 crouched | 2 dead | 4 reloading, gun] for every player, twenty times a second
+// [id, x, y, z, body yaw, pitch, 1 crouched | 2 dead | 4 reloading | 8 throwing, gun] for every player, twenty times a second
 function kcRec(dt) {
   if (!PV.on || NET.over) return; KC.recT -= dt; if (KC.recT > 0) return; KC.recT = Math.max(KC.recT + 1 / KC.hz, 0);
   const a = [], P = player;
   for (const p of NET.players.values()) {
     if (!p.inRun) continue;
     if (p.id === NET.me) a.push(p.id, P.pos.x, P.pos.y, P.pos.z, P.yaw + Math.PI, P.pitch, (P.crouch ? 1 : 0) | (P.dead ? 2 : 0) | (wp.reloadT > 0 ? 4 : 0), netWk());
-    else if (p.got) { const v = p.view; a.push(p.id, v.pos.x, v.pos.y, v.pos.z, p.av ? p.av.yaw : p.tyaw + Math.PI, v.pitch || 0, (v.crouch ? 1 : 0) | (p.dead ? 2 : 0) | (p.flags & 4 ? 4 : 0), p.wk | 0); }
+    else if (p.got) { const v = p.view; a.push(p.id, v.pos.x, v.pos.y, v.pos.z, p.av ? p.av.yaw : p.tyaw + Math.PI, v.pitch || 0, (v.crouch ? 1 : 0) | (p.dead ? 2 : 0) | (p.flags & 4 ? 4 : 0) | (p.av && p.av.throwT > 0 ? 8 : 0), p.wk | 0); }
   }
-  KC.fr.push({ t: timeNow, p: a }); const t0 = timeNow - KC.keep; while (KC.fr.length && KC.fr[0].t < t0) KC.fr.shift(); while (KC.ev.length && KC.ev[0].t < t0) KC.ev.shift();
+  // what is in the air, and the mythic powers under way (what their pictures are told, whatever phases they have)
+  let g = null, m = null; for (const k of grenades) if (k.on && !k.smoke) (g || (g = [])).push(k.nid || 0, k.p.x, k.p.y, k.p.z);
+  if (typeof MYS !== 'undefined') for (const s of MYS.on.values()) { const o = s.o; if (o.ph === undefined) continue; (m || (m = [])).push({ by: s.by, c: s.c, ph: o.ph, u: o.u, hit: o.hit, tx: o.tx, ty: o.ty, tz: o.tz, list: o.list ? o.list.map(q => q.slice()) : [] }); }
+  KC.fr.push({ t: timeNow, p: a, g, m }); const t0 = timeNow - KC.keep; while (KC.fr.length && KC.fr[0].t < t0) KC.fr.shift(); while (KC.ev.length && KC.ev[0].t < t0) KC.ev.shift();
 }
 // another player's shots as they reach me, and my own as I fire them
 function kcShotEv(p, arr) { if (PV.on) kcEv({ t: timeNow, k: 's', id: p.id, a: Array.prototype.slice.call(arr, 0, 27), wk: p.wk | 0, q: p.flags & 16 ? 1 : 0 }); }
@@ -17323,14 +17328,47 @@ function kcShotMine(x, y, z) {
   if (l && l.k === 's' && l.id === NET.me && l.t === timeNow) { if (l.a.length < 27) l.a.push(x, y, z); return; }
   kcEv({ t: timeNow, k: 's', id: NET.me, a: [x, y, z], wk: netWk(), q: wp.cur && wp.cur.E.quiet ? 1 : 0 });
 }
-function kcKillEv(d) { if (d.v !== NET.me) kcEv({ t: timeNow, k: 'k', by: d.by, v: d.v, h: d.h ? 1 : 0 }); }
+function kcKillEv(d) { if (d.v !== NET.me) kcEv({ t: timeNow, k: 'k', by: d.by, v: d.v, h: d.h ? 1 : 0, w: d.w }); }
+{ const x0 = explode; explode = function (x, y, z, o) { if (PV.on) kcEv({ t: timeNow, k: 'x', x, y, z, R: (o && o.radius) || 7 }); return x0(x, y, z, o); }; }
 function kcMelEv(id, i) { kcEv({ t: timeNow, k: 'm', id, i }); }
 // a piece of what I remember, with what is needed to stand everybody up again
 function kcCut(t0, t1) {
   const fr = KC.fr.filter(f => f.t >= t0 - 0.06 && f.t <= t1 + 1e-6); if (fr.length < 8) return null;
   const ev = KC.ev.filter(e => e.t >= fr[0].t && e.t <= t1 + 1e-6), meta = new Map();
-  for (const p of NET.players.values()) { const me = p.id === NET.me, cos = me ? cosMine() : p.cos || ['', '', '']; meta.set(p.id, { name: p.name, look: me ? skinLook('ally', cos[2]) : avLook(p), cos, camo: p.camo || null }); }
+  for (const p of NET.players.values()) { const me = p.id === NET.me, cos = me ? cosMine() : p.cos || ['', '', '']; meta.set(p.id, { name: p.name, look: me ? skinLook('ally', cos[2]) : avLook(p), cos, camo: me ? camoMap() : p.camo || null }); }
   return { fr, ev, t0: fr[0].t, t1, meta };
+}
+
+/* ---------- made ready to be shown ----------
+   What a game remembers of the others came over a line, in steps: it is smoothed here with what came after as well as before, which nothing live can do.
+   And it is made to tell the truth about the shot: the word of a hit overtakes the word of the shot, and a man's aim as others see it lags behind his real one. */
+const kcAng = d => { while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+const kcGun = w => { const W = WEAPONS[w]; return !!W && !W.launcher && !W.bolt; };
+function kcFind(p, id) { for (let j = 0; j < p.length; j += 8) if (p[j] === id) return j; return -1; }
+function kcReady(C, who) {
+  if (C.ready) return; C.ready = true; C.fr = C.fr.map(f => ({ t: f.t, p: f.p.slice(), g: f.g, m: f.m })); C.ev = C.ev.map(e => Object.assign({}, e)); const fr = C.fr, ids = new Set(); for (const f of fr) for (let j = 0; j < f.p.length; j += 8) ids.add(f.p[j]);
+  for (const id of ids) {
+    const at = fr.map(f => kcFind(f.p, id)); let i0 = 0;
+    for (let i = 1; i <= fr.length; i++) {          // a run: alive (or dead) all through and nowhere a leap
+      const a = i0 < fr.length ? at[i - 1] : -1, b = i < fr.length ? at[i] : -1, A = fr[i - 1].p, B = i < fr.length ? fr[i].p : null;
+      if (a >= 0 && b >= 0 && (A[a + 6] & 2) === (B[b + 6] & 2) && Math.hypot(A[a + 1] - B[b + 1], A[a + 3] - B[b + 3]) < 3) continue;
+      const n = i - i0; if (id !== NET.me && at[i0] >= 0 && n > 2) { const T = []; let y = 0; for (let k = 0; k < n; k++) { const q = fr[i0 + k].p, j = at[i0 + k]; y = k ? y + kcAng(q[j + 4] - y) : q[j + 4]; T.push([q[j + 1], q[j + 2], q[j + 3], y, q[j + 5]]); }
+        for (let k = 0; k < n; k++) { const q = fr[i0 + k].p, j = at[i0 + k], m = Math.min(4, k, n - 1 - k); let sw = 0; const S = [0, 0, 0, 0, 0]; for (let d = -m; d <= m; d++) { const w = Math.exp(-d * d / 5); sw += w; for (let c = 0; c < 5; c++) S[c] += T[k + d][c] * w; } for (let c = 0; c < 5; c++) q[j + 1 + c] = S[c] / sw; } }
+      i0 = i;
+    }
+  }
+  const pos = (id, t) => { let k = 0; while (k + 1 < fr.length && fr[k + 1].t <= t + 1e-4) k++; const j = kcFind(fr[k].p, id); return j < 0 ? null : [fr[k].p, j]; }, aims = [];
+  const kills = C.ev.filter(e => e.k === 'k' && e.by === who);
+  for (const e of kills) { C.last = Math.max(C.last || 0, e.t); if (!kcGun(e.w)) continue; const v = pos(e.v, e.t - 0.06), k = pos(who, e.t); if (!v || !k) continue; const p = [v[0][v[1] + 1], v[0][v[1] + 2] + (v[0][v[1] + 6] & 1 ? (e.h ? 1.1 : 0.8) : e.h ? 1.62 : 1.2), v[0][v[1] + 3]];
+    if (!C.ev.some(s => s.k === 's' && s.id === who && s.t <= e.t + 1e-4 && s.t > e.t - 0.16)) { const late = C.ev.find(s => s.k === 's' && s.id === who && s.t > e.t && s.t < e.t + 0.35); if (late) { late.t = e.t - 0.02; late.a = p.concat(late.a.slice(3)); } else C.ev.push({ t: e.t - 0.02, k: 's', id: who, a: p, wk: WKEYS.indexOf(e.w), q: 0 }); }
+    aims.push([e.t, p, 3]); }
+  C.ev.sort((a, b) => a.t - b.t); for (const e of C.ev) if (e.k === 's' && e.id === who && e.a.length > 2 && !(e.wk >> 8)) aims.push([e.t, e.a, 1]);
+  if (aims.length) for (const f of fr) { const j = kcFind(f.p, who); if (j < 0 || f.p[j + 6] & 2) continue; let w = 0, sy = 0, sp = 0, far = 0; const q = f.p, ey = q[j + 2] + (q[j + 6] & 1 ? 1.1 : 1.6);
+    for (const [t, a, k] of aims) { const d = f.t - t, z = d < 0 ? 1 + d / 0.32 : 1 - d / 0.2; if (z <= 0) continue; const dx = a[0] - q[j + 1], dz = a[2] - q[j + 3], h = Math.hypot(dx, dz); if (h < 0.5) continue; const da = kcAng(Math.atan2(dx, dz) - q[j + 4]); if (Math.abs(da) > 1.3 && k < 3) continue; const g = z * z * (3 - 2 * z) * k; w += g; sy += da * g; sp += (Math.atan2(a[1] - ey, h) - q[j + 5]) * g; far = Math.max(far, z); }
+    if (w > 0) { const g = Math.min(1, far * 1.25) / w; f.ay = sy * g; f.ap = sp * g; } }
+  for (const f of fr) if (f.ay !== undefined) { const j = kcFind(f.p, who); f.p[j + 4] += f.ay; f.p[j + 5] += f.ap; }
+  // it begins when the killer had come back in, if that was only just before
+  if (kills.length) { const t1 = kills[0].t; let k = fr.length - 1; while (k > 0 && fr[k].t > t1) k--; for (; k > 0; k--) { const a = kcFind(fr[k].p, who), b = kcFind(fr[k - 1].p, who); if (a < 0) break; if (b < 0 || fr[k - 1].p[b + 6] & 2 || Math.hypot(fr[k].p[a + 1] - fr[k - 1].p[b + 1], fr[k].p[a + 3] - fr[k - 1].p[b + 3]) > 6) { C.t0 = Math.max(C.t0, Math.min(fr[k].t, t1 - 0.5)); break; } } }
 }
 
 /* ---------- the stand-ins: a body for everyone in the piece, mine included ---------- */
@@ -17350,25 +17388,62 @@ function kcBar(o) {
 }
 function kcStart(o) {
   kcStop(); if (!o || !o.clip) return false;
-  KC.on = true; KC.kind = o.kind; KC.clip = o.clip; KC.t = o.clip.t0; KC.tp = o.clip.t0 - 1; KC.i = 0; KC.who = o.who; KC.hold = o.hold; KC.n = 0; KC.cam = false;
+  // what came after the hit belongs to it too: the bolt still striking, the ground still breaking open, the fall
+  if (o.kind === 'kill' && !o.clip.ready) { const C = o.clip, t0 = C.t1; for (const f of KC.fr) if (f.t > t0 + 1e-4) C.fr.push(f); for (const e of KC.ev) if (e.t > t0 + 1e-4) C.ev.push(e); C.t1 = Math.max(t0, C.fr[C.fr.length - 1].t); }
+  kcReady(o.clip, o.who); kcLive();
+  KC.side = 1; KC.D = 14; KC.fov = 1; KC.on = true; KC.kind = o.kind; KC.clip = o.clip; KC.t = o.clip.t0; KC.tp = o.clip.t0 - 1; KC.i = 0; KC.who = o.who; KC.hold = o.hold; KC.n = 0; KC.cam = false;
   if (o.kind === 'best') H.over.classList.add('bp'); else { emoCamLabel(''); H.hud.classList.add('kcam'); }
-  kcBar(o); return true;
+  if ($('pcKill')) $('pcKill').classList.add('kc'); kcBar(o); return true;
 }
 function kcStop() {
   KC.wait = null; if (!KC.on) return; KC.on = false;
+  for (const id of [...KC.pw]) kcPwOff(id); for (const m of KC.nm) m.visible = false; camera.fov = settings.fov; camera.updateProjectionMatrix();
   for (const id of [...KC.pup.keys()]) kcPupDrop(id); for (const a of AVS) a.root.visible = true;
-  kcBar(null); H.hud.classList.remove('kcam'); if (KC.kind === 'best') { H.over.classList.remove('bp'); fitOver(); }
+  kcBar(null); if ($('pcKill')) $('pcKill').classList.remove('kc'); H.hud.classList.remove('kcam'); if (KC.kind === 'best') { H.over.classList.remove('bp'); fitOver(); }
   KC.clip = null; KC.kind = '';
 }
-// the camera: behind the right shoulder of the player being followed, looking where they look; it comes in close rather than go through a wall
+// a small word over my own stand-in: which of them is me
+const _kcv = new THREE.Vector3();
+function kcYou(dt) {
+  const el = $('kcYou'), a = KC.pup.get(NET.me); if (!el) return; let on = KC.cam && KC.who !== NET.me && a && a.inF;
+  if (on) { KC.yh = a.dying ? damp(KC.yh || 2, 0.9, 6, dt) : 2.02 - a.crouch * 0.45; camera.updateMatrixWorld(); _kcv.set(a.root.position.x, a.pos.y + KC.yh, a.root.position.z).project(camera); on = _kcv.z < 1 && Math.abs(_kcv.x) < 0.98 && Math.abs(_kcv.y) < 0.8; if (on) { el.style.left = (_kcv.x * 50 + 50).toFixed(2) + '%'; el.style.top = (50 - _kcv.y * 50).toFixed(2) + '%'; } }
+  if (KC.yon !== on) { KC.yon = on; el.style.display = on ? '' : 'none'; }
+}
+// what was in the air, and a blast: only what is seen and heard of it (the real one did its harm when it happened)
+function kcNades(A, B, k) {
+  let n = 0; const g = A.g; if (g) for (let i = 0; i < g.length && n < 8; i += 4, n++) { let x = g[i + 1], y = g[i + 2], z = g[i + 3]; const b = B.g; if (b) for (let q = 0; q < b.length; q += 4) if (b[q] === g[i] && (g[i] || q === i) && Math.hypot(b[q + 1] - x, b[q + 2] - y, b[q + 3] - z) < 5) { x += (b[q + 1] - x) * k; y += (b[q + 2] - y) * k; z += (b[q + 3] - z) * k; break; }
+    let m = KC.nm[n]; if (!m) { m = KC.nm[n] = grenades[0].m.clone(); m.scale.setScalar(1.3); } if (m.parent !== scene) scene.add(m); m.position.set(x, y, z); m.rotation.set(KC.t * 9, KC.t * 5, 0); m.visible = true; }
+  for (; n < KC.nm.length; n++) KC.nm[n].visible = false;
+}
+function kcBoom(e) {
+  const { x, y, z } = e; partAdd.spawn(x, y + 0.3, z, 0, 0, 0, 0.14, 6, 12, 6, 4.4, 2.6, 1); for (let i = 0; i < 16; i++) { const a = rand(TAU); partAdd.spawn(x, y + rand(0, 1.2), z, Math.cos(a) * rand(0.5, 3.5), rand(0.8, 4.5), Math.sin(a) * rand(0.5, 3.5), rand(0.35, 0.8), rand(1.3, 2.4), rand(3, 4.6), 3.8, 1.7, 0.3, 0.95, -1.5, 1.4); }
+  for (let i = 0; i < 40; i++) { const a = rand(TAU), q = rand(-0.1, 1.3), v = rand(6, 22); partAdd.spawn(x, y + 0.1, z, Math.cos(a) * Math.cos(q) * v, Math.sin(q) * v, Math.sin(a) * Math.cos(q) * v, rand(0.35, 1.1), 0.08, 0.015, 3.6, 2.1, 0.7, 1, 13, 0.7); }
+  for (let i = 0; i < 14; i++) { const a = rand(TAU), v = rand(0.4, 4); smokePuff(x, y + rand(0, 0.8), z, Math.cos(a) * v, rand(0.5, 3), Math.sin(a) * v, rand(1.8, 3.4), 1, rand(3, 5), 0.7, 0.42); } killLight(x, y + 0.8, z, 1, 0.7, 0.42, 1500); sfxExplosion(x, y, z);
+}
+// the mythic powers: the same pictures, told what they were told then, with the stand-ins for bodies. Those of the living are put out of sight like the living themselves
+const kcPwId = by => 3000 + by, kcPwDone = id => { if (MYTH.snatch) MYTH.snatch.done(id); if (MYTH.act) for (const k in MYTH.act) if (MYTH.act[k].done) MYTH.act[k].done(id); };
+function kcPwOff(by) { if (KC.pw.delete(by)) try { kcPwDone(kcPwId(by)); } catch (e) { } }
+function kcLive() {
+  if (typeof MYTH === 'undefined') return; const L = MYTH.act ? Object.values(MYTH.act) : []; if (MYTH.snatch) L.push(MYTH.snatch); for (const P of L) if (!P.kc) { P.kc = true; const f0 = P.frame; P.frame = function (o) { if (KC.on && !o.kc) { if (P.done) P.done(o.id); return; } return f0(o); }; }
+}
+function kcPowers(A, B, k, dt) {
+  for (const by of KC.pw) if (!A.m || !A.m.some(q => q.by === by)) kcPwOff(by); if (!A.m) return;
+  for (const s of A.m) { const a = KC.pup.get(s.by), P = s.c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[s.c]; if (!a || !a.inF || !P) continue; const b = B.m && B.m.find(q => q.by === s.by && q.ph === s.ph && q.u >= s.u), L = (p, q) => b ? p + (q - p) * k : p; KC.pw.add(s.by);
+    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
+}
+// the camera: at the killer's shoulder, close behind his eye, looking at what he aims at; toward the kill it closes in on that. It changes shoulder, or comes in, rather than go through a wall
 function kcCam(s, dt) {
-  const yv = s.yaw - Math.PI, pt = clamp(s.pitch, -1.2, 1.2), hx = -Math.sin(yv), hz = -Math.cos(yv), rx = Math.cos(yv), rz = -Math.sin(yv);
-  const ex = s.pos.x, ey = s.pos.y + 1.6 - s.crouch * 0.5, ez = s.pos.z;
-  let dx = -hx * 1.7 + rx * 0.72, dy = 0.34, dz = -hz * 1.7 + rz * 0.72; const L0 = Math.hypot(dx, dy, dz); dx /= L0; dy /= L0; dz /= L0;
-  let L = L0; if (rayWorld(ex, ey, ez, dx, dy, dz, L0 + 0.3)) L = Math.max(0.2, hitRes.t - 0.3);
-  KC.L = !KC.cam || L < KC.L ? L : damp(KC.L, L, 6, dt); KC.cam = true;
-  const cp = Math.cos(pt); camera.position.set(ex + dx * KC.L, ey + dy * KC.L, ez + dz * KC.L); camera.lookAt(ex + hx * cp * 14, ey + Math.sin(pt) * 14, ez + hz * cp * 14);          // (turned in a little, so what they aim at is in the middle and they are off to the side of it)
-  s.root.visible = KC.L > 0.6;          // (hard against a wall the camera is inside them: they are not drawn)
+  const C = KC.clip, yv = s.yaw - Math.PI, pt = clamp(s.pitch, -1.2, 1.2), cp = Math.cos(pt), fx = -Math.sin(yv) * cp, fy = Math.sin(pt), fz = -Math.cos(yv) * cp, rx = Math.cos(yv), rz = -Math.sin(yv), ex = s.pos.x, ey = s.pos.y + 1.6 - s.crouch * 0.5, ez = s.pos.z;
+  const room = sd => { const dx = -fx * 1.7 + rx * 0.88 * sd, dy = 0.34 - fy * 1.7, dz = -fz * 1.7 + rz * 0.88 * sd, L = Math.hypot(dx, dy, dz); return rayWorld(ex, ey, ez, dx / L, dy / L, dz / L, L + 0.3) ? Math.max(0.15, hitRes.t - 0.3) / L : 1; };
+  let q = room(KC.side < 0 ? -1 : 1); if (q < 0.55) { const o = room(KC.side < 0 ? 1 : -1); if (o > q + 0.3) { KC.want = KC.side < 0 ? 1 : -1; } } if (KC.want) { KC.side = damp(KC.side, KC.want, 9, dt); if (Math.abs(KC.side - KC.want) < 0.05) { KC.side = KC.want; KC.want = 0; } q = Math.min(q, room(KC.side)); }
+  KC.L = !KC.cam || q < KC.L ? q : damp(KC.L, q, 6, dt);
+  // whom he is about to kill (or has just killed), if he is looking that way
+  let d = 14, z = 1; for (const e of C.ev) if (e.k === 'k' && e.by === KC.who && e.t > KC.t - 0.8) { const v = KC.pup.get(e.v); if (v && v.inF) { const x = v.pos.x - ex, y = v.pos.y + 1.1 - ey, w = v.pos.z - ez, l = Math.hypot(x, y, w); if (l > 0.5 && (x * fx + y * fy + w * fz) / l > 0.8) { d = clamp(l, 2.5, 80); if (e.t - KC.t < 1.1) z = clamp(1 - (l - 6) / 24, 0.4, 1); } } break; }
+  KC.D = KC.cam ? damp(KC.D, d, 7, dt) : d; KC.fov = KC.cam ? damp(KC.fov, z, 4, dt) : 1; KC.cam = true;
+  const f = settings.fov * KC.fov; if (Math.abs(camera.fov - f) > 0.02) { camera.fov = f; camera.updateProjectionMatrix(); }
+  camera.position.set(ex + (-fx * 1.7 + rx * 0.88 * KC.side) * KC.L, ey + (0.34 - fy * 1.7) * KC.L, ez + (-fz * 1.7 + rz * 0.88 * KC.side) * KC.L); camera.lookAt(ex + fx * KC.D, ey + fy * KC.D, ez + fz * KC.D);
+  (KC.cp || (KC.cp = new THREE.Vector3())).copy(camera.position);
+  s.root.visible = KC.L > 0.42;          // (hard against a wall the camera is inside them: they are not drawn)
 }
 // every frame while I am dead (in a match or at its end), after everything else has moved
 function kcTick(dt) {
@@ -17377,17 +17452,19 @@ function kcTick(dt) {
   if (W && !KC.on) { if (gameState !== 'dead' || NET.over || !PV.on) KC.wait = null; else if (timeNow >= W.at) { KC.wait = null; kcStart(W); } }
   if (!KC.on) return;
   if (gameState !== 'dead' || (KC.kind === 'kill' && (NET.over || !PV.on))) { kcStop(); return; }
-  const C = KC.clip, fr = C.fr; KC.t += dt * KC.rate; const t = Math.min(KC.t, C.t1), idt = 1 / Math.max(dt, 1e-4);
+  const C = KC.clip, fr = C.fr; const lk = C.last || C.t1, near = KC.t > lk - 0.22 && KC.t < lk + 0.12; dt *= KC.rate * (near ? KC.slow : 1); KC.t += dt; const t = Math.min(KC.t, C.t1), idt = 1 / Math.max(dt, 1e-4);          // (the shot itself is shown slowly)
   let i = KC.i; while (i + 1 < fr.length && fr[i + 1].t <= t) i++; KC.i = i;
   const Af = fr[i], Bf = fr[Math.min(i + 1, fr.length - 1)], A = Af.p, B = Bf.p, k = Bf.t > Af.t ? clamp((t - Af.t) / (Bf.t - Af.t), 0, 1) : 0;
+  if (KC.cam && KC.cp) camera.position.copy(KC.cp);          // (the dead frame has put the camera back on my own body: how far, how fine and how loud everything is goes by where the replay is seen from)
   for (const a of AVS) a.root.visible = false;          // the living are put out of sight: only the stand-ins are seen
   // what happened in this step: shots, strikes, kills
   for (const e of C.ev) {
     if (e.t <= KC.tp || e.t > t) continue;
-    if (e.k === 's') { const a = KC.pup.get(e.id), m = C.meta.get(e.id); if (a && a.inF && !a.dying) netShots({ kc: true, av: a, wk: e.wk, flags: e.q ? 16 : 0, cos: m && m.cos }, e.a); }
+    if (e.k === 's') { const a = KC.pup.get(e.id), m = C.meta.get(e.id); if (a && a.inF && !a.dying) netShots({ kc: true, view: KC, av: a, wk: e.wk, flags: e.q ? 16 : 0, cos: m && m.cos }, e.a); }
     else if (e.k === 'm') { const a = KC.pup.get(e.id), ml = MELS[e.i | 0]; if (a && a.inF && !a.dying && ml) { melSwing(a, ml); melSnd('swing', ml, a.pos); } }
+    else if (e.k === 'x') kcBoom(e);
     else if (e.k === 'k') {
-      const v = KC.pup.get(e.v); if (v) { v.kill = true; v.sawDead = false; v.killH = e.h; }
+      const v = KC.pup.get(e.v), K = KC.pup.get(e.by); if (v) { v.killD = K && K !== v ? new THREE.Vector3(v.pos.x - K.pos.x, 0, v.pos.z - K.pos.z).normalize() : null; v.kill = true; v.sawDead = false; v.killH = e.h; }
       if (e.by === KC.who) { KC.n++; if (KC.kind === 'best') { sfxUI('kill'); if (e.h) sfxUI('head'); } const m = C.meta.get(e.by), fx = m && m.cos && m.cos[1]; if (fx && v && GFX.on) gfxKillBurst(fx, v.pos.x, v.pos.y, v.pos.z, false); }
     }
   }
@@ -17406,9 +17483,10 @@ function kcTick(dt) {
     if (!dead && a.dying) { kcPupDrop(id); a = kcPup(id); if (!a) continue; }
     a.inF = true; a.root.visible = true;
     if (dead) {
+      a.gun.visible = !a.ml;
       if (!a.dying) {
         const first = !a.seen; if (first) { a.seen = true; a.pos.set(x, y, z); a.yaw = yaw; a.root.position.copy(a.pos); a.root.rotation.set(0, yaw, 0); }
-        a.dying = true; a.alive = false; startDeath(a, { dir: null, head: !!a.killH });
+        a.dying = true; a.alive = false; startDeath(a, { dir: a.killD || null, head: !!a.killH });
         if (first) for (let s = 0; s < 50; s++) { a.deadT += 0.1; animateDeath(a, 0.1); }          // (already down when the piece begins: lying there, not falling)
       }
       a.deadT += dt; animateDeath(a, dt); continue;
@@ -17417,28 +17495,30 @@ function kcTick(dt) {
     const ox = a.pos.x, oz = a.pos.z; a.pos.set(x, y, z);
     if (Math.hypot(x - ox, z - oz) > 6) a.vx = a.vz = 0; else { a.vx = damp(a.vx, (x - ox) * idt, 12, dt); a.vz = damp(a.vz, (z - oz) * idt, 12, dt); }
     a.speedNow = Math.hypot(a.vx, a.vz); a.yaw = yaw; a.pitch = pt; a.crouch = damp(a.crouch, fl & 1 ? 1 : 0, 9, dt);
-    const rl = !!(fl & 4); if (rl && !a.wasReload) a.reloadT = ALLY_T.reload; a.wasReload = rl; if (a.reloadT > 0) { a.reloadT -= dt; if (!rl) a.reloadT = 0; }
+    const rl = !!(fl & 4); if (rl && !a.wasReload) a.reloadT = ALLY_T.reload; a.wasReload = rl; if (fl & 8) { if (!a.wasThrow) a.throwT = 0.6; a.wasThrow = true; } else a.wasThrow = false; if (a.throwT > 0) a.throwT -= dt; if (a.reloadT > 0) { a.reloadT -= dt; if (!rl) a.reloadT = 0; }
     const m = C.meta.get(id), gk = WEAPONS[WKEYS[wk]] ? WKEYS[wk] : 'rifle', gc = (m && m.camo && m.camo[gk]) || '', gs = gk + '|' + gc; if (gs !== a.gk) { a.gk = gs; avGunSet(a, gk, gc); }
     a.gun.visible = !a.ml; a.dist = Math.hypot(x - camera.position.x, z - camera.position.z);
     animateSoldier(a, dt, true, clamp(pt, -1.1, 1.1));
   }
+  kcNades(Af, Bf, k); kcPowers(Af, Bf, k, dt);
   for (const a of KC.pup.values()) if (!a.inF) a.root.visible = false;
-  const s = KC.pup.get(KC.who); if (s && s.inF && !s.dying) kcCam(s, dt);
+  const s = KC.pup.get(KC.who); if (s && s.inF && !s.dying) kcCam(s, dt); kcYou(dt);
   vm.visible = false; const pr = $('kcProg'); if (pr) pr.style.width = (clamp((KC.t - C.t0) / Math.max(0.1, C.t1 + KC.hold - C.t0), 0, 1) * 100).toFixed(1) + '%';
   if (KC.t >= C.t1 + KC.hold) kcStop();
 }
-function kcSkip() { if (KC.on && KC.t - KC.clip.t0 > 0.2) kcStop(); }
-document.addEventListener('keydown', e => { if (KC.on && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); kcSkip(); } }, true);
-document.addEventListener('mousedown', e => { if (KC.on && e.button === 0) kcSkip(); }, true);
+// (whoever dies firing or jumping is still clicking and pressing Space: for the first moment that is not a wish to skip)
+function kcSkip(wait) { if (KC.on && KC.t - KC.clip.t0 > wait) kcStop(); }
+document.addEventListener('keydown', e => { if (KC.on && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); kcSkip(0.5); } }, true);
+document.addEventListener('mousedown', e => { if (KC.on && e.button === 0) kcSkip(1); }, true);
 
 /* ---------- killcam: I have just been killed ---------- */
 function kcDied(by) {
-  if (!PV.on || NET.over) return; kcEv({ t: timeNow, k: 'k', by, v: NET.me, h: PV.lastH ? 1 : 0 });
+  if (!PV.on || NET.over) return; kcEv({ t: timeNow, k: 'k', by, v: NET.me, h: PV.lastH ? 1 : 0, w: String(PV.lastW || '') });
   const k = NET.players.get(by), w = String(PV.lastW || ''); if (!k || by === NET.me || KC_NO[w] || !KC.fr.length) return;
   if (PV.mode !== 'snd' && PV.respT < KC.pre + 1.4) return;          // (back in too soon for it to fit)
-  const pre = Math.min(KC.pre, timeNow - KC.fr[0].t); if (pre < 1.2) return;
+  const pre = Math.min(KC.pre, timeNow - KC.fr[0].t); if (pre < 0.8) return;
   const clip = kcCut(timeNow - pre, timeNow); if (!clip) return;
-  KC.wait = { at: timeNow + 0.55, clip, kind: 'kill', who: by, hold: 0.7, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'eruption' ? 'ERUPTION' : w === 'lightning' ? 'LIGHTNING' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
+  KC.wait = { at: timeNow + 0.4, clip, kind: 'kill', who: by, hold: 0.5, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'eruption' ? 'ERUPTION' : w === 'lightning' ? 'LIGHTNING' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
 }
 
 /* ---------- best play ---------- */
