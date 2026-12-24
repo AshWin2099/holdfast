@@ -13792,8 +13792,8 @@ function mtReset() { MT.kills = 0; MT.hs = 0; MT.far = 0; MT.farW = ''; MT.run =
 // a kill of mine: o = { w: gun key | 'melee' | 'blast' | 'fire' | '', head, dist (m, 0 if not a shot), pvp, boss, name (of a player killed) }
 function czKill(o) {
   const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
-  CZ.botKill = !!o.bot;          // (a bot: half the pay, and it counts toward no challenge, killstreak reward or beam)
-  bankPay('kills', Math.round((o.pvp ? pay.pvp + (o.head ? pay.pvpHead : 0) : pay.kill + (o.head ? pay.head : 0)) * (o.bot ? 0.5 : 1)), true);
+  CZ.botKill = !!o.bot;          // (a bot: paid by how good the bots are, and it counts toward no challenge, killstreak reward or beam)
+  bankPay('kills', Math.round((o.pvp ? pay.pvp + (o.head ? pay.pvpHead : 0) : pay.kill + (o.head ? pay.head : 0)) * (o.bot ? botLv().pay : 1)), true);
   if (MOD.perk && MOD.perk.adren && !player.dead && !player.down && gameState === 'playing') player.hp = Math.min(MOD.hpMax, player.hp + (o.pvp ? STORE.adrenPvp : STORE.adren));          // Adrenaline: a kill gives health back
   if (S) {
     const pts = (o.pvp ? MAST.pvp : MAST.kill) + (o.head ? (o.pvp ? MAST.pvpHead : MAST.head) : 0), was = mastTier(o.w);
@@ -13933,7 +13933,7 @@ function czOver(kind, won, nAw, extra) {
   if (MT.over) return; MT.over = true; spOver(); wkAdd('runs', 1); if (kind === 'pvp' && won) wkAdd('pvpw', 1);
   // a match that was really played pays for being finished (a run has to reach wave 3, a match against players needs a kill or the win), more for a win, and for each award that is mine
   const real = kind === 'pvp' ? MT.kills > 0 || won : waveNum >= STORE.matchWave || extra > 0;
-  if (real) bankPay('match', STORE.pay.match + (kind === 'pvp' && won ? STORE.pay.win : 0) + (extra || 0)); if (nAw > 0) bankPay('awards', STORE.pay.award * nAw);
+  if (real) bankPay('match', STORE.pay.match + (kind === 'pvp' && won ? (botList().length ? botLv().win : STORE.pay.win) : 0) + (extra || 0)); if (nAw > 0) bankPay('awards', STORE.pay.award * nAw);
   czSave(); czPaintMenu();
 }
 /* ---------- the bank ---------- */
@@ -17177,10 +17177,10 @@ const BOTS = {
   // by skill: acc, share of rounds that land when settled and close; settle, how fast the aim comes on; pause, seconds between bursts; head, share of hits to the head;
   // turn, how fast it turns; flinch, how often it turns on whoever shoots it; cover, does it use cover (if not it walks at you firing)
   lv: [          // (track: how much of the penalty for a moving target, and for firing on the move, this skill is spared)
-    { id: 'recruit', name: 'RECRUIT', acc: 0.38, settle: 1.0, pause: [0.5, 0.9], run: 4.7, walk: 2.8, head: 0.07, turn: 7, flinch: 0.55, cover: true, track: 0 },
-    { id: 'regular', name: 'REGULAR', acc: 0.54, settle: 1.3, pause: [0.3, 0.6], run: 5.2, walk: 3.1, head: 0.14, turn: 9, flinch: 0.8, cover: true, track: 0 },
-    { id: 'skilled', name: 'SKILLED', acc: 0.64, settle: 1.9, pause: [0.2, 0.45], run: 5.7, walk: 3.4, head: 0.24, turn: 12, flinch: 1, cover: true, track: 0 },
-    { id: 'topg', name: 'TOP G', acc: 0.8, settle: 2.8, pause: [0.1, 0.26], run: 6.2, walk: 3.7, head: 0.38, turn: 16, flinch: 1, cover: true, track: 0.6 }
+    { id: 'recruit', pay: 0.5, win: 75, name: 'RECRUIT', acc: 0.38, settle: 1.0, pause: [0.5, 0.9], run: 4.7, walk: 2.8, head: 0.07, turn: 7, flinch: 0.55, cover: true, track: 0 },
+    { id: 'regular', pay: 0.75, win: 100, name: 'REGULAR', acc: 0.54, settle: 1.3, pause: [0.3, 0.6], run: 5.2, walk: 3.1, head: 0.14, turn: 9, flinch: 0.8, cover: true, track: 0 },
+    { id: 'skilled', pay: 1, win: 125, name: 'SKILLED', acc: 0.64, settle: 1.9, pause: [0.2, 0.45], run: 5.7, walk: 3.4, head: 0.24, turn: 12, flinch: 1, cover: true, track: 0 },
+    { id: 'topg', pay: 1.5, win: 175, name: 'TOP G', acc: 0.8, settle: 2.8, pause: [0.1, 0.26], run: 6.2, walk: 3.7, head: 0.38, turn: 16, flinch: 1, cover: true, track: 0.6 }
   ]
 };
 const botModeOk = () => BOTS.modes.indexOf(PV.mode) >= 0;
@@ -17208,7 +17208,7 @@ function botCycle(what) {
 }
 function botChips() {
   if (!botModeOk()) return '<span class="chip fix">NO BOTS IN THIS MODE</span>'; const n = PV.bots | 0;
-  return `<button class="chip" data-rule="bots"><b>${n}</b> ${n === 1 ? 'BOT' : 'BOTS'}</button>` + (n ? `<button class="chip" data-rule="botlv">BOTS ARE <b>${botLv().name}</b></button>` : '');
+  return `<button class="chip" data-rule="bots"><b>${n}</b> ${n === 1 ? 'BOT' : 'BOTS'}</button>` + (n ? `<button class="chip" data-rule="botlv">BOTS ARE <b>${botLv().name}</b> · ${Math.round(STORE.pay.pvp * botLv().pay)} ${COIN.tag} A KILL · ${botLv().win} A WIN</button>` : '');
 }
 
 /* ---------- the match (host): a brain for each ---------- */
@@ -30221,6 +30221,7 @@ const ppPaint0 = smithPaint; smithPaint = function () {
   L.innerHTML = h; L.scrollTop = top;
 };
 const ppClick0 = smithClick; smithClick = function (e) { const x = e.target.closest('[data-pp]'); if (x) { ppToggle(x.dataset.pp); smithPaint(); return; } ppClick0(e); };
+queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { czOver }); });          // (for the tests: what a finished match pays)
 
 window.__game = {
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
