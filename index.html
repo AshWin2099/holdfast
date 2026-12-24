@@ -7087,7 +7087,7 @@ function thinkHeavy(e, TH, dist) {
 }
 function think(e, TH, dist) {
   const P = TP.pos, T = e.T; e.TH = TH;
-  { const q = e.sg ? sgLean(e, P.x, P.y, P.z) : null; e.hasLOS = dist < 80 && !TP.goal && sightClear(e.pos.x + (q ? q[0] : 0), eyeY(e), e.pos.z + (q ? q[1] : 0), P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS); }
+  { const q = e.sg ? sgLean(e, P.x, P.y, P.z) : null; e.hasLOS = dist < 80 && !TP.goal && !mypHid(TP, dist) && sightClear(e.pos.x + (q ? q[0] : 0), eyeY(e), e.pos.z + (q ? q[1] : 0), P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS); }
   if (e.hasLOS) { e.seenT = 0; e.lastX = P.x; e.lastZ = P.z; e.aimSettle = Math.min(e.supT > 0 ? 0.35 : 1, e.aimSettle + TH * 1.1 * (TP.mod || MOD).settle * (e.T.settle || 1)); } else { e.seenT += TH; e.aimSettle = Math.max(0.2, e.aimSettle - TH * 0.7); }
   e.wantFire = false;
   if (e.sg && e.state === 'hold') { e.wantFire = e.hasLOS && e.stun <= 0; e.needMove = false; e.stuckT = 0; return; }
@@ -8249,7 +8249,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 43, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 44, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -10169,7 +10169,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'tree' ? 'FALLING TREE' : d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'serpent' ? 'SERPENT' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'tree' ? 'FALLING TREE' : d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'serpent' ? 'SERPENT' : d.w === 'eruption' ? 'ERUPTION' : d.w === 'lightning' ? 'LIGHTNING' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -13729,7 +13729,7 @@ const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3,
 const mastPts = k => CZ.gk[k] || 0;
 function mastTier(k) { const p = mastPts(k); let t = 0; while (t < MAST.tiers.length && p >= MAST.tiers[t][1]) t++; return t; }
 const mastSum = () => { let n = 0; for (const k in WEAPONS) n += mastTier(k); return n; };
-const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'serpent' ? 'SERPENT' : k === 'sentry' ? 'SENTRY' : 'KILL';
+const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'serpent' ? 'SERPENT' : k === 'eruption' ? 'ERUPTION' : k === 'lightning' ? 'LIGHTNING' : k === 'sentry' ? 'SENTRY' : 'KILL';
 
 /* ---------- weekly challenges ---------- */
 // [id, group, target, text]   one from each group every week; '#' in the text is the target. Group 0: a kind of gun. 1: a skill. 2: a way of playing.
@@ -17438,7 +17438,7 @@ function kcDied(by) {
   if (PV.mode !== 'snd' && PV.respT < KC.pre + 1.4) return;          // (back in too soon for it to fit)
   const pre = Math.min(KC.pre, timeNow - KC.fr[0].t); if (pre < 1.2) return;
   const clip = kcCut(timeNow - pre, timeNow); if (!clip) return;
-  KC.wait = { at: timeNow + 0.55, clip, kind: 'kill', who: by, hold: 0.7, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
+  KC.wait = { at: timeNow + 0.55, clip, kind: 'kill', who: by, hold: 0.7, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'eruption' ? 'ERUPTION' : w === 'lightning' ? 'LIGHTNING' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
 }
 
 /* ---------- best play ---------- */
@@ -30477,6 +30477,346 @@ function sn8Prep() {
 if (typeof MYTH !== 'undefined') MYTH.snatch = { frame: sn8Frame, done: sn8Done, prep: sn8Prep, S: SN8 };
 
 /* =====================================================================
+   ERUPTION: MAGMA WARLORD rears up, slams down, and the ground breaks open round him. This file is what is seen and heard; the rules are elsewhere.
+   MYTH.act.magma.frame(o) once a frame for every one under way, done(id), prep().
+   Two draws for all of them together: PWM.G (ground, fire, lava, rock; one instance an owner) and PWM.B (the fire on those hit; one instance a man).
+   Everything moves in the vertex shader by one number, the age: -0.45..0 he rears up, 0 he strikes, 0.6..2.0 it cools.
+   ===================================================================== */
+const PWM = { slots: [], G: null, B: null, u: { uT: SK7.t, uPx: { value: 0.002 }, uAmb: { value: 0.4 } }, warm: null, warmed: '', max: 8, maxB: 32, q: new THREE.Quaternion(), p: new THREE.Quaternion(), r: new THREE.Quaternion(), x: new THREE.Vector3(), H: ['iH0', 'iH1', 'iH2', 'iH3', 'iH4', 'iH5'] };
+const pwmS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const PWM_V = K8_V.slice(0, K8_V.indexOf('// how high the ground')).replace('attribute vec4 iH3;', 'attribute vec4 iH3; attribute vec4 iH4; attribute vec4 iH5;') + `
+float gCut = 0.0;
+// the ground at 1.4, 2.8 and 4.2 m in eight directions; a hundred less: there is a drop there, and nothing is drawn beyond it
+float rg( vec4 w0, vec4 w1, vec4 a, vec4 b, out float c ) { vec4 ca = step( a, vec4( - 50.0 ) ), cb = step( b, vec4( - 50.0 ) ); c = dot( w0, ca ) + dot( w1, cb ); return dot( w0, a + ca * 100.0 ) + dot( w1, b + cb * 100.0 ); }
+float gH( vec2 d ) { float r = length( d ); gCut = 0.0; if ( r < 1e-4 ) return 0.0; vec2 u = d / r; const float q = 0.70710678; vec4 w0 = max( vec4( u.y, ( u.x + u.y ) * q, u.x, ( u.x - u.y ) * q ) - q, 0.0 ), w1 = max( vec4( - u.y, - ( u.x + u.y ) * q, - u.x, ( u.y - u.x ) * q ) - q, 0.0 ); float w = max( dot( w0 + w1, vec4( 1.0 ) ), 1e-4 ); w0 /= w; w1 /= w;
+ float ca, cb, cc, a = rg( w0, w1, iH0, iH1, ca ), b = rg( w0, w1, iH2, iH3, cb ), c = rg( w0, w1, iH4, iH5, cc ), s = r / 1.4; if ( s < 1.0 ) { gCut = ca * s; return a * s; } if ( s < 2.0 ) { gCut = mix( ca, cb, s - 1.0 ); return mix( a, b, s - 1.0 ); } s = min( s - 2.0, 1.0 ); gCut = mix( cb, cc, s ); return mix( b, c, s ); }
+vec3 gP( vec2 d, float up ) { return iP.xyz + vec3( d.x, gH( d ) + up, d.y ); }
+vec3 nz( vec3 v ) { float l = length( v ); return l > 1e-6 ? v / l : vec3( 0.0, 1.0, 0.0 ); }
+// when the front of the fire is at r
+float tF( float r ) { return - log( max( 1.0 - r / 4.5, 0.05 ) ) / 5.2; }
+void main() {
+ float k = floor( aA.x + 0.5 ), t = iP.w; vSd = iQ.x; vT = t; vA = aA; vB = aB; vS = vec4( 0.0 ); vN = vec3( 0.0, 1.0, 0.0 ); vec3 wp = iP.xyz; vec4 mvPosition; vec2 q = aA.yz; bool bb = false; float sz = 0.0, r = aA.w * 83.0 + vSd * 40.0, a = h1( r ) * 6.28318;
+`;
+const PWM_GV = PWM_V + `
+ if ( k == 0.0 ) { vec2 d = vec2( sin( aA.y ), cos( aA.y ) ) * aA.z * 4.2; vS.xy = d; wp = gP( d, 0.03 ); vS.z = gCut; }
+ else if ( k == 5.0 ) { // fire: aB.x 0 it stands up where the front passes; 1 a spout of lava; 2 what licks round his feet before
+  float rr, tb, L, h; if ( aB.x < 0.5 ) { a = ( aB.y + 0.5 * h1( r + 1.0 ) ) * 6.28318; rr = 0.7 + 3.2 * h1( r + 2.0 ); tb = tF( rr ); L = 0.45 + 0.45 * h1( r + 3.0 ); h = 0.55 + 0.75 * h1( r + 4.0 ); }
+  else if ( aB.x < 1.5 ) { a = ( aB.y + 0.08 * h1( r + 1.0 ) ) * 6.28318; rr = 1.5 + 1.9 * h1( r + 2.0 ); tb = tF( rr ); L = 0.75; h = 1.5 + 0.8 * h1( r + 4.0 ); }
+  else { rr = 0.35 + 0.5 * h1( r + 2.0 ); tb = - 0.40 + 0.2 * h1( r + 3.0 ); L = 0.55; h = 0.5; }
+  float l = clamp( ( t - tb ) / L, 0.0, 1.0 ); wp = gP( vec2( sin( a ), cos( a ) ) * rr, 0.0 ); h *= iQ.w * ss( 0.0, 0.15, l ) * ( 1.0 - ss( 0.45, 1.0, l ) ) * ( 1.0 - step( 0.4, gCut ) ); wp.y += h * 0.74; sz = h; q.x *= aB.x > 0.5 && aB.x < 1.5 ? 0.42 : 0.60; vS.x = l; bb = true; }
+ else if ( k == 6.0 ) { // gobs out of the spouts
+  a = ( aB.y + 0.04 ) * 6.28318; float rr = 1.6 + 1.7 * h1( floor( aB.y * 8.0 + 0.5 ) + vSd ), l = t - tF( rr ) - 0.12 * h1( r + 1.0 ), a2 = h1( r + 2.0 ) * 6.28318; vec2 d = vec2( sin( a ), cos( a ) ) * rr + vec2( sin( a2 ), cos( a2 ) ) * ( 0.3 + 0.9 * h1( r + 3.0 ) ) * max( l, 0.0 ); float g = gH( d ), y = ( 3.0 + 2.4 * h1( r + 4.0 ) ) * iQ.w * l - 4.9 * l * l, hit = step( y, 0.0 ); wp = iP.xyz + vec3( d.x, g + max( y, 0.02 ), d.y ); sz = ( 0.045 + 0.06 * h1( r + 5.0 ) ) * step( 0.0, l ) * mix( 1.0, 1.0 - ss( 0.8, 1.7, l ), hit ) * ( 1.0 - step( 0.4, gCut ) ); vS.x = l; bb = true; }
+ else if ( k == 8.0 ) { // rock thrown up, turning over, lying still, sinking
+  float id = aA.w * 31.0 + vSd * 9.0; a = ( aA.w + 0.03 * h1( id ) ) * 6.28318; float rr = 0.9 + 2.5 * h1( id + 1.0 ), l = max( t - tF( rr ), 0.0 ), v = 2.6 + 2.2 * h1( id + 2.0 ) * iQ.w, T = v / 4.9, f = min( l, T ), ro = f * ( 5.0 + 7.0 * h1( id + 3.0 ) ) + id, s = ( 0.09 + 0.15 * h1( id + 4.0 ) ) * step( 0.001, l ) * ( 1.0 - ss( 1.0, 1.75, t ) ), c1 = cos( ro ), s1 = sin( ro ); vec3 p = aB.xyz * s; p.yz = vec2( p.y * c1 - p.z * s1, p.y * s1 + p.z * c1 ); p.xy = vec2( p.x * c1 - p.y * s1, p.x * s1 + p.y * c1 );
+  vec2 d = vec2( sin( a ), cos( a ) ) * ( rr + 1.0 * f ); wp = iP.xyz + vec3( d.x, gH( d ) + v * f - 4.9 * f * f + s * 0.35, d.y ) + p; vS = vec4( aB.xyz, l ); }
+ else { // embers
+  float st = - 0.4 + 1.9 * h1( r + 9.0 ), L = 0.6 + 0.7 * h1( r + 1.0 ), l = t - st, u = l / L, rr = ( t < 0.0 ? 0.9 : 3.8 ) * sqrt( h1( r + 3.0 ) ); if ( st < 0.0 ) rr = 0.9 * h1( r + 3.0 ); wp = gP( vec2( sin( a ), cos( a ) ) * rr, 0.05 ); wp += vec3( sin( l * 3.0 + r ), 0.0, cos( l * 2.6 + r ) ) * 0.2 * l; wp.y += l * ( 1.2 + 1.4 * h1( r + 4.0 ) ); sz = u < 0.0 || u > 1.0 || gCut > 0.4 ? 0.0 : max( ( 0.013 + 0.017 * h1( r + 5.0 ) ) * ( 1.0 - 0.5 * u ), length( cameraPosition - wp ) * uPx * 1.1 ); vS.x = u; bb = true; }
+ mvPosition = viewMatrix * vec4( wp, 1.0 ); if ( bb ) mvPosition.xy += q * sz;
+` + K8_VEND;
+const PWM_FIRE = `
+vec3 fire( vec2 q, float sd, float t, float l ) { float y = q.y * 0.5 + 0.5, n = skN( vec3( q.x * 1.7 + sd * 20.0, y * 2.0 - t * 2.6, sd * 7.0 ) ) * 0.65 + skN( vec3( q.x * 4.0, y * 4.6 - t * 4.2, sd * 9.0 ) ) * 0.35, w = ( 0.74 - 0.62 * y ) * ( 0.55 + 0.75 * n ), f = smoothstep( w, w * 0.10, abs( q.x + ( n - 0.5 ) * 0.95 * y ) ) * smoothstep( 1.0, 0.3, y + ( n - 0.5 ) * 0.8 ) * smoothstep( 0.13, 0.36, y ); return mix( vec3( 3.4, 1.75, 0.38 ), vec3( 2.0, 0.27, 0.02 ), ss( 0.05, 0.75, y + 0.25 * l ) ) * f * f * 0.45; }
+void main() {
+ float k = floor( vA.x + 0.5 ), t = vT; vec3 cov = vec3( 0.0 ), add = vec3( 0.0 ); float a = 0.0;
+`;
+const PWM_GF = K8_F + PWM_FIRE + `
+ if ( k == 0.0 ) { vec2 p = vS.xy; float r = length( p ); if ( r > 4.18 || vS.z > 0.45 ) discard; float fw = max( length( fwidth( p ) ), 1e-5 ), w0 = skN( vec3( p * 0.9, vSd ) ), w1 = skN( vec3( p * 2.7, vSd + 4.0 ) );
+  // how far it has broken open: first only cracks round his feet, then the front runs out
+  float R = t < 0.0 ? 1.7 * ss( - 0.45, - 0.05, t ) : 1.7 * exp( - t * 9.0 ) + 4.5 * ( 1.0 - exp( - t * 5.2 ) ), rE = min( R, 3.95 ) * ( 0.88 + 0.24 * w0 ), d = rE - r, in0 = smoothstep( 0.0, 0.12, d ), pre = 1.0 - step( 0.0, t ), end = 1.0 - ss( 1.35, 2.0, t + 0.22 * ( w1 - 0.5 ) + 0.07 * r );
+  vec4 V = skV( vec3( p * 1.55 + ( vec2( w1, skN( vec3( p * 2.7, vSd + 9.0 ) ) ) - 0.5 ) * 0.75, vSd * 5.0 ) ); float fl = skN( vec3( p * 3.2, t * 0.9 ) ), near = exp( - max( d, 0.0 ) * 2.2 ), cool = ss( 0.25, 1.7, t );
+  float gap = mix( 0.040 + 0.24 * near + 0.05 * ( 1.0 - cool ), 0.030, pre ), c = 1.0 - smoothstep( gap * 0.45, gap + fw * 1.5, V.x ), h = mix( ( 0.30 + 0.52 * fl ) * ( 1.0 - 0.62 * cool ), 0.55 + 0.2 * fl, pre );
+  add = ( skLava( c * h ) * 0.50 + vec3( 0.75, 0.065, 0.003 ) * exp( - max( V.x - gap, 0.0 ) * 6.0 ) * ( 0.65 - 0.5 * cool ) * mix( 1.0, 0.55, pre ) ) * in0;
+  float edge = exp( - abs( d - 0.10 ) / 0.16 ) * ( 1.0 - ss( 0.35, 0.85, t ) ); add += mix( vec3( 1.7, 0.36, 0.03 ), vec3( 0.5, 0.05, 0.002 ), pre ) * edge * ( 0.45 + 0.8 * w1 );
+  // the reach of it, shown while he still stands up: a thin broken line at four metres
+  add += vec3( 1.5, 0.24, 0.015 ) * pre * ss( - 0.42, - 0.2, t ) * exp( - sq( ( r - 3.9 ) / max( 0.035, fw ) ) ) * smoothstep( 0.40, 0.55, w1 ) * 0.8;
+  cov = mix( vec3( 0.007, 0.006, 0.006 ), vec3( 0.040, 0.033, 0.030 ), V.y * w1 ) * ( 0.5 + 0.9 * uAmb ); a = max( in0 * mix( 0.93, 0.35, pre ), ( 1.0 - pre ) * 0.6 * smoothstep( - 0.35, 0.1, d ) ); add *= end; a *= end; }
+ else if ( k == 5.0 ) add = fire( vA.yz, vA.w, t, vS.x ) * ( vB.x > 0.5 && vB.x < 1.5 ? 1.25 : 1.0 );
+ else if ( k == 6.0 ) { float d = length( vA.yz ); if ( d > 1.0 ) discard; a = smoothstep( 1.0, 0.75, d ); cov = vec3( 0.02, 0.012, 0.01 ); add = skLava( max( 0.0, 1.1 - vS.x * 0.7 ) * ( 0.95 - 0.7 * d ) * ( 0.5 + 0.7 * skN( vec3( vA.yz * 2.0, vA.w * 30.0 ) ) ) ) * a * 0.7; }
+ else if ( k == 8.0 ) { vec3 N = cross( dFdx( vW ), dFdy( vW ) ); float l = length( N ); N = l > 1e-12 ? N / l : vec3( 0.0, 1.0, 0.0 ); if ( dot( N, cameraPosition - vW ) < 0.0 ) N = - N; a = 1.0; cov = vec3( 0.045, 0.039, 0.037 ) * ( 0.25 + 0.95 * clamp( N.y * 0.6 + 0.4, 0.0, 1.0 ) ) * ( 0.4 + 1.6 * uAmb ); float n = skN( vS.xyz * 3.0 + vA.w * 9.0 ); add = skLava( smoothstep( 0.56, 0.72, n ) * 0.8 * exp( - vS.w * 1.2 ) ) * 0.6 + vec3( 0.5, 0.05, 0.002 ) * smoothstep( 0.0, - 0.9, vS.y ) * exp( - vS.w * 1.4 ); }
+ else { float d = max( 0.0, 1.0 - length( vA.yz ) ), l = 1.0 - vS.x; add = mix( vec3( 2.2, 0.28, 0.02 ), vec3( 5.0, 2.4, 0.6 ), l * l ) * d * d * ( 0.45 + l ); }
+ if ( k > 0.5 ) { float nr = smoothstep( 0.5, 1.3, distance( cameraPosition, vW ) ); add *= nr; if ( k != 8.0 ) a *= nr; }
+ k8Out( cov, a, add );
+}`;
+// the fire on a man: iP his chest, iP.w the clock, iQ: seed, how strong
+const PWM_BV = K8_V.slice(0, K8_V.indexOf('// how high the ground')).replace(/attribute vec4 iH[01];/g, '').replace(/attribute vec4 iH[23];/g, '') + `
+void main() { float t = iP.w, r = aA.w * 83.0 + iQ.x * 40.0, a = h1( r ) * 6.28318, sp = aB.x > 0.5 ? 1.3 : 0.75 + 0.5 * h1( r + 1.0 ), l = fract( t * sp + h1( r + 2.0 ) ), sz; vA = aA; vB = aB; vT = t; vSd = iQ.x; vN = vec3( 0.0, 1.0, 0.0 ); vS = vec4( l, 0.0, 0.0, iQ.y ); vec3 wp = iP.xyz + vec3( sin( a ) * 0.20, ( h1( r + 3.0 ) - 0.62 ) * 1.1, cos( a ) * 0.20 ); vec2 q = aA.yz;
+ if ( aB.x > 0.5 ) { wp.y += l * 1.2; wp.x += sin( t * 3.0 + r ) * 0.12; sz = 0.016 * ( 1.0 - 0.6 * l ) * iQ.y; } else { wp.y += l * 0.25; sz = ( 0.32 + 0.22 * h1( r + 4.0 ) ) * sin( l * 3.1416 ) * iQ.y; q.x *= 0.62; q.y += 0.55; }
+ vec4 mvPosition = viewMatrix * vec4( wp, 1.0 ); mvPosition.xy += q * sz; mvPosition.z += 0.22;
+` + K8_VEND;
+const PWM_BF = K8_F + PWM_FIRE + ` if ( vB.x > 0.5 ) { float d = max( 0.0, 1.0 - length( vA.yz ) ); add = vec3( 4.5, 1.6, 0.3 ) * d * d; } else add = fire( vA.yz, vA.w, t, vS.x ) * 1.4; add *= smoothstep( 0.7, 1.5, distance( cameraPosition, vW ) ); k8Out( cov, a, add ); }`;
+function pwmMake() {
+  if (PWM.G) return; const mk = (k, n, at, v, f, name) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(k.A.length / 4 * 3), 3)); g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(k.A), 4)); g.setAttribute('aB', new THREE.BufferAttribute(new Float32Array(k.B), 4)); g.setIndex(k.I); for (const a of at) { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, b); } g.instanceCount = 0;
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial(Object.assign({ depthWrite: false, side: THREE.DoubleSide, uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), PWM.u), vertexShader: v, fragmentShader: f, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, K8_BLEND))); m.frustumCulled = false; m.renderOrder = 8; m.userData.noAO = true; m.name = name; return m; };
+  const k = k8Kit(); k.disc(12, 44); for (let i = 0; i < 16; i++) { const b = k.A.length / 4; for (const [x, y, z] of [[1, 0, 0], [-0.8, 0.1, 0], [0, 0.8, 0.1], [0.1, -0.7, 0], [0, 0, 0.9], [0.1, 0, -1]]) { const w = 0.75 + 0.5 * k8R(i * 7 + k.A.length); k.A.push(8, 0, 0, i / 16); k.B.push(x * w, y * w, z * w, 0); } for (const [p, q, r] of [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]]) k.I.push(b + p, b + q, b + r); }
+  k.quads(5, 6, 300, () => [2, 0, 0, 0]); k.quads(5, 34, 320, i => [0, i / 34, 0, 0]); k.quads(5, 8, 370, i => [1, i / 8, 0, 0]); k.quads(6, 32, 400, i => [0, (i % 8) / 8, 0, 0]); k.quads(3, 60, 450);
+  PWM.G = mk(k, PWM.max, ['iP', 'iQ', ...PWM.H], PWM_GV, PWM_GF, 'pwmG'); const b = k8Kit(); b.quads(0, 9, 600); b.quads(0, 6, 620, () => [1, 0, 0, 0]); PWM.B = mk(b, PWM.maxB, ['iP', 'iQ'], PWM_BV, PWM_BF, 'pwmB');
+}
+const pwmSlot = id => { for (const S of PWM.slots) if (S.on && S.id === id) return S; for (const S of PWM.slots) if (!S.on) return S; if (PWM.slots.length >= PWM.max) return null; const S = { on: false, id: 0, i: PWM.slots.length, at: 0, ph: '', age: 0, k: 0, root: null, setY: 0, add: 0, n: 0, me: false, sd: 0, P: new Float32Array(48), H: new Float32Array(24) }; PWM.slots.push(S); return S; };
+// the ground round him, looked up once, when he rears and again when he strikes
+function pwmGround(S, x, y, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, sx = Math.sin(a), sz = Math.cos(a); let was = 0, cut = false; for (let j = 0; j < 3; j++) { const R = 1.4 * (j + 1), h = groundH(x + sx * R, z + sz * R, y + was + 0.6) - y; if (!cut && isFinite(h)) { if (h < was - 1.2) cut = true; else if (h < was + 1.0) was = h; } S.H[j * 8 + i] = cut ? was - 100 : was; } } }
+function pwmSnd(ph, x, y, z, mine) {
+  if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.05, 1.15) * (mine ? 0.8 : 1), o = sOut(p.pan, v, 0.3, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
+  if (ph === 'wind') { sTone(o, t, { type: 'sawtooth', f: 38, f2: 84, dur: 0.08, gain: 0.34, attack: 0.38 }); sNoise(o, t, { type: 'lowpass', f: 160, f2: 900, dur: 0.08, gain: 0.8, attack: 0.38 }); for (let i = 0; i < 5; i++) sNoise(o, t + 0.05 + i * 0.075, { f: 900 + i * 320, q: 2.4, dur: 0.035, gain: 0.22 + i * 0.05 }); }
+  else if (ph === 'out') { sTone(o, t, { f: 120, f2: 26, dur: 0.75, gain: 1.0, attack: 0.002 }); sNoise(o, t, { type: 'lowpass', f: 3200, f2: 140, dur: 0.65, gain: 1.0, attack: 0.002 }); for (let i = 0; i < 9; i++) sNoise(o, t + 0.03 + i * 0.045, { f: 700 + (i * 977) % 2100, q: 2, dur: 0.05, gain: 0.42 * (1 - i / 12) }); sNoise(o, t + 0.05, { f: 700, f2: 2600, q: 0.6, dur: 0.6, gain: 0.35, attack: 0.18 }); }
+  else { sNoise(o, t, { f: 5200, f2: 2200, q: 0.6, dur: 1.2, gain: 0.13, attack: 0.1 }); sNoise(o, t, { type: 'lowpass', f: 260, f2: 80, dur: 1.1, gain: 0.35, attack: 0.05 }); for (let i = 0; i < 9; i++) sNoise(o, t + 0.05 + i * 0.13, { f: 1500 + (i * 1313) % 2600, q: 3, dur: 0.03, gain: 0.16 * (1 - i / 11) }); for (let i = 0; i < 4; i++) sNoise(o, t + 0.04 + i * 0.07, { type: 'lowpass', f: 420, dur: 0.05, gain: 0.3 }); }
+}
+function pwmFrame(o) {
+  pwmMake(); const S = pwmSlot(o.id); if (!S) return; if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.sd = Math.random(); S.n = 0; for (const m of [PWM.G, PWM.B]) if (m.parent !== scene) scene.add(m); }
+  S.at = 0; const u = clamp(o.u, 0, 1), ph = o.ph; S.age = ph === 'wind' ? -0.45 * (1 - u) - 0.0001 : ph === 'out' ? 0.6 * u + 0.0001 : 0.6 + 1.4 * u; S.mine = o.mine; S.root = o.root;
+  if (S.ph !== ph) { if (ph !== 'back') { S.x = o.ax; S.y = o.ay; S.z = o.az; pwmGround(S, S.x, S.y, S.z); } pwmSnd(ph, S.x, S.y, S.z, o.mine); if (ph === 'out') { killLight(S.x, S.y + 0.8, S.z, 1, 0.42, 0.1, 420); const d = Math.hypot(S.x - camera.position.x, S.z - camera.position.z); fxShake = Math.max(fxShake, o.mine ? 0.55 : clamp(0.8 - d * 0.06, 0, 0.7)); } S.ph = ph; }
+  if (ph === 'wind') { const y = groundH(o.ax, o.az, o.ay + 0.3); S.x = o.ax; S.z = o.az; S.y = isFinite(y) && Math.abs(y - o.ay) < 1.2 ? y : o.ay; }          // (the cracks go with him until he strikes)
+  if (o.root) sk7Hot(o.root, ph === 'wind' ? 2.4 * u : ph === 'out' ? 2.4 : 1); else if (SK7.arm) SK7.fa = Math.max(SK7.fa, ph === 'wind' ? 2 * u : ph === 'out' ? 2 : 0);
+  // he rears back with both arms up, and comes down with all his weight
+  S.k = ph === 'wind' ? pwmS(0, 0.75, u) : 0; S.dn = ph === 'out' ? (1 - pwmS(0.45, 1, u)) * pwmS(0, 0.12, u) : 0;
+  S.n = ph === 'wind' || !o.list ? 0 : Math.min(o.list.length, 16); S.burn = ph === 'back' ? 1 - pwmS(0.75, 1, u) : pwmS(0, 0.25, u); for (let i = 0; i < S.n; i++) { const c = o.list[i]; S.P[i * 3] = c[0]; S.P[i * 3 + 1] = c[1]; S.P[i * 3 + 2] = c[2]; }
+}
+function pwmOff(S) { S.on = false; S.n = 0; S.root = null; S.k = S.dn = 0; }
+const pwmDone = id => { for (const S of PWM.slots) if (S.on && S.id === id) pwmOff(S); };
+// one bone turned about the body's own left-right line, whatever pose it is in
+function pwmTurn(root, b, a) { b.parent.getWorldQuaternion(PWM.p); root.getWorldQuaternion(PWM.r); PWM.x.set(1, 0, 0).applyQuaternion(PWM.r); PWM.q.setFromAxisAngle(PWM.x, a); b.quaternion.premultiply(PWM.p).premultiply(PWM.q).premultiply(PWM.p.invert()); b.updateMatrixWorld(true); }
+function pwmPose(S) { const R = S.root, r = R.userData.rig; if (!r || !(S.k || S.dn)) return; const B = r.bones, I = SOL.bi; S.setY = R.position.y += 0.34 * S.k * S.k; S.lift = 0.34 * S.k * S.k; S.lifted = R; R.updateMatrixWorld(true);
+  pwmTurn(R, B[I.Spine], -0.34 * S.k + 0.75 * S.dn); for (const n of ['LeftArm', 'RightArm']) pwmTurn(R, B[I[n]], -1.75 * S.k + 0.55 * S.dn); pwmTurn(R, B[I.Head], 0.25 * S.k - 0.35 * S.dn); }
+function pwmTick() {
+  if (PWM.warm && --PWM.warm.n < 1) { scene.remove(PWM.warm.g); PWM.warm.g.clear(); PWM.warm = null; }
+  let n = 0, m = 0; if (!PWM.G || PWM.warm) return; const A = PWM.G.geometry.attributes, C = PWM.B.geometry.attributes, slow = paused ? 0 : 1;
+  for (const S of PWM.slots) {
+    if (S.lifted) { if (S.lifted.position.y === S.setY) S.lifted.position.y -= S.lift; S.lifted = null; }          // (nobody has put him back on the ground since)
+    if (S.on && (S.at += slow) > 6) pwmOff(S);          // (nobody has asked for him for six pictures)
+    if (!S.on) continue; if (S.root) pwmPose(S);
+    A.iP.setXYZW(n, S.x, S.y, S.z, S.age); A.iQ.setXYZW(n, S.sd, 1, 0, S.mine ? 0.55 : 1); for (let j = 0; j < 6; j++) A[PWM.H[j]].setXYZW(n, S.H[j * 4], S.H[j * 4 + 1], S.H[j * 4 + 2], S.H[j * 4 + 3]); n++;
+    for (let i = 0; i < S.n && m < PWM.maxB; i++, m++) { C.iP.setXYZW(m, S.P[i * 3], S.P[i * 3 + 1], S.P[i * 3 + 2], S.age + 2); C.iQ.setXYZW(m, (S.sd + i * 0.37) % 1, S.burn, 0, 0); }
+  }
+  if (n) { for (const k in A) if (k[0] === 'i') A[k].needsUpdate = true; C.iP.needsUpdate = C.iQ.needsUpdate = true; PWM.u.uPx.value = 2 * Math.tan(camera.fov * DEG / 2) / Math.max(200, post.h || 900); const f = scene.fog && scene.fog.color; PWM.u.uAmb.value = f ? clamp(0.06 + (f.r * 0.3 + f.g * 0.5 + f.b * 0.2) * 0.9, 0.06, 0.7) : 0.45; }
+  PWM.G.geometry.instanceCount = n; PWM.B.geometry.instanceCount = m; PWM.G.visible = n > 0; PWM.B.visible = m > 0; if (!n && PWM.G.parent) { scene.remove(PWM.G); scene.remove(PWM.B); }
+}
+function pwmPrep() {
+  pwmMake(); const key = MAP.id + (scene.fog ? scene.fog.isFogExp2 ? 'e' : 'l' : ''); if (PWM.warmed === key || PWM.warm || PWM.slots.some(S => S.on)) return; PWM.warmed = key; const g = new THREE.Group();
+  for (const m of [PWM.G, PWM.B]) { m.geometry.attributes.iP.setXYZW(0, 0, -900, 0, 0.3); m.geometry.attributes.iP.needsUpdate = true; m.geometry.instanceCount = 1; m.visible = true; g.add(m); } scene.add(g); PWM.warm = { g, n: 2 };
+}
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); pwmTick(); }; const r0 = resetFx; resetFx = function () { r0(); for (const S of PWM.slots) if (S.on) pwmOff(S); }; }
+MYTH.act = MYTH.act || {}; MYTH.act.magma = { frame: pwmFrame, done: pwmDone, prep: pwmPrep, S: PWM };
+/* =====================================================================
+   BLACKOUT, ECLIPSE's power, seen and heard. (The rules are elsewhere: MYTH.act.eclipse.frame(o) once a frame, done(id), prep().)
+   He is hidden by taking everything he wears off the camera's layers: no material, no `visible` and no level of detail is touched, so the game's own code
+   can go on changing them, and his shadow goes too. In his place stands a ghost: one shape on the same bones and the gun he holds, a faint swimming of the
+   air with a thin rim of pale gold when he moves. A black sun closes over him when he goes and opens when he comes back.
+   For the owner: his hands turn to night glass, the picture goes cold at its edges, and a thin ring there runs out with the time.
+   ===================================================================== */
+const PWE = { slots: [], m: null, vmm: null, sunM: null, sunG: null, rim: null, warm: null, arms: null };
+const pweS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const PWE_N = `float h1( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
+float n1( vec3 p ) { vec3 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 ); return mix( mix( mix( h1( i ), h1( i + e.yxx ), f.x ), mix( h1( i + e.xyx ), h1( i + e.yyx ), f.x ), f.y ), mix( mix( h1( i + e.xxy ), h1( i + e.yxy ), f.x ), mix( h1( i + e.xyy ), h1( i + 1.0 ), f.x ), f.y ), f.z ); }
+`;
+const PWE_B = { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+// uG: how solid the night is (0 air, 1 a black figure), how fast he goes (0..1), a team-mate's eyes, all of it
+function pweMat(hands) {
+  const k = hands ? 'vmm' : 'm'; if (PWE[k]) return PWE[k];
+  return PWE[k] = new THREE.ShaderMaterial(Object.assign({ depthWrite: true, fog: false, uniforms: Object.assign({ uT: SK7.t, uG: { value: new THREE.Vector4() } }, hands ? { uVmK: VMK } : {}), polygonOffset: !hands, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    vertexShader: `#include <common>
+#include <skinning_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying vec3 vP;${hands ? ' uniform float uVmK;' : ''}
+void main() { vec3 objectNormal = normal, transformed = position${hands ? '' : ' + normal * 0.006'}; vP = position;
+ #include <skinbase_vertex>
+ #include <skinnormal_vertex>
+ #include <skinning_vertex>
+ vec4 mv = modelViewMatrix * vec4( transformed, 1.0 ); vV = mv.xyz; vN = normalMatrix * objectNormal; gl_Position = projectionMatrix * mv;${hands ? VM_DEPTH : ''} }`,
+    fragmentShader: `uniform float uT; uniform vec4 uG; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+${PWE_N}
+void main() { float l = length( vN ), d = l > 1e-6 ? abs( dot( vN / l, normalize( vV ) ) ) : 1.0, r = 1.0 - clamp( d, 0.0, 1.0 ), r3 = r * r * r, far = smoothstep( 4.0, 16.0, - vV.z );
+ float n = n1( vP * 7.0 + vec3( 0.0, - uT * 0.9, uT * 0.4 ) ), b = 0.5 + 0.5 * sin( vP.y * 26.0 + n * 9.0 - uT * 2.2 ), live = 0.10 + 0.90 * uG.y;
+ float al = mix( ( 0.020 + 0.045 * b * live ) * ( 1.0 - 0.4 * far ), 0.97, uG.x ); vec3 c = vec3( 0.0035, 0.0035, 0.0100 ) * al * 2.0;
+ c += vec3( 0.16, 0.18, 0.22 ) * ( n - 0.4 ) * 0.10 * live * ( 1.0 - uG.x );
+ c += vec3( 1.0, 0.80, 0.50 ) * ( r3 * r * ( 0.05 + 0.30 * uG.y ) * ( 1.0 - uG.x ) + r3 * uG.x * 1.7 );
+ c += vec3( 0.75, 0.80, 1.0 ) * uG.z * ( r3 * 1.3 + 0.045 ) * ( 0.8 + 0.2 * b ); al = max( al, uG.z * ( 0.10 + 0.5 * r3 ) );
+ gl_FragColor = vec4( max( c, vec3( 0.0 ) ), al ) * uG.w; }` }, PWE_B));
+}
+function pweSunMat() {
+  return PWE.sunM || (PWE.sunM = new THREE.ShaderMaterial(Object.assign({ depthWrite: false, fog: false, uniforms: { uT: SK7.t, uS: { value: new THREE.Vector4() } },
+    // it stands behind him, seen from the eye, so that he steps out of it
+    vertexShader: `varying vec2 v; uniform vec4 uS; void main() { v = position.xy; vec4 mv = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); mv.z -= 0.45; mv.xy += position.xy * uS.x; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec2 v; uniform vec4 uS; uniform float uT;
+${PWE_N}
+void main() { float r = length( v ), R = 0.52; vec2 d = v / max( r, 1e-4 ); float n = n1( vec3( d * 3.5, uT * 0.5 ) ) * 0.6 + n1( vec3( d * 9.0, uT * 0.8 + 4.0 ) ) * 0.4, o = max( r - R, 0.0 ), disc = 1.0 - smoothstep( R - 0.012, R, r ), side = 0.55 + 0.45 * dot( d, vec2( 0.6, 0.8 ) );
+ float line = exp( - abs( r - R ) * 60.0 ), co = step( R, r ) * exp( - o * mix( 16.0, 5.5, n * side ) ) * n * ( 1.0 - smoothstep( 0.80, 1.0, r ) ); vec3 c = ( vec3( 1.7, 1.25, 0.70 ) * line * ( 0.35 + side ) + mix( vec3( 1.0, 0.70, 0.38 ), vec3( 0.30, 0.20, 0.80 ), smoothstep( 0.0, 0.30, o ) ) * co * 1.2 ) * uS.y;
+ gl_FragColor = vec4( c, disc * 0.96 * uS.z ); }` }, PWE_B)));
+}
+function pweRim() {
+  if (PWE.rim) return PWE.rim; const m = PWE.rim = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial(Object.assign({ depthTest: false, depthWrite: false, fog: false, uniforms: { uT: SK7.t, uR: { value: new THREE.Vector4() } }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    // uR: how much of it, how much time is left (1..0), the shape of the picture
+    fragmentShader: `varying vec2 v; uniform float uT; uniform vec4 uR;
+${PWE_N}
+void main() { vec2 a = abs( v ), q = vec2( ( 1.0 - a.x ) * uR.z, 1.0 - a.y ); float ed = min( q.x, q.y ), co = 0.34, e; { vec2 k = max( co - q, 0.0 ); e = ( q.x < co && q.y < co ) ? co - length( k ) : ed; }
+ float n = n1( vec3( v * 3.0, uT * 0.25 ) ), cold = 1.0 - smoothstep( 0.02, 0.62 + 0.20 * ( n - 0.5 ), e ), al = 0.05 + 0.62 * cold * cold; vec3 c = vec3( 0.002, 0.005, 0.014 ) * al * 1.6 + vec3( 0.003, 0.006, 0.016 ) * cold * n;
+ float an = atan( v.x, v.y ) / 6.28318 + 0.5, on = 1.0 - smoothstep( uR.y - 0.004, uR.y + 0.001, abs( fract( an + 0.5 ) - 0.5 ) * 2.0 ), w = max( fwidth( e ), 1e-4 ), ln = 1.0 - smoothstep( w * 0.8, w * 2.2, abs( e - 0.045 ) ), gl = exp( - abs( e - 0.045 ) * 60.0 ); vec3 g = mix( vec3( 1.25, 0.60, 0.22 ), vec3( 1.10, 0.92, 0.62 ), smoothstep( 0.10, 0.40, uR.y ) );
+ c += g * ( ln * ( 0.10 + 0.90 * on ) + gl * 0.16 * on ); gl_FragColor = vec4( c, max( al, ln * 0.6 ) ) * uR.x; }` }, PWE_B))); m.frustumCulled = false; m.renderOrder = 59; m.userData.noAO = true; m.userData.pwe = 1; m.visible = false; return m;
+}
+function pwePre() { const S = this.userData.pweS, u = this.material.uniforms; if (u.uG) u.uG.value.copy(S.G); else u.uS.value.copy(S.sunU); this.material.uniformsNeedUpdate = true; }
+const pweMk = (S, geo, mat, ord) => { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.renderOrder = ord; m.userData.noAO = true; m.userData.pwe = 1; m.userData.pweS = S; m.onBeforeRender = pwePre; return m; };
+function pweSlot(id) { for (const S of PWE.slots) if (S.on && S.id === id) return S; for (const S of PWE.slots) if (!S.on) return S; if (PWE.slots.length >= 8) return null; const S = { on: false, id: 0, ph: '', at: 0, root: null, rig: null, mate: false, mine: false, hid: [], mask: [], arms: [], armM: [], body: null, g0: null, g1: null, sun: null, x: 0, z: 0, v: 0, G: new THREE.Vector4(), sunU: new THREE.Vector4() }; PWE.slots.push(S); return S; }
+let _pweS = null;
+function pweHide(o) { const S = _pweS; if (o.layers.mask === 0 || o.userData.pwe || !(o.isMesh || o.isSprite || o.isLight || o.isPoints || o.isLine) || S.mate && o.isSprite) return; S.hid.push(o); S.mask.push(o.layers.mask); o.layers.mask = 0; }
+function pweShow(S) { for (let i = 0; i < S.hid.length; i++) S.hid[i].layers.mask = S.mask[i]; S.hid.length = S.mask.length = 0; }
+function pweArm(o) { const S = _pweS; if (!o.isMesh || o.material === PWE.vmm || !(PWE.arms.has(o.material) || o.name === 'sk7guard')) return; S.arms.push(o); S.armM.push(o.material); o.material = PWE.vmm; }
+function pweArmsBack(S) { for (let i = 0; i < S.arms.length; i++) if (S.arms[i].material === PWE.vmm) S.arms[i].material = S.armM[i]; S.arms.length = S.armM.length = 0; }
+function pweOff(S) {
+  pweShow(S); pweArmsBack(S); for (const m of [S.body, S.g0, S.g1, S.sun]) if (m && m.parent) m.parent.remove(m); S.body = null; S.root = S.rig = null; S.on = false; S.ph = '';
+  if (S.mine) { S.mine = false; if (PWE.rim) { PWE.rim.visible = false; scene.remove(PWE.rim); } }
+}
+function pweTake(S, o) {
+  S.on = true; S.id = o.id; S.ph = ''; S.v = 0; S.x = o.ax; S.z = o.az; S.root = o.root; S.rig = o.root && o.root.userData.rig || null; S.mine = !!o.mine; S.G.set(0, 0, 0, 0);
+  if (S.rig) { const A = LOOK['ally~eclipse']; S.mate = !!o.mate || !!(A && A.geo && A.geo.includes(S.rig.lods[1].geometry)); const mat = pweMat(false); S.body = new THREE.SkinnedMesh(S.rig.lods[0].geometry, mat); S.body.bind(S.rig.skel, IDENT4); S.body.boundingSphere = SOL.sphere; S.body.frustumCulled = false; S.body.castShadow = S.body.receiveShadow = false; S.body.renderOrder = 6; S.body.userData.noAO = true; S.body.userData.pwe = 1; S.body.userData.pweS = S; S.body.onBeforeRender = pwePre; S.root.add(S.body);
+    if (!S.g0) { S.g0 = pweMk(S, S.rig.lods[0].geometry, mat, 6); S.g1 = pweMk(S, S.rig.lods[0].geometry, mat, 6); } S.g0.visible = S.g1.visible = false; S.rig.gun.add(S.g0, S.g1); }
+  if (!S.mine) { if (!S.sun) S.sun = pweMk(S, PWE.sunG || (PWE.sunG = new THREE.PlaneGeometry(2, 2)), pweSunMat(), 5.5); S.sun.visible = false; scene.add(S.sun); }
+  else { scene.add(pweRim()); if (!PWE.arms) PWE.arms = new Set(); PWE.arms.clear(); for (const k of ['arm', 'sleeve', 'glove', 'finger', 'knuckle', 'strap', 'skin', 'watch', 'watchFace']) if (GM[k]) PWE.arms.add(GM[k]); pweMat(true); }
+}
+function pweSnd(ph, o) {
+  if (!AU.ctx) return; const p = o.mine ? { pan: 0, dist: 0 } : spat(o.ax, o.ay + 1.2, o.az), v = clamp(1.3 / (1 + p.dist * 0.055), 0.04, 1.1) * (o.mine ? 0.7 : 1), d = sOut(p.pan, v, 0.3, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
+  if (ph === 'wind') { sNoise(d, t, { f: 300, f2: 3000, q: 1.5, dur: 0.05, gain: 0.40, attack: 0.18 }); sTone(d, t, { type: 'triangle', f: 70, f2: 190, dur: 0.05, gain: 0.32, attack: 0.18 }); sTone(d, t + 0.19, { f: 120, f2: 34, dur: 0.30, gain: 0.35, attack: 0.004 }); }
+  else if (ph === 'out') { if (o.mine) { sTone(d, t, { f: 55, f2: 52, dur: 1.6, gain: 0.16, attack: 1.2 }); sTone(d, t, { f: 82.5, f2: 80, dur: 1.6, gain: 0.07, attack: 1.2 }); sNoise(d, t, { type: 'lowpass', f: 260, f2: 200, dur: 1.6, gain: 0.10, attack: 1.0 }); } }
+  else { sTone(d, t, { f: 104, f2: 30, dur: 0.75, gain: 0.75, attack: 0.004 }); sNoise(d, t, { type: 'lowpass', f: 1500, f2: 110, dur: 0.5, gain: 0.45, attack: 0.004 }); for (const [f, g] of [[587, 0.09], [880, 0.07], [1319, 0.045]]) sTone(d, t + 0.01, { f, dur: 0.9, gain: g, attack: 0.008 }); }
+}
+function pweFrame(o) {
+  const S = pweSlot(o.id); if (!S) return; if (S.on && (S.root !== (o.root || null) || S.mine !== !!o.mine)) pweOff(S); if (!S.on) pweTake(S, o); S.at = performance.now(); _pweS = S;
+  const u = clamp(o.u, 0, 1), ph = o.ph, dt = clamp(o.dt || 0.016, 0.004, 0.1), dx = o.ax - S.x, dz = o.az - S.z, sp = Math.hypot(dx, dz) / dt; S.x = o.ax; S.z = o.az; S.v = damp(S.v, sp < 20 ? clamp(sp / 4.5, 0, 1) : 0, 5, dt); if (ph !== S.ph) { S.ph = ph; pweSnd(ph, o); }
+  const T = u * 3, away = ph === 'wind' ? pweS(0, 0.9, u) : ph === 'out' ? 1 : 1 - pweS(0.25, 1, u);
+  if (S.rig) {
+    // the night closes over him, then thins to nothing; coming back it is the other way round, and he is there again when it is thickest
+    const gone = ph === 'out' || ph === 'back' && u < 0.42, solid = ph === 'wind' ? pweS(0.1, 0.85, u) : ph === 'out' ? 1 - pweS(0, 0.32, T) : u < 0.42 ? pweS(0, 0.34, u) : 1 - pweS(0.42, 1, u);
+    S.G.set(solid, S.v, S.mate && gone ? 1 : 0, ph === 'wind' ? pweS(0, 0.5, u) : ph === 'back' && u >= 0.42 ? 1 - pweS(0.55, 1, u) : 1);
+    if (gone) S.root.traverse(pweHide); else pweShow(S);
+    let L = S.rig.lods[1]; for (const m of S.rig.lods) if (m.visible) L = m; if (S.body.geometry !== L.geometry) S.body.geometry = L.geometry;
+    let n = 0; for (const c of S.rig.gun.children) if (c.isMesh && c.visible && !c.userData.pwe && c.geometry.attributes.normal && n < 2) { const g = n++ ? S.g1 : S.g0; if (g.geometry !== c.geometry) g.geometry = c.geometry; g.position.copy(c.position); g.quaternion.copy(c.quaternion); g.scale.copy(c.scale); } S.g0.visible = n > 0; S.g1.visible = n > 1;
+  }
+  if (S.sun) { const b = ph === 'back', k = ph === 'wind' ? Math.sin(Math.PI * pweS(0, 1, u)) : b ? pweS(0, 0.22, u) * (1 - pweS(0.45, 1, u)) : 0; S.sun.visible = k > 0.01; S.sun.position.set(o.ax, o.ay + 1.12, o.az); S.sunU.set((b ? 2.0 : 1.35) * (0.25 + 0.75 * k), k * (b ? 1.0 : 0.6), Math.min(1, k * 1.4), 0); }
+  if (S.mine) { const r = pweRim(); r.visible = away > 0.01; r.material.uniforms.uR.value.set(away, ph === 'out' ? 1 - u : ph === 'wind' ? 1 : 0, camera.aspect, 0); PWE.vmm.uniforms.uG.value.set(0.42 + 0.30 * (1 - away), 0.45, 0.05, 1); if (away > 0.45) vm.traverse(pweArm); else pweArmsBack(S); }
+}
+const pweDone = id => { for (const S of PWE.slots) if (S.on && S.id === id) pweOff(S); };
+function pwePrep() {
+  const k = (UL.on ? 'u' : '') + (UM.on ? 'm' : '') + post.tier; if (PWE.warmed === k || PWE.warm) return; PWE.warmed = k; const S = { G: new THREE.Vector4(), sunU: new THREE.Vector4() }, g = new THREE.Group(), root = newSoldier(skinLook('rifle', 'eclipse')), rig = root.userData.rig, b = new THREE.SkinnedMesh(rig.lods[1].geometry, pweMat(false)), box = new THREE.BoxGeometry(0.1, 0.1, 0.1), r = new THREE.Mesh(pweRim().geometry, pweRim().material); b.bind(rig.skel, IDENT4); r.material.uniforms.uR.value.set(0, 1, 1, 0); for (const m of rig.lods) m.visible = false; root.add(b);
+  g.add(root, new THREE.Mesh(box, PWE.m), new THREE.Mesh(box, pweMat(true)), pweMk(S, PWE.sunG || (PWE.sunG = new THREE.PlaneGeometry(2, 2)), pweSunMat(), 5), r); g.traverse(o => { o.frustumCulled = false; o.castShadow = false; }); g.position.copy(camera.position).addScaledVector(new THREE.Vector3(0, 0, 1).applyQuaternion(camera.quaternion), 4); scene.add(g); PWE.warm = { g, rig, n: 2 };
+}
+// (put away what was forgotten)
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (PWE.warm && --PWE.warm.n < 1) { scene.remove(PWE.warm.g); PWE.warm.rig.skel.dispose(); PWE.warm = null; } for (const S of PWE.slots) if (S.on && performance.now() - S.at > 500 && !paused) pweOff(S); }; }
+{ const r0 = resetFx; resetFx = function () { r0(); for (const S of PWE.slots) if (S.on) pweOff(S); }; }
+if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.eclipse = { frame: pweFrame, done: pweDone, prep: pwePrep, S: PWE }; }
+/* =====================================================================
+   CHAIN LIGHTNING: ALLFATHER's power, what is seen and heard of it; the rules are elsewhere.
+   MYTH.act.odin.frame(o) once a frame for every one under way, done(id), prep().
+   One mesh for each (one draw): the bolt, its branches, the arcs that climb him, those that crawl over the ones hit, and the glows are all ribbons of one shape, bent in the shader.
+   One more draw, the rim of the picture, only for a player who is hit. From outside he lifts his free hand; the bolt leaves it.
+   ===================================================================== */
+const PWO = { slots: [], geo: null, mat: null, rim: null, warm: null, warmed: '', q: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion(), f: new THREE.Vector3(), s: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3() };
+const pwoS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function pwoGeo() {
+  if (PWO.geo) return PWO.geo; const P = [], K = [], idx = []; let sd = 0;
+  // kind, a number of its own, one more number, which stretch or which of those hit
+  const strip = (k, N, x, w) => { const v = P.length / 3; sd++; for (let i = 0; i <= N; i++) for (const y of [-1, 1]) { P.push(i / N, y, 0); K.push(k, sd, x, w); } for (let i = 0; i < N; i++) { const a = v + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } };
+  for (const g of [0, 1]) { strip(0, 56, 1, g); strip(0, 40, 0.42, g); for (let i = 0; i < (g ? 4 : 7); i++) strip(1, 14, (g ? 0.2 : 0.16) + i * (g ? 0.19 : 0.115), g); }
+  for (let i = 0; i < 9; i++) strip(2, 12, i / 9, 0);
+  for (const g of [0, 1]) for (let i = 0; i < 7; i++) strip(3, 12, i / 7, g);
+  for (const g of [0, 1, 2]) strip(4, 1, 0, g);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(K), 4)); g.setIndex(idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return PWO.geo = g;
+}
+function pwoMat() {
+  if (PWO.mat) return PWO.mat; const v3 = () => ({ value: new THREE.Vector3() }), v4 = () => ({ value: new THREE.Vector4() });
+  // uS: shape of the bolt, its light, how far it has come (0..2: one for each stretch), is there a second one hit.  uW: arcs on him, arcs on those hit, 1 for the owner's own eyes, clock.  uH: hit, light of the hand, a clock that runs up with the wind, breadth
+  return PWO.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uA: v3(), uB: v3(), uC: v3(), uF: v3(), uS: v4(), uW: v4(), uH: v4() },
+    vertexShader: `attribute vec4 aK; uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uF; uniform vec4 uS; uniform vec4 uW; uniform vec4 uH; varying vec4 vV; varying vec4 vP;
+vec3 h3( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yxz + 33.33 ); return fract( ( q.xxy + q.yzz ) * q.zyx ); }
+vec3 nz( float x, float s ) { float i = floor( x ); return mix( h3( vec2( i, s ) ), h3( vec2( i + 1.0, s ) ), x - i ) - 0.5; }
+vec3 jag( float u, float s ) { return nz( u * 6.0, s ) + 0.50 * nz( u * 15.0 + 3.0, s + 7.0 ) + 0.30 * nz( u * 31.0 + 5.0, s + 13.0 ); }
+vec3 path( vec3 p, vec3 q, float u, float s ) { float l = length( q - p ), e = min( 1.0, min( u, 1.0 - u ) * 6.0 ); return mix( p, q, u ) + jag( u, s ) * e * clamp( l * 0.17, 0.10, 1.15 ) * uH.w; }
+void main() {
+ float k = aK.x, u = position.x, y = position.y, sd = aK.y, g = aK.w, w = 0.0, lit = 0.0, d1 = 0.02; vec3 P = uA, D = vec3( 0.0, 1.0, 0.0 ), p = g > 0.5 ? uB : uA, q = g > 0.5 ? uC : uB; vec4 mv;
+ bool on = g < 0.5 || uS.w > 0.5; float come = clamp( uS.z - g, 0.0, 1.0 );
+ if ( k < 0.5 ) { float s = floor( uS.x ) * 17.0 + g * 5.0 + ( aK.z < 0.9 ? 31.0 : 0.0 ); P = path( p, q, u, s ); D = path( p, q, u + d1, s ) - path( p, q, u - d1, s ); w = aK.z * ( g > 0.5 ? 0.78 : 1.0 ) * ( 1.0 - 0.25 * u ); lit = uS.y * step( u, come + 0.001 ) * ( on ? 1.0 : 0.0 ); }
+ else if ( k < 1.5 ) { float s = floor( uS.x ) * 17.0 + g * 5.0, r = aK.z + 0.05 * h3( vec2( sd, s ) ).x, l = length( q - p ); vec3 R = path( p, q, r, s ), t = ( q - p ) / max( l, 1e-3 ), o = h3( vec2( sd + 3.0, s ) ) - 0.5; o -= t * dot( o, t ); o /= max( length( o ), 1e-3 );
+  vec3 T = R + ( t * 0.75 + o * 0.85 ) * ( 0.35 + l * 0.17 ) * ( 0.6 + 0.8 * h3( vec2( sd, s + 2.0 ) ).y ); float am = ( 0.16 + 0.05 * l ) * uH.w; P = mix( R, T, u ) + jag( u * 0.7, sd + s ) * am * min( u * 4.0, 1.0 ); D = mix( R, T, u + d1 ) + jag( ( u + d1 ) * 0.7, sd + s ) * am * min( ( u + d1 ) * 4.0, 1.0 ) - P;
+  w = 0.50 * ( 1.0 - 0.85 * u ); lit = uS.y * 0.8 * step( r, come ) * ( on ? 1.0 : 0.0 ) * ( 1.0 - 0.6 * u ); }
+ else if ( k < 2.5 ) { float c = uH.z * 1.25 + aK.z, f = fract( c ), n = floor( c ), v0 = f * 1.15 + ( u - 0.5 ) * 0.30, v1 = v0 + 0.03, a = aK.z * 6.2832 * 4.0 + n * 2.4, rr = mix( 0.40, 0.17, uW.z ); vec3 ax = uA - uF;
+  float a0 = a + v0 * 4.0, a1 = a + v1 * 4.0, c0 = clamp( v0, 0.0, 1.0 ), c1 = clamp( v1, 0.0, 1.0 ); P = uF + ax * v0 + vec3( cos( a0 ), 0.0, sin( a0 ) ) * rr * ( 1.0 - 0.75 * c0 * c0 ) + jag( u * 0.6, sd + n ) * rr * 0.42; D = ax * 0.03 + ( vec3( cos( a1 ), 0.0, sin( a1 ) ) - vec3( cos( a0 ), 0.0, sin( a0 ) ) ) * rr + ( jag( ( u + d1 ) * 0.6, sd + n ) - jag( u * 0.6, sd + n ) ) * rr * 0.42 * 4.0;
+  w = 0.62 * sin( u * 3.1416 ); lit = 1.35 * uW.x * sin( f * 3.1416 ); }
+ else if ( k < 3.5 ) { float c = uW.w * 1.7 + aK.z * 3.0, f = fract( c ), n = floor( c ); vec3 o = h3( vec2( sd, n ) ) - 0.5, C = g > 0.5 ? uC : uB; float a0 = o.x * 12.0 + u * 1.7, a1 = a0 + d1 * 1.7, h = o.y * 1.25 - 0.10; P = C + vec3( cos( a0 ) * 0.33, h + ( u - 0.5 ) * o.z * 1.3, sin( a0 ) * 0.33 ) + jag( u * 0.6, sd + n ) * 0.17;
+  D = vec3( ( cos( a1 ) - cos( a0 ) ) * 0.33, d1 * o.z * 1.3, ( sin( a1 ) - sin( a0 ) ) * 0.33 ) + ( jag( ( u + d1 ) * 0.6, sd + n ) - jag( u * 0.6, sd + n ) ) * 0.17; w = 0.30 * sin( u * 3.1416 ); lit = uW.y * uH.x * sin( f * 3.1416 ) * ( on ? 1.0 : 0.0 ); }
+ if ( k > 3.5 ) { P = g < 0.5 ? uA : g < 1.5 ? uB : uC; mv = viewMatrix * vec4( P, 1.0 ); float hit = g < 0.5 ? uH.y : g < 1.5 ? max( uS.y * step( 0.95, uS.z ), uW.y * uH.x * 0.35 ) : max( uS.y * step( 1.95, uS.z ), uW.y * uH.x * 0.35 ) * uS.w; float R = ( g < 0.5 ? mix( 0.72, 0.13, uW.z ) : 0.62 ) * ( 0.6 + 0.4 * hit ); mv.xy += vec2( u * 2.0 - 1.0, y ) * R; mv.z += g < 0.5 ? 0.05 : 0.40; lit = hit; }
+ else { mv = viewMatrix * vec4( P, 1.0 ); vec2 t = ( viewMatrix * vec4( D, 0.0 ) ).xy; float tl = length( t ), z = max( - mv.z, 0.05 ); vec2 n = tl > 1e-6 ? vec2( - t.y, t.x ) / tl : vec2( 0.0, 1.0 ); mv.xy += n * y * max( 0.25 * w * uH.w * clamp( z / 2.6, 0.10, 1.0 ), z * 0.0075 * step( 0.01, w ) * ( 0.4 + 0.6 * w ) ); }
+ if ( uW.z < 0.5 ) lit *= smoothstep( 0.5, 2.2, - mv.z );
+ gl_Position = projectionMatrix * mv; vP = gl_Position; if ( lit < 0.004 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); vV = vec4( u * 2.0 - 1.0, y, k, lit );
+}`,
+    fragmentShader: `varying vec4 vV; varying vec4 vP; uniform vec4 uW;
+void main() { float l = vV.w, al; vec3 c; if ( vV.z > 3.5 ) { float a = max( 0.0, 1.0 - length( vV.xy ) ); c = ( vec3( 0.20, 0.36, 1.10 ) * a * a + vec3( 1.1, 1.3, 1.7 ) * a * a * a * a * a ) * l; al = a * a * 0.25 * min( l, 1.0 ); }
+ else { float y = abs( vV.y ), core = 1.0 - smoothstep( 0.14, 0.28, y ), h = max( 0.0, 1.0 - y ); h *= h * h; c = ( vec3( 1.9, 2.3, 3.1 ) * core + vec3( 0.16, 0.30, 1.15 ) * h ) * l; al = ( core * 0.85 + h * 0.32 ) * min( l, 1.0 ); }
+ // (his own crosshair stays free)
+ vec2 s = vP.xy / max( vP.w, 1e-3 ); float cl = mix( 1.0, 0.12 + 0.88 * smoothstep( 0.035, 0.16, length( s * vec2( 1.6, 1.0 ) ) ), uW.z ); gl_FragColor = vec4( c * cl, al * cl ); }` });
+}
+function pwoPre() { const S = this.userData.pwo, u = PWO.mat.uniforms; if (!S) return; u.uA.value.copy(S.A); u.uB.value.copy(S.B); u.uC.value.copy(S.C); u.uF.value.copy(S.F); u.uS.value.copy(S.S); u.uW.value.copy(S.W); u.uH.value.copy(S.H); PWO.mat.uniformsNeedUpdate = true; }
+// what one who is hit sees: white-blue at the edges, once, and gone
+function pwoRim() {
+  if (PWO.rim) return PWO.rim; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, uniforms: { uV: { value: 0 }, uT: { value: 0 }, uAs: { value: 1.6 } }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    fragmentShader: `varying vec2 v; uniform float uV; uniform float uT; uniform float uAs;
+float h2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float n2( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + 1.0 ), f.x ), f.y ); }
+void main() { vec2 p = v * vec2( uAs, 1.0 ); float r = length( v * vec2( 0.80, 0.86 ) ), e = smoothstep( 0.72, 1.15, r ), d = abs( n2( p * 3.1 + vec2( uT * 0.7, 3.0 ) ) - n2( p * 3.3 + vec2( 9.0, - uT * 0.6 ) ) + ( n2( p * 17.0 ) - 0.5 ) * 0.16 ), l = ( 1.0 - smoothstep( 0.006, 0.030, d ) ) * smoothstep( 0.66, 0.90, r );
+ gl_FragColor = vec4( mix( vec3( 0.22, 0.42, 1.0 ), vec3( 0.95, 1.05, 1.25 ), max( l, e * 0.45 ) ), ( e * 0.55 + l * 0.75 ) * uV ); }` })); m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.visible = false; return PWO.rim = m;
+}
+function pwoSlot(id) {
+  for (const S of PWO.slots) if (S.on && S.id === id) return S; for (const S of PWO.slots) if (!S.on) return S; if (PWO.slots.length >= 8) return null; const v = () => new THREE.Vector3(), v4 = () => new THREE.Vector4();
+  const S = { on: false, id: 0, ph: '', at: 0, idle: 0, clock: 0, wc: 0, me: 0, root: null, bones: null, lift: 0, mine: false, spark: 0, A: v(), B: v(), C: v(), F: v(), S: v4(), W: v4(), H: v4(), dir: v(), q0: [new THREE.Quaternion(), new THREE.Quaternion()], q1: [new THREE.Quaternion(), new THREE.Quaternion()], wrote: false, mesh: new THREE.Mesh(pwoGeo(), pwoMat()) };
+  S.mesh.frustumCulled = false; S.mesh.renderOrder = 8; S.mesh.userData.noAO = true; S.mesh.userData.pwo = S; S.mesh.onBeforeRender = pwoPre; PWO.slots.push(S); return S;
+}
+const pwoSame = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) + Math.abs(a.w - b.w) < 1e-6;
+function pwoDrop(S) { if (S.wrote) for (let i = 0; i < 2; i++) if (S.bones && S.bones[i] && pwoSame(S.bones[i].quaternion, S.q1[i])) S.bones[i].quaternion.copy(S.q0[i]); S.wrote = false; }          // (only if nobody has posed him since)
+function pwoOff(S) { pwoDrop(S); scene.remove(S.mesh); S.on = false; S.ph = ''; S.root = S.bones = null; S.me = 0; pwoRimSet(); }
+function pwoRimSet() { let v = 0; for (const S of PWO.slots) if (S.on) v = Math.max(v, S.me); if (v > 0.01) { const r = pwoRim(); if (r.parent !== scene) scene.add(r); r.visible = true; r.material.uniforms.uV.value = v; r.material.uniforms.uT.value = SK7.t.value; r.material.uniforms.uAs.value = camera.aspect; } else if (PWO.rim && PWO.rim.parent) { PWO.rim.visible = false; scene.remove(PWO.rim); } }
+// his free arm goes up. After his body has been posed for this picture, before it is drawn; the next pose writes over it
+function pwoLift(S) {
+  const B = S.bones; if (!B || !B[0] || !B[1] || !B[2]) return; pwoDrop(S); const { a, b, q, q2, q3, up } = PWO; S.q0[0].copy(B[0].quaternion); S.q0[1].copy(B[1].quaternion);
+  if (S.lift > 0.001) { B[0].parent.updateWorldMatrix(true, false); for (let i = 0; i < 2; i++) { B[i].updateWorldMatrix(true, false); B[i + 1].updateWorldMatrix(false, false); a.setFromMatrixPosition(B[i].matrixWorld); b.setFromMatrixPosition(B[i + 1].matrixWorld).sub(a).normalize(); up.set(-S.dir.x * 0.1, 1, -S.dir.z * 0.1); up.x += S.dir.z * (i ? -0.02 : 0.34); up.z -= S.dir.x * (i ? -0.02 : 0.34); if (i === 0) up.y = 0.75; up.normalize();
+    q.setFromUnitVectors(b, up); B[i].parent.getWorldQuaternion(q2); q3.copy(q2).invert().multiply(q).multiply(q2).multiply(B[i].quaternion); B[i].quaternion.slerp(q3, S.lift); S.q1[i].copy(B[i].quaternion); } S.q1[0].copy(B[0].quaternion); S.wrote = true; }
+  B[2].updateWorldMatrix(true, false); S.A.setFromMatrixPosition(B[2].matrixWorld); a.setFromMatrixPosition(B[1].matrixWorld); a.subVectors(S.A, a).normalize(); S.A.addScaledVector(a, 0.13);
+}
+function pwoSnd(ph, x, y, z, hit, mine) {
+  if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.045), 0.05, 1.15) * (mine ? 0.75 : 1), o = sOut(p.pan, v, 0.4, clamp(16000 - p.dist * 170, 1600, 16000)), t = AU.ctx.currentTime + 0.004;
+  const tick = (at, n, g, f) => { for (let i = 0; i < n; i++) sNoise(o, t + at + i * (0.03 + 0.045 * Math.random()), { type: 'highpass', f: f * (0.8 + 0.6 * Math.random()), dur: 0.012 + 0.02 * Math.random(), gain: g * (0.5 + 0.7 * Math.random()), attack: 0.001 }); };
+  if (ph === 'wind') { sNoise(o, t, { type: 'lowpass', f: 90, f2: 420, dur: 0.12, gain: 0.95, attack: 0.36 }); sTone(o, t, { type: 'sawtooth', f: 74, f2: 210, dur: 0.06, gain: 0.20, attack: 0.36 }); sNoise(o, t, { f: 2600, f2: 7200, q: 2.5, dur: 0.05, gain: 0.30, attack: 0.36 }); tick(0.03, 8, 0.45, 3200); }
+  else if (ph === 'out') { sNoise(o, t, { type: 'highpass', f: 5200, f2: 900, dur: 0.09, gain: 1.0, attack: 0.001 }); sNoise(o, t, { type: 'lowpass', f: 3800, f2: 160, dur: 0.42, gain: 1.0, attack: 0.002 }); sTone(o, t, { f: 170, f2: 34, dur: 0.40, gain: 0.75 }); sNoise(o, t + 0.09, { f: 2400, f2: 700, q: 0.7, dur: 0.12, gain: 0.55, attack: 0.002 }); sNoise(o, t + 0.18, { type: 'lowpass', f: 300, f2: 60, dur: 0.95, gain: 0.75, attack: 0.12 }); }
+  else if (hit) { tick(0, 9, 0.38, 2600); sTone(o, t, { type: 'sawtooth', f: 118, f2: 92, dur: 0.24, gain: 0.10, attack: 0.02 }); sNoise(o, t, { f: 5200, f2: 2400, q: 0.8, dur: 0.36, gain: 0.16, attack: 0.02 }); }
+  else tick(0, 4, 0.22, 3000);
+}
+function pwoFrame(o) {
+  const S = pwoSlot(o.id); if (!S) return; const { f, s } = PWO, u = clamp(o.u, 0, 1), ph = o.ph, dt = Math.min(o.dt || 0.016, 0.05);
+  if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.clock = o.id * 0.37 % 1; S.wc = S.clock; S.spark = 0; S.me = 0; S.lift = 0; S.wrote = false; S.S.set(0, 0, 0, 0); S.W.set(0, 0, 0, 0); S.H.set(0, 0, 0, 1); S.root = null; S.bones = null; scene.add(S.mesh); }
+  if (S.root !== o.root) { pwoDrop(S); S.root = o.root || null; const rig = S.root && S.root.userData.rig, B = rig && rig.bones; S.bones = B ? [B[SOL.bi.LeftArm], B[SOL.bi.LeftForeArm], B[SOL.bi.LeftHand]] : null; }
+  S.at = performance.now(); S.idle = 0; S.mine = !!o.mine; const cp = Math.cos(o.pitch || 0); f.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); s.set(Math.cos(o.yaw), 0, -Math.sin(o.yaw)); S.dir.copy(f);
+  if (S.mine) { const e = camera.position; f.set(f.x * cp, Math.sin(o.pitch || 0), f.z * cp); PWO.up.crossVectors(s, f); S.A.copy(e).addScaledVector(f, 0.62).addScaledVector(s, -0.40).addScaledVector(PWO.up, -0.20); S.F.copy(e).addScaledVector(f, 0.50).addScaledVector(s, -0.46).addScaledVector(PWO.up, -0.62); }
+  else { S.F.set(o.ax, o.ay + 0.05, o.az); if (!S.bones) S.A.set(o.ax, o.ay + 2.15, o.az).addScaledVector(s, -0.3); }
+  // where it goes: to the first one hit, from there to the second
+  const L = o.list || [], n = o.hit ? L.length : 0; if (n) S.B.set(L[0][0], L[0][1], L[0][2]); else S.B.set(o.tx, o.ty, o.tz); if (n > 1) S.C.set(L[1][0], L[1][1], L[1][2]); else S.C.copy(S.B);
+  if (ph !== S.ph) { const h = ph === 'back'; pwoSnd(ph, h ? S.B.x : S.A.x, h ? S.B.y : S.A.y, h ? S.B.z : S.A.z, n > 0, S.mine); if (ph === 'out') { for (let i = 0; i < Math.max(1, Math.min(n, 2)); i++) pwoBurst(i ? S.C : S.B, n ? 16 : 12); S.S.x = (S.S.x + 1 + (o.id * 5) % 40) % 90; S.seed = S.S.x; } S.ph = ph; }
+  S.clock += dt; const k = ph === 'wind' ? pwoS(0, 0.5, u) : ph === 'out' ? 1 - pwoS(0.3, 1, u) * 0.6 : 0.4 * (1 - pwoS(0, 0.5, u)); S.wc += dt * (ph === 'wind' ? 0.8 + 1.4 * u : 1);
+  S.lift = ph === 'wind' ? pwoS(0, 0.55, u) : ph === 'out' ? 1 : 1 - pwoS(0.15, 0.95, u);
+  // the bolt comes at once, takes a new shape twice, and only gets weaker: it never goes out and on again
+  const bolt = ph === 'out' ? 1 - 0.55 * u : ph === 'back' ? 0.45 * (1 - pwoS(0, 0.30, u)) : 0, body = ph === 'out' ? pwoS(0.15, 0.4, u) : ph === 'back' ? 1 - pwoS(0.55, 1, u) : 0;
+  if (ph === 'out') S.S.x = S.seed + (u < 0.34 ? 0 : u < 0.68 ? 1 : 2); S.S.y = bolt; S.S.z = ph === 'out' ? (n > 1 ? 2 : 1) * clamp(u / 0.16, 0, 1) : ph === 'back' ? 2 : 0; S.S.w = n > 1 ? 1 : 0;
+  S.W.set(k * (S.mine ? 0.8 : 1), body, S.mine ? 1 : 0, S.clock); S.H.set(n ? 1 : 0, ph === 'wind' ? 0.9 * pwoS(0.2, 1, u) : Math.max(bolt, 0.5 * k), S.wc, S.mine ? 0.62 : o.me ? 0.5 : 1);
+  // sparks and smoke, a few
+  S.spark += dt; if (S.spark > 0.035) { S.spark = 0; if (ph === 'wind' && !S.mine) { partAdd.spawn(S.A.x + rand(-0.4, 0.4), S.A.y + rand(-0.2, 0.4), S.A.z + rand(-0.4, 0.4), 0, 0.2, 0, 0.2, 0.05, 0.01, 0.5, 0.75, 1.4, 0.8); partNorm.spawn(S.A.x + rand(-0.35, 0.35), S.A.y + 0.35 + rand(0, 0.25), S.A.z + rand(-0.35, 0.35), 0, 0.05, 0, 0.55, 0.16, 0.42, 0.05, 0.06, 0.09, 0.38, 0, 1); }
+    if (ph === 'back') for (let i = 0; i < Math.min(n, 2); i++) { if (i === 0 && o.me) continue; const P = i ? S.C : S.B; partNorm.spawn(P.x + rand(-0.2, 0.2), P.y + rand(-0.2, 0.35), P.z + rand(-0.2, 0.2), rand(-0.1, 0.1), 0.7, rand(-0.1, 0.1), 0.8, 0.12, 0.45, 0.16, 0.17, 0.20, 0.30, -0.2, 1); } }
+  S.me = o.me ? ph === 'out' ? pwoS(0.04, 0.20, u) * (1 - 0.35 * u) : ph === 'back' ? 0.65 * (1 - pwoS(0, 0.7, u)) : 0 : 0; pwoRimSet();
+  // one who is hit has the light in front of him, not in his eyes: it ends at the lower edge of what he sees
+  if (o.me) { const e = camera.position; for (const P of [S.B, S.C]) if (Math.hypot(P.x - e.x, P.z - e.z) < 0.6 && Math.abs(P.y - e.y) < 1.2) { P.y = e.y - 0.55; S.W.y = 0; } }
+}
+function pwoBurst(P, n) { for (let i = 0; i < n; i++) partAdd.spawn(P.x, P.y, P.z, rand(-3.2, 3.2), rand(-0.5, 3.4), rand(-3.2, 3.2), rand(0.18, 0.45), 0.055, 0.012, 0.65, 0.95, 1.8, 0.95, 9, 0.6); }
+const pwoDone = id => { for (const S of PWO.slots) if (S.on && S.id === id) pwoOff(S); };
+function pwoPrep() {
+  const key = MAP.id + (UL.on ? 'u' : '') + (UM.on ? 'm' : ''); if (PWO.warm || PWO.warmed === key) return; PWO.warmed = key; const g = new THREE.Group(), a = new THREE.Mesh(pwoGeo(), pwoMat()), r = new THREE.Mesh(pwoRim().geometry, pwoRim().material); r.material.uniforms.uV.value = 0; g.add(a, r); g.traverse(m => { m.frustumCulled = false; m.userData.noAO = true; }); scene.add(g); PWO.warm = { g, n: 2 };
+}
+// (his arm, once he has been posed; and what was forgotten puts itself away: nobody has asked for it for half a second)
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (PWO.warm && --PWO.warm.n < 1) { scene.remove(PWO.warm.g); PWO.warm = null; } for (const S of PWO.slots) if (S.on) { if (!paused && ++S.idle > 4 && performance.now() - S.at > 500) pwoOff(S); else if (S.bones) pwoLift(S); } }; }
+{ const r0 = resetFx; resetFx = function () { r0(); for (const S of PWO.slots) if (S.on) pwoOff(S); }; }
+if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.odin = { frame: pwoFrame, done: pwoDone, prep: pwoPrep, S: PWO }; }
+
+/* =====================================================================
    GUN PARTS AGAINST PLAYERS
    In waves, co-op and the campaign a part is bought with cash during the match. Against players there is no shop, so a part is bought here once,
    for PP_TIMES its cash price in the store's money. It is then his for good, on every gun it fits, and he says on which guns it is.
@@ -30512,11 +30852,19 @@ queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { czOver 
 // hostiles; a player who is caught is dragged by his own game.  What it looks like is MYTH.snatch (sk8_snatch.js).
 const MYP = {
   hold: 0.2,                                 // V held this long is the power; let go sooner it is a strike
-  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 0.55, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 1.5, off: 1.0, slack: 3 }
+  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 0.55, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 1.5, off: 1.0, slack: 3 },
+  // ERUPTION: everyone within r of him, then they burn.  burn: [how many times, how much, on hostiles]
+  magma: { name: 'ERUPTION', cd: 20, wind: 0.45, out: 0.6, back: 1.4, r: 4, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
+  // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
+  eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 3, back: 0.35, near: 3 },
+  // CHAIN LIGHTNING: the one aimed at, then the nearest other one within jump of him
+  odin: { name: 'LIGHTNING', cd: 20, wind: 0.4, out: 0.35, back: 0.4, reach: 14, reachAi: 22, dmg: 40, dmg2: 20, dmgAi: 160, dmg2Ai: 80, jump: 6, off: 1.0, slack: 4, w: 'lightning' }
 };
+const MYP_IDS = ['levi', 'magma', 'eclipse', 'odin'];
+const mypBurns = [];          // (host) { by, id, n, t }
 const MYS = { press: -1, readyAt: -99, on: new Map(), say: '' };          // on: owner's id -> the snatch under way
 const mypOn = () => !(CAM.on || (MAP && MAP.camp) || (typeof LY !== 'undefined' && LY.on)) && !(PV.on && (PV.myth === 0 || PV.mode === 'gun' || PV.mode === 'siege'));
-const mypMine = () => { const c = sk8pChar(COS.s); return MYP[c] && c !== 'hold' ? c : ''; };
+const mypMine = () => { const c = sk8pChar(COS.s); return MYP_IDS.indexOf(c) >= 0 ? c : ''; };
 const mypMe = () => (NET.on ? NET.me : 0);
 const mypUp = id => { if (id === mypMe()) return !player.dead && !player.down; const p = NET.players.get(id); return !!p && p.inRun && pUp(p); };
 const mypPos = id => { if (id === mypMe()) return player.pos; const p = NET.players.get(id); return p && (p.brain ? p.brain.pos : p.av && p.av.root ? p.av.root.position : p.view.pos); };
@@ -30529,9 +30877,9 @@ function mypStart() {
   mypAdd(mypMe(), c); mypTell({ t: 'my', k: 'w' });
 }
 function mypTell(m) { if (!NET.on) return; if (NET.host) { m.by = NET.me; netAll(m); } else netSend(m); }
-function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, o: { id: by } }; MYS.on.set(by, s); return s; }
-function mypEnd(by) { if (!MYS.on.delete(by)) return; if (MYTH.snatch && MYTH.snatch.done) MYTH.snatch.done(by); }
-function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); MYS.press = -1; MYS.readyAt = -99; }
+function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, ids: null, list: [], shot: wp.lastShotT, o: { id: by } }; MYS.on.set(by, s); return s; }
+function mypEnd(by) { if (!MYS.on.delete(by)) return; if (MYTH.snatch && MYTH.snatch.done) MYTH.snatch.done(by); if (MYTH.act) for (const k in MYTH.act) if (MYTH.act[k].done) MYTH.act[k].done(by); }
+function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); mypBurns.length = 0; MYS.press = -1; MYS.readyAt = -99; }
 
 /* ---------- the owner: who is in front of me ---------- */
 function mypPick(P) {
@@ -30545,13 +30893,38 @@ function mypPick(P) {
   const k = rayWorld(o.x, o.y, o.z, _fwd.x, _fwd.y, _fwd.z, reach) ? Math.max(1, Math.hypot(hitRes.x - o.x, hitRes.y - o.y, hitRes.z - o.z) - 0.3) : reach; return { e: null, x: o.x + _fwd.x * k, y: o.y + _fwd.y * k, z: o.z + _fwd.z * k };
 }
 function mypLoose(s) {
-  const P = MYP[s.c], g = mypPick(P), m = { t: 'my', k: 'o', v: -1, e: -1, x: r1(g.x), y: r1(g.y), z: r1(g.z) };
+  const P = MYP[s.c], g = P.reach ? mypPick(P) : { e: null, x: player.pos.x, y: player.pos.y, z: player.pos.z }, m = { t: 'my', k: 'o', v: -1, e: -1, x: r1(g.x), y: r1(g.y), z: r1(g.z) };
   if (g.e) { if (PV.on) m.v = -1 - g.e.id; else m.e = g.e.id; } fxShake = Math.max(fxShake, 0.25);
-  if (!NET.on || NET.host) mypJudge(mypMe(), m); else { mypOut(s, m, !!g.e); netSend(m); }
+  if (!NET.on || NET.host) mypJudge(mypMe(), m); else { mypOut(s, m, !!g.e); if (g.e && s.c === 'odin') s.ids = [PV.on ? m.v : m.e]; netSend(m); }
 }
+// who a power may touch, as bodies: [id, place]; id is a player's number in a match, a hostile's in waves
+const mypFoe = (by, v) => { const a = NET.players.get(by); return !!v && v.id !== by && v.inRun && !pDead(v) && !(pvpTeams() && a && v.team === a.team) && !(PV.mode === 'warden' && (v.id === PV.wd) === (by === PV.wd)) && !(v.bot && timeNow < (v.botInv || 0)); };
+function mypFoes(by) { const L = []; if (PV.on) { if (!PV.live || (PV.mode === 'snd' && !sdLive())) return L; for (const v of NET.players.values()) { const b = mypFoe(by, v) && mypPos(v.id); if (b) L.push([v.id, b]); } } else for (const e of enemies) if (e.alive && !e.suit) L.push([e.id, e.pos]); return L; }
+const mypSees = (a, b) => losClear(a.x, a.y + 1.2, a.z, b.x, b.y + 1.15, b.z) || losClear(a.x, a.y + 1.5, a.z, b.x, b.y + 1.5, b.z);
+function mypHurt(by, id, amt, amtAi, w, st) {          // (host, or alone)
+  const a = mypPos(by) || player.pos; if (PV.on) { pvpDeliver({ to: id, a: amt, by, w, x: r1(a.x), z: r1(a.z) }); return; }
+  const e = enemies.find(e => e.id === id); if (!e || !e.alive) return; const dx = e.pos.x - a.x, dz = e.pos.z - a.z, d = Math.hypot(dx, dz) || 1, inf = { byPlayer: true, head: false, ap: 0.5, stagger: st || 0, weapon: null, wkey: w, dir: new THREE.Vector3(dx / d, 0, dz / d) }; if (NET.on) inf.by = by; damageEnemy(e, amtAi, inf);
+}
+function mypJudge2(s, by, m) {
+  const P = MYP[s.c], a = mypPos(by), ids = [];
+  if (s.c === 'magma') { for (const [id, b] of mypFoes(by)) if (Math.hypot(b.x - a.x, b.z - a.z) <= P.r + 0.3 && Math.abs(b.y - a.y) <= P.dy && mypSees(a, b)) ids.push(id); for (const id of ids) { mypHurt(by, id, P.dmg, P.dmgAi, P.w, 0.6); mypBurns.push({ by, id, n: P.burn[0], t: P.every }); } }
+  else if (s.c === 'odin') {
+    const F = mypFoes(by), want = PV.on ? m.v : m.e, one = F.find(f => f[0] === want), max = (PV.on ? P.reach : P.reachAi) + P.slack;
+    if (one && Math.hypot(one[1].x - a.x, one[1].y - a.y, one[1].z - a.z) <= max) { ids.push(one[0]); let two = null, bd = P.jump; for (const f of F) { if (f === one) continue; const d = Math.hypot(f[1].x - one[1].x, f[1].y - one[1].y, f[1].z - one[1].z); if (d < bd && mypSees(one[1], f[1])) { bd = d; two = f; } } if (two) ids.push(two[0]); mypHurt(by, ids[0], P.dmg, P.dmgAi, P.w, 0.8); if (two) mypHurt(by, ids[1], P.dmg2, P.dmg2Ai, P.w, 0.6); }
+  }
+  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c === 'eclipse'); s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false);
+  if (NET.on) netAll({ t: 'my', k: 'o', by, v: -1, e: -1, h: s.hit ? 1 : 0, x: m.x, y: m.y, z: m.z, l: ids });
+}
+function mypBurnTick(dt) {
+  if (NET.on && !NET.host) return; const P = MYP.magma;
+  for (let i = mypBurns.length - 1; i >= 0; i--) { const b = mypBurns[i]; if ((b.t -= dt) > 0) continue; b.t = P.every; const v = PV.on ? NET.players.get(b.id) : enemies.find(e => e.id === b.id), ok = PV.on ? mypFoe(b.by, v) : v && v.alive; if (!ok || b.n-- <= 0) { mypBurns.splice(i, 1); continue; } mypHurt(b.by, b.id, P.burn[1], P.burn[2], P.w, 0); }
+}
+// ECLIPSE in his blackout: is this one (a player's view) out of sight for something this far off
+function mypHid(view, dist) { if (!MYS.on.size) return false; for (const s of MYS.on.values()) if (s.c === 'eclipse' && s.ph === 'out' && dist > MYP.eclipse.near && (netView(s.by) === view || (s.by === mypMe() && view === player))) return true; return false; }
+function mypReveal(s) { if (s.ph === 'out') { s.ph = 'back'; s.t = 0; } }
 /* ---------- the host: could it be true ---------- */
 function mypJudge(by, m) {
-  const s = MYS.on.get(by); if (!s || s.sure) return; const P = MYP[s.c], a = mypPos(by); let ok = false;
+  const s = MYS.on.get(by); if (!s || s.sure) return; if (s.c !== 'levi') { mypJudge2(s, by, m); return; } const P = MYP[s.c], a = mypPos(by); let ok = false;
   if (PV.on) { const v = NET.players.get(m.v), b = v && mypPos(m.v); ok = PV.live && !!v && v.id !== by && v.inRun && !pDead(v) && !(pvpTeams() && v.team === (NET.players.get(by) || {}).team) && !(PV.mode === 'warden' && (v.id === PV.wd) === (by === PV.wd)) && !(PV.mode === 'snd' && !sdLive()) && !(v.bot && timeNow < (v.botInv || 0)) && !!b && Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < P.reach + P.slack; }
   else { const e = enemies.find(e => e.id === m.e); ok = !!e && e.alive && Math.hypot(e.pos.x - a.x, e.pos.z - a.z) < P.reachAi + P.slack; }
   s.sure = true; mypOut(s, m, ok); if (NET.on) netAll({ t: 'my', k: 'o', by, v: m.v, e: m.e, h: ok ? 1 : 0, x: m.x, y: m.y, z: m.z });
@@ -30560,11 +30933,13 @@ function mypOut(s, m, hit) { if (s.ph === 'wind') { s.ph = 'out'; s.t = 0; } s.v
 function mypHostRx(p, d) {
   if (!p.inRun || pDead(p) || !mypOn()) return; const c = sk8pChar(cosOf(p.id)[2]), P = MYP[c]; if (!P || !P.cd) return;
   if (d.k === 'w') { if (timeNow - (p.mypT === undefined ? -99 : p.mypT) < P.cd - 1.5) return; p.mypT = timeNow; mypAdd(p.id, c); netAll({ t: 'my', k: 'w', by: p.id }, false, p.id); }
+  else if (d.k === 'x') { const s = MYS.on.get(p.id); if (s && s.c === 'eclipse') { mypReveal(s); netAll({ t: 'my', k: 'x', by: p.id }, false, p.id); } }
   else if (d.k === 'o') { const s = MYS.on.get(p.id); if (s && s.ph === 'wind') mypJudge(p.id, { v: d.v === undefined ? -1 : d.v | 0, e: d.e === undefined ? -1 : d.e | 0, x: +d.x || 0, y: +d.y || 0, z: +d.z || 0 }); }
 }
 function mypRx(d) {
   const by = d.by | 0; if (d.k === 'w') { const c = sk8pChar(cosOf(by)[2]); if (by !== NET.me && MYP[c]) mypAdd(by, c); return; }
-  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
+  if (d.k === 'x') { const s = MYS.on.get(by); if (s) mypReveal(s); return; }
+  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (s.c !== 'levi') { s.ids = Array.isArray(d.l) ? d.l.slice(0, 40).map(i => i | 0) : []; if (by === NET.me) { s.hit = !!d.h; if (s.ids.length) hudHitmarker(false, false); } else mypOut(s, d, !!d.h); return; } if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
 }
 /* ---------- the bite, and the dragging ---------- */
 const mypPrey = s => s.v >= 0 ? mypPos(s.v) : s.e >= 0 || !PV.on ? (enemies.find(e => e.id === s.e) || {}).pos : null;
@@ -30589,11 +30964,12 @@ function mypDragMe(a, left, P) {
 function mypTick(dt) {
   if (MYS.press >= 0) { if (!mypCan()) MYS.press = -1; else if (!keys.KeyV) { MYS.press = -1; melStrike(); } else if (timeNow - MYS.press >= MYP.hold) mypStart(); }
   const live = gameState === 'playing' || gameState === 'dead'; if (!live) { if (MYS.on.size) mypClear(); mypHud(); return; }
-  const me = mypMe();
+  const me = mypMe(); if (mypBurns.length) mypBurnTick(dt);
   for (const s of [...MYS.on.values()]) {
     const P = MYP[s.c], mine = s.by === me, a = mypPos(s.by); s.t += dt; if (!a || (!mypUp(s.by) && s.ph !== 'back')) { mypEnd(s.by); continue; }
-    if (mine && s.ph !== 'back') { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
+    if (mine && s.ph !== 'back' && !(s.c === 'eclipse' && s.ph === 'out')) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
     if (s.ph === 'wind' && s.t >= P.wind) { if (mine) mypLoose(s); else if (s.t > P.wind + 1.2) { mypEnd(s.by); continue; } }
+    if (s.c !== 'levi') { mypRest(s, P, mine, a, dt); continue; }
     let prey = s.ph === 'out' || s.ph === 'pull' ? s.hit ? mypPrey(s) : null : null;
     if (s.ph === 'out' && s.t >= P.out) { if (s.hit && prey) { s.ph = 'pull'; s.t = 0; mypBite(s); if (s.v === me && !player.dead) { player.vel.y = Math.max(player.vel.y, 1.6); player.onGround = false; } } else { s.ph = 'back'; s.t = 0; } }
     if (s.ph === 'pull') {
@@ -30606,6 +30982,15 @@ function mypTick(dt) {
     if (MYTH.snatch) { const o = s.o, p = NET.players.get(s.by), T = P[s.ph]; o.mine = mine; o.prey = s.v === me && s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.hit = s.hit; o.ph = s.ph; o.u = clamp(s.t / T, 0, 1); o.dt = dt; MYTH.snatch.frame(o); }
   }
   mypHud();
+}
+// the three that do not drag: through their phases, and drawn
+function mypRest(s, P, mine, a, dt) {
+  if (s.c === 'eclipse' && mine && s.ph === 'out' && (wp.lastShotT > s.shot0 || wp.meleeA > 0 || player.nades < s.nd0)) { mypReveal(s); mypTell({ t: 'my', k: 'x' }); }
+  if (s.ph === 'out' && s.shot0 === undefined) { s.shot0 = wp.lastShotT; s.nd0 = player.nades; }
+  if (s.ph === 'out' && s.t >= P.out) { s.ph = 'back'; s.t = 0; } if (s.ph === 'back' && s.t >= P.back) { mypEnd(s.by); return; }
+  const A = MYTH.act && MYTH.act[s.c]; if (!A) return; const o = s.o, p = NET.players.get(s.by), L = s.list; let n = 0, me = false;
+  if (s.ids) for (const id of s.ids) { const q = PV.on ? mypPos(id) : (enemies.find(e => e.id === id) || {}).pos; if (!q) continue; const c = L[n] || (L[n] = [0, 0, 0]); c[0] = q.x; c[1] = q.y + 1.15; c[2] = q.z; n++; if (PV.on && id === mypMe()) me = true; } L.length = n;
+  o.mine = mine; o.me = me; o.list = L; o.hit = s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.ph = s.ph; o.u = clamp(s.t / P[s.ph], 0, 1); o.dt = dt; o.mate = !mine && !!p && PV.on && !pvpFoe(s.by) || !PV.on; A.frame(o);
 }
 /* ---------- what I see of it: ready or how long, under the grenades ---------- */
 let _mypEl = null;
@@ -30622,7 +31007,9 @@ function mypHud() {
 /* ---------- the lobby switch ---------- */
 const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">MYTHIC POWERS <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
 function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; saveSettings(); netLobbySync(); sfxUI('hover'); }
-queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. LEVIATHAN HAS A POWER: HOLD [V] AND THE SERPENT DRAGS SOMEONE TO YOU.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos }); });
+queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD ERUPTS, ECLIPSE GOES UNSEEN, ALLFATHER THROWS LIGHTNING, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes }); });
+// worked out ahead, in the menu and the lobby, one at a time: my own power, and in a room everybody's
+{ let at = 0, i = 0; const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (gameState !== 'menu') return; const n = performance.now(); if (n - at < 700) return; at = n; const L = NET.on ? MYP_IDS : [mypMine()], c = L[i++ % L.length]; if (!c || SK8P.q.length || SK7Q.length) return; const A = c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[c]; if (A && A.prep) try { A.prep(); } catch (e) { console.warn('power', c, e); } }; }
 
 window.__game = {
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
