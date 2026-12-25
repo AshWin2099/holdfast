@@ -26446,11 +26446,13 @@ function tutDummy(live) {
   const e = spawnEnemy('rifle', { x: sx, z: sz }); e.pos.set(sx, groundH(sx, sz), sz); if (live) e.T = Object.assign({}, e.T, { dmg: 4, acc: 0.3 }); else e.stun = 1e9; TUT.dummy = e; tutMark(sx, sz);
 }
 function tutStart() {
-  if (gameState !== 'menu' || NET.on || TUT.wait) return;
+  if (gameState !== 'menu' || NET.on || TUT.wait) return; initAudio();
   if (MAP.id !== 'depot') { pickMap('depot', true); TUT.wait = setInterval(() => { if (gameState === 'menu' && MAP.id === 'depot') { clearInterval(TUT.wait); TUT.wait = 0; tutGo(); } }, 120); return; }          // (it is laid out on the Depot: that is built first)
   tutGo();
 }
-function tutGo() { TUT.on = true; TUT.i = -1; TUT.done = false; TUT.dummy = null; newRun(); H.hud.classList.add('tut'); tutNext(); }
+function tutGo() { TUT.on = true; TUT.i = -1; TUT.done = false; TUT.dummy = null; newRun(); H.hud.classList.add('tut'); tutNext();
+  // the mouse is taken as in any other run; if the map had to be built first the click may be too old for the browser, and one more is asked for
+  if (NOLOCK || freeLook || (navigator.userActivation && navigator.userActivation.isActive)) lockPointer(); else { paused = true; showPause(false); H.pauseTitle.textContent = 'READY · CLICK RESUME TO START'; } }
 function tutNext() { TUT.i++; TUT.t = 0; TUT.v = {}; const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(true); return; } s.go(TUT.v); tutCard(); sfxUI('buy'); }
 function tutCard() {
   const el = $('tutCard'), s = TUT_STEPS[TUT.i]; if (!el) return; if (!TUT.on || !s) { el.classList.add('hidden'); return; }
