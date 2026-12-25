@@ -30850,7 +30850,7 @@ if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.eclipse =
    his own raised hand is one more.  One more draw for everybody, over the picture: the sky darkens, one soft flash, and for one who is hit the arcs along the edges.
    ===================================================================== */
 const PWO = { MAX: 41, slots: [], geo: null, mat: null, rim: null, warm: null, warmed: '', q: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion(), f: new THREE.Vector3(), s: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(), d: new Float32Array(41) };
-const PWO_T = { wind: 0.9, out: 0.4, back: 2.6 };
+const PWO_T = { wind: 1.5, out: 0.4, back: 2.6 };
 const pwoS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function pwoBase() {
   if (PWO.geo) return PWO.geo; const P = [], K = [], idx = []; let sd = 0;
@@ -31010,8 +31010,8 @@ const MYP = {
   magma: { name: 'LAVA DIVE', cd: 30, wind: 0.7, out: 0.9, back: 2, r: 6, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
   // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
   eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 3, back: 0.35, near: 3 },
-  // THUNDER: from the sky onto every enemy on the map; stun: seconds he can neither move nor fight; safe: seconds after the strike before it can stun him again
-  odin: { name: 'THUNDER', cd: 45, wind: 0.9, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' }
+  // THUNDER: from the sky onto every enemy with nothing over his head; stun: seconds he can neither move nor fight; safe: seconds after the strike before it can stun him again
+  odin: { name: 'THUNDER', cd: 30, wind: 1.5, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' }
 };
 const MYP_IDS = ['levi', 'magma', 'eclipse', 'odin'];
 const mypBurns = [];          // (host) { by, id, n, t }
@@ -31030,7 +31030,7 @@ function mypStart(at) {
   const s = mypAdd(mypMe(), c), m = { t: 'my', k: 'w' }; if (at) { s.at = at; m.p = at; } mypTell(m);
 }
 function mypTell(m) { if (!NET.on) return; if (NET.host) { m.by = NET.me; netAll(m); } else netSend(m); }
-function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, ids: null, list: [], shot: wp.lastShotT, o: { id: by } }; MYS.on.set(by, s); return s; }
+function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, ids: null, list: [], shot: wp.lastShotT, o: { id: by } }; MYS.on.set(by, s); if (c === 'odin') mypSkyWarn(by); return s; }
 function mypEnd(by) { if (!MYS.on.delete(by)) return; if (MYTH.snatch && MYTH.snatch.done) MYTH.snatch.done(by); if (MYTH.act) for (const k in MYTH.act) if (MYTH.act[k].done) MYTH.act[k].done(by); }
 function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); mypBurns.length = 0; MYS.stunT = -9; MYS.press = -1; MYS.readyAt = -99; }
 
@@ -31059,10 +31059,18 @@ function mypHurt(by, id, amt, amtAi, w, st) {          // (host, or alone)
   const a = mypPos(by) || player.pos; if (PV.on) { pvpDeliver({ to: id, a: amt, by, w, x: r1(a.x), z: r1(a.z) }); return; }
   const e = enemies.find(e => e.id === id); if (!e || !e.alive) return; const dx = e.pos.x - a.x, dz = e.pos.z - a.z, d = Math.hypot(dx, dz) || 1, inf = { byPlayer: true, head: false, ap: 0.5, stagger: st || 0, weapon: null, wkey: w, dir: new THREE.Vector3(dx / d, 0, dz / d) }; if (NET.on) inf.by = by; damageEnemy(e, amtAi, inf);
 }
+// is there only sky over this place (feet at p)?  A roof, a floor, a bridge or a container keeps the lightning off; the crown of a tree does not
+const MYP_HALL = { factory: 5 };          // (a map that is all one hall: only what hangs lower than this over his head keeps it off)
+function mypOpen(p) {
+  const hall = MYP_HALL[MAP.id]; if (!hall && MAP.indoor && MAP.indoor(p.x, p.z) && (!MAP.inBox || p.y + 1.5 < MAP.inBox[2])) return false;
+  let y = p.y + 1.2; for (let i = 0; i < 6; i++) { if (!rayWorld(p.x, y, p.z, 0, 1, 0, hall ? Math.max(0.1, p.y + 1.2 + hall - y) : 90)) return true; const c = hitRes.col; if (!c || !c.crown) return false; y = c.y1 + 0.05; } return true;
+}
+// the warning, for whoever stands in the open while it gathers
+function mypSkyWarn(by) { if (PV.on && by !== NET.me && pvpFoe(by) && !player.dead && mypOpen(player.pos)) hudBanner('LIGHTNING COMING', MYP_HALL[MAP.id] ? 'Get under something low' : 'Get under a roof', 1.4); }
 function mypJudge2(s, by, m) {
   const P = MYP[s.c], a = mypPos(by), ids = [];
-  if (s.c === 'odin') for (const [id, b] of mypFoes(by)) { if (ids.length >= 40) break; ids.push(id); mypHurt(by, id, P.dmg, P.dmgAi, P.w, 0); const e = PV.on ? (NET.players.get(id) || {}).brain : enemies.find(e => e.id === id); if (e && e.alive && e.kind !== 'boss' && !(timeNow < e.zapSafe)) { e.zapT = timeNow + P.stun; e.zapSafe = e.zapT + P.safe; e.zx = e.pos.x; e.zz = e.pos.z; } }
-  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c !== 'odin'); s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false); if (s.c === 'odin' && PV.on) mypStunMe(ids);
+  if (s.c === 'odin') for (const [id, b] of mypFoes(by)) { if (ids.length >= 40) break; if (!mypOpen(b)) continue; ids.push(id); mypHurt(by, id, P.dmg, P.dmgAi, P.w, 0); const e = PV.on ? (NET.players.get(id) || {}).brain : enemies.find(e => e.id === id); if (e && e.alive && e.kind !== 'boss' && !(timeNow < e.zapSafe)) { e.zapT = timeNow + P.stun; e.zapSafe = e.zapT + P.safe; e.zx = e.pos.x; e.zz = e.pos.z; } }
+  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c !== 'odin'); s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false); if (s.c === 'odin') { if (PV.on) mypStunMe(ids); if (by === mypMe() && !ids.length) hudBanner('NOBODY IN THE OPEN', '', 1.6); }
   if (NET.on) netAll({ t: 'my', k: 'o', by, v: -1, e: -1, h: s.hit ? 1 : 0, x: m.x, y: m.y, z: m.z, l: ids });
 }
 // he comes up: the host (or I, alone) says who stood too near
@@ -31128,7 +31136,7 @@ function mypRx(d) {
   const by = d.by | 0; if (d.k === 'w') { const c = sk8pChar(cosOf(by)[2]); if (by !== NET.me && MYP[c]) { const s = mypAdd(by, c); if (d.p) s.at = d.p; } return; }
   if (d.k === 'l') { const s = MYS.on.get(by); if (s) { s.ids = Array.isArray(d.l) ? d.l : []; if (by === NET.me && s.ids.length) hudHitmarker(false, false); } return; }
   if (d.k === 'x') { const s = MYS.on.get(by); if (s) mypReveal(s); return; }
-  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (s.c !== 'levi') { s.ids = Array.isArray(d.l) ? d.l.slice(0, 40).map(i => i | 0) : []; if (s.c === 'odin' && PV.on) mypStunMe(s.ids); if (by === NET.me) { s.hit = !!d.h; if (s.ids.length) hudHitmarker(false, false); } else mypOut(s, d, !!d.h); return; } if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
+  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (s.c !== 'levi') { s.ids = Array.isArray(d.l) ? d.l.slice(0, 40).map(i => i | 0) : []; if (s.c === 'odin' && PV.on) { mypStunMe(s.ids); if (by === NET.me && !s.ids.length) hudBanner('NOBODY IN THE OPEN', '', 1.6); } if (by === NET.me) { s.hit = !!d.h; if (s.ids.length) hudHitmarker(false, false); } else mypOut(s, d, !!d.h); return; } if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
 }
 /* ---------- the bite, and the dragging ---------- */
 const mypPrey = s => s.v >= 0 ? mypPos(s.v) : s.e >= 0 || !PV.on ? (enemies.find(e => e.id === s.e) || {}).pos : null;
@@ -31204,7 +31212,7 @@ function mypHud() {
 /* ---------- the lobby switch ---------- */
 const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">MYTHIC POWERS <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
 function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; saveSettings(); netLobbySync(); sfxUI('hover'); }
-queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD DIVES THROUGH LAVA TO ANY SPOT ON THE MAP, ECLIPSE GOES UNSEEN, ALLFATHER STUNS EVERYONE, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes, mypSpot, mypStunned, mypBusy, KSM, ksMapSend: () => ksMapSend(), keys }); });
+queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD DIVES THROUGH LAVA TO ANY SPOT ON THE MAP, ECLIPSE GOES UNSEEN, ALLFATHER STUNS EVERYONE IN THE OPEN, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes, mypSpot, mypOpen, mypStunned, mypBusy, KSM, ksMapSend: () => ksMapSend(), keys }); });
 // worked out ahead, in the menu and the lobby, one at a time: my own power, and in a room everybody's
 { let at = 0, i = 0; const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (gameState !== 'menu') return; const n = performance.now(); if (n - at < 700) return; at = n; const L = NET.on ? MYP_IDS : [mypMine()], c = L[i++ % L.length]; if (!c || SK8P.q.length || SK7Q.length) return; const A = c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[c]; if (A && A.prep) try { A.prep(); } catch (e) { console.warn('power', c, e); } }; }
 /* ---------- bots that snipe ---------- */
