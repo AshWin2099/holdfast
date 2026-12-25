@@ -8543,7 +8543,7 @@ function netPaintLobby() {
   for (let i = 0; i < pvpCap(); i++) {
     const p = list[i];
     if (!p) { h += `<div class="lbP empty"><i></i><b>OPEN SLOT</b><span></span><span></span><em></em></div>`; continue; }
-    let st = pm ? (p.id === 0 ? 'HOST · ' : '') + (pm.teams ? TEAM[p.team ? 1 : 0].name : 'ON THEIR OWN') + (p.inRun ? ' · IN THE MATCH' : '') : p.id === 0 ? (p.inRun ? 'HOST · IN THE FIGHT' : 'HOST') : p.inRun ? 'IN THE FIGHT' : 'IN THE LOBBY'; if (p.busy && !p.inRun && p.id !== NET.me) st = 'LOADING…'; if (p.bot) st = pm && pm.teams ? TEAM[p.team ? 1 : 0].name + ' · BOT' : 'BOT · ' + botLv().name; st = lrText(p, st);
+    let st = pm ? (p.id === 0 ? 'HOST · ' : '') + (pm.teams ? TEAM[p.team ? 1 : 0].name : 'ON THEIR OWN') + (p.inRun ? ' · IN THE MATCH' : '') : p.id === 0 ? (p.inRun ? 'HOST · IN THE FIGHT' : 'HOST') : p.inRun ? 'IN THE FIGHT' : 'IN THE LOBBY'; if (p.busy && !p.inRun && p.id !== NET.me) st = 'LOADING…'; if (p.bot) st = pm && pm.teams ? TEAM[p.team ? 1 : 0].name + (botSniper(p) ? ' · BOT SNIPER' : ' · BOT') : (botSniper(p) ? 'SNIPER · ' : 'BOT · ') + botLv().name; st = lrText(p, st);
     h += `<div class="lbP${p.id === NET.me ? ' me' : ''}"><i style="background:${pm && pm.teams ? TEAM[p.team ? 1 : 0].col : ALLY_COL[p.id % ALLY_COL.length]}"></i>${pcRow(p)}<span>${CHAR_BY[p.char].name}${pm ? '' : ' · ' + (ROLE[p.char] ? ROLE[p.char][0] : '')}</span><span>${p.perks.map(id => perkIcon(PERK_BY[id])).join('')}</span><em>${st}</em></div>`;
   }
   $('lbPlayers').innerHTML = h;
@@ -30580,6 +30580,7 @@ if (typeof MYTH !== 'undefined') MYTH.snatch = { frame: sn8Frame, done: sn8Done,
    Two draws for all of them together: PWM.G (ground, fire, lava, rock; one instance an owner) and PWM.B (the fire on those hit; one instance a man).
    Everything moves in the vertex shader by one number, the age: -0.45..0 he rears up, 0 he strikes, 0.6..2.0 it cools.
    ===================================================================== */
+const PWM_W = 1.5;          // everything over the ground this much wider than it was drawn for (4 m): keep MYP.magma.r = 4 x this
 const PWM = { slots: [], G: null, B: null, u: { uT: SK7.t, uPx: { value: 0.002 }, uAmb: { value: 0.4 } }, warm: null, warmed: '', max: 8, maxB: 32, q: new THREE.Quaternion(), p: new THREE.Quaternion(), r: new THREE.Quaternion(), x: new THREE.Vector3(), H: ['iH0', 'iH1', 'iH2', 'iH3', 'iH4', 'iH5'] };
 const pwmS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const PWM_V = K8_V.slice(0, K8_V.indexOf('// how high the ground')).replace('attribute vec4 iH3;', 'attribute vec4 iH3; attribute vec4 iH4; attribute vec4 iH5;') + `
@@ -30588,7 +30589,8 @@ float gCut = 0.0;
 float rg( vec4 w0, vec4 w1, vec4 a, vec4 b, out float c ) { vec4 ca = step( a, vec4( - 50.0 ) ), cb = step( b, vec4( - 50.0 ) ); c = dot( w0, ca ) + dot( w1, cb ); return dot( w0, a + ca * 100.0 ) + dot( w1, b + cb * 100.0 ); }
 float gH( vec2 d ) { float r = length( d ); gCut = 0.0; if ( r < 1e-4 ) return 0.0; vec2 u = d / r; const float q = 0.70710678; vec4 w0 = max( vec4( u.y, ( u.x + u.y ) * q, u.x, ( u.x - u.y ) * q ) - q, 0.0 ), w1 = max( vec4( - u.y, - ( u.x + u.y ) * q, - u.x, ( u.y - u.x ) * q ) - q, 0.0 ); float w = max( dot( w0 + w1, vec4( 1.0 ) ), 1e-4 ); w0 /= w; w1 /= w;
  float ca, cb, cc, a = rg( w0, w1, iH0, iH1, ca ), b = rg( w0, w1, iH2, iH3, cb ), c = rg( w0, w1, iH4, iH5, cc ), s = r / 1.4; if ( s < 1.0 ) { gCut = ca * s; return a * s; } if ( s < 2.0 ) { gCut = mix( ca, cb, s - 1.0 ); return mix( a, b, s - 1.0 ); } s = min( s - 2.0, 1.0 ); gCut = mix( cb, cc, s ); return mix( b, c, s ); }
-vec3 gP( vec2 d, float up ) { return iP.xyz + vec3( d.x, gH( d ) + up, d.y ); }
+const float WIDE = ${PWM_W.toFixed(2)};
+vec3 gP( vec2 d, float up ) { return iP.xyz + vec3( d.x * WIDE, gH( d ) + up, d.y * WIDE ); }
 vec3 nz( vec3 v ) { float l = length( v ); return l > 1e-6 ? v / l : vec3( 0.0, 1.0, 0.0 ); }
 // when the front of the fire is at r
 float tF( float r ) { return - log( max( 1.0 - r / 4.5, 0.05 ) ) / 5.2; }
@@ -30603,10 +30605,10 @@ const PWM_GV = PWM_V + `
   else { rr = 0.35 + 0.5 * h1( r + 2.0 ); tb = - 0.40 + 0.2 * h1( r + 3.0 ); L = 0.55; h = 0.5; }
   float l = clamp( ( t - tb ) / L, 0.0, 1.0 ); wp = gP( vec2( sin( a ), cos( a ) ) * rr, 0.0 ); h *= iQ.w * ss( 0.0, 0.15, l ) * ( 1.0 - ss( 0.45, 1.0, l ) ) * ( 1.0 - step( 0.4, gCut ) ); wp.y += h * 0.74; sz = h; q.x *= aB.x > 0.5 && aB.x < 1.5 ? 0.42 : 0.60; vS.x = l; bb = true; }
  else if ( k == 6.0 ) { // gobs out of the spouts
-  a = ( aB.y + 0.04 ) * 6.28318; float rr = 1.6 + 1.7 * h1( floor( aB.y * 8.0 + 0.5 ) + vSd ), l = t - tF( rr ) - 0.12 * h1( r + 1.0 ), a2 = h1( r + 2.0 ) * 6.28318; vec2 d = vec2( sin( a ), cos( a ) ) * rr + vec2( sin( a2 ), cos( a2 ) ) * ( 0.3 + 0.9 * h1( r + 3.0 ) ) * max( l, 0.0 ); float g = gH( d ), y = ( 3.0 + 2.4 * h1( r + 4.0 ) ) * iQ.w * l - 4.9 * l * l, hit = step( y, 0.0 ); wp = iP.xyz + vec3( d.x, g + max( y, 0.02 ), d.y ); sz = ( 0.045 + 0.06 * h1( r + 5.0 ) ) * step( 0.0, l ) * mix( 1.0, 1.0 - ss( 0.8, 1.7, l ), hit ) * ( 1.0 - step( 0.4, gCut ) ); vS.x = l; bb = true; }
+  a = ( aB.y + 0.04 ) * 6.28318; float rr = 1.6 + 1.7 * h1( floor( aB.y * 8.0 + 0.5 ) + vSd ), l = t - tF( rr ) - 0.12 * h1( r + 1.0 ), a2 = h1( r + 2.0 ) * 6.28318; vec2 d = vec2( sin( a ), cos( a ) ) * rr + vec2( sin( a2 ), cos( a2 ) ) * ( 0.3 + 0.9 * h1( r + 3.0 ) ) * max( l, 0.0 ); float g = gH( d ), y = ( 3.0 + 2.4 * h1( r + 4.0 ) ) * iQ.w * l - 4.9 * l * l, hit = step( y, 0.0 ); wp = iP.xyz + vec3( d.x * WIDE, g + max( y, 0.02 ), d.y * WIDE ); sz = ( 0.045 + 0.06 * h1( r + 5.0 ) ) * step( 0.0, l ) * mix( 1.0, 1.0 - ss( 0.8, 1.7, l ), hit ) * ( 1.0 - step( 0.4, gCut ) ); vS.x = l; bb = true; }
  else if ( k == 8.0 ) { // rock thrown up, turning over, lying still, sinking
   float id = aA.w * 31.0 + vSd * 9.0; a = ( aA.w + 0.03 * h1( id ) ) * 6.28318; float rr = 0.9 + 2.5 * h1( id + 1.0 ), l = max( t - tF( rr ), 0.0 ), v = 2.6 + 2.2 * h1( id + 2.0 ) * iQ.w, T = v / 4.9, f = min( l, T ), ro = f * ( 5.0 + 7.0 * h1( id + 3.0 ) ) + id, s = ( 0.09 + 0.15 * h1( id + 4.0 ) ) * step( 0.001, l ) * ( 1.0 - ss( 1.0, 1.75, t ) ), c1 = cos( ro ), s1 = sin( ro ); vec3 p = aB.xyz * s; p.yz = vec2( p.y * c1 - p.z * s1, p.y * s1 + p.z * c1 ); p.xy = vec2( p.x * c1 - p.y * s1, p.x * s1 + p.y * c1 );
-  vec2 d = vec2( sin( a ), cos( a ) ) * ( rr + 1.0 * f ); wp = iP.xyz + vec3( d.x, gH( d ) + v * f - 4.9 * f * f + s * 0.35, d.y ) + p; vS = vec4( aB.xyz, l ); }
+  vec2 d = vec2( sin( a ), cos( a ) ) * ( rr + 1.0 * f ); wp = iP.xyz + vec3( d.x * WIDE, gH( d ) + v * f - 4.9 * f * f + s * 0.35, d.y * WIDE ) + p; vS = vec4( aB.xyz, l ); }
  else { // embers
   float st = - 0.4 + 1.9 * h1( r + 9.0 ), L = 0.6 + 0.7 * h1( r + 1.0 ), l = t - st, u = l / L, rr = ( t < 0.0 ? 0.9 : 3.8 ) * sqrt( h1( r + 3.0 ) ); if ( st < 0.0 ) rr = 0.9 * h1( r + 3.0 ); wp = gP( vec2( sin( a ), cos( a ) ) * rr, 0.05 ); wp += vec3( sin( l * 3.0 + r ), 0.0, cos( l * 2.6 + r ) ) * 0.2 * l; wp.y += l * ( 1.2 + 1.4 * h1( r + 4.0 ) ); sz = u < 0.0 || u > 1.0 || gCut > 0.4 ? 0.0 : max( ( 0.013 + 0.017 * h1( r + 5.0 ) ) * ( 1.0 - 0.5 * u ), length( cameraPosition - wp ) * uPx * 1.1 ); vS.x = u; bb = true; }
  mvPosition = viewMatrix * vec4( wp, 1.0 ); if ( bb ) mvPosition.xy += q * sz;
@@ -30650,7 +30652,7 @@ function pwmMake() {
 }
 const pwmSlot = id => { for (const S of PWM.slots) if (S.on && S.id === id) return S; for (const S of PWM.slots) if (!S.on) return S; if (PWM.slots.length >= PWM.max) return null; const S = { on: false, id: 0, i: PWM.slots.length, at: 0, ph: '', age: 0, k: 0, root: null, setY: 0, add: 0, n: 0, me: false, sd: 0, P: new Float32Array(48), H: new Float32Array(24) }; PWM.slots.push(S); return S; };
 // the ground round him, looked up once, when he rears and again when he strikes
-function pwmGround(S, x, y, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, sx = Math.sin(a), sz = Math.cos(a); let was = 0, cut = false; for (let j = 0; j < 3; j++) { const R = 1.4 * (j + 1), h = groundH(x + sx * R, z + sz * R, y + was + 0.6) - y; if (!cut && isFinite(h)) { if (h < was - 1.2) cut = true; else if (h < was + 1.0) was = h; } S.H[j * 8 + i] = cut ? was - 100 : was; } } }
+function pwmGround(S, x, y, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, sx = Math.sin(a), sz = Math.cos(a); let was = 0, cut = false; for (let j = 0; j < 3; j++) { const R = 1.4 * PWM_W * (j + 1), h = groundH(x + sx * R, z + sz * R, y + was + 0.6) - y; if (!cut && isFinite(h)) { if (h < was - 1.2) cut = true; else if (h < was + 1.0) was = h; } S.H[j * 8 + i] = cut ? was - 100 : was; } } }
 function pwmSnd(ph, x, y, z, mine) {
   if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.05, 1.15) * (mine ? 0.8 : 1), o = sOut(p.pan, v, 0.3, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
   if (ph === 'wind') { sTone(o, t, { type: 'sawtooth', f: 38, f2: 84, dur: 0.08, gain: 0.34, attack: 0.38 }); sNoise(o, t, { type: 'lowpass', f: 160, f2: 900, dur: 0.08, gain: 0.8, attack: 0.38 }); for (let i = 0; i < 5; i++) sNoise(o, t + 0.05 + i * 0.075, { f: 900 + i * 320, q: 2.4, dur: 0.035, gain: 0.22 + i * 0.05 }); }
@@ -30952,7 +30954,7 @@ const MYP = {
   hold: 0.2,                                 // V held this long is the power; let go sooner it is a strike
   levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 1.3, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 2.2, up: 1.2, held: 0.5, off: 1.3, cone: 0.88, slack: 3 },
   // ERUPTION: everyone within r of him, then they burn.  burn: [how many times, how much, on hostiles]
-  magma: { name: 'ERUPTION', cd: 20, wind: 0.45, out: 0.6, back: 1.4, r: 4, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
+  magma: { name: 'ERUPTION', cd: 20, wind: 0.45, out: 0.6, back: 1.4, r: 6, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
   // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
   eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 3, back: 0.35, near: 3 },
   // CHAIN LIGHTNING: the one aimed at, then the nearest other one within jump of him
@@ -31116,6 +31118,60 @@ function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; 
 queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD ERUPTS, ECLIPSE GOES UNSEEN, ALLFATHER THROWS LIGHTNING, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes }); });
 // worked out ahead, in the menu and the lobby, one at a time: my own power, and in a room everybody's
 { let at = 0, i = 0; const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (gameState !== 'menu') return; const n = performance.now(); if (n - at < 700) return; at = n; const L = NET.on ? MYP_IDS : [mypMine()], c = L[i++ % L.length]; if (!c || SK8P.q.length || SK7Q.length) return; const A = c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[c]; if (A && A.prep) try { A.prep(); } catch (e) { console.warn('power', c, e); } }; }
+/* ---------- bots that snipe ---------- */
+// One bot of every four (the third, the seventh) is a sniper for the whole match: a HIGHTOWER, a nest beside cover with a long view, one careful shot at a time.  He moves on
+// after a few shots, when he is hurt, when somebody gets close, or when nothing comes by.
+const SNP = {
+  acc: [0.34, 0.44, 0.55, 0.68], pause: [[3, 4.2], [2.4, 3.4], [2, 2.8], [1.5, 2.2]], settle: [0.55, 0.7, 0.9, 1.2],          // by skill
+  dmg: 0.6, headShare: 0.6,          // his round does this share of the HIGHTOWER's (94 to the body: nobody at full health falls to one), and finds the head less often than other bots' do
+  near: 8, shots: 6, wait: 40, tries: 34, from: 16, to: 76
+};
+const botSniper = p => { if (!p || !p.bot) return false; const L = botList().sort((a, b) => a.id - b.id); return L.indexOf(p) % 4 === 2; };
+{ const b0 = botBrain; botBrain = function (p, first) {
+  b0(p, first); const e = p.brain; e.snipe = botSniper(p); e.nest = null; if (!e.snipe) return; const lv = clamp(PV.botLv | 0, 0, 3), W = WEAPONS.sniper;
+  Object.assign(e.T, { rof: 60 / W.rpm, burst: [1, 1], pause: SNP.pause[lv], acc: SNP.acc[lv], eff: 170, engage: 70, mag: W.mag, reload: W.reload, settle: SNP.settle[lv] }); e.botK = 'sniper'; e.mag = W.mag; e.nestN = 0; e.nestT = 0; p.wk = WKEYS.indexOf('sniper');
+}; }
+// a good place: how many of the places people go through can be seen from it, from far enough off; height is worth something
+function snpNest(e) {
+  const V = (PV.spots || []).concat(pvpList(0) || [], pvpList(1) || []), old = e.nest; let best = null, bs = -1e9; if (!coverCells.length) return null;
+  for (let k = 0; k < SNP.tries; k++) {
+    const c = coverCells[(Math.random() * coverCells.length) | 0]; if (navBlocked[c]) continue; const x = cellX(c), z = cellZ(c), y = LAY.on ? navY[c] : groundH(x, z); if (old && Math.hypot(x - old.x, z - old.z) < 14) continue;
+    let s = Math.min(6, Math.max(0, y) * 0.8) - Math.hypot(x - e.pos.x, z - e.pos.z) * 0.32, lx = 0, lz = 0, seen = 0; for (const q of NET.players.values()) if (q.brain && q.brain !== e && q.brain.nest && Math.hypot(q.brain.nest.x - x, q.brain.nest.z - z) < 15) s -= 8;
+    for (const v of V) { const d = Math.hypot(v[0] - x, v[1] - z); if (d < SNP.from || d > SNP.to || !sightClear(x, y + 1.5, z, v[0], groundH(v[0], v[1]) + 1.3, v[1])) continue; if (seen < 6) s += 1.5 + d * 0.03; seen++; lx += v[0] - x; lz += v[1] - z; }
+    if (!seen || s <= bs || !navReach(e.pos.x, e.pos.z, e.pos.y, x, z, LAY.on ? y : undefined)) continue; bs = s; best = { x, z, y: LAY.on ? y : undefined, look: Math.atan2(lx, lz), seen };
+  }
+  return best;
+}
+{ const t0 = botTarget; botTarget = function (e, dt) {
+  if (!e.snipe) return t0(e, dt); const p = e.bot, teams = pvpTeams(); e.tgtT = (e.tgtT || 0) - dt; const cur = e.tgt && e.tgt.p, okc = cur && e.tgt !== e.botIdle && cur.inRun && pUp(cur) && !(teams && cur.team === p.team);
+  if (okc && e.tgtT > 0) return e.tgt; let best = null, bs = 1e9;
+  for (const q of NET.players.values()) { const v = q.view; if (q === p || !q.inRun || !pUp(q) || (teams && q.team === p.team)) continue; let s = Math.hypot(v.pos.x - e.pos.x, v.pos.z - e.pos.z); if (s < 80 && sightClear(e.pos.x, e.pos.y + 1.5, e.pos.z, v.pos.x, v.pos.y + v.eyeCur - 0.15, v.pos.z)) s -= 90; if (v === e.tgt) s -= 8; if (s < bs) { bs = s; best = v; } }
+  if (!best) { const I = e.botIdle || (e.botIdle = { pos: new THREE.Vector3(), eyeCur: 1.65, speedH: 0, crouch: false, onGround: true, idle: true }); I.pos.copy(e.pos); I.pos.x += 5; best = I; }
+  if (best !== e.tgt) netRetarget(e, best); e.tgtT = bs < 0 ? rand(2, 4) : 0.8; return e.tgt;
+}; }
+function snpMove(e) { e.nest = snpNest(e) || e.nest; e.nestN = 0; e.nestT = timeNow + SNP.wait; e.path = null; e.goT = timeNow + 25; e.atNest = false; }
+{ const t0 = think; think = function (e, TH, dist) {
+  if (!e.bot || !e.snipe) { t0(e, TH, dist); return; }
+  const P = TP.pos, idle = !!TP.idle; e.TH = TH; e.hasLOS = !idle && dist < 80 && !mypHid(TP, dist) && sightClear(e.pos.x, eyeY(e), e.pos.z, P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS);
+  if (e.hasLOS) { e.seenT = 0; e.lastX = P.x; e.lastZ = P.z; e.aimSettle = Math.min(e.supT > 0 ? 0.35 : 1, e.aimSettle + TH * e.T.settle * TP_settle()); if (e.atNest) e.nestT = timeNow + SNP.wait; } else { e.seenT += TH; e.aimSettle = Math.max(0.2, e.aimSettle - TH * 0.5); }
+  if (e.cover) releaseCover(e); if (!e.nest) snpMove(e); const n = e.nest, close = e.hasLOS && dist < SNP.near; if (e.lastShot !== e.nestL) { if (e.nestL !== undefined) e.nestN++; e.nestL = e.lastShot; }
+  if (e.atNest && (e.nestN >= SNP.shots || timeNow > e.nestT || e.hp < e.nestHp - 60 || (close && timeNow > (e.fleeT || 0)))) { if (close) e.fleeT = timeNow + 8; snpMove(e); }
+  e.wantFire = e.hasLOS && e.stun <= 0 && (e.aimSettle >= 0.8 || close); e.halt = false;
+  const off = e.nest ? Math.hypot(e.nest.x - e.pos.x, e.nest.z - e.pos.z) : 0;
+  if (!e.nest || off < 0.5 || (e.atNest && off < 1.2)) {          // in his place: down while he works the bolt or loads, else up and looking down his lane
+    if (!e.atNest) { e.atNest = true; e.nestHp = e.hp; e.nestT = timeNow + SNP.wait; } e.state = 'cover'; e.needMove = false; e.stuckT = 0; e.path = null; e.crouchT = e.reloadT > 0 || timeNow - (e.lastShot || -9) < 0.9 ? 1 : 0;
+    if (!e.hasLOS && e.nest) { let da = e.nest.look + 0.5 * Math.sin(timeNow * 0.45 + e.id) - e.yaw; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; e.yaw += clamp(da, -0.12, 0.12); } return;
+  }
+  e.atNest = false; e.crouchT = 0; if (e.hasLOS && dist < 45 && !close && timeNow > (e.stopT || 0)) { if (!e.stopA) e.stopA = timeNow; if (timeNow - e.stopA < 2.6) { e.state = 'cover'; e.needMove = false; return; } e.stopA = 0; e.stopT = timeNow + 9; }          // (met on the way: he stops for one shot, then goes on)
+  e.state = 'advance'; e.needMove = true; e.repathT -= TH; if (timeNow > e.goT) { snpMove(e); return; } if (!e.path || e.pi >= e.path.length) { if (e.repathT <= 0 && reqPath(e, e.nest.x, e.nest.z, e.nest.y)) { e.repathT = 0.8; if (!e.path) snpMove(e); } }
+  e.stuckT += TH; if (e.stuckT > 1.6) { if (Math.hypot(e.pos.x - e.sx0, e.pos.z - e.sz0) < 0.35) { e.path = null; e.repathT = 0; if (++e.jam > 2) { e.jam = 0; snpMove(e); } } else e.jam = 0; e.sx0 = e.pos.x; e.sz0 = e.pos.z; e.stuckT = 0; }
+}; }
+const TP_settle = () => (TP.mod || MOD).settle || 1;
+{ const d0 = botDeal; botDeal = function (e, view) {
+  if (!e.snipe) { d0(e, view); return; } const p = e.bot, q = view && view.p; if (!q || view.idle || !PV.live || PV.end || q === p || !q.inRun || pDead(q) || (pvpTeams() && q.team === p.team)) return;
+  const W = WEAPONS.sniper, head = Math.random() < e.botLv.head * SNP.headShare; pvpDeliver({ to: q.id, a: W.dmg * SNP.dmg * PVP.dmg * (head ? PVP.headMax : 1), h: head ? 1 : 0, w: 'sniper', x: e.pos.x, z: e.pos.z, by: p.id });
+}; }
+queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { SNP, botSniper, snpNest }); });
 
 window.__game = {
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
