@@ -8251,7 +8251,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 47, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 48, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -17429,7 +17429,7 @@ function kcLive() {
 function kcPowers(A, B, k, dt) {
   for (const by of KC.pw) if (!A.m || !A.m.some(q => q.by === by)) kcPwOff(by); if (!A.m) return;
   for (const s of A.m) { const a = KC.pup.get(s.by), P = s.c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[s.c]; if (!a || !a.inF || !P) continue; const b = B.m && B.m.find(q => q.by === s.by && q.ph === s.ph && q.u >= s.u), L = (p, q) => b ? p + (q - p) * k : p; KC.pw.add(s.by);
-    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, r: 9, friend: mypMate(s.by, KC.who), root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), dx: s.dx, dy: s.dy, dz: s.dz, hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
+    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, r: MYP.frost.r, friend: mypMate(s.by, KC.who), root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), dx: s.dx, dy: s.dy, dz: s.dz, hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
 }
 // the camera: at the killer's shoulder, close behind his eye, looking at what he aims at; toward the kill it closes in on that. It changes shoulder, or comes in, rather than go through a wall
 function kcCam(s, dt) {
@@ -31607,7 +31607,7 @@ const MYP = {
   // THUNDER: from the sky onto every enemy with nothing over his head; stun: seconds he can neither move nor fight; safe: seconds after the strike before it can stun him again
   odin: { name: 'THUNDER', cd: 30, wind: 1.5, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' },
   // WHITEOUT: a dome of blizzard r wide stands where he struck: enemies inside are slowed (times slow), lose dmg a second and see no further than see; nobody sees in or out.  It ends early if he dies
-  frost: { name: 'WHITEOUT', cd: 30, wind: 0.6, out: 6, back: 0.8, r: 9, h: 6, see: 4, slow: 0.6, dmg: 4, dmgAi: 20, w: 'whiteout' }
+  frost: { name: 'WHITEOUT', cd: 30, wind: 0.6, out: 6, back: 0.8, r: 12.6, h: 8.4, see: 4, slow: 0.6, dmg: 4, dmgAi: 20, w: 'whiteout' }
 };
 const MYP_IDS = ['levi', 'magma', 'eclipse', 'odin', 'frost'];
 const mypBurns = [];          // (host) { by, id, n, t }
