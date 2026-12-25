@@ -28095,7 +28095,7 @@ function um8Off() {
 }
 
 /* =====================================================================
-   MYTHIC SKINS: MAGMA WARLORD and ECLIPSE (7,000 GoyBucks each).
+   MYTHIC SKINS: MAGMA WARLORD and ECLIPSE (10,000 GoyBucks each).
    They sit on the same skeleton and the same animations as every character (chars.js) and are the same size to hit.
    What is their own: every plate is a bent sheet worked out point by point (not boxes and balls), with its edges known, so that the
    shader can wear them, heat them and engrave them; one shader each, worked out from where a point is on the man (no pictures: they
@@ -28599,11 +28599,11 @@ CHX.eclipse = { sk7: 'eclipse', env: 0.85, glow: [3.4, 2.5, 1.4], torso: CH_T, p
 /* ---------- the store: a rarity above the rest, and two names in it ---------- */
 RARITY.mythic = ['MYTHIC', '#ff2f6d'];
 const SK7_SKINS = [
-  { id: 'magma', name: 'MAGMA WARLORD', price: 7000, rar: 'mythic', char: 'magma', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(ellipse at 50% 135%,#fff0a8 0,#ffb02e 16%,#e2420c 38%,rgba(90,14,4,.9) 58%,transparent 76%),repeating-linear-gradient(118deg,#0b0a0d 0 13px,#ff6a14 13px 14px,#16141a 14px 24px,#c93a08 24px 25px)' },
-  { id: 'eclipse', name: 'ECLIPSE', price: 7000, rar: 'mythic', char: 'eclipse', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 50% 50%,#04040a 0 21%,#fff3d6 22% 24%,rgba(255,196,110,.55) 27%,transparent 52%),radial-gradient(circle at 14% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 82% 66%,#cfe0ff 0 1px,transparent 2px),radial-gradient(circle at 72% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 26% 76%,#ffd9b0 0 1px,transparent 2px),linear-gradient(115deg,#0a0826,#3a1670 45%,#0c3a66 75%,#070714)' }
+  { id: 'magma', name: 'MAGMA WARLORD', price: 10000, rar: 'mythic', char: 'magma', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(ellipse at 50% 135%,#fff0a8 0,#ffb02e 16%,#e2420c 38%,rgba(90,14,4,.9) 58%,transparent 76%),repeating-linear-gradient(118deg,#0b0a0d 0 13px,#ff6a14 13px 14px,#16141a 14px 24px,#c93a08 24px 25px)' },
+  { id: 'eclipse', name: 'ECLIPSE', price: 10000, rar: 'mythic', char: 'eclipse', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 50% 50%,#04040a 0 21%,#fff3d6 22% 24%,rgba(255,196,110,.55) 27%,transparent 52%),radial-gradient(circle at 14% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 82% 66%,#cfe0ff 0 1px,transparent 2px),radial-gradient(circle at 72% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 26% 76%,#ffd9b0 0 1px,transparent 2px),linear-gradient(115deg,#0a0826,#3a1670 45%,#0c3a66 75%,#070714)' }
 ];
 SKINS.unshift(...SK7_SKINS); for (const s of SK7_SKINS) SKIN_BY[s.id] = s;
-COS_TABS.sk[3] = COS_TABS.sk[3].replace('LEGENDARY 4,000 GB.', 'LEGENDARY 4,000, MYTHIC 7,000 GB (NEVER IN A CRATE).');
+COS_TABS.sk[3] = COS_TABS.sk[3].replace('LEGENDARY 4,000 GB.', 'LEGENDARY 4,000, MYTHIC 10,000 GB (NEVER IN A CRATE).');
 { const pool0 = crPool; crPool = function () { return pool0().filter(it => !(it.kind === 's' && SKIN_BY[it.id] && SKIN_BY[it.id].only)); }; }          // (bought, or not had at all)
 { const st = document.createElement('style'); st.textContent = '@keyframes sk7Sheen{0%{background-position:-140% 0}55%,100%{background-position:240% 0}}#smCamos .smC[data-cos="s:magma"],#smCamos .smC[data-cos="s:eclipse"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:magma"]::after,#smCamos .smC[data-cos="s:eclipse"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear infinite}#smCamos .smC[data-cos="s:eclipse"]::after{animation-delay:1.1s}@media (prefers-reduced-motion:reduce){#smCamos .smC::after{animation:none!important}}'; document.head.appendChild(st); }
 
@@ -29458,7 +29458,7 @@ function sk8pLine(c) {
     L.prepend(el); L.scrollTop = top; };
   const c0 = smithClick; smithClick = function (e) { const b = e.target.closest('[data-sk8p]'); if (!b) return c0(e); const k = b.dataset.sk8p === 'gun' ? 'mythGun' : 'mythFx'; settings[k] = settings[k] === false; saveSettings(); SM.pickCamo = undefined; SM.hov = undefined; if (k === 'mythFx') { SM.pick = ''; SM.hovCos = ''; cosApply(); } else czFinish(); sfxUI('hover');
     if (NET.on) { netLoSync(); if (NET.host) netLobbySync(); } smithPaint(); }; }
-COS_TABS.sk[3] = `ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS (7,000 GB, NEVER IN A CRATE) GROW WITH KILLS: FULL AT ${MYTH.kills.pvp} PLAYERS OR ${MYTH.kills.pve} HOSTILES. OWN KILL EFFECT, MATCHING GUN.`;
+COS_TABS.sk[3] = `ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS (10,000 GB, NEVER IN A CRATE) GROW WITH KILLS: FULL AT ${MYTH.kills.pvp} PLAYERS OR ${MYTH.kills.pve} HOSTILES. OWN KILL EFFECT, MATCHING GUN.`;
 
 /* ---------- ready before the fight ----------
    my own finish and effect as soon as I wear them; all of them as soon as I am in a room with others. One thing a frame, in the menu only, drawn once behind the camera */
@@ -29481,7 +29481,7 @@ function sk8pWarmTick() {
 queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { MYTH, SK8P, sk8pCount, sk8pReset, sk8pChar, sk8pWho, sk8pGunOf, gvSoldier, cosClean, camoMap, sk8pAvMat, avGunSet, wp2: wp, K8, K8GV, k8Fire, k8Set, k8Clear, sk8pFxOf, sk8pCosOut, sk8pCamoOut, groundH8: (x, z, y) => groundH(x, z, y) }); if (window.__game) Object.defineProperty(window.__game, 'timeNow8', { get: () => timeNow }); });
 
 /* =====================================================================
-   ALLFATHER: the fourth mythic skin (id odin, 7,000 GoyBucks). A storm in the shape of an old man.
+   ALLFATHER: the fourth mythic skin (id odin, 10,000 GoyBucks). A storm in the shape of an old man.
    Built in the workshop of skins7.js (sk7Kit, sk7Body, the glow mesh, the arms); what is his own is here: the storm cloud he is made of, the lightning
    that runs in it, hammered silver broken away at its edges, plaited bands, feathers, hair, the two ravens (they sit on his shoulders, and fly round him
    when he is powered up), and a glow mesh that can also darken (cloud) as well as light up (arcs, the eye, sparks).
@@ -29933,11 +29933,11 @@ function sk8oGuard() {
 
 /* ---------- in the store ---------- */
 CHX.odin = { sk7: 'odin', env: 0.62, glow: [0.8, 1.4, 4.2], torso: CH_T, paint: { all: null, hand: chFlat(0x020208, 0, 0.4) }, arms: { seed: 83, pattern: 'plain', pal: [[0.03, 0.034, 0.042]], glove: [0.03, 0.034, 0.042], knuckle: [0.3, 0.32, 0.36] }, gear() { } };
-{ const o = { id: 'odin', name: 'ALLFATHER', price: 7000, rar: 'mythic', char: 'odin', only: true, tint: [1, 1, 1], sw: 'background:linear-gradient(103deg,transparent 47.2%,#eaf4ff 48.4% 49.6%,transparent 51%) 0 0/46% 100% no-repeat,linear-gradient(74deg,transparent 47%,#cfe4ff 48.6% 49.8%,transparent 52%) 62% 0/38% 100% no-repeat,radial-gradient(circle at 74% 52%,#fff 0 4%,#7fb4ff 7%,rgba(70,110,255,.35) 15%,transparent 26%),radial-gradient(ellipse at 28% 120%,#5a6474 0,#272c36 38%,transparent 70%),linear-gradient(160deg,#0a0c12,#2b313d 55%,#0d0f15)' };
+{ const o = { id: 'odin', name: 'ALLFATHER', price: 10000, rar: 'mythic', char: 'odin', only: true, tint: [1, 1, 1], sw: 'background:linear-gradient(103deg,transparent 47.2%,#eaf4ff 48.4% 49.6%,transparent 51%) 0 0/46% 100% no-repeat,linear-gradient(74deg,transparent 47%,#cfe4ff 48.6% 49.8%,transparent 52%) 62% 0/38% 100% no-repeat,radial-gradient(circle at 74% 52%,#fff 0 4%,#7fb4ff 7%,rgba(70,110,255,.35) 15%,transparent 26%),radial-gradient(ellipse at 28% 120%,#5a6474 0,#272c36 38%,transparent 70%),linear-gradient(160deg,#0a0c12,#2b313d 55%,#0d0f15)' };
   SK7_SKINS.push(o); SKINS.splice(SKINS.findIndex(s => s.id === 'eclipse') + 1, 0, o); SKIN_BY.odin = o; if (typeof MYTH !== 'undefined' && MYTH.ids && MYTH.ids.indexOf('odin') < 0) MYTH.ids.push('odin');
   const st = document.createElement('style'); st.textContent = '#smCamos .smC[data-cos="s:odin"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:odin"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear infinite;animation-delay:2.2s}'; document.head.appendChild(st); }
 /* =====================================================================
-   LEVIATHAN, second form (id `levi`, mythic, 7,000 GoyBucks): a thing out of the deepest sea that walks like a man.
+   LEVIATHAN, second form (id `levi`, mythic, 10,000 GoyBucks): a thing out of the deepest sea that walks like a man.
    Same skeleton, same animations and same size to hit as everybody. It uses the workshop of skins7.js (sk7Kit) and its heat, and has its own
    shapes and its own three shaders. A wearer is three draws (and his gun), no pictures, no lights:
      1. his body: black wet hide, shell, bone, six tentacles, and the MAW in his chest: ribs that close like teeth over a hole with the deep sea in it;
@@ -30567,7 +30567,7 @@ CHX.levi = { sk8l: true, env: 1.0, glow: [0.3, 2.6, 3.2], torso: CH_T, paint: { 
 }
 
 /* ---------- the store ---------- */
-{ const s = { id: 'levi', name: 'LEVIATHAN', price: 7000, rar: 'mythic', char: 'levi', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 74% 34%,#f4fff0 0 5%,rgba(120,255,232,.75) 9%,rgba(20,190,200,.28) 22%,transparent 40%),radial-gradient(circle at 12% 70%,#3ff0ff 0 1.5px,transparent 3px),radial-gradient(circle at 22% 58%,#3ff0ff 0 1.5px,transparent 3px),radial-gradient(circle at 33% 52%,#5fd0ff 0 1.5px,transparent 3px),radial-gradient(circle at 44% 54%,#8f8cff 0 1.5px,transparent 3px),radial-gradient(circle at 55% 64%,#b26bff 0 1.5px,transparent 3px),linear-gradient(180deg,#06343f 0,#04141d 45%,#02060a 100%)' };
+{ const s = { id: 'levi', name: 'LEVIATHAN', price: 10000, rar: 'mythic', char: 'levi', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 74% 34%,#f4fff0 0 5%,rgba(120,255,232,.75) 9%,rgba(20,190,200,.28) 22%,transparent 40%),radial-gradient(circle at 12% 70%,#3ff0ff 0 1.5px,transparent 3px),radial-gradient(circle at 22% 58%,#3ff0ff 0 1.5px,transparent 3px),radial-gradient(circle at 33% 52%,#5fd0ff 0 1.5px,transparent 3px),radial-gradient(circle at 44% 54%,#8f8cff 0 1.5px,transparent 3px),radial-gradient(circle at 55% 64%,#b26bff 0 1.5px,transparent 3px),linear-gradient(180deg,#06343f 0,#04141d 45%,#02060a 100%)' };
   let i = 0; SKINS.forEach((x, j) => { if (x.rar === 'mythic') i = j + 1; }); SKINS.splice(i, 0, s); SKIN_BY.levi = s;
   const st = document.createElement('style'); st.textContent = '#smCamos .smC[data-cos="s:levi"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:levi"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(190,255,250,.22) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear 2s infinite}'; document.head.appendChild(st); }
 
@@ -30626,7 +30626,7 @@ function sk8lTick(dt) {
 }
 { const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); sk8lTick(dt); }; }
 /* =====================================================================
-   FROST TITAN (id `frost`, mythic, 7,000 GoyBucks): a giant of cracked glacier ice with a frozen heart beating in his open chest.
+   FROST TITAN (id `frost`, mythic, 10,000 GoyBucks): a giant of cracked glacier ice with a frozen heart beating in his open chest.
    Same skeleton, animations and size to hit as everybody. From sk8_levi.js he borrows the flesh with its hollow chest (sk8lFlesh, sk8lRim) and small helpers; shapes and shaders are his own.
    Two draws and his gun, no pictures, no lights: 1. the body: black ice, broken glacier, crown, heart, slabs that float round him; 2. what is see-through: snow, mist, whirl, breath, frost on the ground.
    aFx: [kind + a number of the piece, three distances to the edges of its facet]; color: [root to tip, light, share of black ice], for a floating slab its middle; aMv: a second place and its channel (2 the ribs, 3 the crown, 4 a slab).
@@ -30932,7 +30932,7 @@ CHX.frost = { sk9f: true, env: 0.9, glow: [0.5, 2.0, 3.0], torso: CH_T, paint: {
   gvSoldier = function (skin) { const m = gvs0(skin), D = m.g && LOOK[skinLook('rifle', skin)].char; if (D && D.sk9f && !m.sk9f) { m.sk9f = true; m.tall = 2.26; m.len = 1.5; m.g.position.y = -1.105; const rig = m.g.userData.rig, mat = rig.lods[0].material; mat.color.setScalar(1); mat.envMapIntensity = D.env * 1.2; mat.emissiveIntensity = 1; sk9fSurf(mat, false, 'g'); rig.fx.material = sk9fFxMat(true); rig.fx.frustumCulled = false; } return m; };
   let was = null, at = 0; gvDraw = function () { const m = GV.cur, now = performance.now(); if (m && m.sk9f && (was !== m || now - at > 1500)) m.g.userData.sk7.wake = now; if (m && m.sk9f && !GV.emM) m.tall = 2.26; was = m; at = now; gvd0(); if (m && m.sk9f) GV.dirty = true; };
 }
-{ const s = { id: 'frost', name: 'FROST TITAN', price: 7000, rar: 'mythic', char: 'frost', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 50% 62%,#ffd9d0 0 3%,#e23a2c 7%,rgba(150,20,24,.55) 13%,transparent 24%),linear-gradient(62deg,transparent 30%,rgba(210,245,255,.75) 30.6%,transparent 32%),linear-gradient(118deg,transparent 55%,rgba(200,240,255,.6) 55.5%,transparent 57%),linear-gradient(160deg,#eaf8ff 0,#7fc4dc 22%,#1c6a88 52%,#062030 100%)' };
+{ const s = { id: 'frost', name: 'FROST TITAN', price: 10000, rar: 'mythic', char: 'frost', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 50% 62%,#ffd9d0 0 3%,#e23a2c 7%,rgba(150,20,24,.55) 13%,transparent 24%),linear-gradient(62deg,transparent 30%,rgba(210,245,255,.75) 30.6%,transparent 32%),linear-gradient(118deg,transparent 55%,rgba(200,240,255,.6) 55.5%,transparent 57%),linear-gradient(160deg,#eaf8ff 0,#7fc4dc 22%,#1c6a88 52%,#062030 100%)' };
   let i = 0; SKINS.forEach((x, j) => { if (x.rar === 'mythic') i = j + 1; }); SKINS.splice(i, 0, s); SKIN_BY.frost = s; const st = document.createElement('style'); st.textContent = '#smCamos .smC[data-cos="s:frost"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:frost"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(235,250,255,.26) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear 2.6s infinite}'; document.head.appendChild(st); }
 
 /* ---------- in first person: sleeves and gloves of black ice, a forearm of cracked glacier ---------- */
@@ -30975,7 +30975,7 @@ function sk9fStep() {
   if (SK9F.mine !== COS.s + MAP.id) { SK9F.mine = COS.s + MAP.id; if (sk9fIs(COS.s)) sk9fAsk(true); }
   if (SK9F.q.length && !SK7Q.length && !SK7.out && !SK8L.q.length && !SK8L.out) try { sk9fStep(); } catch (e) { console.warn('FROST TITAN', e); } }; }
 /* =====================================================================
-   HYDRA (id `hydra`, mythic, 7,000 GoyBucks): a scaled beast of old bronze and black-green hide. He starts with one head and grows up to five, each on its own neck.
+   HYDRA (id `hydra`, mythic, 10,000 GoyBucks): a scaled beast of old bronze and black-green hide. He starts with one head and grows up to five, each on its own neck.
    Same skeleton, animations and size to hit as everybody. How many heads: root.userData.heads (1..5), MYTH.heads for myself; window.__skh.heads forces it.
    Two draws and his gun, no pictures, no lights: 1. the body, his own head, four necks with their heads (worked out in the vertex shader, folded away in his back until they grow); 2. what is see-through: eyes, breath, poison mist, smoke of a stump.
    aFx: [kind + head / 10, scale across, scale along, how hollow or thin]; color: [root to tip, belly, a number of the piece]; aLp: [place in the frame of a head or neck, how far along the neck]; aNk: [neck 1..4 or 0, 1 lower jaw, 2 frill, 3 tail].
@@ -31278,7 +31278,7 @@ CHX.hydra = { skh: true, env: 0.8, glow: [0.5, 2.6, 0.2], torso: CH_T, paint: { 
   gvSoldier = function (skin) { const m = gvs0(skin), D = m.g && LOOK[skinLook('rifle', skin)].char; if (D && D.skh && !m.skh) { m.skh = true; m.tall = 2.50; m.len = 1.7; m.g.position.y = -1.22; const rig = m.g.userData.rig, mat = rig.lods[0].material; mat.color.setScalar(1); mat.envMapIntensity = D.env * 1.2; mat.emissiveIntensity = 1; skhSurf(mat, false, 'g'); m.g.userData.sk7.gv = true; rig.fx.material = skhFxMat(true); rig.fx.frustumCulled = false; } return m; };
   let was = null, at = 0; gvDraw = function () { const m = GV.cur, now = performance.now(); if (m && m.skh && (was !== m || now - at > 1500)) { m.g.userData.sk7.wake = now; for (const x of m.g.userData.sk7.nk) x.m = x.v = 0; } if (m && m.skh && !GV.emM) m.tall = 2.50; was = m; at = now; gvd0(); if (m && m.skh) GV.dirty = true; };
 }
-{ const s = { id: 'hydra', name: 'HYDRA', price: 7000, rar: 'mythic', char: 'hydra', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 22% 46%,#d8ff5a 0 2.5%,rgba(120,220,20,.5) 5%,transparent 10%),radial-gradient(circle at 50% 30%,#ffb02a 0 3%,rgba(220,130,10,.5) 6%,transparent 11%),radial-gradient(circle at 78% 46%,#d8ff5a 0 2.5%,rgba(120,220,20,.5) 5%,transparent 10%),radial-gradient(ellipse at 50% 120%,rgba(110,230,30,.7),transparent 55%),repeating-radial-gradient(circle at 50% -30%,#1b2a12 0 5px,#0a1208 6px 8px,#4b3413 9px 10px)' };
+{ const s = { id: 'hydra', name: 'HYDRA', price: 10000, rar: 'mythic', char: 'hydra', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 22% 46%,#d8ff5a 0 2.5%,rgba(120,220,20,.5) 5%,transparent 10%),radial-gradient(circle at 50% 30%,#ffb02a 0 3%,rgba(220,130,10,.5) 6%,transparent 11%),radial-gradient(circle at 78% 46%,#d8ff5a 0 2.5%,rgba(120,220,20,.5) 5%,transparent 10%),radial-gradient(ellipse at 50% 120%,rgba(110,230,30,.7),transparent 55%),repeating-radial-gradient(circle at 50% -30%,#1b2a12 0 5px,#0a1208 6px 8px,#4b3413 9px 10px)' };
   let i = 0; SKINS.forEach((x, j) => { if (x.rar === 'mythic') i = j + 1; }); SKINS.splice(i, 0, s); SKIN_BY.hydra = s; const st = document.createElement('style'); st.textContent = '#smCamos .smC[data-cos="s:hydra"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:hydra"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(215,255,150,.24) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear 3.1s infinite}'; document.head.appendChild(st); }
 
 /* ---------- in first person: sleeves and gloves of dark scale, a forearm in hide and bronze with a small serpent round it; from three heads up one of the others looks in at the upper left now and then ---------- */
