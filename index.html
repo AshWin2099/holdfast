@@ -8251,7 +8251,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 45, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 46, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -30822,7 +30822,7 @@ function pweSnd(ph, o) {
 function pweFrame(o) {
   const S = pweSlot(o.id); if (!S) return; if (S.on && (S.root !== (o.root || null) || S.mine !== !!o.mine)) pweOff(S); if (!S.on) pweTake(S, o); S.at = performance.now(); _pweS = S;
   const u = clamp(o.u, 0, 1), ph = o.ph, dt = clamp(o.dt || 0.016, 0.004, 0.1), dx = o.ax - S.x, dz = o.az - S.z, sp = Math.hypot(dx, dz) / dt; S.x = o.ax; S.z = o.az; S.v = damp(S.v, sp < 20 ? clamp(sp / 4.5, 0, 1) : 0, 5, dt); if (ph !== S.ph) { S.ph = ph; pweSnd(ph, o); }
-  const T = u * 3, away = ph === 'wind' ? pweS(0, 0.9, u) : ph === 'out' ? 1 : 1 - pweS(0.25, 1, u);
+  const T = u * 5, away = ph === 'wind' ? pweS(0, 0.9, u) : ph === 'out' ? 1 : 1 - pweS(0.25, 1, u);
   if (S.rig) {
     // the night closes over him, then thins to nothing; coming back it is the other way round, and he is there again when it is thickest
     const gone = ph === 'out' || ph === 'back' && u < 0.42, solid = ph === 'wind' ? pweS(0.1, 0.85, u) : ph === 'out' ? 1 - pweS(0, 0.32, T) : u < 0.42 ? pweS(0, 0.34, u) : 1 - pweS(0.42, 1, u);
@@ -31009,7 +31009,7 @@ const MYP = {
   // LAVA DIVE: he sinks (wind), is under the ground and cannot be hurt (out), and comes up where he chose on the map in an eruption: everyone within r of it, then they burn
   magma: { name: 'LAVA DIVE', cd: 30, wind: 0.7, out: 0.9, back: 2, r: 6, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
   // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
-  eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 3, back: 0.35, near: 3 },
+  eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 5, back: 0.35, near: 3 },
   // THUNDER: from the sky onto every enemy with nothing over his head; stun: seconds he can neither move nor fight; safe: seconds after the strike before it can stun him again
   odin: { name: 'THUNDER', cd: 30, wind: 1.5, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' }
 };
