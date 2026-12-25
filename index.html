@@ -5539,7 +5539,7 @@ const WEAPONS = {
   launcher: { name: 'RAMPART GL-40', cls: 'GRENADE LAUNCHER', auto: false, rpm: 70, dmg: 210, head: 1, mag: 1, reserve: 6, reload: 2.3, hip: 1.2, ads: 0.3, rv: 3.6, rh: 0.5, adsFov: 62, adsTime: 0.2, pellets: 1, r0: 100, r1: 200, minMul: 1, snd: 'launcher', move: 0.94, relief: 0.2, hipPos: [0.13, -0.165, -0.27], cost: 2400, launcher: true, radius: 5.6, vel: 34, only: ['long', 'short', 'cqb'] },
   // xbow = one silent bolt that drops as it flies: no falloff, a body hit kills an unarmoured player. mini = spins up, then pours it out; slow in the hand
   xbow: { name: 'QUARREL', cls: 'CROSSBOW', auto: false, rpm: 60, dmg: 240, head: 1.6, mag: 1, reserve: 32, reload: 1.45, hip: 1.1, ads: 0.05, rv: 1.4, rh: 0.3, adsFov: 44, adsTime: 0.22, pellets: 1, r0: 200, r1: 300, minMul: 1, snd: 'xbow', move: 1.0, relief: 0.14, hipPos: [0.12, -0.15, -0.3], cost: 1800, bolt: 115, boltG: 9.8, quiet: true, only: ['bexp', 'bpierce', 'bpois'] },
-  mini: { name: 'TEMPEST M6', cls: 'MINIGUN', auto: true, rpm: 1500, dmg: 17, head: 1.5, mag: 200, reserve: 400, reload: 4.6, hip: 3.4, ads: 2.0, rv: 0.32, rh: 0.3, adsFov: 68, adsTime: 0.42, pellets: 1, r0: 22, r1: 65, minMul: 0.5, snd: 'mini', move: 0.74, relief: 0.14, hipPos: [0.13, -0.19, -0.2], cost: 3000, spin: 0.75, suppress: true, only: [] }
+  mini: { name: 'TEMPEST M6', cls: 'MINIGUN', auto: true, rpm: 1500, dmg: 19, head: 1.5, mag: 200, reserve: 400, reload: 4.6, hip: 2.8, ads: 1.4, rv: 0.32, rh: 0.3, adsFov: 68, adsTime: 0.42, pellets: 1, r0: 22, r1: 65, minMul: 0.5, snd: 'mini', move: 0.8, relief: 0.14, hipPos: [0.13, -0.19, -0.2], cost: 3000, spin: 0.5, suppress: true, only: [] }
 };
 WEAPONS.pistol.side = true; WEAPONS.pistol.no = ['long', 'short', 'scope', 'grip', 'bipod'];
 WEAPONS.smg.no = ['bipod']; WEAPONS.shotgun.no = ['supp', 'scope', 'grip', 'bipod', 'fast']; WEAPONS.dmr.no = ['comp', 'supp', 'cqb'];
@@ -5831,7 +5831,7 @@ function updatePlayer(dt) {
   if (P.sprint && P.crouch && headClear(1.8)) P.crouch = false;
   if (P.down) { P.crouch = true; P.sprint = false; }          // co-op: a downed player can only crawl
   const height = P.crouch ? 1.15 : 1.8;
-  let sp = P.crouch ? 2.2 : P.sprint ? (MOD.perk.tireless ? 7.59 : 6.9) : 4.5; if (wp.aiming) sp *= wp.cur.E.adsMove; sp *= wp.cur.E.move * MOD.move; if (MAP.slow && P.onGround) sp *= MAP.slow(p.x, p.z); sp *= xbSlow(); if (P.down) sp = 1.3;
+  let sp = P.crouch ? 2.2 : P.sprint ? (MOD.perk.tireless ? 7.59 : 6.9) : 4.5; if (wp.aiming) sp *= wp.cur.E.adsMove; sp *= wp.cur.E.move * MOD.move; if (MAP.slow && P.onGround) sp *= MAP.slow(p.x, p.z); sp *= xbSlow() * mypSlow(); if (P.down) sp = 1.3;
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   const wx = (-sy * f + cy * r) * sp, wz = (-cy * f - sy * r) * sp;
   if (P.onGround) { const fr = P.groundCol && P.groundCol.ice ? P.groundCol.ice : il > 0 ? 11 : 14; P.vel.x = damp(P.vel.x, wx, fr, dt); P.vel.z = damp(P.vel.z, wz, fr, dt); }          // (on ice, feet take hold slowly: speed comes and goes slowly)
@@ -7089,7 +7089,7 @@ function thinkHeavy(e, TH, dist) {
 }
 function think(e, TH, dist) {
   const P = TP.pos, T = e.T; e.TH = TH;
-  { const q = e.sg ? sgLean(e, P.x, P.y, P.z) : null; e.hasLOS = dist < 80 && !TP.goal && !mypHid(TP, dist) && sightClear(e.pos.x + (q ? q[0] : 0), eyeY(e), e.pos.z + (q ? q[1] : 0), P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS); }
+  { const q = e.sg ? sgLean(e, P.x, P.y, P.z) : null; e.hasLOS = dist < 80 && !TP.goal && !mypHid(TP, dist, e) && sightClear(e.pos.x + (q ? q[0] : 0), eyeY(e), e.pos.z + (q ? q[1] : 0), P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS); }
   if (e.hasLOS) { e.seenT = 0; e.lastX = P.x; e.lastZ = P.z; e.aimSettle = Math.min(e.supT > 0 ? 0.35 : 1, e.aimSettle + TH * 1.1 * (TP.mod || MOD).settle * (e.T.settle || 1)); } else { e.seenT += TH; e.aimSettle = Math.max(0.2, e.aimSettle - TH * 0.7); }
   e.wantFire = false;
   if (e.sg && e.state === 'hold') { e.wantFire = e.hasLOS && e.stun <= 0; e.needMove = false; e.stuckT = 0; return; }
@@ -8251,7 +8251,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 46, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 47, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -10171,7 +10171,7 @@ function pvpWardenShow(d) {
 }
 // everyone: the kill feed, and the killer's own marker and tally
 function pvpKillShow(d) {
-  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'tree' ? 'FALLING TREE' : d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'serpent' ? 'SERPENT' : d.w === 'eruption' ? 'ERUPTION' : d.w === 'lightning' ? 'LIGHTNING' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
+  const v = NET.players.get(d.v), k = NET.players.get(d.by), wn = d.w === 'tree' ? 'FALLING TREE' : d.w === 'blast' ? 'FRAG' : d.w === 'sentry' ? 'SENTRY GUN' : d.w === 'air' ? 'AIRSTRIKE' : d.w === 'ship' ? 'GUNSHIP' : d.w === 'serpent' ? 'SERPENT' : d.w === 'eruption' ? 'ERUPTION' : d.w === 'lightning' ? 'LIGHTNING' : d.w === 'whiteout' ? 'WHITEOUT' : d.w === 'melee' ? melFeed(k) : WEAPONS[d.w] ? WEAPONS[d.w].name.split(' ')[0] : 'KILL'; if (!v) return; kcKillEv(d); gfxPvpKillFx(v, d.by);
   feed(k ? `<b style="color:${pvpCol(k)}">${escH(k.name)}</b><i>${wn}</i>${d.h ? '<u>HEADSHOT</u>' : ''}<span style="color:${pvpCol(v)}">${escH(v.name)}</span>` : `<span style="color:${pvpCol(v)}">${escH(v.name)}</span><i>DIED</i>`);
   if (d.r !== undefined && PV.mode === 'gun') {          // Gun Game: the killer's new gun, now; the victim's rung for when he is back
     const L = PVP.ladder; if (k) k.z = d.r | 0; v.z = d.vr | 0;
@@ -13731,7 +13731,7 @@ const STORE = { pay: { kill: 1, head: 1, pvp: 8, pvpHead: 4, wave: 10, waveN: 3,
 const mastPts = k => CZ.gk[k] || 0;
 function mastTier(k) { const p = mastPts(k); let t = 0; while (t < MAST.tiers.length && p >= MAST.tiers[t][1]) t++; return t; }
 const mastSum = () => { let n = 0; for (const k in WEAPONS) n += mastTier(k); return n; };
-const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'serpent' ? 'SERPENT' : k === 'eruption' ? 'ERUPTION' : k === 'lightning' ? 'LIGHTNING' : k === 'sentry' ? 'SENTRY' : 'KILL';
+const gunShort = k => WEAPONS[k] ? WEAPONS[k].name.split(' ')[0] : k === 'melee' ? melMine().feed : k === 'blast' ? 'FRAG' : k === 'air' ? 'AIRSTRIKE' : k === 'ship' ? 'GUNSHIP' : k === 'serpent' ? 'SERPENT' : k === 'eruption' ? 'ERUPTION' : k === 'lightning' ? 'LIGHTNING' : k === 'whiteout' ? 'WHITEOUT' : k === 'sentry' ? 'SENTRY' : 'KILL';
 
 /* ---------- weekly challenges ---------- */
 // [id, group, target, text]   one from each group every week; '#' in the text is the target. Group 0: a kind of gun. 1: a skill. 2: a way of playing.
@@ -17429,7 +17429,7 @@ function kcLive() {
 function kcPowers(A, B, k, dt) {
   for (const by of KC.pw) if (!A.m || !A.m.some(q => q.by === by)) kcPwOff(by); if (!A.m) return;
   for (const s of A.m) { const a = KC.pup.get(s.by), P = s.c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[s.c]; if (!a || !a.inF || !P) continue; const b = B.m && B.m.find(q => q.by === s.by && q.ph === s.ph && q.u >= s.u), L = (p, q) => b ? p + (q - p) * k : p; KC.pw.add(s.by);
-    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), dx: s.dx, dy: s.dy, dz: s.dz, hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
+    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, r: 9, friend: mypMate(s.by, KC.who), root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), dx: s.dx, dy: s.dy, dz: s.dz, hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
 }
 // the camera: at the killer's shoulder, close behind his eye, looking at what he aims at; toward the kill it closes in on that. It changes shoulder, or comes in, rather than go through a wall
 function kcCam(s, dt) {
@@ -17518,7 +17518,7 @@ function kcDied(by) {
   if (PV.mode !== 'snd' && PV.respT < KC.pre + 1.4) return;          // (back in too soon for it to fit)
   const pre = Math.min(KC.pre, timeNow - KC.fr[0].t); if (pre < 0.8) return;
   const clip = kcCut(timeNow - pre, timeNow); if (!clip) return;
-  KC.wait = { at: timeNow + 0.4, clip, kind: 'kill', who: by, hold: 0.5, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'eruption' ? 'ERUPTION' : w === 'lightning' ? 'LIGHTNING' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
+  KC.wait = { at: timeNow + 0.4, clip, kind: 'kill', who: by, hold: 0.5, name: k.name, col: pvpCol(k), label: (w === 'blast' ? 'FRAG' : w === 'serpent' ? 'SERPENT' : w === 'eruption' ? 'ERUPTION' : w === 'lightning' ? 'LIGHTNING' : w === 'whiteout' ? 'WHITEOUT' : w === 'melee' ? melFeed(k) : WEAPONS[w] ? WEAPONS[w].name.split(' ')[0] : '') + (PV.lastH ? ' · HEADSHOT' : '') };
 }
 
 /* ---------- best play ---------- */
@@ -28830,6 +28830,17 @@ MYTH.gun.levi = { name: 'BLACK HIDE WITH RUNNING LIGHTS', env: [0.7, 0.7, 0.7], 
  // a line of light in the seams once he is powered up
  g8Em += lc * ed * ( 0.015 + 0.16 * pw * wv + 0.4 * fl ) + lc * cr * exp( - d / 0.006 ) * on * 0.10;
 ` };
+MYTH.gun.frost = { name: 'GLACIER ICE AND BLACK IRON', env: [0.55, 0.45, 0.45], cap: [0.05, 0.04], flat: 0.75, glsl: `
+ // black iron grown over with dark clear ice; rime and snow on what faces up; light only far down in one or two long cracks
+ vec3 wob = ( vec3( skN( p * 22.0 ), skN( p * 22.0 + 7.0 ), skN( p * 22.0 + 13.0 ) ) - 0.5 ), dp = p - vec3( vw.xy, 0.0 ) * 0.020; vec4 V = skV( p * 21.0 + wob * 0.5 ), B = skV( dp * vec3( 3.6, 3.6, 2.3 ) + wob * 0.42 + 4.0 ), W = skV( dp * 30.0 + 5.0 ); float c0 = skN( dp * 15.0 ), n1 = skN( p * 44.0 ), n2 = skN( p * 130.0 );
+ float gr = skN( p * 10.0 + 3.0 ) + 0.30 * ( 1.0 - G8_P ) + 0.10 * pw - 0.08, ice = smoothstep( 0.36, 0.44, gr ), lip = ice * ( 1.0 - smoothstep( 0.44, 0.56, gr ) ), si8 = 1.0 - 0.9 * smoothstep( uG8.w - 0.032, uG8.w - 0.016, p.y ) * step( 0.001, uG8.w );
+ float up = smoothstep( 0.45, 0.85, gn.y ), rime = clamp( up * smoothstep( 0.36, 0.60, n1 * 0.7 + n2 * 0.3 + 0.10 * pw ) + ed * smoothstep( 0.35, 0.6, n1 ) * 0.9 + lip * 0.45 * n2, 0.0, 1.0 ) * si8;
+ float w = max( 0.010 + 0.016 * pw, fw * 5.0 ), ck = ( 1.0 - smoothstep( w * 0.2, w, B.x ) ) * min( 1.0, 0.02 / w + 0.25 ) * ice * smoothstep( 0.50, 0.62, skN( p * 4.0 + 6.0 ) + 0.12 * pw ), run = 0.5 + 0.5 * sin( al * 10.0 - t * 1.3 ), lit = 0.10 + 0.55 * pw + ( 0.12 + 0.5 * pw ) * run + 0.8 * fl, hair = ( 1.0 - smoothstep( 0.0, 0.07, W.x ) ) * ( 1.0 - fr );
+ vec3 iron = vec3( 0.010, 0.011, 0.013 ) * ( 0.6 + 0.9 * n2 ), clr = mix( vec3( 0.0012, 0.0075, 0.0105 ), vec3( 0.012, 0.044, 0.052 ), smoothstep( 0.3, 0.8, c0 * 0.7 + V.y * 0.3 ) ) + vec3( 0.05, 0.085, 0.09 ) * hair * 0.35; diffuseColor.rgb = mix( iron, clr, ice );
+ g8Me = 0.55 * ( 1.0 - ice ); g8Ro = mix( 0.40 + 0.25 * n2, 0.06 + 0.10 * V.z, ice ); g8Ti = ( V.yzw - 0.5 ) * 0.45 * ice; g8Ht = ice * 0.0011 + rime * ( 0.0007 + 0.0006 * n2 ) - ck * 0.0005;
+ g8Em = ( vec3( 0.40, 1.05, 1.45 ) * ck * lit + vec3( 0.010, 0.060, 0.085 ) * exp( - B.x * 22.0 ) * lit * ice * smoothstep( 0.50, 0.62, skN( p * 4.0 + 6.0 ) + 0.12 * pw ) + vec3( 0.02, 0.07, 0.08 ) * fr * fr * fr * 0.06 * ice ) * ( 1.0 - 0.8 * rime );
+ diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.55, 0.61, 0.64 ) * ( 0.65 + 0.5 * n2 ), rime ); g8Ro = mix( g8Ro, 0.9, rime ); g8Me *= 1.0 - rime;
+` };
 // far: another player's gun (d: +1, it points along +z there). who: 0 steel, 1 the rest; undefined: told by the colour the part has (others' guns are one mesh)
 function g8Source(sh, id, o) {
   sh.uniforms.uSkT = SK7.t; sh.uniforms.uG8 = o.u; sh.uniforms.uG8R = SK8P.res; const def = `#define G8_D ${o.d.toFixed(1)}\n#define G8_P ${typeof o.part === "number" ? o.part.toFixed(1) : o.part}\n#define G8_F ${o.far ? '1.0' : '0.0'}\n`;
@@ -28898,7 +28909,7 @@ function sk8pGunTick(dt) {
    tentacles, every spark) is moved in the vertex shader from the kill's own start time, so the processor does nothing but count. A second, small form
    takes over when many come at once. The body that falls gets a skin of its own over its own bones (K8.body), which can crack, glow, sink or be drawn out.
    The blending lets one draw both cover (cooling rock, black water) and shine (premultiplied: what is added has no cover). */
-const K8 = { T: { odin: 3.4, levi: 3.1, magma: 3.8, eclipse: 2.25 }, TB: { odin: 2.0, levi: 1.75, magma: 2.35, eclipse: 1.35 }, maxFull: 4, maxLite: 14, maxBody: 4, u: { uT: { value: 0 }, uPx: { value: 0.002 }, uAmb: { value: 0.5 } }, sets: {}, bodies: [], mats: {}, hold: undefined, sndT: {}, n: 0, later: [] };
+const K8 = { T: { odin: 3.4, levi: 3.1, magma: 3.8, eclipse: 2.25, frost: 3.4 }, TB: { odin: 2.0, levi: 1.75, magma: 2.35, eclipse: 1.35, frost: 2.9 }, maxFull: 4, maxLite: 14, maxBody: 4, u: { uT: { value: 0 }, uPx: { value: 0.002 }, uAmb: { value: 0.5 } }, sets: {}, bodies: [], mats: {}, hold: undefined, sndT: {}, n: 0, later: [] };
 const k8Now = () => K8.hold !== undefined ? K8.hold : performance.now() * 0.001 % 3600;
 const k8R = i => sk7R(i * 1.37 + 401.3);
 const K8_V = `
@@ -29101,6 +29112,32 @@ void main() {
  else { float d = max( 0.0, 1.0 - length( vA.yz ) ), l = 1.0 - vS.x; add = mix( vec3( 2.2, 0.28, 0.02 ), vec3( 6.5, 3.2, 0.85 ), l * l ) * d * d * ( 0.45 + l ); }
  k8Out( cov, a, add );
 }` },
+  /* FROST TITAN: a ring of frost, pieces of ice thrown out as he breaks, ice dust (the big pieces are he himself: K8_BODY.frost). iQ.w: the small form, where he breaks sooner */
+  frost: {
+    geo(lite) { const k = k8Kit(); k.disc(lite ? 5 : 10, lite ? 18 : 40); for (let i = 0; i < (lite ? 16 : 52); i++) { const b = k.A.length / 4; for (const [x, y, z] of [[1, 0, 0], [-0.9, 0.1, 0], [0, 0.42, 0.1], [0.1, -0.38, 0], [0, 0, 0.55], [0.1, 0, -0.6]]) { const w = 0.7 + 0.6 * k8R(i * 11 + k.A.length); k.A.push(8, 0, 0, k8R(i + 700)); k.B.push(x * w, y * w, z * w, i); } for (const [p, q, r] of [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]]) k.I.push(b + p, b + q, b + r); }
+      k.quads(4, lite ? 3 : 10, 740, i => [i, 0, 0, 0]); k.quads(3, lite ? 8 : 44, 760); return k; },
+    v: `
+void main() {
+ float k = floor( aA.x + 0.5 ), t = uT - iP.w, S = iQ.y, tb = iQ.w > 0.5 ? 0.18 : 0.58; vSd = iQ.x; vT = t; vA = aA; vB = aB; vS = vec4( 0.0 ); vN = vec3( 0.0, tb, 0.0 ); vec3 wp = iP.xyz; vec4 mvPosition; vec2 q = aA.yz; bool bb = false; float sz = 0.0, r = aA.w * 91.0 + vSd * 13.0, a = h1( r ) * 6.28318, l = max( t - tb, 0.0 );
+ if ( k == 0.0 ) { vec2 d = vec2( sin( aA.y ), cos( aA.y ) ) * aA.z * 2.0 * S; vS.xy = d / S; wp = gP( d, 0.02 ); }
+ else if ( k == 8.0 ) { float h0 = ( 0.15 + 1.5 * h1( r + 1.0 ) ) * S, v = 0.6 + 2.5 * h1( r + 2.0 ), vy = 0.3 + 2.6 * h1( r + 3.0 ), T = ( vy + sqrt( vy * vy + 19.6 * h0 ) ) / 9.8, f = min( l, T ), sl = max( l - T, 0.0 ), go = 0.12 + v * ( f + 0.22 * ( 1.0 - exp( - sl * 4.5 ) ) ), ro = ( f + 0.10 * ( 1.0 - exp( - sl * 6.0 ) ) ) * ( 5.0 + 9.0 * h1( r + 4.0 ) ) + r, melt = ss( 1.7, 2.7, t + 0.4 * h1( r + 6.0 ) ), s = ( 0.035 + 0.10 * pow( h1( r + 5.0 ), 2.0 ) ) * S * step( 0.0001, l ) * ( 1.0 - melt ), c1 = cos( ro ), s1 = sin( ro );
+  vec3 p = aB.xyz * s; p.xz = vec2( p.x * c1 - p.z * s1, p.x * s1 + p.z * c1 ); p.yz = vec2( p.y * c1 - p.z * s1, p.y * s1 + p.z * c1 ); vec2 d = vec2( sin( a ), cos( a ) ) * go; float g = gH( d ); wp = iP.xyz + vec3( d.x, max( h0 + vy * f - 4.9 * f * f, g + s * 0.3 ), d.y ) + p; wp.y = max( wp.y, iP.y + g + 0.008 ); vS = vec4( aB.xyz, l ); }
+ else if ( k == 4.0 ) { float u = clamp( l / ( 0.9 + 0.7 * h1( r + 1.0 ) ), 0.0, 1.0 ); vec2 d = vec2( sin( a ), cos( a ) ) * ( 0.15 + 0.95 * ( 1.0 - exp( - u * 3.0 ) ) ) * S; wp = gP( d, 0.0 ); wp.y += ( 0.2 + 1.2 * h1( r + 2.0 ) ) * S * ( 1.0 - 0.6 * u ); sz = u <= 0.0 || u >= 1.0 ? 0.0 : ( 0.32 + 0.55 * u ) * S; vS.x = u; bb = true; }
+ else { float early = step( aA.w, 0.35 ), l2 = early > 0.5 ? t - 0.3 * h1( r + 7.0 ) : l - 0.15 * h1( r + 7.0 ), L = 0.5 + 1.0 * h1( r + 1.0 ), u = l2 / L, v = early > 0.5 ? - 0.9 : 0.8 + 1.6 * h1( r + 2.0 ), rr = early > 0.5 ? max( 1.1 + v * l2, 0.2 ) : 0.2 + v * ( 1.0 - exp( - max( l2, 0.0 ) * 1.6 ) ); wp += vec3( sin( a + l2 ) * rr, ( 0.15 + 1.6 * h1( r + 3.0 ) ) * S - 0.35 * l2 * l2, cos( a + l2 ) * rr ); sz = u < 0.0 || u > 1.0 ? 0.0 : max( 0.010 + 0.012 * h1( r + 4.0 ), length( cameraPosition - wp ) * uPx * 1.2 ); vS.x = u; bb = true; }
+ mvPosition = modelViewMatrix * vec4( wp, 1.0 ); if ( bb ) mvPosition.xy += q * sz;
+` + K8_VEND,
+    f: `
+void main() {
+ float k = floor( vA.x + 0.5 ), t = vT, tb = vN.y; vec3 cov = vec3( 0.0 ), add = vec3( 0.0 ), V = normalize( cameraPosition - vW ); float a = 0.0;
+ if ( k == 0.0 ) { vec2 p = vS.xy; float r = length( p ), an = atan( p.x, p.y + 1e-6 ); if ( r > 1.96 ) discard; float w0 = skN( vec3( p * 2.2, vSd * 9.0 ) ), w1 = skN( vec3( p * 8.0, vSd ) ), R = 0.75 * ss( 0.0, 0.30, t ) + 0.95 * ( 1.0 - exp( - max( t - tb, 0.0 ) * 7.0 ) ) * step( tb, t ), d = R * ( 0.70 + 0.5 * w0 ) - r, end = 1.0 - ss( 2.2, 3.3, t + 0.5 * ( w1 - 0.5 ) + 0.25 * r );
+  // feathers of frost: ribs running out, barbs slanting off them
+  float a8 = an * 13.0 / 6.28318 + ( w0 - 0.5 ) * 1.6, rib = abs( fract( a8 ) - 0.5 ) * 6.28318 / 13.0 * r, barb = abs( fract( r * 15.0 - rib * 26.0 + w1 * 0.6 ) - 0.5 ), fe = max( exp( - rib / 0.012 ), ( 1.0 - smoothstep( 0.08, 0.26, barb ) ) * exp( - rib * 7.0 ) * 0.8 ), in0 = smoothstep( 0.0, 0.22, d ), gl = step( 0.86, skH1( vec3( floor( p * 60.0 ), 3.0 ) ) );
+  a = in0 * ( 0.30 + 0.55 * fe + 0.18 * w1 ) * end; cov = mix( vec3( 0.20, 0.29, 0.34 ), vec3( 0.62, 0.74, 0.80 ), fe * 0.7 + w1 * 0.3 ) * ( 0.10 + 0.95 * uAmb ); add = vec3( 0.10, 0.42, 0.72 ) * ( exp( - abs( d ) / 0.05 ) * exp( - t * 2.2 ) * 0.9 + fe * in0 * 0.10 ) * end + vec3( 0.5, 0.8, 1.0 ) * gl * in0 * end * ( 0.06 + 0.3 * uAmb ); }
+ else if ( k == 8.0 ) { if ( vS.w <= 0.0 ) discard; vec3 N = cross( dFdx( vW ), dFdy( vW ) ); float l = length( N ); N = l > 1e-12 ? N / l : V; if ( dot( N, V ) < 0.0 ) N = - N; float fr = 1.0 - clamp( dot( N, V ), 0.0, 1.0 ), n = skN( vS.xyz * 2.6 + vA.w * 40.0 ), sp = pow( clamp( dot( normalize( normalize( vec3( 0.35, 0.8, 0.45 ) ) + V ), N ), 0.0, 1.0 ), 30.0 ); a = 0.80 + 0.2 * fr; cov = mix( vec3( 0.006, 0.034, 0.045 ), vec3( 0.40, 0.52, 0.56 ), clamp( N.y * 0.45 + 0.25, 0.0, 1.0 ) * n * 1.3 + fr * fr * 0.5 ) * ( 0.12 + 1.1 * uAmb ) + vec3( 0.9, 0.97, 1.0 ) * sp * ( 0.15 + 0.9 * uAmb ); add = vec3( 0.03, 0.15, 0.25 ) * ( 0.3 + n ) * exp( - vS.w * 1.3 ) + vec3( 0.02, 0.07, 0.10 ) * fr; }
+ else if ( k == 4.0 ) { float r = length( vA.yz ), u = vS.x, n = skN( vec3( vA.yz * 1.7, vB.x * 5.0 + t * 0.5 ) ) * 0.65 + skN( vec3( vA.yz * 4.3, vB.x * 3.0 + t ) ) * 0.35; a = smoothstep( 0.30, 0.85, n + 0.5 * ( 1.0 - r ) - 0.15 ) * smoothstep( 1.0, 0.45, r ) * ( 1.0 - u ) * 0.42; cov = vec3( 0.52, 0.64, 0.70 ) * ( 0.08 + 0.95 * uAmb ); add = vec3( 0.05, 0.20, 0.32 ) * a * exp( - u * 3.0 ); }
+ else { float d = max( 0.0, 1.0 - length( vA.yz ) ), tw = 0.6 + 0.4 * sin( t * 7.0 + vA.w * 60.0 ); add = vec3( 0.7, 1.5, 2.1 ) * d * d * ( 1.0 - vS.x ) * tw; }
+ k8Out( cov, a, add );
+}` },
   /* ECLIPSE: a small black sun opens over him, light runs round it and into it, he is drawn out thin and swallowed; it shuts; for a moment nothing; then one pulse */
   eclipse: {
     geo(lite) { const k = k8Kit(); k.disc(lite ? 5 : 10, lite ? 18 : 36); k.grid(lite ? 24 : 56, lite ? 2 : 4, (u, v) => [[2, u * TAU, v, 0], [0, 0, 0, 0]]); k.quads(1, 1, 5); k.grid(lite ? 24 : 56, lite ? 2 : 4, (u, v) => [[2, u * TAU, v, 0], [1, 0, 0, 0]]); k.quads(3, lite ? 10 : 48, 200); k.quads(4, 1, 6); return k; },
@@ -29154,6 +29191,13 @@ vec3 glowC( float x ) { return mix( vec3( 0.05, 1.5, 1.8 ), vec3( 0.95, 0.24, 2.
 void main() { float t = vD.x; vec3 p = vRp, cov = vec3( 0.0 ), add = vec3( 0.0 ), V = normalize( cameraPosition - vW ), N = vN; { float l = length( N ); N = l > 1e-5 ? N / l : V; } if ( dot( N, V ) < 0.0 ) N = - N; float a = 0.0, fr = 1.0 - clamp( dot( N, V ), 0.0, 1.0 ), fw = max( length( fwidth( p ) ), 1e-5 );
 `;
 const K8_BODY = {
+  // he freezes, stands for a breath, and breaks: each piece of him (k8Ice) flies, falls, slides and melts by itself
+  frost: { hide: 0.34, solid: true, still: 0.58, side: true, pre: 'attribute vec4 aCh; attribute float aCb;\n', v: ` vec3 cs = ( bindMatrixInverse * ( getBoneMatrix( aCb ) * ( bindMatrix * vec4( aCh.xyz, 1.0 ) ) ) ).xyz, C = ( modelMatrix * vec4( cs, 1.0 ) ).xyz; float brk = step( 0.5, fract( aCb ) ), thk = ( fract( aCb ) - 0.5 * brk ) * 0.62 * S; wp += n * ( 1.0 - brk ) * ( 0.012 + 0.006 * sin( position.x * 47.0 ) * sin( position.y * 41.0 ) * sin( position.z * 43.0 ) ); float l = max( t - 0.58, 0.0 ), h1_ = fract( aCh.w * 7.31 + D.w ), h2_ = fract( aCh.w * 23.7 + D.w * 3.0 ), h3_ = fract( aCh.w * 51.9 + D.w * 5.0 ); vX = vec3( l, brk, 0.0 );
+ if ( l > 0.0 ) { vec3 o = wp - C; vec2 u = C.xz - F.xz + ( vec2( h2_, h3_ ) - 0.5 ) * 0.25; u /= max( length( u ), 0.05 ); float gy = F.y + D.y * ( C.x - F.x ) + D.z * ( C.z - F.z ), h0 = max( C.y - gy - thk, 0.0 ), v = ( 0.5 + 1.5 * h1_ ) * ( 0.6 + 0.4 * smoothstep( 0.2, 1.4, h0 ) ), vy = 0.2 + 1.7 * h2_ * smoothstep( 0.3, 1.2, h0 ), T = ( vy + sqrt( vy * vy + 19.6 * h0 ) ) / 9.8, f = min( l, T ), sl = max( l - T, 0.0 ), an = ( f + 0.08 * ( 1.0 - exp( - sl * 7.0 ) ) ) * ( 2.0 + 6.0 * h3_ ), cs1 = cos( an ), sn1 = sin( an ), melt = smoothstep( 1.55, 2.75, t + 0.35 * h2_ );
+  vec3 ax = normalize( vec3( u.y, 0.35 * ( h1_ - 0.5 ), - u.x ) ); o = o * cs1 + cross( ax, o ) * sn1 + ax * dot( ax, o ) * ( 1.0 - cs1 ); n = n * cs1 + cross( ax, n ) * sn1 + ax * dot( ax, n ) * ( 1.0 - cs1 ); o *= 1.0 - melt; o.y *= 1.0 - 0.5 * melt; vec2 go = u * v * ( f + 0.2 * ( 1.0 - exp( - sl * 4.0 ) ) ); C.xz += go; float g2 = F.y + D.y * ( C.x - F.x ) + D.z * ( C.z - F.z ); C.y = max( gy + thk + h0 + vy * f - 4.9 * f * f, g2 + thk * ( 1.0 - melt ) ); wp = C + o; wp.y = max( wp.y, g2 + 0.008 ); vX.z = melt; }`, f: `
+ if ( vX.z > 0.995 ) discard; float l = vX.x, w0 = skN( p * 11.0 ), on = t * 4.3 - ( w0 * 0.55 + 0.42 * abs( p.y - 1.1 ) ); if ( on < 0.0 && t < 0.34 ) discard; vec4 K = skV( p * 8.5 + ( vec3( w0, skN( p * 19.0 ), skN( p * 19.0 + 5.0 ) ) - 0.5 ) * 0.5 ), W = skV( ( p - V * 0.035 ) * 15.0 + 3.0 ); vec3 M = normalize( N + ( K.yzw - 0.5 ) * 0.75 ); float fr2 = 1.0 - clamp( dot( M, V ), 0.0, 1.0 ), cr = ss( 0.36, 0.58, t ), n2 = skN( p * 60.0 ), up = smoothstep( 0.15, 0.8, M.y ), frost = clamp( up * ( 0.60 + 0.6 * n2 ) + 0.5 * smoothstep( 0.62, 0.8, w0 ) + exp( - max( on, 0.0 ) * 3.0 ) * 0.7, 0.0, 1.0 ), sp = pow( clamp( dot( normalize( normalize( vec3( 0.35, 0.8, 0.45 ) ) + V ), M ), 0.0, 1.0 ), 36.0 ), w = 0.012 + 0.05 * cr;
+ frost *= 1.0 - vX.y; a = 1.0; cov = mix( vec3( 0.002, 0.014, 0.020 ), vec3( 0.022, 0.085, 0.095 ), smoothstep( 0.2, 0.85, K.y * 0.5 + 0.5 * skN( ( p - V * 0.05 ) * 9.0 ) ) ) + vec3( 0.09, 0.15, 0.16 ) * ( 1.0 - smoothstep( 0.0, 0.12, W.x ) ) * 0.4; { float gr = skN( p * vec3( 34.0, 11.0, 34.0 ) ); cov = mix( cov, mix( vec3( 0.10, 0.27, 0.30 ), vec3( 0.50, 0.66, 0.69 ), smoothstep( 0.35, 0.8, gr * 0.6 + 0.4 * K.z ) ), vX.y * 0.85 ); } cov = mix( cov, vec3( 0.66, 0.73, 0.76 ), frost * 0.92 ) * ( 0.12 + 1.05 * uAmb ) + vec3( 0.9, 0.97, 1.0 ) * sp * ( 0.12 + 0.8 * uAmb );
+ add = vec3( 0.45, 1.25, 1.9 ) * ( 1.0 - smoothstep( w * 0.3, w + fw * 4.0, K.x ) ) * cr * exp( - l * 2.6 ) * 0.55 + vec3( 0.006, 0.032, 0.044 ) * ( 0.4 + fr2 ) + vec3( 0.5, 0.9, 1.1 ) * exp( - abs( on ) * 16.0 ) * step( t, 0.4 ) * 0.5;` },
   odin: { hide: 0, solid: false, v: ` wp += n * 0.007;`, f: `
  float e = exp( - max( t - 0.08, 0.0 ) * 1.25 ) * smoothstep( 0.03, 0.08, t ) * ( 1.0 - smoothstep( 1.5, 2.0, t ) ), n0 = skN( p * 21.0 ); vec3 q = p * vec3( 4.6, 3.4, 4.6 ) + vec3( 0.0, - t * 1.1, t * 0.4 ) + ( vec3( skN( p * 15.0 ), n0, skN( p * 15.0 + 7.0 ) ) - 0.5 ) * 0.55; float d = lineD( skN( q ), fw, 1.0, 24.0 ), d2 = lineD( skN( q * 2.1 + 5.0 ), fw, 2.0, 48.0 ), w = max( 0.0040, fw * 0.8 ), g = smoothstep( 0.40, 0.62, skN( p * 2.6 + vec3( 0.0, - t * 2.2, 3.0 ) ) );
  float wh = exp( - max( t - 0.05, 0.0 ) * 16.0 ); add = ( mix( vec3( 0.45, 1.25, 4.2 ), vec3( 3.4, 5.0, 7.8 ), wh ) * exp( - d * d / ( w * w ) ) + vec3( 0.18, 0.48, 1.7 ) * exp( - d / 0.022 ) * 0.35 + vec3( 0.35, 0.9, 3.2 ) * exp( - d2 * d2 / ( w * w * 0.5 ) ) * 0.22 ) * g * e + vec3( 0.35, 0.75, 2.2 ) * fr * fr * wh * step( 0.04, t ) * 0.8; a = smoothstep( 0.05, 0.25, t ) * smoothstep( 0.25, 0.75, n0 * 0.6 + 0.4 * skN( p * 7.0 ) ) * 0.72 * ( 1.0 - smoothstep( 1.5, 2.0, t ) * 0.0 ); cov = vec3( 0.006, 0.006, 0.008 );` },
@@ -29180,14 +29224,32 @@ function k8Set(id) {
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 8; m.visible = false; m.castShadow = m.receiveShadow = false; m.userData.noAO = true; m.name = 'k8' + id + (lite ? 'l' : ''); scene.add(m); o.form.push({ m, g, list: [], max: n, tris: k.I.length / 3, dirty: false }); }
   return K8.sets[id] = o;
 }
-function k8BodyMat(id) { const B = K8_BODY[id]; return K8.mats[id] || (K8.mats[id] = new THREE.ShaderMaterial(Object.assign({ depthWrite: B.solid, side: THREE.FrontSide, uniforms: k8Uni(), vertexShader: K8_BV + B.v + K8_BVEND, fragmentShader: K8_BF + B.f + '\n k8Out( cov, a, add ); }' }, K8_BLEND))); }
+// a body in pieces: every triangle told which piece of him it belongs to, the middle of that piece and the bone it hangs on. Made once for each shape, the last twelve kept
+const K8I = new Map();
+// (where a piece broke off from the next it is closed: from every edge of the break a face runs in to a point deep inside, so that it is a lump of ice and not a shell.
+//  aCb: the bone; its fraction: how thick the piece lies (up to 0.45), and 0.5 more on a broken face)
+function k8Ice(src) {
+  let g = K8I.get(src); if (g) { K8I.delete(src); K8I.set(src, g); return g; } const A = src.attributes, I = src.index, n = I ? I.count : A.position.count, P = A.position, Q = A.normal, S = A.skinIndex, W = A.skinWeight, N = 36, C = [], at = k => I ? I.getX(k) : k;
+  for (let i = 0; i < N; i++) { const k = at(Math.floor(k8R(i * 3 + 900) * n / 3) * 3); C.push({ x: P.getX(k), y: P.getY(k), z: P.getZ(k), w: 0.35 + 1.3 * k8R(i + 960), m: [0, 0, 0], q: [0, 0, 0], n: 0, v: 0, d: 1e9, r: 0, b: 0 }); }
+  const T = n / 3, own = new Uint8Array(T), ids = new Uint32Array(n), seen = new Map(), E = new Map(); for (let k = 0; k < n; k++) { const v = at(k), h = (Math.round(P.getX(v) * 2000) + 4096) * 67108864 + (Math.round(P.getY(v) * 2000) + 4096) * 8192 + Math.round(P.getZ(v) * 2000) + 4096; let q = seen.get(h); if (q === undefined) seen.set(h, q = seen.size); ids[k] = q; }
+  for (let t = 0; t < T; t++) { let x = 0, y = 0, z = 0; for (let j = 0; j < 3; j++) { const v = at(t * 3 + j); x += P.getX(v) / 3; y += P.getY(v) / 3; z += P.getZ(v) / 3; } let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const c = C[i], d = ((x - c.x) ** 2 + (y - c.y) ** 2 + (z - c.z) ** 2) * c.w; if (d < bd) { bd = d; b = i; } } own[t] = b; const c = C[b], v = at(t * 3); c.m[0] += x; c.m[1] += y; c.m[2] += z; c.q[0] += Q.getX(v); c.q[1] += Q.getY(v); c.q[2] += Q.getZ(v); c.n++; if (bd < c.d) { c.d = bd; c.v = v; } }
+  for (const c of C) if (c.n) { const l = Math.hypot(c.q[0], c.q[1], c.q[2]) / c.n; for (let j = 0; j < 3; j++) c.m[j] = c.m[j] / c.n - c.q[j] / c.n * 0.075 / Math.max(l, 0.3); let b = 0; for (let j = 1; j < 4; j++) if (W.getComponent(c.v, j) > W.getComponent(c.v, b)) b = j; c.b = S.getComponent(c.v, b); }
+  for (let t = 0; t < T; t++) { const c = C[own[t]]; for (let j = 0; j < 3; j++) { const v = at(t * 3 + j); c.r += Math.hypot(P.getX(v) - c.m[0], P.getY(v) - c.m[1], P.getZ(v) - c.m[2]) / (c.n * 3); const a = ids[t * 3 + j], b = ids[t * 3 + (j + 1) % 3]; if (a === b) continue; const h = (own[t] * 65536 + Math.min(a, b)) * 65536 + Math.max(a, b); E.set(h, E.has(h) ? -1 : t * 3 + j); } }
+  const cut = []; for (const k of E.values()) if (k >= 0) cut.push(k); const M = n + cut.length * 3, pos = new Float32Array(M * 3), nrm = new Float32Array(M * 3), si = new Uint16Array(M * 4), sw = new Float32Array(M * 4), ch = new Float32Array(M * 4), cb = new Float32Array(M);
+  const put = (k, v, o, br) => { const c = C[o]; if (v < 0) { pos.set(c.m, k * 3); si[k * 4] = c.b; sw[k * 4] = 1; } else { pos[k * 3] = P.getX(v); pos[k * 3 + 1] = P.getY(v); pos[k * 3 + 2] = P.getZ(v); nrm[k * 3] = Q.getX(v); nrm[k * 3 + 1] = Q.getY(v); nrm[k * 3 + 2] = Q.getZ(v); for (let j = 0; j < 4; j++) { si[k * 4 + j] = S.getComponent(v, j); sw[k * 4 + j] = W.getComponent(v, j); } } ch.set(c.m, k * 4); ch[k * 4 + 3] = k8R(o + 40); cb[k] = c.b + Math.min(0.45, c.r) + (br ? 0.5 : 0); };
+  for (let k = 0; k < n; k++) put(k, at(k), own[(k / 3) | 0], false);
+  cut.forEach((e, i) => { const t = (e / 3) | 0, k = n + i * 3; put(k, at(t * 3 + (e % 3 + 1) % 3), own[t], true); put(k + 1, at(e), own[t], true); put(k + 2, -1, own[t], true); const u = [], w = []; for (let j = 0; j < 3; j++) { u[j] = pos[k * 3 + 3 + j] - pos[k * 3 + j]; w[j] = pos[k * 3 + 6 + j] - pos[k * 3 + j]; } const x = u[1] * w[2] - u[2] * w[1], y = u[2] * w[0] - u[0] * w[2], z = u[0] * w[1] - u[1] * w[0], l = Math.hypot(x, y, z) || 1; for (let q = 0; q < 3; q++) nrm.set([x / l, y / l, z / l], (k + q) * 3); });
+  g = new THREE.BufferGeometry(); const B = (a, m) => new THREE.BufferAttribute(a, m); g.setAttribute('position', B(pos, 3)); g.setAttribute('normal', B(nrm, 3)); g.setAttribute('skinIndex', B(si, 4)); g.setAttribute('skinWeight', B(sw, 4)); g.setAttribute('aCh', B(ch, 4)); g.setAttribute('aCb', B(cb, 1)); g.boundingSphere = SOL.sphere; K8I.set(src, g);
+  if (K8I.size > 12) for (const [k, o] of K8I) if (o !== g && !K8.bodies.some(b => b.m.geometry === o)) { o.dispose(); K8I.delete(k); break; } return g;
+}
+function k8BodyMat(id) { const B = K8_BODY[id]; return K8.mats[id] || (K8.mats[id] = new THREE.ShaderMaterial(Object.assign({ depthWrite: B.solid, side: B.side ? THREE.DoubleSide : THREE.FrontSide, uniforms: k8Uni(), vertexShader: (B.pre || '') + K8_BV + B.v + K8_BVEND, fragmentShader: K8_BF + B.f + '\n k8Out( cov, a, add ); }' }, K8_BLEND))); }
 function k8BodyPre() { const b = this.userData.k8, e = this.bindMatrixInverse.elements; e[3] = b.age; e[7] = b.gx; e[11] = b.gz; e[15] = 1 + b.sd; }
 function k8Body(id, root, rig, gx, gz, t0, e) {
-  let src = rig.lods.find(m => m.visible) || rig.lods[1] || rig.lods[0]; if (src === rig.lods[2] && rig.lods[1]) src = rig.lods[1]; const m = new THREE.SkinnedMesh(src.geometry, k8BodyMat(id)); m.bind(rig.skel, IDENT4); m.castShadow = m.receiveShadow = false; m.boundingSphere = SOL.sphere; m.frustumCulled = false; m.renderOrder = 7; m.userData.noAO = true; m.name = 'k8body';
+  let src = rig.lods.find(m => m.visible) || rig.lods[1] || rig.lods[0]; if (src === rig.lods[2] && rig.lods[1]) src = rig.lods[1]; if (id === 'frost' && rig.lods[1]) src = rig.lods[1]; const m = new THREE.SkinnedMesh(id === 'frost' ? k8Ice(src.geometry) : src.geometry, k8BodyMat(id)); m.bind(rig.skel, IDENT4); m.castShadow = m.receiveShadow = false; m.boundingSphere = SOL.sphere; m.frustumCulled = false; m.renderOrder = 7; m.userData.noAO = true; m.name = 'k8body';
   const b = { id, m, root, e, t0, age: 0, gx, gz, sd: Math.random() * 0.9, hid: false, slow: false }; m.userData.k8 = b; m.onBeforeRender = k8BodyPre; root.add(m); K8.bodies.push(b); return b;
 }
 // the gun he dropped: down into the pool with him, or into the black sun
-function k8Gun(b) { const g = b.e.gun, F = b.root.position; if (!g.visible) return; if (b.id === 'eclipse') { const q = clamp((b.age - 0.35) / 0.55, 0, 1); if (!q) return; b.e.gunRest = true; if (!b.g0) b.g0 = [g.position.x, g.position.y, g.position.z, g.scale.x]; const k = q * q, S = b.root.scale.x; g.position.set(lerp(b.g0[0], F.x, k), lerp(b.g0[1], F.y + 1.32 * S, k), lerp(b.g0[2], F.z, k)); g.scale.setScalar(b.g0[3] * Math.max(0.02, 1 - k)); g.rotation.y += 0.25; if (q >= 1) g.visible = false; }
+function k8Gun(b) { const g = b.e.gun, F = b.root.position; if (!g.visible) return; if (b.id === 'frost') { if (b.gr === undefined) { b.gr = b.age < 0.58; if (b.gr) b.e.gunRest = true; } else if (b.gr && b.age >= 0.58) { b.gr = false; b.e.gunRest = false; b.e.gv.set(0, 0.6, 0); } return; } if (b.id === 'eclipse') { const q = clamp((b.age - 0.35) / 0.55, 0, 1); if (!q) return; b.e.gunRest = true; if (!b.g0) b.g0 = [g.position.x, g.position.y, g.position.z, g.scale.x]; const k = q * q, S = b.root.scale.x; g.position.set(lerp(b.g0[0], F.x, k), lerp(b.g0[1], F.y + 1.32 * S, k), lerp(b.g0[2], F.z, k)); g.scale.setScalar(b.g0[3] * Math.max(0.02, 1 - k)); g.rotation.y += 0.25; if (q >= 1) g.visible = false; }
   else { const q = b.age - (b.id === 'levi' ? 0.8 : 0.9); if (q < 0 || Math.hypot(g.position.x - F.x, g.position.z - F.z) > 1.4 * b.root.scale.x) return; b.e.gunRest = true; if (b.gy === undefined) b.gy = g.position.y; g.position.y = b.gy - q * 0.32; if (q > 0.65) g.visible = false; } }
 const k8Hide = b => { b.hid = true; for (const c of b.root.children) if (!c.isBone && c !== b.m) c.visible = false; };
 function k8Drop(b) { b.root.remove(b.m); const i = K8.bodies.indexOf(b); if (i >= 0) K8.bodies.splice(i, 1); }
@@ -29199,11 +29261,12 @@ function k8Fire(id, x, y, z, o = {}) {
   let recent = 0; for (const k in K8.sets) for (const a of K8.sets[k].form[0].list) if (t - a.t < 1.0) recent++; const small = post.tier === 'low' ? 1 : post.tier === 'medium' ? 2 : K8.maxFull - 1, lite = !!o.lite || cd > 70 || recent >= small, F = set.form[lite ? 1 : 0], H = [];
   for (const R of [1.2, 0.6]) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, h = groundH(x + Math.sin(a) * R, z + Math.cos(a) * R, y + 0.4) - y; H.push(h > 0.62 || h < -0.62 || !isFinite(h) ? 0 : h); }          // (a wall, a crate or a drop beside him: it stays on his own level there)
   let top = 24; if (id === 'odin') { if (rayWorld(x, y + 1.9, z, 0, 1, 0, 24)) top = hitRes.t + 1.9; }
-  if (F.list.length >= F.max) F.list.shift(); F.list.push({ t, d: [x, y, z, t, Math.random(), S, top, 0, ...H] }); F.dirty = true; K8.n = 1;
+  if (F.list.length >= F.max) F.list.shift(); F.list.push({ t, d: [x, y, z, t, Math.random(), S, top, lite ? 1 : 0, ...H] }); F.dirty = true; K8.n = 1;
   const gx = (H[2] - H[6]) / 2.4, gz = (H[0] - H[4]) / 2.4;
-  if (!lite && o.root && o.rig && o.rig.lods && K8.bodies.length < K8.maxBody) { const b = k8Body(id, o.root, o.rig, gx, gz, t, o.e); if (o.e) { o.e.bv = null; o.e.kv = null; if (o.e.an) o.e.an.rootK *= K8_BODY[id].solid ? 0.35 : 0.5; } b.gx = gx; b.gz = gz; }
+  let over = false; if (!lite && o.root && o.rig && o.rig.lods && K8.bodies.length < K8.maxBody) { over = true; const b = k8Body(id, o.root, o.rig, gx, gz, t, o.e); if (o.e) { o.e.bv = null; o.e.kv = null; if (o.e.an) o.e.an.rootK *= K8_BODY[id].solid ? 0.35 : 0.5; } b.gx = gx; b.gz = gz; }
+  if (id === 'frost' && !over && o.root && o.rig) K8.later.push([t + (lite ? 0.18 : 0.58), () => { if (o.root.parent && !(o.e && o.e.alive)) { k8Hide({ root: o.root, m: null }); } }]);          // (without a skin of ice he is simply gone as the pieces fly)
   k8Sound(id, x, y, z, lite);
-  if (id === 'odin') killLight(x, y + 1.6, z, 0.45, 0.65, 1, lite ? 200 : 420); else if (id === 'magma') killLight(x, y + 0.9, z, 1, 0.42, 0.1, lite ? 160 : 330); else if (id === 'levi') killLight(x, y + 0.8, z, 0.1, 0.8, 0.9, lite ? 60 : 130); else if (!lite) K8.later.push([t + 1.84, () => killLight(x, y + 1.3, z, 1, 0.78, 0.5, 260)]);
+  if (id === 'odin') killLight(x, y + 1.6, z, 0.45, 0.65, 1, lite ? 200 : 420); else if (id === 'magma') killLight(x, y + 0.9, z, 1, 0.42, 0.1, lite ? 160 : 330); else if (id === 'levi') killLight(x, y + 0.8, z, 0.1, 0.8, 0.9, lite ? 60 : 130); else if (id === 'frost') { if (!lite) K8.later.push([t + 0.58, () => killLight(x, y + 1.1, z, 0.55, 0.85, 1, 150)]); } else if (!lite) K8.later.push([t + 1.84, () => killLight(x, y + 1.3, z, 1, 0.78, 0.5, 260)]);
   K8.last = { id, lite, x, y, z, t };
 }
 for (const id in K8_FX) MYTH.kill[id] = (x, y, z, o) => k8Fire(id, x, y, z, o);
@@ -29214,7 +29277,7 @@ function k8Tick() {
     if (F.dirty) { F.dirty = false; const A = F.g.attributes, L = F.list; L.forEach((a, i) => { A.iP.array.set(a.d.slice(0, 4), i * 4); A.iQ.array.set(a.d.slice(4, 8), i * 4); A.iH0.array.set(a.d.slice(8, 12), i * 4); A.iH1.array.set(a.d.slice(12, 16), i * 4); A.iH2.array.set(a.d.slice(16, 20), i * 4); A.iH3.array.set(a.d.slice(20, 24), i * 4); }); for (const k of ['iP', 'iQ', 'iH0', 'iH1', 'iH2', 'iH3']) A[k].needsUpdate = true; F.g.instanceCount = L.length; F.m.visible = L.length > 0; if (F.m.parent !== scene) scene.add(F.m); }
     n += F.list.length; }
   for (let i = K8.bodies.length - 1; i >= 0; i--) { const b = K8.bodies[i], B = K8_BODY[b.id]; b.age = (K8.hold !== undefined ? K8.hold : t) - b.t0; if (!b.root.parent) { k8Drop(b); continue; }
-    if (!b.slow && B.solid && b.e && b.e.an && b.e.an.dClip) { b.slow = true; b.e.an.dRate *= 0.5; } if (!b.hid && B.hide && b.age > B.hide) k8Hide(b); if (B.solid && b.e && b.e.gun && b.e.gunLoose) k8Gun(b); if (b.age > K8.TB[b.id]) k8Drop(b); }
+    if (!b.slow && B.solid && b.e && b.e.an && b.e.an.dClip) { b.slow = true; b.e.an.dRate *= B.still ? 0.12 : 0.5; } if (B.still && b.age > 0.24 && b.e && b.e.an) b.e.an.done = true; if (!b.hid && B.hide && b.age > B.hide) k8Hide(b); if (B.solid && b.e && b.e.gun && b.e.gunLoose) k8Gun(b); if (b.age > K8.TB[b.id]) k8Drop(b); }
   for (let i = K8.later.length - 1; i >= 0; i--) if (t >= K8.later[i][0]) { K8.later.splice(i, 1)[0][1](); }
   K8.n = n + K8.bodies.length + K8.later.length;
 }
@@ -29226,6 +29289,8 @@ function k8Sound(id, x, y, z, lite) {
   if (id === 'odin') { sNoise(o, t, { type: 'highpass', f: 5200, f2: 900, dur: 0.10, gain: 0.55, attack: 0.001 }); sNoise(o, t + 0.02, { type: 'lowpass', f: 2400, f2: 90, dur: 0.75, gain: 0.8, q: 0.4 }); sTone(o, t, { f: 118, f2: 30, dur: 0.6, gain: 0.55 }); if (!lite) { for (let i = 0; i < 7; i++) sNoise(o, t + 0.14 + i * 0.13 + rand(0, 0.07), { f: rand(3800, 7200), q: 4, dur: 0.05, gain: 0.13 * (1 - i / 9) }); sNoise(o, t + 0.3, { type: 'lowpass', f: 210, f2: 60, dur: 1.6, gain: 0.4, attack: 0.15 }); for (const [d, f] of [[0.95, 640], [1.22, 590]]) { sTone(o, t + d, { type: 'sawtooth', f, f2: f * 0.68, dur: 0.15, gain: 0.03, attack: 0.02 }); sNoise(o, t + d, { f: 1350, f2: 900, q: 5, dur: 0.17, gain: 0.10, attack: 0.02 }); } } }
   else if (id === 'levi') { sTone(o, t, { f: 210, f2: 48, dur: 0.42, gain: 0.55, attack: 0.02 }); sNoise(o, t, { type: 'lowpass', f: 900, f2: 180, dur: 0.5, gain: 0.5, attack: 0.03 }); if (!lite) { sTone(o, t + 0.25, { type: 'triangle', f: 92, f2: 58, dur: 1.2, gain: 0.3, attack: 0.3 }); sTone(o, t + 0.3, { type: 'triangle', f: 137, f2: 88, dur: 1.0, gain: 0.12, attack: 0.3 }); for (let i = 0; i < 11; i++) { const f = rand(280, 620); sTone(o, t + 0.35 + i * 0.15 + rand(0, 0.08), { f, f2: f * 2.1, dur: 0.055, gain: 0.10, attack: 0.008 }); } sNoise(o, t + 1.62, { type: 'lowpass', f: 1500, f2: 240, dur: 0.4, gain: 0.45, attack: 0.05 }); sTone(o, t + 2.3, { f: 300, f2: 70, dur: 0.22, gain: 0.4 }); } }
   else if (id === 'magma') { sTone(o, t, { f: 84, f2: 34, dur: 0.75, gain: 0.55, attack: 0.01 }); sNoise(o, t, { type: 'lowpass', f: 1500, f2: 260, dur: 0.6, gain: 0.55, attack: 0.02 }); for (let i = 0; i < (lite ? 2 : 8); i++) sNoise(o, t + 0.03 + i * 0.09 + rand(0, 0.06), { f: rand(900, 2600), q: 2.2, dur: 0.035, gain: 0.32 }); if (!lite) { sNoise(o, t + 0.5, { f: 5200, f2: 2400, q: 0.6, dur: 1.9, gain: 0.13, attack: 0.5 }); sNoise(o, t + 0.45, { type: 'lowpass', f: 240, f2: 90, dur: 1.6, gain: 0.45, attack: 0.3 }); for (let i = 0; i < 4; i++) sTone(o, t + 0.8 + i * 0.28 + rand(0, 0.1), { f: rand(90, 150), f2: 55, dur: 0.12, gain: 0.25, attack: 0.01 }); } }
+  else if (id === 'frost') { const c = t + (lite ? 0.18 : 0.58); if (!lite) { sNoise(o, t, { f: 5200, f2: 9000, q: 1.2, dur: 0.12, gain: 0.22, attack: 0.18 }); for (let i = 0; i < 7; i++) sNoise(o, t + 0.02 + i * 0.042, { f: 2600 + (i * 977) % 3200, q: 6, dur: 0.02, gain: 0.26 }); sNoise(o, c - 0.09, { f: 3400, q: 3, dur: 0.015, gain: 0.4 }); }
+    sNoise(o, c, { type: 'highpass', f: 2600, f2: 1200, dur: 0.14, gain: 0.6, attack: 0.001 }); sNoise(o, c, { type: 'lowpass', f: 1300, f2: 160, dur: 0.3, gain: 0.7, attack: 0.001 }); sTone(o, c, { f: 170, f2: 52, dur: 0.22, gain: 0.5 }); for (let i = 0; i < (lite ? 4 : 15); i++) { const f = rand(2300, 6200); sTone(o, c + 0.05 + i * 0.055 + rand(0, 0.05), { f, f2: f * 0.985, dur: rand(0.05, 0.16), gain: 0.085 * (1 - i / 19) }); if (i % 3 === 0) sNoise(o, c + 0.3 + i * 0.05, { f: rand(1500, 3200), q: 4, dur: 0.03, gain: 0.16 }); } }
   else { sNoise(o, t, { f: 260, f2: 2600, q: 1.6, dur: 0.12, gain: 0.42, attack: 1.05 }); sTone(o, t, { type: 'triangle', f: 60, f2: 150, dur: 0.1, gain: 0.32, attack: 1.05 }); if (!lite) { sTone(o, t + 0.1, { f: 740, f2: 1480, dur: 0.12, gain: 0.03, attack: 0.95 }); sTone(o, t + 1.82, { f: 96, f2: 30, dur: 1.0, gain: 0.75, attack: 0.004 }); for (const [f, g] of [[587, 0.06], [880, 0.05], [1319, 0.03]]) sTone(o, t + 1.83, { f, dur: 1.3, gain: g, attack: 0.01 }); sNoise(o, t + 1.82, { type: 'lowpass', f: 700, f2: 90, dur: 0.7, gain: 0.3 }); } }          // (drawn in, cut off: nothing for a moment, then the pulse)
 }
 
@@ -29247,12 +29312,13 @@ const sk8pFxOf = id => { if (id === sk8pMe() || id === undefined) { const c = sk
   kcTick = function (dt) { const c0 = KC.clip, tp = KC.tp; t0(dt); const C = KC.clip; if (!C || C !== c0 || !GFX.on) return; for (const e of C.ev) { if (e.k !== 'k' || e.t <= tp || e.t > KC.tp || e.by !== KC.who) continue; const m = C.meta.get(e.by), v = KC.pup.get(e.v), id = m && m.cos && !m.cos[1] ? sk8pChar(m.cos[2]) : ''; if (id && v && MYTH.kill[id]) MYTH.kill[id](v.pos.x, v.pos.y, v.pos.z, { root: v.root, rig: v.root.userData.rig, e: v }); } }; }
 
 /* ---------- each step of his power: a burst of light round his feet, his body and his gun, and a sound of the skin's own ---------- */
-const SK8P_STEP = { magma: [3.6, 1.1, 0.12], eclipse: [2.6, 1.8, 0.9], odin: [1.1, 2.1, 4.6], levi: [0.12, 2.6, 2.9] };
+const SK8P_STEP = { magma: [3.6, 1.1, 0.12], eclipse: [2.6, 1.8, 0.9], odin: [1.1, 2.1, 4.6], levi: [0.12, 2.6, 2.9], frost: [1.5, 2.9, 4.2] };
 sk8pStep = function (id, s) {
   const c = sk8pSkin(id); if (!c) return; const me = id === sk8pMe(), p = NET.on && !me ? NET.players.get(id) : null, P = me ? player.pos : p && p.av ? p.av.root.position : null; if (!P) return; const col = SK8P_STEP[c] || SK8P_STEP.eclipse, n = s.step; SK8P.lastStep = { id, c, n };
   kring(P.x, P.y + 0.06, P.z, col[0], col[1], col[2], 0.5, 2.0 + 0.55 * n, 0.55); if (n >= 3) kring(P.x, P.y + 0.06, P.z, col[0] * 0.6, col[1] * 0.6, col[2] * 0.6, 0.4, 1.4 + 0.5 * n, 0.5, 0.12);
   if (!AU.ctx) return; const q = me ? { pan: 0, dist: 0 } : spat(P.x, P.y + 1, P.z), v = me ? 0.55 : clamp(0.9 / (1 + q.dist * 0.08), 0.03, 0.7); if (v < 0.05) return; const o = sOut(q.pan, v, 0.3), t = AU.ctx.currentTime + 0.05, st = [0, 3, 7, 12][clamp(n - 1, 0, 3)], F = f => f * Math.pow(2, st / 12);
-  if (c === 'magma') { sTone(o, t, { f: F(55), f2: F(82), dur: 0.5, gain: 0.5, attack: 0.05 }); sNoise(o, t, { type: 'lowpass', f: 500, f2: 2200, dur: 0.35, gain: 0.35, attack: 0.2 }); for (let i = 0; i < 4; i++) sNoise(o, t + 0.1 + i * 0.06, { f: rand(1200, 2600), q: 2, dur: 0.03, gain: 0.2 }); sTone(o, t + 0.08, { type: 'sawtooth', f: F(110), f2: F(108), dur: 0.5, gain: 0.05, attack: 0.05 }); }
+  if (c === 'frost') { for (let i = 0; i < 6; i++) sNoise(o, t + i * 0.05, { f: rand(1800, 5200), q: 5, dur: 0.025, gain: 0.26 }); sNoise(o, t + 0.28, { type: 'lowpass', f: 900, f2: 120, dur: 0.3, gain: 0.4, attack: 0.002 }); for (const [d, f] of [[0.28, 1175], [0.34, 1760], [0.42, 2349]]) sTone(o, t + d, { f: F(f), dur: 0.7, gain: 0.05, attack: 0.002 }); sTone(o, t + 0.05, { f: F(73), f2: F(110), dur: 0.6, gain: 0.35, attack: 0.15 }); }
+  else if (c === 'magma') { sTone(o, t, { f: F(55), f2: F(82), dur: 0.5, gain: 0.5, attack: 0.05 }); sNoise(o, t, { type: 'lowpass', f: 500, f2: 2200, dur: 0.35, gain: 0.35, attack: 0.2 }); for (let i = 0; i < 4; i++) sNoise(o, t + 0.1 + i * 0.06, { f: rand(1200, 2600), q: 2, dur: 0.03, gain: 0.2 }); sTone(o, t + 0.08, { type: 'sawtooth', f: F(110), f2: F(108), dur: 0.5, gain: 0.05, attack: 0.05 }); }
   else if (c === 'eclipse') { for (const [d, f] of [[0, 440], [0.09, 660], [0.18, 990]]) sTone(o, t + d, { f: F(f), dur: 0.9, gain: 0.09, attack: 0.03 }); sNoise(o, t, { f: 5200, q: 3, dur: 0.5, gain: 0.05, attack: 0.15 }); sTone(o, t, { f: F(110), dur: 0.7, gain: 0.25, attack: 0.05 }); }
   else if (c === 'odin') { sNoise(o, t, { type: 'highpass', f: 3000, dur: 0.05, gain: 0.3 }); for (let i = 0; i < 5; i++) sNoise(o, t + 0.05 + i * 0.05, { f: rand(3000, 6500), q: 4, dur: 0.03, gain: 0.16 }); sTone(o, t, { type: 'triangle', f: F(147), f2: F(147), dur: 0.8, gain: 0.22, attack: 0.02 }); sTone(o, t + 0.02, { type: 'triangle', f: F(220), dur: 0.7, gain: 0.12, attack: 0.03 }); sNoise(o, t + 0.05, { type: 'lowpass', f: 180, f2: 60, dur: 0.9, gain: 0.45, attack: 0.05 }); }
   else { sTone(o, t, { f: F(82), f2: F(123), dur: 0.6, gain: 0.4, attack: 0.15 }); sTone(o, t + 0.1, { type: 'triangle', f: F(196), f2: F(185), dur: 0.8, gain: 0.12, attack: 0.15 }); for (let i = 0; i < 6; i++) { const f = rand(400, 900); sTone(o, t + 0.1 + i * 0.07, { f, f2: f * 1.9, dur: 0.05, gain: 0.09, attack: 0.006 }); } }
@@ -29304,7 +29370,7 @@ function sk8pWarmStep() {
   if (what === 'gun') { if (SK8P.gun !== id) return; for (const [k] of SK8P_PARTS) g.add(box(GM[k])); if (wp.inv) for (const w of wp.inv) if (w) sk8pBake(w.model.g, GM); }
   else if (what === 'av') { const m = sk8pAvMat(id, -1); g.add(box(m)); }
   else if (what === 'fx') { const S = k8Set(id); for (const f of S.form) { f.g.instanceCount = 1; f.g.attributes.iP.array.set([camera.position.x, camera.position.y - 500, camera.position.z, 0]); f.g.attributes.iP.needsUpdate = true; f.m.visible = true; } undo = () => { for (const f of S.form) { f.dirty = true; f.g.instanceCount = f.list.length; f.m.visible = f.list.length > 0; } };
-    if (!templates.rifle) templates.rifle = buildSoldier('rifle'); const s = newSoldier('rifle'), m = new THREE.SkinnedMesh(s.userData.rig.lods[1].geometry, k8BodyMat(id)); rig = s.userData.rig; for (const l of rig.lods) l.visible = false; m.bind(rig.skel, IDENT4); s.add(m); g.add(s); }
+    if (!templates.rifle) templates.rifle = buildSoldier('rifle'); const s = newSoldier('rifle'), m = new THREE.SkinnedMesh(id === 'frost' ? k8Ice(s.userData.rig.lods[1].geometry) : s.userData.rig.lods[1].geometry, k8BodyMat(id)); rig = s.userData.rig; for (const l of rig.lods) l.visible = false; m.bind(rig.skel, IDENT4); s.add(m); g.add(s); }
   g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); const d = _v1.set(0, 0, 1).applyQuaternion(camera.quaternion); g.position.copy(camera.position).addScaledVector(d, 4); scene.add(g); SK8P.outG = { g, undo, rig };
 }
 function sk8pWarmTick() {
@@ -30461,6 +30527,355 @@ function sk8lTick(dt) {
 }
 { const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); sk8lTick(dt); }; }
 /* =====================================================================
+   FROST TITAN (id `frost`, mythic, 7,000 GoyBucks): a giant of cracked glacier ice with a frozen heart beating in his open chest.
+   Same skeleton, animations and size to hit as everybody. From sk8_levi.js he borrows the flesh with its hollow chest (sk8lFlesh, sk8lRim) and small helpers; shapes and shaders are his own.
+   Two draws and his gun, no pictures, no lights: 1. the body: black ice, broken glacier, crown, heart, slabs that float round him; 2. what is see-through: snow, mist, whirl, breath, frost on the ground.
+   aFx: [kind + a number of the piece, three distances to the edges of its facet]; color: [root to tip, light, share of black ice], for a floating slab its middle; aMv: a second place and its channel (2 the ribs, 3 the crown, 4 a slab).
+   ===================================================================== */
+const SK9F = { arm: false, lo: false, mats: [], geo: {}, fxm: {}, vm: {}, fore: [], warm: {}, q: [], out: null, room: '', mine: '', pow: null, gain: '0.62', fa: 0, fpD: { value: new THREE.Vector4(0, 0, 0, 0) } };
+window.__sk9f = SK9F; SK9F.bones = () => SOL.bi;
+const SKR9 = { flesh: 0, ice: 1, spike: 2, heart: 3, hole: 4, eye: 5, dark: 6, team: 7, slab: 9 }, SK9F_H = [0.030, 1.165, 0.112];
+const sk9fIs = id => !!(SKIN_BY[id] && SKIN_BY[id].char === 'frost'), sk9fPow = root => SK9F.pow !== null ? SK9F.pow : typeof MYTH !== 'undefined' && MYTH.of ? clamp(+MYTH.of(root) || 0, 0, 1) : 0;
+if (typeof MYTH !== 'undefined' && MYTH.ids && !MYTH.ids.includes('frost')) MYTH.ids.push('frost');
+
+/* ---------- broken ice: flat facets that know their edges ---------- */
+function sk9fKit(k) {
+  let dk = 0; const B = k.B, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], now = () => B.pos.length / 3, put3 = (P, bary, bone, kind, col, out) => { let n = sk8lN(sk8lX(sub(P[1], P[0]), sub(P[2], P[0]))); const m = [0, 1, 2].map(q => (P[0][q] + P[1][q] + P[2][q]) / 3 - out[q]); let I = [0, 1, 2]; if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) { n = n.map(x => -x); I = [0, 2, 1]; }
+    const b = now(), W = typeof bone === 'string' ? [[bone, 1]] : bone; for (const i of I) { B.pos.push(...P[i]); B.nrm.push(...n); B.col.push(...col[i]); B.sf.push(0, 0.3); B.fx.push(kind, ...bary[i]); for (let q = 0; q < 4; q++) { B.si.push(W[q] ? SOL.bi[W[q][0]] : 0); B.wt.push(W[q] ? W[q][1] : 0); } } B.idx.push(b, b + 1, b + 2); };
+  const E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), v = new THREE.Vector3();
+  // a slab broken out of a glacier: an uneven polygon with one flat, slanting face; z is its outside. r: how it is turned, or { d: which way it faces, q: roll }
+  const Z = new THREE.Vector3(0, 0, 1), q2 = new THREE.Quaternion(), lump = (bone, sd, p, s, r = [0, 0, 0], d = 0, lit = 0, kind = SKR9.ice) => { if (r.d) { qt.setFromUnitVectors(Z, v.set(...sk8lN(r.d))); qt.multiply(q2.setFromAxisAngle(Z, r.q || 0)); } else qt.setFromEuler(eu.set(...r)); m4.compose(v.set(...p), qt, new THREE.Vector3(...s)); const h = i => sk7R(sd * 7.3 + i * 3.7), n = s[0] > 0.045 && h(9) > 0.4 ? 6 : 5, tx = (h(20) - 0.5) * 0.7, ty = (h(21) - 0.5) * 0.7, X = (x, y, z) => { v.set(x, y, z).applyMatrix4(m4); return [v.x, v.y, v.z]; }, an = Array.from({ length: n }, (_, i) => (i + 0.75 * (h(i) - 0.5)) / n * TAU), rr = an.map((_, i) => 0.86 + 0.34 * h(i + 30)), sq = a => 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.55, base = an.map((a, i) => X(Math.cos(a) * rr[i] * sq(a), Math.sin(a) * rr[i] * sq(a), -0.8)), top = an.map((a, i) => { const k = rr[i] * sq(a) * (0.58 + 0.34 * h(i + 40)), x = Math.cos(a) * k, y = Math.sin(a) * k; return X(x, y, 0.72 + tx * x + ty * y); }), mid = X(0, 0, 0.72 + 0.10 * h(50)), c = [0.5, lit, dk], C = [c, c, c], K = kind + 0.4 * sk7R(sd + 0.7);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; put3([top[i], top[j], mid], [[1, 1, 0], [1, 1, 0], [1, 1, 1]], bone, K, C, p); put3([base[i], base[j], top[i]], [[0, 1, 1], [1, 0, 1], [0, 1, 0]], bone, K, C, p); put3([base[j], top[j], top[i]], [[1, 0, 1], [1, 0, 0], [0, 1, 0]], bone, K, C, p); } };
+  // a crystal: five flat sides, thick to the middle, then a point. g: how much longer at full power (channel 3)
+  const spike = (bone, sd, p, d, l, r, g = 0, kind = SKR9.spike, n = 5) => { d = sk8lN(d); const a = sk8lN(sk8lX(d, Math.abs(d[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0])), b = sk8lX(d, a), at = (t, w) => Array.from({ length: n }, (_, i) => { const an = (i + 0.5 * sk7R(sd + i)) / n * TAU, rr = r * w * (0.72 + 0.5 * sk7R(sd * 3 + i)); return [0, 1, 2].map(q => p[q] + d[q] * l * (t + 0.10 * (sk7R(sd + i * 5) - 0.5)) + a[q] * Math.cos(an) * rr + b[q] * Math.sin(an) * rr); }), R0 = at(-0.06, 0.92), R1 = at(0.46, 0.80), tip = [0, 1, 2].map(q => p[q] + d[q] * l + a[q] * r * 0.35), mid = p.map((x, q) => x + d[q] * l * 0.35), K = kind + 0.4 * sk7R(sd + 0.3), c = t => [t, 0, dk], a0 = now();
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; put3([R0[i], R0[j], R1[i]], [[0, 1, 1], [1, 0, 1], [0, 1, 1]], bone, K, [c(0), c(0), c(0.46)], mid); put3([R0[j], R1[j], R1[i]], [[1, 0, 1], [1, 0, 1], [0, 1, 1]], bone, K, [c(0), c(0.46), c(0.46)], mid); put3([R1[i], R1[j], tip], [[0, 1, 1], [1, 0, 1], [0.5, 0.5, 1]], bone, K, [c(0.46), c(0.46), c(1)], mid); }
+    if (g) sk8lMorph(B, a0, now(), 3, P => { const t = Math.max(0, (P[0] - p[0]) * d[0] + (P[1] - p[1]) * d[1] + (P[2] - p[2]) * d[2]); return P.map((x, q) => x + d[q] * t * g + (x - p[q] - d[q] * t) * 0.25); }); };
+  // what the old workshop made, told in the new way: no facet edges, root to tip kept
+  const conv = (a, kind, lit = 0) => { for (let i = a; i < now(); i++) { const t = B.fx[i * 4 + 1]; B.fx[i * 4] = kind + 0.2; B.fx[i * 4 + 1] = B.fx[i * 4 + 2] = B.fx[i * 4 + 3] = 1; B.col[i * 3] = clamp(t, 0, 1); B.col[i * 3 + 1] = lit; B.col[i * 3 + 2] = 0; } };
+  return { B, now, lump, spike, conv, put3, dark: x => { dk = x; } };
+}
+function sk9fBody(k, mate) {
+  const F = sk9fKit(k), { B, now, lump, spike, conv } = F, hi = k.q >= 0.55, R = i => sk7R(i + 0.37), M = SK8L_MAW, ks = k.M(0, 0, 0, 0.3); let a = now(), sd = 1;
+  sk8lFlesh(k, ks); conv(a, SKR9.flesh);
+  /* the open chest: a hollow of dark ice, the heart in it, ribs of ice that open with power */
+  a = now(); k.sheet(p => sk8lAt(p[1]).W, ks, (u, v) => { const r = Math.max(0.002, 1 - v), p = sk8lRim(u * TAU); return [p[0] * r, M.y + (p[1] - M.y) * r, lerp(0.004, p[2], r ** 2.4)]; }, 22, 4, { closed: 1, bev: 0, ed: '', c: [0, M.y, -0.4] }); conv(a, SKR9.hole);
+  a = now(); k.sheet('Spine1', ks, (u, v) => { const t = u * TAU, f = v * Math.PI, s = Math.sin(f), y = Math.cos(f), x = Math.sin(t) * s, z = Math.cos(t) * s, top = Math.max(0, y); return [SK9F_H[0] + 0.090 * (x * (1 + 0.32 * top) * (1 - 0.45 * Math.max(0, -y)) + 0.20 * y), SK9F_H[1] + 0.108 * (y - 0.24 * top * sk7E(x, 0.30)) , SK9F_H[2] + 0.062 * z * (1 + 0.20 * top)]; }, hi ? 18 : 10, hi ? 13 : 8, { closed: 1, bev: 0, ed: '', c: SK9F_H }); conv(a, SKR9.heart);
+  for (const [d, l, r] of [[[-0.35, 1, -0.2], 0.075, 0.016], [[0.45, 1, -0.3], 0.065, 0.013], [[0.05, 1, -0.5], 0.080, 0.018]]) { a = now(); k.blade('Spine1', ks, [[SK9F_H[0] + d[0] * 0.05, SK9F_H[1] + 0.070, SK9F_H[2] - 0.01], [SK9F_H[0] + d[0] * 0.11, SK9F_H[1] + 0.072 + l * 0.6, SK9F_H[2] - 0.022], [SK9F_H[0] + d[0] * 0.2, SK9F_H[1] + 0.07 + l * 1.2, SK9F_H[2] - 0.065]], () => r * 1.35, () => r * 1.35, [1, 0, 0], 4, 6, { par: 1 }); conv(a, SKR9.heart); }
+  k.pair(s => { for (let i = 0; i < 3; i++) { const q = 0.62 - (i + (s < 0 ? 0.4 : 0)) * 0.56; if (q < -0.95) continue; const y = M.y + M.h * q, bx = M.x * Math.sqrt(Math.max(0, 1 - q * q)) + 0.028, T = sk8lAt(y), z0 = T.c + T.f * Math.sqrt(Math.max(0.05, 1 - (bx / T.w) ** 2)), zc = T.c + T.f, a0 = now(), len = 0.52 + 0.22 * R(i * 3 + (s > 0 ? 1 : 2));
+      k.blade(T.W, ks, [[s * (bx + 0.03), y + 0.02, z0 - 0.045], [s * bx * 0.98, y + 0.012, z0 + 0.028], [s * bx * lerp(0.98, len, 0.55), y - 0.004, zc + 0.052], [s * bx * len, y - 0.040, zc + 0.046]], t => 0.029 * (1 - t) ** 0.55 + 0.0012, t => 0.023 * (1 - t) ** 0.55 + 0.0012, [0, 1, 0], hi ? 6 : 4, 4, { par: 1 }); conv(a0, SKR9.spike);
+      const A = s * 0.95, ca = Math.cos(A), sa = Math.sin(A); sk8lMorph(B, a0, now(), 2, (p, v) => { const dx = p[0] - s * bx, dz = p[2] - z0, t = B.col[v * 3]; return [s * bx * 1.12 + dx * ca + dz * sa, p[1] + q * 0.07 * t, z0 - dx * sa + dz * ca]; }); } });
+  /* glacier: pl(bones, middle, which way it faces, half width, half length, thickness, roll). First the great ones, then what sits in the seams */
+  const W = y => sk8lAt(y).W, pl = (b, p, d, w, h, t, q = 0, lit = 1) => lump(b, sd++, p, [w, h, t], { d, q }, 0, lit), rd = (cx, y, cz, an, r) => [cx + Math.sin(an) * r, y, cz + Math.cos(an) * r], rn = (an, u) => [Math.sin(an), u, Math.cos(an)];
+  F.dark(0.25); pl('Spine2', [0.135, 1.385, 0.130], [0.42, 0.25, 1], 0.150, 0.105, 0.058, 0.30); pl('Spine2', [-0.125, 1.372, 0.128], [-0.45, 0.18, 1], 0.142, 0.122, 0.056, -0.22);          // the breast, split in two
+  F.dark(0.45); for (const s of [1, -1]) { pl('Spine1', [s * 0.225, 1.215, 0.055], [s, 0.12, 0.55], 0.105, 0.165, 0.060, s * 0.12); pl('Spine1', [s * 0.205, 1.200, -0.090], [s, 0.05, -0.75], 0.115, 0.170, 0.056, s * -0.1); }
+  F.dark(0.80); for (const s of [1, -1]) { pl([['Hips', 0.4], ['Spine', 0.6]], [s * 0.150, 1.020, 0.110], [s * 0.7, 0.2, 1], 0.120, 0.105, 0.050, s * -0.25, 0.8); pl('Hips', [s * 0.205, 0.985, -0.020], [s, 0.15, 0], 0.130, 0.125, 0.052, s * 0.1, 0.6); pl('Hips', [s * 0.115, 0.945, -0.150], [s * 0.45, 0.12, -1], 0.130, 0.130, 0.054, s * 0.2, 0.5); } pl([['Hips', 0.7], ['Spine', 0.3]], [0.01, 0.945, 0.150], [0.05, 0.12, 1], 0.095, 0.110, 0.044, 0.1, 0.9);
+  /* the back: a broken ridge, great slabs one over another, up to a hump behind his head */
+  F.dark(0.15); for (const [y, z, w, h, t, u] of [[1.510, -0.225, 0.235, 0.140, 0.090, 0.55], [1.350, -0.215, 0.180, 0.130, 0.066, 0.18], [1.185, -0.180, 0.150, 0.120, 0.056, 0.05], [1.050, -0.160, 0.135, 0.095, 0.050, 0.0]]) { pl(W(y), [0.015 * (R(sd) - 0.5) * 4, y, z], [0.12 * (R(sd) - 0.5), u, -1], w, h, t, 0.35 * (R(sd + 2) - 0.5), 0.6); F.dark(0.35); }
+  F.dark(0); for (const [x, y, z, dx, dy, l, r] of [[0.015, 1.600, -0.215, 0.05, 1.1, 0.400, 0.074], [-0.055, 1.500, -0.265, -0.25, 0.9, 0.350, 0.068], [0.065, 1.420, -0.265, 0.30, 0.8, 0.310, 0.060], [-0.02, 1.300, -0.255, -0.08, 0.7, 0.260, 0.054], [0.03, 1.170, -0.225, 0.15, 0.6, 0.190, 0.044], [0.125, 1.560, -0.200, 0.45, 1, 0.270, 0.056], [-0.135, 1.550, -0.200, -0.5, 1, 0.225, 0.050]]) spike(W(y), sd++, [x, y, z], [dx, dy, -0.8], l, r, 0.32);
+  k.pair((s, L) => { const G = s > 0 ? 1.30 : 0.92, ox = s > 0 ? 0.075 : 0.045, oy = s > 0 ? 0.045 : 0, b2 = [[L + 'Shoulder', 0.55], [L + 'Arm', 0.45]], A = L + 'Arm', FA = L + 'ForeArm', bg = s > 0;
+    /* shoulders: slabs stacked one on another, the left a cliff */
+    F.dark(0.35); pl(A, [s * (0.345 + 0.03 * G + ox), 1.400 + oy * 0.4, -0.045], [s, 0.25, 0.05], 0.135 * G, 0.135 * G, 0.060 * G, s * 0.5, 0.8); F.dark(0.1); pl(b2, [s * (0.265 + ox), 1.485 + oy, 0.030], [s * 0.55, 0.75, 0.75], 0.155 * G, 0.115 * G, 0.062 * G, s * 0.25, 0.8); pl(b2, [s * (0.255 + ox), 1.490 + oy, -0.125], [s * 0.5, 0.8, -0.8], 0.155 * G, 0.120 * G, 0.062 * G, s * -0.2, 0.6); F.dark(0); pl(b2, [s * (0.270 + ox), 1.505 + 0.040 * G + oy, -0.045], [s * 0.35, 1, 0.05], 0.160 * G, 0.140 * G, 0.056, s * 0.4, 0.8); if (bg) { pl(b2, [0.330, 1.680, -0.070], [0.25, 1, -0.12], 0.140, 0.125, 0.070, 0.9, 0.8); pl(b2, [0.420, 1.590, 0.020], [0.9, 0.5, 0.7], 0.110, 0.120, 0.060, 0.4, 0.8); pl(b2, [0.410, 1.580, -0.150], [0.8, 0.4, -0.9], 0.110, 0.125, 0.060, -0.3, 0.8); }
+    for (const [x, y, z, dx, dy, dz, l, r] of [[0.275, 1.545, -0.070, 0.34, 1, -0.15, 0.235, 0.062], [0.340, 1.500, -0.055, 0.95, 0.80, -0.05, 0.215, 0.050], [0.290, 1.520, -0.150, 0.60, 0.85, -0.70, 0.190, 0.046], [0.385, 1.425, -0.080, 1, 0.35, -0.20, 0.140, 0.040]]) spike(x > 0.33 ? A : b2, sd++, [s * (x + ox * 1.1), y + (bg ? 0.130 : 0.02), z], [s * dx, dy, dz], l * G, r * G, 0.22);
+    /* arms: two plates above, a great gauntlet below (the left one) */
+    F.dark(0.65); for (const an of [0.2, 2.2, 4.2]) pl(A, [s * 0.385, 1.398 + Math.cos(an) * 0.060, -0.045 + Math.sin(an) * 0.060], [s * 0.1, Math.cos(an), Math.sin(an)], 0.085, 0.062, 0.028, 0.1, 0.7);
+    F.dark(bg ? 0.12 : 0.45); const gr = bg ? 1.95 : 1.02; for (const [an, x, w, h] of [[-0.35, 0.565, 0.125, 0.066], [-1.75, 0.560, 0.120, 0.060], [1.15, 0.570, 0.115, 0.055], [2.9, 0.570, 0.105, 0.046]]) pl(FA, [s * x, 1.386 + Math.cos(an) * 0.050 * gr, -0.041 + Math.sin(an) * 0.050 * gr], [s * -0.12, Math.cos(an), Math.sin(an)], w, h * (bg ? 1.50 : 0.95), 0.030 * gr, 0.12 * (R(sd) - 0.5), 1);
+    spike([[FA, 0.6], [A, 0.4]], sd++, [s * 0.450, 1.394, -0.090], [s * -0.45, 0.15, -1], bg ? 0.170 : 0.110, bg ? 0.050 : 0.034, 0.2); if (bg) for (const [x, y, z, l, r] of [[0.500, 1.480, -0.110, 0.230, 0.054], [0.590, 1.475, -0.075, 0.180, 0.046], [0.540, 1.400, -0.140, 0.170, 0.044]]) spike(FA, sd++, [x, y, z], [-0.85, 0.9, -0.55], l, r, 0.3);
+    F.dark(0.3); pl(L + 'Hand', [s * 0.742, 1.396, -0.030], [0, 1, -0.05], 0.062 * (bg ? 1.2 : 1), 0.056 * (bg ? 1.2 : 1), 0.024 * (bg ? 1.6 : 1), 0.1, 0.8); for (let i = 0; i < 4; i++) spike(L + 'Hand', sd++, [s * 0.795, 1.384, 0.014 - i * 0.0235], [s * 0.7, 0.9, 0], bg ? 0.042 : 0.030, bg ? 0.0140 : 0.0110, 0, SKR9.spike, 4);
+    /* legs: thighs shut in ice, shins like broken pillars, heavy feet */
+    const U = L + 'UpLeg', S = L + 'Leg'; F.dark(0.86); for (const [an, y, r, w, h, t, u] of [[0.60, 0.740, 0.112, 0.118, 0.158, 0.046, 0.14], [-0.62, 0.725, 0.098, 0.088, 0.142, 0.038, 0.10], [1.85, 0.750, 0.118, 0.122, 0.172, 0.052, 0.10], [2.95, 0.735, 0.118, 0.118, 0.158, 0.046, 0.06]]) pl(y > 0.745 ? [['Hips', 0.25], [U, 0.75]] : U, rd(s * 0.128, y, 0.002, s * an, r), rn(s * an, u), w, h, t, 0.16 * (R(sd) - 0.5), 0.7);
+    F.dark(0.6); pl([[S, 0.65], [U, 0.35]], [s * 0.136, 0.492, 0.068], [s * 0.1, 0.22, 1], 0.092, 0.092, 0.052, 0.3, 0.9); spike([[S, 0.7], [U, 0.3]], sd++, [s * 0.140, 0.515, 0.095], [s * 0.15, 0.95, 0.8], 0.135, 0.040, 0.2);
+    F.dark(0.9); for (const [an, w] of [[1.7, 0.080], [-1.6, 0.066], [3.1, 0.085]]) pl([[S, 0.5], [U, 0.5]], rd(s * 0.138, 0.490, -0.010, s * an, 0.082), rn(s * an, 0.05), w, 0.110, 0.036, 0.1 * an, 0.8);
+    F.dark(0.80); for (const [an, y, r, w, h, t, u] of [[0.15, 0.270, 0.072, 0.098, 0.165, 0.050, -0.10], [1.60, 0.285, 0.078, 0.092, 0.170, 0.046, -0.14], [-1.55, 0.270, 0.066, 0.066, 0.150, 0.032, -0.08], [3.05, 0.275, 0.092, 0.100, 0.165, 0.046, -0.12]]) pl(y < 0.28 ? [[S, 0.9], [L + 'Foot', 0.1]] : S, rd(s * 0.144, y, -0.022, s * an, r), rn(s * an, -u), w, h, t, 0.18 * (R(sd) - 0.5), 0.8);
+    F.dark(0.35); for (const [x, y, z, dx, dz, l, r] of [[0.232, 0.330, -0.030, 0.9, -0.35, 0.145, 0.036], [0.150, 0.350, -0.120, 0.1, -1, 0.150, 0.038]]) spike(S, sd++, [s * x, y, z], [s * dx, 0.85, dz], l, r, 0.15);
+    F.dark(0.55); pl(L + 'Foot', [s * 0.152, 0.060, 0.030], [s * 0.05, 1, 0.35], 0.098, 0.115, 0.058, 0.1, 0.5); pl(L + 'Foot', [s * 0.150, 0.055, -0.095], [0, 0.35, -1], 0.082, 0.058, 0.044, 0.1, 0.4); for (const [x, z, w, q] of [[0.092, 0.135, 0.046, 0.25], [0.158, 0.155, 0.052, 0], [0.222, 0.128, 0.046, -0.25]]) pl([[L + 'ToeBase', 0.8], [L + 'Foot', 0.2]], [s * x, 0.030, z], [0, 1, 0.45], w, 0.072, 0.034, s * -q, 0.4);
+    /* icicles under the edges of plates that keep still */
+    F.dark(0); for (const [b, x, y, z, l] of [[b2, 0.300, 1.400, 0.085, 0.120], [b2, 0.345, 1.395, 0.070, 0.085], [b2, 0.250, 1.400, 0.095, 0.070], [b2, 0.330, 1.395, -0.190, 0.130], [b2, 0.280, 1.390, -0.205, 0.085], ['Hips', 0.250, 0.880, 0.040, 0.100], ['Hips', 0.262, 0.885, -0.010, 0.070], ['Hips', 0.235, 0.880, -0.080, 0.120], ['Hips', 0.130, 0.840, -0.205, 0.090], ['Spine1', 0.290, 1.070, 0.060, 0.080], ['Spine1', 0.285, 1.065, -0.060, 0.100]]) spike(b, sd++, [s * (x + (b === b2 ? ox : 0)), y + (b === b2 ? oy * 0.5 : 0), z], [s * 0.04, -1, 0.02], l * (0.8 + 0.5 * R(sd)), 0.0165, 0, SKR9.spike, 4);
+    /* in the seams */
+    if (hi) { F.dark(0.2); for (const [b, x, y, z, dx, dy, dz, w] of [[W(1.30), 0.215, 1.315, 0.120, 1, 0.3, 0.8, 0.050], [W(1.10), 0.190, 1.100, 0.105, 1, 0.1, 0.9, 0.046], ['Spine2', 0.180, 1.450, 0.105, 0.5, 0.9, 0.8, 0.050], [S, 0.190, 0.420, 0.045, 0.8, 0.2, 0.7, 0.040], [U, 0.245, 0.600, 0.040, 1, 0.1, 0.4, 0.044], ['Hips', 0.105, 0.880, 0.150, 0.4, 0.1, 1, 0.044], [L + 'Foot', 0.225, 0.115, 0.010, 1, 0.5, 0.2, 0.036], [L + 'Foot', 0.095, 0.115, 0.045, -0.6, 0.6, 0.6, 0.032]]) pl(b, [s * x, y, z], [s * dx, dy, dz], w, w * 1.2, 0.028, s * (R(sd) - 0.5) * 2, 1);
+      for (let i = 0; i < 9; i++) { const an = s * lerp(0.7, 2.7, R(sd)), y = lerp(0.98, 1.40, R(sd + 5)); spike(W(y), sd++, sk8lSk(an, y, 0.045), [Math.sin(an), 0.8, Math.cos(an)], 0.055 + 0.03 * R(sd), 0.018, 0.4); } } F.dark(0); });
+  sk9fHead(F, { hi, sd: 500, R });
+  /* slabs that float round him at full power. At rest they are nothing, folded away in his back */
+  for (let i = 0; i < 7; i++) { const a0 = now(), an = i / 7 * TAU, c = [Math.sin(an), 0.98 + 0.52 * R(i + 70), Math.cos(an)]; lump('Hips', 700 + i, [0, 0, 0], [0.050 + 0.035 * R(i), 0.080 + 0.05 * R(i + 3), 0.024], [0.4, i, 0.5], 0, 1, SKR9.slab); if (!B.mv) B.mv = new Map(); for (let v = a0; v < now(); v++) { B.mv.set(v, [B.pos[v * 3], B.pos[v * 3 + 1], B.pos[v * 3 + 2], 4]); for (let q = 0; q < 3; q++) { B.col[v * 3 + q] = c[q]; B.pos[v * 3 + q] = [0, 1.1, -0.03][q]; } } }
+  if (mate) { a = now(); const bx = new THREE.BoxGeometry(1, 1, 1); k.pair((s, L) => { k.prim(L + 'Arm', ks, bx, s * 0.440, 1.475, -0.045, 0, 0, s * -0.9, 0.040, 0.014, 0.24); k.prim(L + 'Leg', ks, bx, s * 0.262, 0.290, 0.030, 0, s * 0.6, 0, 0.012, 0.21, 0.030); }); k.prim('Spine2', ks, bx, 0, 1.340, -0.298, 0.1, 0, 0, 0.25, 0.034, 0.016); k.prim('Hips', ks, bx, 0.01, 0.975, 0.206, 0, 0, 0, 0.14, 0.026, 0.014); conv(a, SKR9.team); }
+}
+// a face like a cliff: a brow that hangs over, two lights far back under it, a broken nose, cheeks, a beard of icicles; the crown
+function sk9fHead(F, { hi, sd, R }) {
+  const { lump, spike, now, conv, B } = F, H = 'Head', a0 = now(), X = (p, s, r, d = 0, lit = 0.5) => lump(H, sd++, p, s, r, d, lit);
+  lump(H, sd++, [0, 1.690, -0.020], [0.092, 0.112, 0.100], [0, 0, 0], 0, 0, SKR9.dark); X([0, 1.785, -0.015], [0.105, 0.115, 0.040], { d: [0, 1, 0.15], q: 0.4 }); X([0, 1.715, -0.105], [0.100, 0.100, 0.044], [0, Math.PI, 0.3]);
+  X([0, 1.752, 0.098], [0.056, 0.036, 0.056], [-0.3, 0, 0.1]); for (const s of [1, -1]) { X([s * 0.056, 1.747, 0.086], [0.068, 0.033, 0.058], [-0.25, s * 0.45, s * -0.28]); X([s * 0.096, 1.700, 0.005], [0.075, 0.080, 0.032], [0, s * 1.45, s * 0.2]); X([s * 0.062, 1.648, 0.076], [0.044, 0.044, 0.034], [0.2, s * 0.65, s * 0.35]);
+    lump(H, sd++, [s * 0.040, 1.700, 0.107], [0.0270, 0.0125, 0.012], [0, s * 0.35, s * -0.24], 0, 1, SKR9.eye); X([s * 0.074, 1.628, 0.050], [0.050, 0.036, 0.040], [0.1, s * 0.95, s * 0.25]); }
+  X([0, 1.684, 0.112], [0.018, 0.044, 0.024], [-0.15, 0, 0.1]); X([0, 1.606, 0.078], [0.074, 0.042, 0.046], [0.2, 0, 0.2]);
+  for (let i = 0; i < (hi ? 11 : 7); i++) { const t = i / (hi ? 10 : 6) * 2 - 1, an = t * 1.25, r = 0.080 + 0.012 * (i % 2); spike(H, sd++, [Math.sin(an) * r * 0.98, 1.598 - 0.014 * (i % 2) + 0.030 * t * t, 0.020 + Math.cos(an) * r], [Math.sin(an) * 0.12, -1, 0.10 * Math.cos(an)], (0.055 + 0.085 * R(i + 40)) * (1.15 - 0.55 * t * t), 0.0175, 0, SKR9.spike, 4); }
+  for (const [an, l, r, o] of [[0.22, 0.215, 0.056, 0.08], [-0.62, 0.185, 0.050, 0.10], [1.12, 0.175, 0.050, 0.12], [-1.52, 0.070, 0.048, 0.16], [2.15, 0.075, 0.046, 0.12], [-2.45, 0.175, 0.050, 0.10], [3.05, 0.130, 0.048, 0.08]]) { const c = Math.cos(an), s = Math.sin(an), w = l < 0.1 ? 0.12 : 0.62; spike(H, sd++, [s * 0.074, 1.790, -0.010 + c * 0.078], [s * o, 1, c * o * 0.8 - 0.12], l, r, w, SKR9.spike, l < 0.1 ? 4 : 5); }
+  for (let v = a0; v < now(); v++) { const g = [1.30, 1.20, 1.25]; B.pos[v * 3] *= g[0]; B.pos[v * 3 + 1] = 1.575 + (B.pos[v * 3 + 1] - 1.60) * g[1]; B.pos[v * 3 + 2] = B.pos[v * 3 + 2] * g[2] + 0.020; const m = B.mv.get(v); if (m) for (let q = 0; q < 3; q++) m[q] *= g[q]; }
+}
+function sk9fGeo(kind, li) {
+  const K = LOOK[kind]; if (li > 1) return K.geoMid || sk9fGeo(kind, 1); const up = UMG.hi && li === 0, ck = (K.mate ? 'm' : '') + li + (up ? 'h' : ''); let g = SK9F.geo[ck]; if (g) { if (li === 1) K.geoMid = g; return g; }
+  const k = sk7Kit(li ? 0.42 : up ? 0.95 : 0.75), B = k.B, L = SOL.lod[li], I = chIslands(li);
+  { const seen = new Map(), vert = v => { let n = seen.get(v); if (n !== undefined) return n; n = B.pos.length / 3; seen.set(v, n); for (let j = 0; j < 3; j++) { B.pos.push(L.pos[v * 3 + j]); B.nrm.push(L.nrm[v * 3 + j]); B.col.push(j ? 0 : 0.5); } for (let j = 0; j < 4; j++) { B.si.push(L.si[v * 4 + j]); B.wt.push(L.sw[v * 4 + j]); } B.sf.push(0, 0.3); B.fx.push(0.2, 1, 1, 1); return n; };
+    for (let t = 0; t < L.idx.length; t += 3) if (I.list[I.of[t / 3]].part === 'hand') B.idx.push(vert(L.idx[t]), vert(L.idx[t + 1]), vert(L.idx[t + 2])); }
+  sk9fBody(k, K.mate); g = sk9fMesh(B); const nv = B.pos.length / 3, sw = SOL.meta.atlas.swatch, uv = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { uv[i * 2] = sw[0]; uv[i * 2 + 1] = sw[1]; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(B.si), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(B.wt), 4)); g.boundingSphere = SOL.sphere.clone(); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.2, -1.2), new THREE.Vector3(1.2, 2.6, 1.2)); g.userData.tris = B.idx.length / 3; SK9F.geo[ck] = g; if (li === 1) K.geoMid = g; return g;
+}
+function sk9fMesh(B) { const g = new THREE.BufferGeometry(), F = (a, n) => new THREE.BufferAttribute(a instanceof Float32Array ? a : new Float32Array(a), n), nv = B.pos.length / 3; g.setAttribute('position', F(B.pos, 3)); g.setAttribute('normal', F(B.nrm, 3)); g.setAttribute('color', F(B.col, 3)); g.setAttribute('aSurf', F(B.sf, 2)); g.setAttribute('aFx', F(B.fx, 4)); g.setAttribute('aMv', F(sk8lMv(B), 4)); g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(B.idx) : new Uint16Array(B.idx), 1)); return g; }
+
+/* ---------- the same lines in all his shaders. skD: heat, power, speed sideways, ahead; skPh: his own clock (it runs faster with both). A beat: lub, and a weaker dub; the light of it runs out from the heart ---------- */
+const SK9F_CH = `
+float sk9fBt( float f, float d ) { float x = fract( f * 0.62 - d ); return exp( - x * 9.0 ) + 0.55 * exp( - fract( x + 0.72 ) * 11.0 ) * step( 0.28, x ); }
+float sk9fOp( float h, float p, float f ) { return clamp( 0.06 + 0.05 * sk9fBt( f, 0.0 ) + 0.62 * p + 0.75 * smoothstep( 0.85, 1.45, h ), 0.0, 1.0 ); }
+float sk9fCr( float h, float p, float f ) { return clamp( 0.94 * p + 0.60 * smoothstep( 0.85, 1.45, h ), 0.0, 1.05 ); }
+`;
+const SK9F_MOVE = SK9F_CH + `
+vec4 skD = vec4( 0.0 ); float skPh = 0.0;
+void sk9fRead( float a, float b, float c, float d ) { float f = floor( a ); skD = vec4( f / 64.0, clamp( ( a - f ) / 0.998, 0.0, 1.0 ), b, c ); skPh = d; }
+`;
+const SK9F_VPARS = `
+attribute vec4 aFx; attribute vec4 aMv; varying vec4 vFx; varying vec3 vCo; varying vec3 vRp; varying vec4 vSk; varying vec3 vLv; uniform float uSkT;
+` + SK9F_MOVE;
+const SK9F_V0 = `
+#ifdef USE_SKINNING
+ sk9fRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 );
+#endif
+ float skK0 = floor( aFx.x ); vec3 skQ = position; vCo = color; vRp = position;
+#ifndef SK9F_FP
+ if ( aMv.w > 3.5 ) { float on = smoothstep( 0.30, 0.85, skD.y ), a = skPh * 0.35, c = cos( a ), s = sin( a ), sp = skPh * 0.5 + color.y * 40.0, c2 = cos( sp ), s2 = sin( sp ), R = 0.585 + 0.045 * sin( skPh * 0.7 + color.y * 9.0 ); vec3 q = aMv.xyz, m = vec3( color.x * c + color.z * s, 0.0, color.z * c - color.x * s ); q = vec3( q.x * c2 + q.z * s2, q.y, q.z * c2 - q.x * s2 ); objectNormal = vec3( objectNormal.x * c2 + objectNormal.z * s2, objectNormal.y, objectNormal.z * c2 - objectNormal.x * s2 ); skQ = mix( position, vec3( m.x * R, color.y + 0.05 * sin( skPh * 1.1 + color.y * 17.0 ), m.z * R ) + q * on, step( 0.001, on ) ); vRp = aMv.xyz + color; vCo = vec3( 0.5, 1.0, 0.0 ); }
+ else if ( aMv.w > 0.5 ) skQ += aMv.xyz * ( aMv.w < 2.5 ? sk9fOp( skD.x, skD.y, skPh ) : sk9fCr( skD.x, skD.y, skPh ) );
+ if ( skK0 == 3.0 ) { vec3 h = ${sk8lV3(SK9F_H)}; skQ = h + ( skQ - h ) * ( 0.97 + 0.14 * sk9fBt( skPh, 0.0 ) + 0.10 * skD.y ); }
+#endif
+`;
+const SK9F_V1 = ` vFx = aFx; vSk = vec4( skD.xy, length( skD.zw ), skPh ); vLv = vec3( 0.0 ); transformed = skQ;
+`;
+const SK9F_V2 = `
+#ifdef USE_SKINNING
+ { mat3 mm = mat3( modelViewMatrix ) * mat3( skinMatrix ); vec3 mv = ( modelViewMatrix * vec4( transformed, 1.0 ) ).xyz; vLv = vec3( dot( mm[ 0 ], mv ), dot( mm[ 1 ], mv ), dot( mm[ 2 ], mv ) ); }
+#else
+ { mat3 mm = mat3( modelViewMatrix ); vec3 mv = ( modelViewMatrix * vec4( transformed, 1.0 ) ).xyz; vLv = vec3( dot( mm[ 0 ], mv ), dot( mm[ 1 ], mv ), dot( mm[ 2 ], mv ) ); }
+#endif
+`;
+const SK9F_PARS = `
+varying vec4 vFx; varying vec3 vCo; varying vec3 vRp; varying vec4 vSk; varying vec3 vLv; uniform float uSkT;
+float skRo = 0.3, skMe = 0.0, skSp = 1.0, skFl = 0.0; vec3 skEm = vec3( 0.0 ), skTi = vec3( 0.0 );
+float skH1( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
+float skN( vec3 p ) { vec3 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 );
+ return mix( mix( mix( skH1( i ), skH1( i + e.yxx ), f.x ), mix( skH1( i + e.xyx ), skH1( i + e.yyx ), f.x ), f.y ), mix( mix( skH1( i + e.xxy ), skH1( i + e.yxy ), f.x ), mix( skH1( i + e.xyy ), skH1( i + 1.0 ), f.x ), f.y ), f.z ); }
+// how far to the nearest border between two broken pieces
+vec3 skH3( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ); }
+vec2 sk9fV( vec3 p ) { float a = 9.0, b = 9.0, id = 0.0; vec3 i = floor( p - 0.5 ); for ( int n = 0; n < 8; n ++ ) { vec3 g = i + vec3( float( n & 1 ), float( ( n >> 1 ) & 1 ), float( n >> 2 ) ), r = g + 0.12 + 0.76 * skH3( g ) - p; float d = dot( r, r ); if ( d < a ) { b = a; a = d; id = fract( dot( r + p, vec3( 3.1, 7.7, 5.3 ) ) ); } else if ( d < b ) b = d; } return vec2( sqrt( b ) - sqrt( a ), id ); }
+` + SK9F_CH;
+const SK9F_FRAG = `
+{ float K = floor( vFx.x ), sd = fract( vFx.x ) * 2.5, hot = min( vSk.x, 1.6 ), pw = vSk.y, ph = vSk.w; vec3 p = vRp, d = normalize( vLv + vec3( 1e-6 ) );
+ vec3 fdx = dFdx( vViewPosition ), fdy = dFdy( vViewPosition ), fn = cross( fdx, fdy ); float fl = length( fn ); vec3 nn = K > 0.5 || fl < 1e-12 ? normalize( vNormal ) : fn / fl; if ( dot( nn, vViewPosition ) < 0.0 ) nn = - nn;
+ vec3 vw = normalize( vViewPosition ), up = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; float fr = 1.0 - clamp( dot( nn, vw ), 0.0, 1.0 ), px = max( length( dFdx( vRp ) ), length( dFdy( vRp ) ) ), near = 1.0 - smoothstep( 0.0015, 0.0060, px ), up1 = dot( nn, up );
+ // the beat, on its way out from the heart
+#ifdef SK9F_FP
+ float D0 = max( 0.0, 0.85 - p.y * 1.3 ); p *= 2.3; px *= 2.3; near = 1.0 - smoothstep( 0.0030, 0.0100, px );
+#else
+ float D0 = length( p - ${sk8lV3(SK9F_H)} );
+#endif
+ float bt = sk9fBt( ph, D0 * 0.55 ), lv = 0.0; const vec3 LC = vec3( 0.26, 0.82, 1.25 );
+ if ( K < 2.5 || K > 8.5 || K == 6.0 ) {
+   float blk = K == 0.0 || K == 6.0 ? 1.0 : 0.0, n0 = skN( p * 5.5 + sd * 9.0 ), t = vCo.x, e = min( vFx.y, min( vFx.z, vFx.w ) ), so = 1.0 - smoothstep( 0.024, 0.066, length( vec3( abs( p.x ) - 0.051, ( p.y - 1.699 ) * 1.2, ( p.z - 0.155 ) * 0.7 ) ) );
+#ifdef SK9F_FP
+   so = 0.0;
+#endif
+   // looking into it: broken planes and clouds at several depths, each further one fainter. A plane flashes when it turns to the eye
+   float tr = 1.0, ck = 0.0, cs = 0.0, gl = 0.0, pn = 0.0; for ( int i = 0; i < SK9F_L; i ++ ) { float fi = float( i ); vec3 q = ( p + d * ( 0.012 + 0.050 * fi ) + sd * 3.0 ) * mix( 9.0, 5.5, fi ); vec2 v = sk9fV( q ); float w = 0.010 + px * 6.0, c = ( 1.0 - smoothstep( w * 0.3, w + 0.004, v.x ) ) * min( 1.0, 0.020 / w ) * smoothstep( 0.48, 0.64, skN( q * 1.3 + 8.0 ) ); ck += c * tr; if ( i == 0 ) cs = c; vec3 a = vec3( fract( v.y * 7.13 ), fract( v.y * 17.7 ), fract( v.y * 31.1 ) ) - 0.5; float u = abs( dot( a / max( length( a ), 1e-3 ), d ) ); u *= u; u *= u; pn += u * tr; u *= u; u *= u; gl += u * u * tr * smoothstep( 0.0, 0.10, v.x ); tr *= 0.6; }
+   float cl = skN( ( p + d * 0.030 ) * vec3( 13.0, 8.0, 13.0 ) + sd * 5.0 );
+#ifndef SK7_LO
+   cl = cl * 0.6 + 0.4 * skN( ( p + d * 0.075 ) * vec3( 30.0, 19.0, 30.0 ) );
+#endif
+   cl = smoothstep( 0.42, 0.80, cl );
+   float thin = K == 2.0 ? smoothstep( 0.15, 1.0, t ) : K == 0.0 || K == 6.0 ? 0.0 : 0.60 * ( 1.0 - smoothstep( 0.0, 0.30, e ) ) * ( 0.15 + 1.2 * n0 ), dk = max( blk, vCo.z * 0.62 * step( K, 1.5 ) );
+   vec3 deep = mix( vec3( 0.0010, 0.0060, 0.0110 ), vec3( 0.0030, 0.0200, 0.0320 ), n0 ), c = deep + vec3( 0.012, 0.046, 0.078 ) * ( 0.75 * cl * cl + 0.60 * pn ) + vec3( 0.016, 0.115, 0.145 ) * thin * thin * ( K == 2.0 ? 1.0 : 0.75 ) + vec3( 0.008, 0.032, 0.050 ) * fr * fr;
+   c *= 1.0 - 0.86 * dk; c += vec3( 0.10, 0.20, 0.25 ) * ck * 0.35 * ( 1.0 - 0.7 * dk ) + vec3( 0.20, 0.36, 0.42 ) * min( gl, 1.0 ) * ( 1.0 - dk ) * near;
+   // snow that has settled: from the way up, broken by drifts, clumps and grains; it keeps off the rims
+   float s1 = skN( p * 9.0 + 3.0 ), s2 = skN( p * 31.0 ), s3 = skN( p * 95.0 ), pl = 0.24 * smoothstep( 1.38, 1.52, p.y ) * smoothstep( 0.10, 0.22, abs( p.x ) ) + 0.16 * ( 1.0 - smoothstep( 0.08, 0.16, p.y ) ) + 0.16 * smoothstep( 1.72, 1.78, p.y ) * ( 1.0 - smoothstep( 1.82, 1.90, p.y ) );
+#ifdef SK9F_FP
+   pl = - 0.22;
+#endif
+   float cv = up1 * 0.92 + ( s1 - 0.5 ) * 1.05 + ( s2 - 0.5 ) * 0.50 + ( s3 - 0.5 ) * 0.22 * near + pl - 0.8 * blk - ( K == 2.0 ? 0.30 + 0.25 * t : 0.0 ), sn = smoothstep( 0.60, 1.02, cv ) * smoothstep( -0.02, 0.24, e + ( s2 - 0.5 ) * 0.30 ) * step( 0.02, up1 ) * ( K == 6.0 ? 0.0 : 1.0 ) * 0.94, rime = clamp( sn + 0.16 * smoothstep( 0.45, 0.85, s2 * 0.6 + s3 * 0.4 ) * ( 1.0 - blk ) * smoothstep( -0.4, 0.6, up1 ), 0.0, 1.0 ) * ( 1.0 - so );
+   float rd = exp( - D0 * D0 * 26.0 );
+#ifdef SK9F_FP
+   rd = 0.0; c *= 0.75;
+#endif
+  c *= 1.0 - 0.75 * rd; rime *= 1.0 - 0.6 * rd; c *= 1.0 - 0.93 * so; ck *= 1.0 - so; cs *= 1.0 - so;
+   vec3 gr = floor( p * 420.0 ); float g1 = skH1( gr ), sp = step( 0.955, g1 ) * near * smoothstep( 0.35, 0.8, sn );
+   diffuseColor.rgb = mix( c, mix( vec3( 0.105, 0.170, 0.240 ), vec3( 0.40, 0.49, 0.56 ), clamp( 0.10 + 0.65 * smoothstep( 0.65, 1.35, cv ) + 0.55 * ( s2 - 0.4 ) + 0.35 * ( s3 - 0.5 ), 0.0, 1.0 ) ), rime );
+#ifdef SK9F_FP
+   diffuseColor.rgb *= 0.42;
+#endif
+   skRo = mix( mix( mix( 0.10 + 0.14 * s2, 0.26, blk ), 0.88, rime ), 0.12, sp ); skSp = mix( mix( 1.0, 0.12, rime ) * mix( 1.0, 0.55, blk ), 1.6, sp );
+#ifdef SK9F_FP
+   skSp *= 0.35;
+#endif
+   skTi = ( vec3( skN( p * 24.0 ), skN( p * 24.0 + 5.0 ), skN( p * 24.0 + 11.0 ) ) - 0.5 ) * mix( 0.30, 0.95, sn ) * ( 0.3 + 0.7 * near ) + ( vec3( fract( g1 * 91.0 ), fract( g1 * 317.0 ), fract( g1 * 733.0 ) ) - 0.5 ) * 1.3 * sp; skFl = 1.0 - step( 0.5, K );
+   // light from inside: red flesh-light close to the heart, cold further out; with every beat it runs along the cracks, at full power to the ends of his limbs
+   float in1 = 1.0 - 0.85 * sn, bo = 0.55 + 0.45 * ( 1.0 - fr ), run = ( 0.10 + 1.5 * bt ) * exp( - D0 * mix( 3.0, 0.55, pw ) ) * ( 0.55 + 0.75 * pw ) + 0.8 * hot * exp( - D0 * 0.7 ), gd = 0.35 + 0.9 * cl + 0.8 * thin;
+#ifdef SK9F_FP
+   run *= 2.4;
+#endif
+   skEm = vec3( 0.50, 0.012, 0.008 ) * rd * ( 0.22 + 0.75 * bt + 0.30 * pw + 0.3 * hot ) * gd * bo * in1 * ( 1.0 - 0.4 * blk );
+   skEm += ( LC * ( cs * 1.3 + ck * 0.35 ) * ( 1.0 - 0.45 * blk ) + mix( vec3( 0.008, 0.050, 0.082 ), LC * 0.13, thin ) * ( 1.0 - 0.9 * rd ) * gd * bo * ( 1.0 - 0.75 * dk ) ) * run * in1 * ( 1.0 - 0.9 * so );
+   skEm += ( vec3( 0.0015, 0.0085, 0.0135 ) * gd * ( 1.0 - dk ) + vec3( 0.005, 0.042, 0.060 ) * thin * thin ) * in1 * ( 1.0 - so ); }
+ else if ( K == 3.0 ) { // the heart: dead flesh under a skin of ice, still dark red, light in its veins with every beat
+  float b = sk9fBt( ph, 0.0 ), a = abs( skN( p * vec3( 32.0, 20.0, 32.0 ) + 2.0 ) - 0.5 ), ve = 1.0 - smoothstep( 0.015, 0.075, a ), f = skN( p * 60.0 ), ic = smoothstep( 0.56, 0.76, skN( p * 24.0 + 6.0 ) * 0.7 + fr * 0.35 );
+  diffuseColor.rgb = mix( mix( vec3( 0.085, 0.006, 0.008 ), vec3( 0.21, 0.018, 0.018 ), f ), vec3( 0.10, 0.10, 0.13 ), ic * 0.55 ); skRo = 0.14; skEm = vec3( 0.95, 0.008, 0.006 ) * ( 0.20 + 0.75 * b + 0.45 * pw + 0.5 * hot ) * ( 0.55 + 0.6 * f ) * ( 1.0 - 0.7 * ic ) + mix( vec3( 1.2, 0.07, 0.03 ), vec3( 0.55, 1.05, 1.35 ), ic ) * ve * ( 0.20 + 0.9 * b + 0.8 * pw + hot ); }
+ else if ( K == 4.0 ) { // the hollow: black ice, lit from the heart
+  vec3 q = p + d * 0.02; float a = abs( skN( q * 16.0 ) - 0.5 ), c = 1.0 - smoothstep( 0.01, 0.06, a ), b = sk9fBt( ph, 0.05 ), hd = length( p - ${sk8lV3(SK9F_H)} ); diffuseColor.rgb = vec3( 0.002, 0.006, 0.010 ); skRo = 0.2; skSp = 0.4; skEm = LC * c * ( 0.12 + 0.75 * b + 0.6 * pw + 0.6 * hot ) + mix( vec3( 0.65, 0.05, 0.035 ), LC * 0.30, smoothstep( 0.05, 0.15, hd ) ) * exp( - hd * 9.0 ) * ( 0.35 + 1.1 * b + 0.5 * pw ); }
+ else if ( K == 5.0 ) { diffuseColor.rgb = vec3( 0.0 ); skRo = 0.3; skEm = mix( vec3( 1.0, 2.3, 2.9 ), vec3( 0.15, 1.0, 1.7 ), fr ) * ( 2.8 + 1.6 * pw + 0.8 * hot ) * ( 1.0 + 1.5 * smoothstep( 0.0040, 0.0100, px ) ); }
+ else if ( K == 7.0 ) { skEm = emissive * 0.27; diffuseColor.rgb = vec3( 0.02 ); skRo = 0.5; }
+}
+`;
+const SK9F_BUMP = ` if ( skFl > 0.5 ) { vec3 q = cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ); float l = length( q ); if ( l > 1e-12 ) { q /= l; if ( dot( q, vViewPosition ) < 0.0 ) q = - q; normal = normalize( mix( normal, q, 0.75 ) + vec3( 1e-6 ) ); } }
+ { vec3 nB = normal + mat3( viewMatrix ) * skTi; if ( dot( nB, nB ) > 1e-6 ) normal = normalize( nB ); }
+`;
+const sk9fFs = (f, pars) => f.replace('#include <common>', '#include <common>\n' + pars + SK9F_PARS).replace('#include <color_fragment>', '#include <color_fragment>\n' + SK9F_FRAG).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SK9F_BUMP).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular = min( reflectedLight.directSpecular * skSp * 0.6, vec3( 0.36, 0.44, 0.50 ) * skSp ); reflectedLight.indirectSpecular *= skSp * 0.8; if ( vFx.x < 2.99 || vFx.x > 8.9 ) { float skY = dot( reflectedLight.directDiffuse, vec3( 0.30, 0.45, 0.25 ) ); reflectedLight.directDiffuse = min( reflectedLight.directDiffuse, skY * vec3( 0.92, 1.12, 40.0 ) ); reflectedLight.directDiffuse.b = max( reflectedLight.directDiffuse.b, reflectedLight.directDiffuse.g * 1.04 ); vec3 skI = reflectedLight.indirectSpecular; float skJ = min( dot( skI, vec3( 0.30, 0.45, 0.25 ) ), 0.30 ); reflectedLight.indirectSpecular = skJ * vec3( 0.72, 1.02, 1.28 ); reflectedLight.directSpecular = dot( reflectedLight.directSpecular, vec3( 0.30, 0.45, 0.25 ) ) * vec3( 0.80, 1.02, 1.20 ); }');
+function sk9fSurf(m, far, gv = '') {
+  const obc = m.onBeforeCompile, key = m.customProgramCacheKey, lo = () => far || (!gv && SK9F.lo), fp = !!m.userData.vm;
+  m.onBeforeCompile = (sh, r) => { if (obc) obc.call(m, sh, r); const def = (lo() ? '#define SK7_LO\n#define SK9F_L 1\n' : '#define SK9F_L 2\n') + (fp ? '#define SK9F_FP\n' : ''); sh.uniforms.uSkT = SK7.t; if (fp) sh.uniforms.uSkD = SK9F.fpD;
+    sh.vertexShader = def + (fp ? 'uniform vec4 uSkD;\n' : '') + sh.vertexShader.replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SK9F_VPARS).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (fp ? SK9F_V0.replace('float skK0 =', 'skD = vec4( uSkD.xy, 0.0, 0.0 ); skPh = uSkD.w; float skK0 =') : SK9F_V0)).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + SK9F_V1).replace('#include <skinning_vertex>', '#include <skinning_vertex>\n' + SK9F_V2);
+    sh.fragmentShader = def + sk9fFs(sh.fragmentShader, '').replace('roughnessFactor = vSurf.y;', 'roughnessFactor = skRo;').replace('metalnessFactor = vSurf.x;', 'metalnessFactor = skMe;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = skEm' + (gv ? '' : ' * ( vFx.x > 6.9 && vFx.x < 7.9 ? 1.0 : ' + SK9F.gain + ' )') + ';\n#include <emissivemap_fragment>'); };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|sk9f' + (lo() ? 'l' : '') + (fp ? 'v' : '') + gv; m.needsUpdate = true; if (!gv) SK9F.mats.push(m); return m;
+}
+function sk9fMat(D, glow, far) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0, envMapIntensity: D.env }); if (glow) m.emissive.setRGB(glow[0], glow[1], glow[2]); m.userData.selfLit = 0.03; m.userData.rim = 0.12; patchStd(m); chSurf(m); return sk9fSurf(m, far); }
+
+/* ---------- what is see-through. kinds: 1 a flake that circles him, 2 mist, 3 the glow of the heart, 4 of an eye, 5 the whirl, 6 frost on the ground, 7 the clear ice round the heart, 8 breath, 9 snow blown off his back ---------- */
+function sk9fFxGeo() {
+  if (SK9F.geo.fx) return SK9F.geo.fx; const P = [], C = [], S = [], si = [], sw = [], idx = [], h = i => sk7R(i + 900); let n = 0; const bone = b => { si.push(SOL.bi[b], 0, 0, 0); sw.push(1, 0, 0, 0); };
+  const grid = (nu, nv, kind, f, s) => { const b = P.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(...f(i / nu, j / nv)); C.push(i / nu, j / nv, kind, 1); S.push(...s); bone('Hips'); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); } };
+  const quad = (b, p, kind, size, speed, aux, amp = 1) => { const seed = h(++n * 3); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(...p); C.push(x, y, kind, amp); S.push(seed, size, speed, aux); bone(b); } const a = P.length / 3 - 4; idx.push(a, a + 1, a + 2, a, a + 2, a + 3); };
+  grid(1, 1, 6, (u, v) => [(u - 0.5) * 1.7, 0.018, (v - 0.5) * 1.7], [0, 0, 0, 0]);
+  { const c = SK9F_H, b = P.length / 3, g = new THREE.IcosahedronGeometry(1, 0).attributes.position; for (let i = 0; i < g.count; i++) { const x = g.getX(i), y = g.getY(i), z = g.getZ(i), r = 0.9 + 0.3 * h(Math.round(x * 50 + y * 90 + z * 130)); P.push(c[0] + x * r * 0.128, c[1] + y * r * 0.152, c[2] + z * r * 0.082); C.push(i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, 7, 1); S.push(x, y, z, 0); bone('Spine1'); } for (let i = 0; i < g.count; i++) idx.push(b + i); }
+  quad('Spine1', [SK9F_H[0], SK9F_H[1], 0.170], 3, 0.25, 0, 0.03, 1); for (const s of [1, -1]) quad('Head', [s * 0.052, 1.697, 0.168], 4, 0.062, 0, 0.02, 1.5);
+  for (const s of [1, -1]) for (let i = 1; i < 6; i++) quad('Head', [s * 0.052, 1.697, 0.168], 4, 0.046 - 0.005 * i, i, 0.02, 1.0 - 0.13 * i);
+  for (let i = 0; i < 3; i++) quad('Head', [0, 1.605, 0.185], 8, 0.075, 0.28, 0.34, 0.6);
+  for (let i = 0; i < 8; i++) quad('Hips', [0.30 * Math.sin(i * 0.8), 0.05 + 0.05 * h(i), 0.30 * Math.cos(i * 0.8)], 2, 0.17 + 0.07 * h(i + 9), 0.12 + 0.08 * h(i + 20), 0.12, 0.30);
+  for (let i = 0; i < 24; i++) { const s = i % 3 - 1, j = i % 4; quad(j === 3 ? 'Head' : j === 1 ? 'LeftShoulder' : 'Spine2', j === 3 ? [0.10 * (h(i) - 0.5), 1.98 + 0.12 * h(i + 2), -0.03] : j === 1 ? [0.28 + 0.14 * h(i), 1.70 + 0.10 * h(i + 2), -0.08] : [s * (0.10 + 0.16 * h(i)), 1.55 + 0.1 * h(i), -0.25 - 0.1 * h(i + 5)], 9, j === 0 ? 0.014 + 0.02 * h(i + 8) : 0.040 + 0.065 * h(i + 8), 0.40 + 0.35 * h(i + 3), 0.55 + 0.40 * h(i + 4), 1); }
+  for (let i = 0; i < 180; i++) quad('Hips', [0, 0, 0], 1, 0.0045 + 0.0090 * h(i + 51) ** 2, 0.7 + 0.7 * h(i + 91), 0.42 + 0.32 * h(i + 19), i < 26 ? 0 : 0.05 + 0.90 * (i - 26) / 154);
+  for (const [q, y, R0, tl, w, ln, st] of [[0, 0.26, 0.58, 0.12, 0.24, 0.60, 0.0], [1, 0.72, 0.64, -0.20, 0.28, 0.52, 2.3], [2, 1.12, 0.60, 0.22, 0.24, 0.50, 4.3], [3, 1.50, 0.62, -0.14, 0.20, 0.42, 1.2]]) grid(26, 3, 5, (u, v) => { const a = st + u * TAU * ln, R = R0 * (1 - 0.16 * u); return [Math.sin(a) * R, y + tl * Math.sin(a + q) + u * 0.24 + (v - 0.5) * w * (1.3 - 0.7 * u), Math.cos(a) * R]; }, [q, 0, 0, 0]);
+  const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k); g.setAttribute('position', A(P, 3)); g.setAttribute('aC', A(C, 4)); g.setAttribute('aS', A(S, 4)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(si), 4)); g.setAttribute('skinWeight', A(sw, 4)); g.setIndex(idx); g.boundingSphere = SOL.sphere.clone(); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.2, -1.2), new THREE.Vector3(1.2, 2.6, 1.2)); return SK9F.geo.fx = g;
+}
+function sk9fFxMat(gv) {
+  const ck = gv ? 'g' : 'm'; if (SK9F.fxm[ck]) return SK9F.fxm[ck]; const u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); u.uSkT = SK7.t; u.uG = { value: gv ? 1 : 0.62 }; u.uDay = gv ? { value: new THREE.Color(0.75, 0.85, 0.95) } : SK8L.day;
+  return SK9F.fxm[ck] = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: gv ? THREE.OneFactor : THREE.ZeroFactor, blendDstAlpha: gv ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor, uniforms: u, defines: gv ? { SK9F_GV: 1 } : {},
+    vertexShader: `#include <common>
+#include <skinning_pars_vertex>
+#include <fog_pars_vertex>
+attribute vec4 aC; attribute vec4 aS; varying vec4 vC; varying vec4 vS; varying vec4 vQ; varying vec3 vVp; uniform float uSkT;
+${SK9F_MOVE}
+void main() { float k = floor( aC.z + 0.01 ), t = uSkT, s = aS.x * 43.7, sz = aS.y, vL = 1.0; vec3 transformed = position; vC = aC; vS = aS;
+ sk9fRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 ); float pw = skD.y;
+ if ( k == 7.0 ) transformed += normalize( aS.xyz ) * 0.012 * sk9fBt( skPh, 0.0 );
+ if ( k == 5.0 ) { float a = position.x * 7.0 + position.z * 5.0; float w = skPh * ( 0.55 + 0.13 * aS.x ), c = cos( w ), n = sin( w ); transformed.xz = vec2( transformed.x * c + transformed.z * n, transformed.z * c - transformed.x * n ) * ( 1.0 + 0.04 * sin( a ) + 0.08 * pw ); }
+ #include <skinbase_vertex>
+ #include <skinning_vertex>
+ vec3 tg = vec3( 0.0 ); if ( k == 6.0 ) transformed = position;
+ if ( k == 1.0 ) { float on = step( aC.w, pw * 0.98 + 0.001 ), a = s * 6.2 + skPh * aS.z * ( 1.0 + 0.8 * pw ), y = fract( s * 3.7 + skPh * 0.035 * aS.z ), R = aS.w * ( 1.08 - 0.30 * y ) + 0.05 * sin( skPh + s ); transformed = vec3( sin( a ) * R, 0.06 + 1.62 * y + 0.05 * sin( a * 2.0 + s ), cos( a ) * R ); tg = vec3( cos( a ), 0.25, - sin( a ) ); vL = on * smoothstep( 0.0, 0.08, y ) * ( 1.0 - smoothstep( 0.86, 1.0, y ) ); sz *= on; }
+ vec4 wp = modelMatrix * vec4( transformed, 1.0 ); vec3 vel = mat3( modelMatrix ) * vec3( skD.z, 0.0, skD.w );
+ if ( k == 2.0 ) { float l = fract( t * aS.z + aS.x ); wp.y += l * aS.w * ( 1.0 + 2.0 * pw ); wp.xyz -= vel * l * 0.16; wp.x += 0.10 * sin( s + l * 3.0 ); wp.z += 0.10 * cos( s * 1.7 + l * 3.0 ); vL = sin( l * 3.1416 ) * ( 0.6 + 0.6 * pw ); sz *= 0.7 + 0.8 * l; }
+ if ( k == 4.0 && aS.z > 0.5 ) { float j = aS.z; wp.xyz += mat3( modelMatrix ) * vec3( sign( position.x ) * 0.030 * j, 0.010 * j + 0.006 * j * sin( t * 5.0 - j * 0.9 ), - 0.010 * j * j * 0.5 ) - vel * 0.012 * j; vC.w *= pw; sz *= 0.4 + 0.6 * pw; }
+ if ( k == 8.0 ) { float l = fract( t * aS.z + aS.x * 0.12 ); wp.xyz += mat3( modelMatrix ) * vec3( 0.04 * sin( s ), - 0.08, aS.w ) * l; wp.y += 0.10 * l * l; vL = smoothstep( 0.0, 0.12, l ) * ( 1.0 - smoothstep( 0.35, 0.8, l ) ); sz *= 0.35 + 1.5 * l; }
+ if ( k == 9.0 ) { float l = fract( t * aS.z + aS.x ); wp.xyz += mat3( modelMatrix ) * vec3( 0.25 * sin( s ), 0.12, - 0.75 ) * l * aS.w - vel * l * 0.14; wp.y += 0.05 * sin( l * 9.0 + s ) - 0.10 * l * l; vL = smoothstep( 0.0, 0.10, l ) * ( 1.0 - l ) * ( 0.55 + 0.6 * pw ); sz *= 1.0 + 1.2 * l; }
+ vec4 mv = viewMatrix * wp; if ( k < 4.5 || k > 7.5 ) { vec2 q = aC.xy; if ( k == 1.0 ) { vec2 d = ( viewMatrix * modelMatrix * vec4( tg, 0.0 ) ).xy; float l = length( d ); d = l > 1e-3 ? d / l : vec2( 1.0, 0.0 ); q = d * q.x * ( 1.0 + 1.8 * pw * l ) + vec2( - d.y, d.x ) * q.y; if ( sz > 0.0 ) sz = max( sz, - mv.z * 0.0011 ); } if ( k == 4.0 && aS.z < 0.5 ) sz = max( sz, - mv.z * 0.0062 ); if ( k == 3.0 ) sz = max( sz, - mv.z * 0.0160 ); mv.xy += q * sz; if ( k == 3.0 || k == 4.0 ) mv.z += aS.w; }
+ vVp = mv.xyz; vQ = vec4( vL, skD.x, pw, skPh ); vec4 mvPosition = mv; gl_Position = projectionMatrix * mv;
+ #include <fog_vertex>
+}`,
+    fragmentShader: `#include <common>
+#include <fog_pars_fragment>
+varying vec4 vC; varying vec4 vS; varying vec4 vQ; varying vec3 vVp; uniform float uSkT; uniform float uG; uniform vec3 uDay;
+${SK9F_CH}
+float h2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float n2( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + 1.0 ), f.x ), f.y ); }
+void main() { float k = floor( vC.z + 0.01 ), t = uSkT, L = vQ.x, hot = min( vQ.y, 1.6 ), pw = vQ.z, ph = vQ.w, r = length( vC.xy ), a = max( 0.0, 1.0 - r ), al = 0.0; vec3 c = vec3( 0.0 ), sn = vec3( 0.62, 0.72, 0.80 ) * ( uDay * 0.95 + 0.035 ); const vec3 LC = vec3( 0.26, 0.82, 1.25 );
+ if ( k == 1.0 ) { al = smoothstep( 0.0, 0.6, a ) * 0.85 * L; c = sn * al + LC * 0.05 * al * ( 1.0 + 2.0 * pw ) * uG; }
+ else if ( k == 2.0 || k == 8.0 || k == 9.0 ) { float n = n2( vC.xy * 1.5 + vec2( vS.x * 30.0, - t * 0.25 ) ) * 0.65 + n2( vC.xy * 3.6 + vec2( vS.x * 9.0, - t * 0.5 ) ) * 0.35; al = a * smoothstep( 0.22, 0.75, n ) * L * vC.w * ( k == 9.0 ? 0.65 : k == 8.0 ? 0.55 : 0.30 ); c = sn * al; }
+ else if ( k == 3.0 ) { float b = sk9fBt( ph, 0.0 ), g = a * a; c = ( mix( LC * 0.35, vec3( 1.25, 0.035, 0.015 ), smoothstep( 0.20, 0.70, a ) ) * g * ( 1.0 + 1.3 * smoothstep( 7.0, 14.0, - vVp.z ) ) * ( 0.10 + 0.40 * b + 0.30 * pw + 0.4 * hot ) ) * uG; }
+ else if ( k == 4.0 ) c = mix( LC, vec3( 1.0, 1.9, 2.2 ), a * a ) * a * a * vC.w * ( 0.75 + 0.7 * pw + 0.6 * hot ) * uG;
+ else if ( k == 5.0 ) { // the whirl: long threads of driven snow round him, thin at rest
+  float v = vC.y, u = vC.x, n = n2( vec2( u * 7.0 - ph * 0.7, v * 2.0 + vS.x * 9.0 ) ), th = n2( vec2( u * 11.0 - ph * 1.1, v * 13.0 + vS.x * 5.0 ) ), m = smoothstep( 0.40, 0.92, th * 0.62 + n * 0.55 ), ends = smoothstep( 0.0, 0.25, u ) * ( 1.0 - smoothstep( 0.70, 1.0, u ) ), sd = 1.0 - abs( v * 2.0 - 1.0 ); al = m * ends * smoothstep( 0.0, 0.85, sd + ( n - 0.5 ) * 0.5 ) * sd * ( 0.07 + 0.52 * pw + 0.15 * hot ); c = sn * al + LC * al * 0.06 * pw * uG; }
+ else if ( k == 6.0 ) { vec2 q = ( vC.xy - 0.5 ) * 2.0; float d = length( q ), an = atan( q.y, q.x + 1e-5 ), n = n2( q * 9.0 ), sp = abs( sin( an * 9.0 + n * 3.0 + d * 5.0 ) ), e = d + 0.22 * ( n - 0.5 ) + 0.16 * sp - 0.18 * pw; al = 0.50 * ( 1.0 - smoothstep( 0.20, 0.72, e ) ) * ( 0.25 + 0.35 * n + 0.30 * ( 1.0 - sp ) ) * ( 0.75 + 0.25 * pw ); c = sn * al * 0.85 + LC * al * sk9fBt( ph, d * 0.5 + 0.5 ) * 0.10 * ( 0.3 + pw ) * uG; }
+ else { vec3 n = cross( dFdx( vVp ), dFdy( vVp ) ); float l = length( n ), fr = 1.0 - ( l > 1e-12 ? abs( dot( n / l, normalize( vVp ) ) ) : 1.0 ), e = min( vC.x, min( vC.y, 1.0 - vC.x - vC.y ) ), ed = 1.0 - smoothstep( 0.0, max( 0.045, fwidth( e ) * 1.5 ), e ), cr = 1.0 - smoothstep( 0.02, 0.08, abs( n2( vS.xy * 4.0 + vS.z * 3.0 ) - 0.5 ) ), b = sk9fBt( ph, 0.03 ); al = 0.06 + 0.30 * fr * fr + 0.30 * ed + 0.12 * cr; c = vec3( 0.10, 0.22, 0.27 ) * uDay * al + LC * ( ed * 0.28 + cr * 0.14 + fr * fr * 0.12 ) * ( 0.30 + 0.9 * b + 0.6 * pw ) * uG; }
+ float fo = 1.0;
+#ifdef USE_FOG
+ #ifdef FOG_EXP2
+ fo = exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+ #else
+ fo = 1.0 - smoothstep( fogNear, fogFar, vFogDepth );
+ #endif
+ c = c * fo + fogColor * al * ( 1.0 - fo );
+#endif
+#ifdef SK9F_GV
+ al = clamp( max( al, max( c.r, max( c.g, c.b ) ) * 0.85 ), 0.0, 1.0 );
+#endif
+ gl_FragColor = vec4( c, al );
+}` });
+}
+const SK9F_WRAP = 1000 / 0.62, sk9fWake = t => t < 0 || t > 4 ? [0, 0] : [sk7S(0.1, 0.8, t) * sk7S(3.6, 2.1, t), 1.6 * sk7S(0.0, 0.25, t) * sk7S(1.9, 1.1, t)];          // (the clock turns over at a whole number of beats; chosen in the locker he wakes)
+function sk9fPre() {
+  const S = this.userData.sk7, now = performance.now(), e = this.bindMatrixInverse.elements; SK7.t.value = now * 0.001 % 3600;
+  if (now - S.at > 3) { const dt = Math.min(0.1, (now - S.at) / 1000), M = this.matrixWorld.elements, dx = M[12] - S.x, dz = M[14] - S.z; S.at = now; S.x = M[12]; S.z = M[14]; S.hot = Math.max(0, S.hot - dt * (S.hot > 1 ? 1.4 : 2.2)); const fl = typeof MYTH !== 'undefined' && MYTH.flash ? 1.5 * clamp(+MYTH.flash(S.root) || 0, 0, 1) : 0, wk = S.wake && SK9F.pow === null ? sk9fWake((now - S.wake) / 1000) : [0, 0], to = Math.max(S.hot, fl, wk[1]); S.h = damp(S.h, to, to > S.h ? 30 : 8, dt); S.p = damp(S.p, Math.max(sk9fPow(S.root), wk[0]), 5, dt);
+    const l = Math.hypot(M[8], M[10]) || 1, f = (dx * M[8] + dz * M[10]) / l / Math.max(dt, 0.004), r = (dx * M[10] - dz * M[8]) / l / Math.max(dt, 0.004), ok = dx * dx + dz * dz < 1; S.f = damp(S.f, ok ? clamp(f, -7, 7) : 0, 6, dt); S.r = damp(S.r, ok ? clamp(r, -7, 7) : 0, 6, dt); S.ph = (S.ph + dt * (1.25 + 1.35 * S.p + 0.5 * Math.min(S.h, 1.6))) % SK9F_WRAP; }
+  e[3] = Math.floor(Math.min(S.h, 3) * 64) + Math.min(1, Math.max(0, S.p)) * 0.998; e[7] = S.r; e[11] = S.f; e[15] = 1 + S.ph;
+}
+function sk9fDress(root, gv) {
+  const rig = root.userData.rig, S = root.userData.sk7 = { root, rig, frost: true, wake: 0, hot: 0, h: 0, p: 0, f: 0, r: 0, x: 0, z: 0, at: 0, ph: Math.random() * 60 }, fx = new THREE.SkinnedMesh(sk9fFxGeo(), sk9fFxMat(gv)); fx.bind(rig.skel, IDENT4); fx.castShadow = fx.receiveShadow = false; fx.boundingSphere = SOL.sphere; fx.renderOrder = 7; fx.userData.noAO = true; root.add(fx); rig.fx = fx; for (const m of [...rig.lods, fx]) { m.userData.sk7 = S; m.onBeforeRender = sk9fPre; } return root;
+}
+/* ---------- how he joins the characters ---------- */
+CHX.frost = { sk9f: true, env: 0.9, glow: [0.5, 2.0, 3.0], torso: CH_T, paint: { all: null, hand: chFlat(0x0a1a22, 0, 0.25) }, arms: { seed: 84, pattern: 'plain', pal: [[0.02, 0.05, 0.065]], glove: [0.02, 0.05, 0.065], knuckle: [0.35, 0.50, 0.56] }, gear() { } };
+{
+  const gear0 = chGear, geo0 = chGeo, look0 = chLook, new0 = newSoldier;
+  chGear = function (kind) { return LOOK[kind].char.sk9f ? { pos: [], nrm: [], col: [], bone: [], glow: [], surf: [] } : gear0(kind); };
+  chGeo = function (kind, li, gear) { return LOOK[kind].char.sk9f ? sk9fGeo(kind, li) : geo0(kind, li, gear); };
+  chLook = function (base, s, key) { const D = CHX[s.char]; if (!D || !D.sk9f) return look0(base, s, key); const B = LOOK[base], mate = base === 'ally', K = LOOK[key] = Object.assign({}, B, { char: D, mate, tint: [1, 1, 1], glow: mate ? B.glow : D.glow, geo: null, geoMid: null, umLo: null, umHi: null });
+    for (const f of ['visor', 'eyes', 'band', 'armor', 'plates', 'pack', 'boonie', 'charge', 'shield', 'aura']) K[f] = false; K.matNear = sk9fMat(D, K.glow, false); K.matFar = sk9fMat(D, K.glow, true); templates[key] = buildSoldier(key); return key; };
+  newSoldier = function (kind) { const r = new0(kind), D = LOOK[kind].char; return D && D.sk9f ? sk9fDress(r) : r; };
+  const gvs0 = gvSoldier, gvd0 = gvDraw;
+  gvSoldier = function (skin) { const m = gvs0(skin), D = m.g && LOOK[skinLook('rifle', skin)].char; if (D && D.sk9f && !m.sk9f) { m.sk9f = true; m.tall = 2.26; m.len = 1.5; m.g.position.y = -1.105; const rig = m.g.userData.rig, mat = rig.lods[0].material; mat.color.setScalar(1); mat.envMapIntensity = D.env * 1.2; mat.emissiveIntensity = 1; sk9fSurf(mat, false, 'g'); rig.fx.material = sk9fFxMat(true); rig.fx.frustumCulled = false; } return m; };
+  let was = null, at = 0; gvDraw = function () { const m = GV.cur, now = performance.now(); if (m && m.sk9f && (was !== m || now - at > 1500)) m.g.userData.sk7.wake = now; if (m && m.sk9f && !GV.emM) m.tall = 2.26; was = m; at = now; gvd0(); if (m && m.sk9f) GV.dirty = true; };
+}
+{ const s = { id: 'frost', name: 'FROST TITAN', price: 7000, rar: 'mythic', char: 'frost', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 50% 62%,#ffd9d0 0 3%,#e23a2c 7%,rgba(150,20,24,.55) 13%,transparent 24%),linear-gradient(62deg,transparent 30%,rgba(210,245,255,.75) 30.6%,transparent 32%),linear-gradient(118deg,transparent 55%,rgba(200,240,255,.6) 55.5%,transparent 57%),linear-gradient(160deg,#eaf8ff 0,#7fc4dc 22%,#1c6a88 52%,#062030 100%)' };
+  let i = 0; SKINS.forEach((x, j) => { if (x.rar === 'mythic') i = j + 1; }); SKINS.splice(i, 0, s); SKIN_BY.frost = s; const st = document.createElement('style'); st.textContent = '#smCamos .smC[data-cos="s:frost"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:frost"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(235,250,255,.26) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear 2.6s infinite}'; document.head.appendChild(st); }
+
+/* ---------- in first person: sleeves and gloves of black ice, a forearm of cracked glacier ---------- */
+function sk9fArmPatch() {
+  const m = GM.arm; if (m.userData.sk9f) return; m.userData.sk9f = 1; const obc = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { if (obc) obc.call(m, sh, r); if (!SK9F.arm) return; const def = (SK9F.lo ? '#define SK7_LO\n#define SK9F_L 1\n' : '#define SK9F_L 2\n') + '#define SK9F_FP\n'; sh.uniforms.uSkT = SK7.t; sh.uniforms.uSkD = SK9F.fpD;
+    sh.vertexShader = def + sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vFx; varying vec3 vCo; varying vec3 vRp; varying vec4 vSk; varying vec3 vLv; uniform vec4 uSkD;').replace('#include <begin_vertex>', '#include <begin_vertex>\n { vRp = position * 1.35; vSk = uSkD; vCo = vec3( 0.5, 0.8, 0.0 ); vFx = vec4( uv.x < 0.5 || uv.y > 0.5 ? 0.2 : 1.2, 1.0, 1.0, 1.0 ); mat3 mm = mat3( modelViewMatrix ); vec3 mv = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vLv = vec3( dot( mm[ 0 ], mv ), dot( mm[ 1 ], mv ), dot( mm[ 2 ], mv ) ); }');
+    sh.fragmentShader = def + sk9fFs(sh.fragmentShader, '').replace('#include <normal_fragment_begin>', ' roughnessFactor = skRo; metalnessFactor = skMe;\n#include <normal_fragment_begin>').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += skEm * 0.75;'); };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + (SK9F.arm ? '|sk9f' + (SK9F.lo ? 'l' : '') : '');
+}
+function sk9fGuardGeo() {          // y from the wrist to the elbow, z up, x across
+  if (SK9F.geo.guard) return SK9F.geo.guard; const k = sk7Kit(1), F = sk9fKit(k), r = y => 0.0405 + 0.062 * y, R = i => sk7R(i + 0.9); let sd = 40;
+  for (const [a, y, w, h, q] of [[0.15, 0.105, 0.040, 0.072, 0.25], [-0.75, 0.150, 0.038, 0.085, -0.2], [0.95, 0.165, 0.040, 0.080, 0.1], [0.10, 0.225, 0.046, 0.070, -0.3], [-1.7, 0.120, 0.034, 0.075, 0.1], [1.8, 0.110, 0.034, 0.075, -0.1], [-1.5, 0.240, 0.040, 0.065, 0.2], [1.7, 0.245, 0.040, 0.065, 0]]) { const u = r(y) + 0.002; F.dark(0.35 * R(sd)); F.lump('Hips', sd++, [Math.sin(a) * u * 1.05, y, Math.cos(a) * u], [w, h, 0.016 + 0.006 * R(sd)], [0, a, q], 0, 1); } F.dark(0);
+  for (const [x, y, l] of [[0.022, 0.13, 0.040], [-0.020, 0.17, 0.055], [0.026, 0.215, 0.062], [-0.030, 0.245, 0.050]]) F.spike('Hips', sd++, [x, y, r(y)], [x * 6, 0.8, 0.8], l, 0.0105, 0); for (let i = 0; i < 5; i++) F.lump('Hips', sd++, [(i - 2) * 0.012, 0.014 - 0.012 * R(i), 0.036 + 0.002 * R(i + 4)], [0.012, 0.016, 0.0055], [0, i, 0], 0, 1);
+  return SK9F.geo.guard = sk9fMesh(k.B);
+}
+function sk9fGuardMat() { if (SK9F.vm.guard) return SK9F.vm.guard; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, envMapIntensity: CHX.frost.env }); m.userData.vm = true; m.userData.ul = 'K'; patchStd(m); chSurf(m); return SK9F.vm.guard = sk9fSurf(m, false); }
+{ const f0 = forearm, g0 = forearm0; let inner = false; const note = (p, w, e) => { if (UMG.hi || GV.mats && GM.sleeve === GV.mats.sleeve || !p) return; SK9F.fore.push({ p, w: [...w], e: [...e], m: null }); };
+  forearm = function (p, w, e, left) { inner = true; try { f0(p, w, e, left); } finally { inner = false; } note(p, w, e); }; forearm0 = function (p, w, e, left) { g0(p, w, e, left); if (!inner) { note(p, w, e); if (SK9F.arm) sk9fGuards(); } }; }
+function sk9fGuards() {
+  for (const F of SK9F.fore) { if (F.m) F.m.visible = SK9F.arm; if (!SK9F.arm || F.m) continue; const d = new THREE.Vector3(F.e[0] - F.w[0], F.e[1] - F.w[1], F.e[2] - F.w[2]).normalize(), up = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y); if (up.lengthSq() < 1e-4) up.set(0, 0, 1); up.normalize(); const side = new THREE.Vector3().crossVectors(d, up).normalize();
+    const o = F.m = new THREE.Mesh(sk9fGuardGeo(), sk9fGuardMat()); o.name = 'sk9fguard'; o.position.set(F.w[0], F.w[1], F.w[2]); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, d, up)); F.p.add(o); }
+}
+{ const a0 = applyArms; applyArms = function (id) { a0(id); const k = sk9fIs(COS.s); if (!GM.arm || k === SK9F.arm) return; SK9F.arm = k; sk9fArmPatch(); GM.arm.needsUpdate = true; sk9fGuards(); if (k) sk9fAsk(true); }; }
+{ const f0 = fireWeapon, h0 = hudHitmarker; fireWeapon = function () { if (SK9F.arm) SK9F.fa = Math.max(SK9F.fa, 0.6); return f0.apply(this, arguments); }; hudHitmarker = function (killed, head) { h0(killed, head); if (killed && SK9F.arm) SK9F.fa = 2; }; }
+
+/* ---------- ready before the fight ---------- */
+const sk9fTag = () => (UL.on ? 'u' : '') + (UM.on ? 'm' : '') + (SK9F.lo ? 'l' : '') + MAP.id;
+function sk9fAsk(arms) { const k = sk9fTag(); for (const b of ['ally', 'rifle']) if (SK9F.warm[b] !== k && !SK9F.q.includes(b)) SK9F.q.push(b); if (arms && !SK9F.q.includes('arm')) SK9F.q.push('arm'); }
+function sk9fStep() {
+  const b = SK9F.q.shift(), g = new THREE.Group(); let rig = null; if (b === 'arm') g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), GM.arm), new THREE.Mesh(sk9fGuardGeo(), sk9fGuardMat()));
+  else { SK9F.warm[b] = sk9fTag(); if (!templates[b]) templates[b] = buildSoldier(b); const s = newSoldier(skinLook(b, 'frost')); rig = s.userData.rig; for (const m of rig.lods) m.visible = true; g.add(s); }
+  g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); const d = _v1.set(0, 0, 1).applyQuaternion(camera.quaternion); g.position.copy(camera.position).addScaledVector(d, 4); scene.add(g); SK9F.out = { g, rig };
+}
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt);
+  SK9F.fa = Math.max(0, SK9F.fa - dt * (SK9F.fa > 1 ? 1.4 : 2.4)); { const D = SK9F.fpD.value, M = typeof MYTH !== 'undefined' ? MYTH : {}, p = SK9F.pow !== null ? SK9F.pow : clamp(+M.me || 0, 0, 1), to = Math.max(SK9F.fa, 1.5 * clamp(+M.meFlash || 0, 0, 1)); D.x = damp(D.x, to, to > D.x ? 30 : 8, dt); D.y = damp(D.y, p, 5, dt); D.w = (D.w + dt * (1.25 + 1.35 * D.y + 0.5 * Math.min(D.x, 1.6))) % SK9F_WRAP; }
+  const lo = post.tier === 'low' || post.tier === 'medium'; if (lo !== SK9F.lo) { SK9F.lo = lo; for (const m of SK9F.mats) m.needsUpdate = true; if (SK9F.arm) GM.arm.needsUpdate = true; }
+  if (SK9F.out) { const o = SK9F.out; SK9F.out = null; scene.remove(o.g); if (o.rig) o.rig.skel.dispose(); } if (gameState !== 'menu') return;
+  if (NET.on && SK9F.room !== MAP.id + NET.on) { SK9F.room = MAP.id + NET.on; sk9fAsk(); } else if (!NET.on) SK9F.room = '';
+  if (SK9F.mine !== COS.s + MAP.id) { SK9F.mine = COS.s + MAP.id; if (sk9fIs(COS.s)) sk9fAsk(true); }
+  if (SK9F.q.length && !SK7Q.length && !SK7.out && !SK8L.q.length && !SK8L.out) try { sk9fStep(); } catch (e) { console.warn('FROST TITAN', e); } }; }
+/* =====================================================================
    SNATCH: Leviathan's serpent shoots out, bites and drags the prey in. This file is what is seen and heard; the rules are elsewhere.
    MYTH.snatch.frame(o) once a frame for every snatch under way, done(id), prep().
    For the others the serpent that winds round him IS the one that strikes: it keeps its mesh and its bones and only changes its material, whose shader
@@ -30968,6 +31383,185 @@ function pwoPrep() {
 { const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (PWO.warm && --PWO.warm.n < 1) { scene.remove(PWO.warm.g); PWO.warm.a.geometry.dispose(); PWO.warm = null; } for (const S of PWO.slots) if (S.on) { if (!paused && ++S.idle > 4 && performance.now() - S.at > 500) pwoOff(S); else if (S.bones) pwoLift(S); } }; }
 { const r0 = resetFx; resetFx = function () { r0(); for (const S of PWO.slots) if (S.on) pwoOff(S); }; }
 if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.odin = { frame: pwoFrame, done: pwoDone, prep: pwoPrep, S: PWO }; }
+/* =====================================================================
+   WHITEOUT, FROST TITAN's power, seen and heard. (The rules are elsewhere: MYTH.act.frost.frame(o) once a frame, done(id), prep().)
+   Three draws at most for each, and for his side two more (body and gun) for each of the nearest eight who are caught: the storm (its wall and the white ground, one mesh); the snow round my eyes when I am in it (a few shells round the camera, each only there where it lies inside
+   the dome, and the frost at the edges of the picture); and, for his side, the cold figures of those who are caught in it.
+   All of it goes on in the pass of the smoke clouds, over the finished picture and against its depth: so nothing drawn earlier (names, sparks, corner shading) shows through it, on any quality.
+   ===================================================================== */
+const PWF = { H: 6, MAX: 40, slots: [], stormM: null, snowM: null, manM: null, snowG: null, warm: null, warmed: '', bodyM: null, vis: { value: 1 }, d: new Float32Array(40), day: { value: new THREE.Color(0.4, 0.45, 0.5) }, f: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion() };
+const pwfS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const PWF_B = { transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+const PWF_N = `float h1( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
+float n1( vec3 p ) { vec3 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 ); return mix( mix( mix( h1( i ), h1( i + e.yxx ), f.x ), mix( h1( i + e.xyx ), h1( i + e.yyx ), f.x ), f.y ), mix( mix( h1( i + e.xxy ), h1( i + e.yxy ), f.x ), mix( h1( i + e.xyy ), h1( i + 1.0 ), f.x ), f.y ), f.z ); }
+// noise that closes on itself after per steps (round the dome)
+float np( vec2 p, float per ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); float a = mod( i.x, per ), b = mod( i.x + 1.0, per ); return mix( mix( h1( vec3( a, i.y, 3.0 ) ), h1( vec3( b, i.y, 3.0 ) ), f.x ), mix( h1( vec3( a, i.y + 1.0, 3.0 ) ), h1( vec3( b, i.y + 1.0, 3.0 ) ), f.x ), f.y ); }
+`;
+// uC: middle of the dome, and its radius now.  uK: how thick the storm is, how white the ground, 1 for his side, seconds since the blow (below 0: he is still drawing the cold in)
+const pwfU = () => ({ uT: SK7.t, uDay: PWF.day, uC: { value: new THREE.Vector4() }, uK: { value: new THREE.Vector4() }, uE: { value: new THREE.Vector4() } });
+const PWF_U = 'uniform float uT; uniform vec3 uDay; uniform vec4 uC; uniform vec4 uK; uniform vec4 uE;\n';
+function pwfStormMat() {
+  return PWF.stormM || (PWF.stormM = new THREE.ShaderMaterial(Object.assign({ uniforms: pwfU(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    vertexShader: `attribute float aW; varying vec4 vP; varying float vF; ${PWF_U}${PWF_N}
+void main() { vec3 p = position; if ( aW > 0.5 ) { float R = uC.w * uE.z, an = - uT * 0.75, ca = cos( an ), sa = sin( an ); vec3 q = vec3( p.x * ca - p.z * sa, p.y, p.x * sa + p.z * ca ), o = vec3( p.x, max( p.y, 0.0 ) * 0.8, p.z ); float b = n1( q * 2.6 + vec3( 0.0, - uT * 0.5, 0.0 ) ) - 0.5; p += o * ( b * ( aW > 1.5 ? 0.30 : 0.13 ) + ( aW > 1.5 ? 0.07 : 0.0 ) );
+  p *= vec3( R, R / 9.0 * ${PWF.H.toFixed(1)}, R ); if ( position.y < 0.0 ) p.y = position.y * 3.0; }
+ vec3 w = uC.xyz + p; vP = vec4( p, aW ); vec3 n = normalize( vec3( position.x, max( position.y, 0.0 ) * 1.2, position.z ) + vec3( 1e-5 ) ), v = cameraPosition - w; vF = abs( dot( n, v ) ) / max( length( v ), 1e-3 ); gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); }`,
+    fragmentShader: `varying vec4 vP; varying float vF; ${PWF_U}${PWF_N}
+void main() { float a = atan( vP.z, vP.x ) / 6.28318 + 0.5, r = length( vP.xz ), al; vec3 c;
+ if ( vP.w > 0.5 ) { bool in_ = uE.w > 0.5; if ( ( ! in_ && ! gl_FrontFacing ) || ( in_ && vP.w > 1.5 ) ) discard; float y = vP.y, t = uT * 0.13; a += y * 0.022;
+  // driving snow: long torn bands that turn, the higher the faster, with grains in them
+  float n = np( vec2( ( a + t ) * 14.0, y * 0.8 + uT * 0.12 ), 14.0 ), m = np( vec2( ( a + t * 1.5 ) * 24.0, y * 2.4 + n * 3.0 ), 24.0 ), g = np( vec2( ( a + t * 2.1 ) * 90.0, y * 9.0 + m * 5.0 ), 90.0 ), d = n * 0.52 + m * 0.33 + g * 0.15;
+  float near = smoothstep( 0.15, 1.1, distance( cameraPosition, uC.xyz + vP.xyz ) ), edge = in_ ? 1.0 : smoothstep( 0.05, 0.50, vF + ( d - 0.5 ) * 0.9 );
+  al = mix( 0.94 + 0.10 * d, 0.13 + 0.34 * smoothstep( 0.45, 0.75, d ), in_ ? uK.z : 0.0 ) * near * edge * uK.x; if ( vP.w > 1.5 ) al = smoothstep( 0.50, 0.74, d ) * 0.62 * near * smoothstep( 0.0, 0.35, vF ) * uK.x; al = clamp( al, 0.0, 1.0 );
+  float hi = smoothstep( 0.0, ${PWF.H.toFixed(1)}, y ); c = uDay * mix( vec3( 0.105, 0.150, 0.215 ), vec3( 0.56, 0.63, 0.71 ), smoothstep( 0.28, 0.74, d ) ) * ( 0.50 + 0.60 * hi ); c += uDay * vec3( 0.5 ) * smoothstep( 0.70, 0.90, g ) * 0.35; }
+ else { float R = max( uC.w, 0.01 ), k = r / R, n = n1( vec3( vP.xz * 1.3, 2.0 ) ), m = n1( vec3( vP.xz * 5.0, 7.0 ) ); float ed = 1.0 - smoothstep( 0.80, 1.02, k + ( n - 0.5 ) * 0.35 );
+  // ice under blown snow: ripples that run out from the blow, cracks, a ring of cold at the very start
+  float cr = abs( n1( vec3( vP.xz * 0.9, 4.0 ) ) - n1( vec3( vP.zx * 1.0, 9.0 ) ) ), rp = 0.5 + 0.5 * sin( r * 7.0 - uT * 2.0 + n * 5.0 ), sn = smoothstep( 0.30, 0.65, np( vec2( ( a + uT * 0.10 ) * 20.0 + r * 0.0, r * 1.7 - uT * 0.5 ), 20.0 ) );
+  c = uDay * mix( vec3( 0.12, 0.22, 0.32 ), vec3( 0.42, 0.50, 0.58 ), clamp( 0.25 + 0.35 * m + 0.35 * sn + 0.16 * rp, 0.0, 1.0 ) ); c += uDay * vec3( 0.35, 0.60, 0.80 ) * ( 1.0 - smoothstep( 0.008, 0.035, cr ) ) * 0.6;
+  float q = uK.w < 0.0 ? fract( - uK.w * 0.0 + uT * 1.3 + k ) : 0.0; c += uDay * vec3( 0.5, 0.7, 0.9 ) * smoothstep( 0.75, 1.0, q ) * 0.5; if ( uK.w >= 0.0 ) c += uDay * vec3( 0.6, 0.85, 1.1 ) * exp( - abs( r - uK.w * 16.0 ) * 1.6 ) * exp( - uK.w * 3.0 );
+  al = ed * uK.y * ( 0.62 + 0.30 * m ); }
+ gl_FragColor = vec4( c * al, al ); }` }, PWF_B)));
+}
+// the snow round my eyes
+function pwfSnowMat() {
+  return PWF.snowM || (PWF.snowM = new THREE.ShaderMaterial(Object.assign({ uniforms: pwfU(),
+    vertexShader: `attribute vec2 aS; varying vec3 vP; varying vec3 vS; ${PWF_U}
+void main() { vS = vec3( aS, 0.0 ); if ( aS.x < 0.0 ) { vP = position; gl_Position = vec4( position.xy, -0.9999, 1.0 ); } else { vec3 w = cameraPosition + position * aS.x * ( 1.0 + 0.055 * sin( position.y * 17.0 + aS.x * 4.0 + uT * 0.7 ) * sin( position.x * 11.0 + position.z * 13.0 - uT * 0.9 ) ); vP = w - uC.xyz; gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); } }`,
+    // uE: how frosted the edges of the picture, its shape, how wide the wall stands against the ground, 1 if I am in it
+    fragmentShader: `varying vec3 vP; varying vec3 vS; ${PWF_U}${PWF_N}
+void main() { float al; vec3 c;
+ if ( vS.x < 0.0 ) { vec2 v = vP.xy, p = v * vec2( uE.y, 1.0 ), q = vec2( ( 1.0 - abs( v.x ) ) * uE.y, 1.0 - abs( v.y ) ); float e = min( q.x, q.y ); { vec2 k = max( 0.16 - q, 0.0 ); if ( q.x < 0.16 && q.y < 0.16 ) e = 0.16 - length( k ); }
+  // ferns of frost: ridges of noise, finer and finer towards their tips
+  float n = n1( vec3( p * 3.0, 1.0 ) ), a = abs( n1( vec3( p * 7.0 + n * 2.0, 5.0 ) ) - 0.5 ) * 2.0, b = abs( n1( vec3( p * 19.0 + a * 1.5, 8.0 ) ) - 0.5 ) * 2.0, g = uE.x * ( 0.02 + 0.62 * n * n + 0.14 * n1( vec3( p * 1.4, 3.0 ) ) ), k = 1.0 - smoothstep( g * 0.25, g + 1e-3, e ), f = ( 1.0 - a ) * 0.6 + ( 1.0 - b ) * 0.4;
+  al = k * smoothstep( 0.95 - k * 0.8, 1.15 - k * 0.7, f + k * 0.35 ) * 0.80 * min( uE.x * 2.0, 1.0 ); c = uDay * mix( vec3( 0.13, 0.21, 0.30 ), vec3( 0.38, 0.47, 0.56 ), f ); }
+ else { float r = length( vP.xz ) / uC.w, y = max( vP.y, 0.0 ) / ( uC.w / 9.0 * ${PWF.H.toFixed(1)} ), in_ = 1.0 - smoothstep( 0.93, 1.0, r * r * r + y * y * y ); if ( in_ < 0.01 ) discard;
+  float t = - uT * 0.95, ca = cos( t ), sa = sin( t ); vec3 p = vec3( vP.x * ca - vP.z * sa, vP.y + uT * 0.5, vP.x * sa + vP.z * ca ); float n = n1( p * 0.75 ), m = n1( p * vec3( 2.2, 3.4, 2.2 ) + 9.0 ), d = n * 0.6 + m * 0.4;
+#ifdef PWF_LO
+  float g = 0.0;
+#else
+  // flakes: long, soft at both ends, blown across and a little down. One in each cell round me, not in all
+  vec3 dr = normalize( vP + uC.xyz - cameraPosition + vec3( 1e-5 ) ); float ne = 6.0 + floor( vS.x * 1.6 ), az = atan( dr.z, dr.x ) / 6.28318 + 0.5, el = asin( clamp( dr.y, -1.0, 1.0 ) ), na = ne * 4.0; vec2 q = vec2( az * na, el * ne * 1.9 + az * 6.0 * 0.0 ); float rw = floor( q.y ); q.x += uT * ( 5.5 + 2.5 * h1( vec3( rw, vS.x, 1.0 ) ) ); float ix = mod( floor( q.x ), 4096.0 ); vec3 h = vec3( h1( vec3( ix, rw, vS.x * 7.0 ) ), h1( vec3( ix, rw, vS.x * 7.0 + 31.0 ) ), h1( vec3( ix, rw, vS.x * 7.0 + 57.0 ) ) );
+  vec2 f = fract( q ) - vec2( 0.5 + ( h.x - 0.5 ) * 0.16, 0.5 + ( h.y - 0.5 ) * 0.55 ); f.y += f.x * 0.16; float ln = 0.16 + 0.24 * h.z, wd = 0.045 + 0.050 * h.x, k0 = max( 0.0, 1.0 - f.x * f.x / ( ln * ln ) ); float g = k0 * k0 * exp( - f.y * f.y / ( wd * wd ) ) * step( 0.48, h.z ) * ( 0.4 + 0.6 * h.y ) * ( 1.0 - smoothstep( 0.8, 1.2, abs( el ) ) );
+#endif
+  float th = mix( vS.y * ( vS.y > 0.9 ? 1.0 : 0.70 + 0.60 * d ), 0.012 + 0.085 * vS.y * d * d * 2.0, uK.z ); al = clamp( th + g * mix( 0.60, 0.34, uK.z ), 0.0, 1.0 ) * in_ * uK.x;
+  c = uDay * mix( vec3( 0.090, 0.122, 0.168 ), vec3( 0.215, 0.258, 0.310 ), smoothstep( 0.25, 0.75, d ) ) + uDay * 0.30 * g; }
+ gl_FragColor = vec4( c * al, al ); }` }, PWF_B)));
+}
+// one who is caught, as his side sees him: a cold figure, over the snow, behind real walls
+function pwfManMat() {
+  return PWF.manM || (PWF.manM = new THREE.ShaderMaterial(Object.assign({ uniforms: pwfU(),
+    vertexShader: `attribute vec3 aP; varying vec3 v; ${PWF_U}
+void main() { vec3 d = cameraPosition - aP; d.y = 0.0; float l = max( length( d ), 0.01 ); d /= l; vec3 s = vec3( d.z, 0.0, - d.x ), w = aP + vec3( 0.0, -0.22, 0.0 ) + s * position.x * 0.75 + vec3( 0.0, position.y * 1.15, 0.0 ); w = mix( w, cameraPosition, min( 0.55 / l, 0.5 ) ); v = vec3( position.x * 0.75, position.y * 1.15, smoothstep( 1.0, 5.0, l ) ); gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); }`,
+    fragmentShader: `varying vec3 v; ${PWF_U}${PWF_N}
+float cap( vec2 p, vec2 a, vec2 b, float r ) { vec2 q = p - a, e = b - a; return length( q - e * clamp( dot( q, e ) / max( dot( e, e ), 1e-5 ), 0.0, 1.0 ) ) - r; }
+float sm( float a, float b ) { float h = clamp( 0.5 + 0.5 * ( b - a ) / 0.09, 0.0, 1.0 ); return mix( b, a, h ) - 0.09 * h * ( 1.0 - h ); }
+void main() { vec2 p = vec2( abs( v.x ), v.y ); float d = length( ( p - vec2( 0.0, 0.76 ) ) * vec2( 1.12, 1.0 ) ) - 0.095, tp = clamp( - p.y / 0.88, 0.0, 1.0 ); d = sm( d, cap( p, vec2( 0.0, 0.10 ), vec2( 0.13, 0.50 ), 0.10 ) ); d = sm( d, cap( p, vec2( 0.075, -0.02 ), vec2( 0.13, -0.84 ), 0.085 - 0.050 * tp ) ); d = sm( d, cap( p, vec2( 0.19, 0.48 ), vec2( 0.24, 0.08 ), 0.040 ) );
+ float n = n1( vec3( v.xy * 6.0 + vec2( 0.0, - uT * 1.2 ), uT * 0.5 ) ), in_ = 1.0 - smoothstep( -0.09, 0.035, d ), ha = exp( - max( d, 0.0 ) * 12.0 ), fr = smoothstep( 1.0, 0.75, abs( v.y ) / 1.15 ) * smoothstep( 1.0, 0.7, abs( v.x ) / 0.75 );
+ vec3 c = vec3( 0.12, 0.38, 0.86 ) * in_ * ( 0.60 + 0.7 * n ) + vec3( 0.05, 0.17, 0.42 ) * ha; fr *= 0.45 + 0.55 * v.z; float al = ( in_ * 0.55 + ha * 0.20 * ( 1.0 - in_ ) ) * fr; gl_FragColor = vec4( c * fr * uK.x, al * uK.x ); }` }, PWF_B)));
+}
+// and the real one: his own body and gun drawn once more, in cold light, brightest where they turn away from me
+function pwfBodyMat() {
+  return PWF.bodyM || (PWF.bodyM = new THREE.ShaderMaterial(Object.assign({ uniforms: { uT: SK7.t, uV: PWF.vis }, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    vertexShader: `#include <common>
+#include <skinning_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main() { vec3 objectNormal = normal, transformed = position + normal * 0.012; vP = position;
+ #include <skinbase_vertex>
+ #include <skinnormal_vertex>
+ #include <skinning_vertex>
+ vec4 mv = modelViewMatrix * vec4( transformed, 1.0 ); vV = mv.xyz; vN = normalMatrix * objectNormal; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; uniform float uT; uniform float uV;
+${PWF_N}
+void main() { float l = length( vN ), r = 1.0 - clamp( l > 1e-6 ? abs( dot( vN / l, normalize( vV ) ) ) : 1.0, 0.0, 1.0 ), n = n1( vP * 9.0 + vec3( 0.0, - uT * 1.1, uT * 0.3 ) ), k = smoothstep( 0.15, 0.95, r ), far = smoothstep( 2.0, 6.0, - vV.z ); vec3 c = vec3( 0.045, 0.165, 0.42 ) * ( 0.6 + 0.8 * n ) + vec3( 0.26, 0.72, 1.25 ) * k * ( 0.75 + 0.5 * n ); gl_FragColor = vec4( c, 0.50 + 0.25 * k ) * uV * ( 0.55 + 0.45 * far ); }` }, PWF_B, { side: THREE.FrontSide })));
+}
+// whose body stands there? (the replay has bodies of its own)
+function pwfWho(x, y, z) {
+  let best = null, bd = 0.8; const near = r => { if (!r || !r.userData.rig) return; const p = r.position, d = Math.hypot(p.x - x, p.z - z) + Math.max(0, Math.abs(p.y + 1.15 - y) - 0.6); if (d < bd) { bd = d; best = r; } };
+  if (KC.on) for (const a of KC.pup.values()) near(a.root); else { for (const e of enemies) if (e.alive) near(e.root); if (NET.on) for (const p of NET.players.values()) if (p.av && !p.av.dying) near(p.av.root); } return best;
+}
+const PWF_BODIES = 8;
+function pwfBody(S, i, root) {
+  const rig = root.userData.rig; let L = null; for (const m of rig.lods) if (m.visible) L = m; if (!L || !rig.skel) return false; const B = S.bodies || (S.bodies = []); let b = B[i];
+  if (!b) { b = B[i] = { m: new THREE.SkinnedMesh(L.geometry, pwfBodyMat()), g: new THREE.Mesh(L.geometry, pwfBodyMat()), skel: null }; for (const o of [b.m, b.g]) { o.frustumCulled = false; o.renderOrder = 22; o.userData.noAO = true; o.boundingSphere = SOL.sphere; } b.g.matrixAutoUpdate = false; b.g.matrixWorldAutoUpdate = false; }
+  if (b.skel !== rig.skel) { b.m.bind(rig.skel, IDENT4); b.skel = rig.skel; } if (b.m.geometry !== L.geometry) b.m.geometry = L.geometry; if (b.m.parent !== SMOKE.scene) SMOKE.scene.add(b.m, b.g); b.m.visible = true; b.g.visible = false;
+  if (rig.gun && rig.gun.visible) for (const c of rig.gun.children) if (c.isMesh && c.visible && !c.userData.pwe && c.geometry.attributes.normal) { if (b.g.geometry !== c.geometry) b.g.geometry = c.geometry; b.gun = c; b.g.visible = true; break; }
+  return true;
+}
+function pwfBodies(S, from) { if (S.bodies) for (let i = from; i < S.bodies.length; i++) { const b = S.bodies[i]; b.m.visible = b.g.visible = false; b.gun = null; if (from === 0 && b.m.parent) { b.m.parent.remove(b.m, b.g); b.skel = null; } } }
+const PWF_NR = 12, PWF_NA = 32;
+function pwfStormGeo() {
+  const P = [], W = [], I = []; for (let i = 0; i <= PWF_NR; i++) for (let j = 0; j <= PWF_NA; j++) { P.push(0, 0, 0); W.push(0); } for (let i = 0; i < PWF_NR; i++) for (let j = 0; j < PWF_NA; j++) { const a = i * (PWF_NA + 1) + j; I.push(a, a + 1, a + PWF_NA + 1, a + 1, a + PWF_NA + 2, a + PWF_NA + 1); }
+  // the wall: steep at the foot, round on top (x^3 + y^3 = 1), with a skirt into the ground for slopes
+  const v0 = P.length / 3, N = 48, M = 12; for (let i = 0; i <= M; i++) { const t = Math.max(0, (i - 1) / (M - 1)) * Math.PI / 2, r = Math.cos(t) ** (2 / 3), y = i ? Math.sin(t) ** (2 / 3) : -1; for (let j = 0; j <= N; j++) { const a = j / N * TAU; P.push(Math.cos(a) * (i === M ? 0 : r), y, Math.sin(a) * (i === M ? 0 : r)); W.push(1); } }
+  const n1 = P.length; for (let i = v0 * 3; i < n1; i++) P.push(P[i]); for (let i = v0 * 3; i < n1; i += 3) W.push(2);
+  for (const v1 of [v0, n1 / 3]) for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { const a = v1 + i * (N + 1) + j; I.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aW', new THREE.BufferAttribute(new Float32Array(W), 1)); g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return g;
+}
+// far shells first
+function pwfSnowGeo() {
+  if (PWF.snowG) return PWF.snowG; const P = [], S = [], I = []; for (const [r, k] of [[6.4, 0.96], [5.0, 0.74], [4.2, 0.52], [3.5, 0.30], [2.7, 0.13], [1.7, 0.05]]) { const s = new THREE.SphereGeometry(1, 24, 14), v = P.length / 3; P.push(...s.attributes.position.array); for (let i = 0; i < s.attributes.position.count; i++) S.push(r, k); for (const i of s.index.array) I.push(v + i); s.dispose(); }
+  const v = P.length / 3; P.push(-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0); for (let i = 0; i < 4; i++) S.push(-1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(S), 2)); g.setIndex(I); return PWF.snowG = g;
+}
+function pwfManGeo() { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new THREE.InstancedBufferAttribute(new Float32Array(PWF.MAX * 3), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', a); g.instanceCount = 0; return g; }
+function pwfPre() { const S = this.userData.pwf, u = this.material.uniforms; u.uC.value.copy(S.C); u.uK.value.copy(S.K); u.uE.value.copy(S.E); this.material.uniformsNeedUpdate = true; }
+const pwfMk = (S, g, m, ord) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = ord; o.userData.noAO = true; o.userData.pwf = S; o.onBeforeRender = pwfPre; return o; };
+function pwfSlot(id) {
+  for (const S of PWF.slots) if (S.on && S.id === id) return S; for (const S of PWF.slots) if (!S.on) return S; if (PWF.slots.length >= 8) return null; const q = () => new THREE.Quaternion();
+  const S = { on: false, id: 0, ph: '', at: 0, idle: 0, root: null, bones: null, lift: 0, down: 0, wrote: false, q0: [q(), q(), q(), q()], q1: [q(), q(), q(), q()], dir: new THREE.Vector3(), howl: 0, puff: 0, gx: 1e9, gz: 0, C: new THREE.Vector4(), K: new THREE.Vector4(), E: new THREE.Vector4() };
+  S.storm = pwfMk(S, pwfStormGeo(), pwfStormMat(), 20); S.snow = pwfMk(S, pwfSnowGeo(), pwfSnowMat(), 21); S.man = pwfMk(S, pwfManGeo(), pwfManMat(), 22); PWF.slots.push(S); return S;
+}
+// the ground under it, as it lies: asked for once
+function pwfGround(S, x, y, z, r) {
+  if (S.gx === x && S.gz === z) return; S.gx = x; S.gz = z; const A = S.storm.geometry.attributes.position, a = A.array; for (let i = 0; i <= PWF_NR; i++) for (let j = 0; j <= PWF_NA; j++) { const k = (i * (PWF_NA + 1) + j) * 3, t = j / PWF_NA * TAU, R = i / PWF_NR * r * 1.04, px = Math.cos(t) * R, pz = Math.sin(t) * R, h = groundH(x + px, z + pz, y + 0.6) - y; a[k] = px; a[k + 1] = (Math.abs(h) < 2.6 ? h : 0) + 0.035; a[k + 2] = pz; } A.needsUpdate = true;
+}
+// both his fists: up, then down with the blow. After he has been posed, before he is drawn; the next pose writes over it
+const pwfSame = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) + Math.abs(a.w - b.w) < 1e-6;
+function pwfDrop(S) { if (S.wrote) for (let i = 0; i < 4; i++) { const b = S.bones && S.bones[i < 2 ? i : i + 1]; if (b && pwfSame(b.quaternion, S.q1[i])) b.quaternion.copy(S.q0[i]); } S.wrote = false; }
+function pwfLift(S) {
+  const B = S.bones; if (!B || B.some(b => !b)) return; pwfDrop(S); const w = Math.max(S.lift, S.down); if (w < 0.001) return; const { a, b, q, q2, q3, up } = PWF;
+  for (let i = 0; i < 4; i++) { const o = i < 2 ? i : i + 1, s = i < 2 ? 1 : -1, j = B[o], c = B[o + 1]; S.q0[i].copy(j.quaternion); j.updateWorldMatrix(true, false); c.updateWorldMatrix(false, false); a.setFromMatrixPosition(j.matrixWorld); b.setFromMatrixPosition(c.matrixWorld).sub(a).normalize();
+    if (S.down > S.lift) up.set(S.dir.x * 0.75, -0.75, S.dir.z * 0.75); else up.set(-S.dir.x * 0.15, 1, -S.dir.z * 0.15); const k = (i % 2 ? -0.18 : 0.42) * s; up.x += S.dir.z * k; up.z -= S.dir.x * k; up.normalize(); q.setFromUnitVectors(b, up); j.parent.getWorldQuaternion(q2); q3.copy(q2).invert().multiply(q).multiply(q2).multiply(j.quaternion); j.quaternion.slerp(q3, w); S.q1[i].copy(j.quaternion); }
+  S.wrote = true;
+}
+function pwfOff(S) { pwfDrop(S); pwfBodies(S, 0); for (const m of [S.storm, S.snow, S.man]) if (m.parent) m.parent.remove(m); S.on = false; S.ph = ''; S.root = S.bones = null; if (SMOKE.parts && !SMOKE.list.some(c => c.on) && !PWF.slots.some(q => q.on)) SMOKE.parts.points.visible = false; }
+function pwfSnd(k, x, y, z, inn) {
+  if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.04, 1.15), o = sOut(p.pan * (1 - inn), v, 0.35, clamp(14000 - p.dist * 170, 1300, 14000)), t = AU.ctx.currentTime + 0.004;
+  if (k === 'wind') { sNoise(o, t, { f: 420, f2: 2600, q: 1.6, dur: 0.06, gain: 0.60, attack: 0.55 }); sNoise(o, t, { type: 'lowpass', f: 130, f2: 420, dur: 0.05, gain: 0.60, attack: 0.55 }); sTone(o, t, { type: 'triangle', f: 58, f2: 96, dur: 0.05, gain: 0.32, attack: 0.55 }); for (let i = 0; i < 5; i++) sTone(o, t + 0.12 + i * 0.09, { type: 'triangle', f: 1700 + 420 * i, f2: 1500 + 400 * i, dur: 0.05, gain: 0.05, attack: 0.002 }); }
+  else if (k === 'out') { sTone(o, t, { f: 120, f2: 28, dur: 0.6, gain: 0.95 }); sNoise(o, t, { type: 'lowpass', f: 1500, f2: 110, dur: 0.45, gain: 0.95 }); for (let i = 0; i < 7; i++) sNoise(o, t + 0.01 + i * 0.035, { type: 'highpass', f: 2600 + 500 * i, dur: 0.03, gain: 0.32 - 0.03 * i, attack: 0.001 }); sNoise(o, t + 0.03, { f: 500, f2: 1700, q: 0.7, dur: 0.7, gain: 0.7, attack: 0.20 }); }
+  // the howl: laid end over end, louder and wider from within
+  else if (k === 'howl') { const g = 0.42 + 0.50 * inn, f = 420 + 380 * Math.random(); sNoise(o, t, { f: f, f2: f * (0.7 + 0.8 * Math.random()), q: 3.2, dur: 0.75, gain: g * 0.75, attack: 0.55 }); sNoise(o, t, { type: 'lowpass', f: 520, f2: 380, dur: 0.75, gain: g, attack: 0.50 }); if (inn > 0.2) sNoise(o, t, { type: 'highpass', f: 3800, f2: 5200, dur: 0.7, gain: 0.11 * inn, attack: 0.5 }); }
+  else { sNoise(o, t, { f: 900, f2: 200, q: 0.8, dur: 0.7, gain: 0.30, attack: 0.05 }); }
+}
+function pwfFrame(o) {
+  const S = pwfSlot(o.id); if (!S) return; const u = clamp(o.u, 0, 1), ph = o.ph, dt = Math.min(o.dt || 0.016, 0.05), wind = ph === 'wind', out = ph === 'out', r = o.r || 9, at = out ? u * 6 : wind ? -1 : 6 + u * 0.8;
+  if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.howl = S.puff = 0; S.lift = S.down = 0; S.wrote = false; S.root = S.bones = null; S.gx = 1e9; }
+  if (S.root !== o.root) { pwfDrop(S); S.root = o.root || null; const B = S.root && S.root.userData.rig && S.root.userData.rig.bones; S.bones = B ? ['LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand'].map(n => B[SOL.bi[n]]) : null; }
+  S.at = performance.now(); S.idle = 0; S.dir.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); const own = o.dx === undefined || o.dx === null, x = own ? o.ax : o.dx, y = own ? o.ay : o.dy, z = own ? o.az : o.dz; pwfGround(S, wind ? Math.round(x * 4) / 4 : x, y, wind ? Math.round(z * 4) / 4 : z, r);
+  // how light it is here: the snow is as bright as the day, no brighter
+  if (hemi && sun) { const k = sun.visible ? sun.intensity * 0.10 : 0; PWF.day.value.setRGB(hemi.color.r * hemi.intensity * 0.24 + sun.color.r * k, hemi.color.g * hemi.intensity * 0.24 + sun.color.g * k, hemi.color.b * hemi.intensity * 0.24 + sun.color.b * k); }
+  const grow = wind ? 3.2 * pwfS(0, 1, u) : r * (0.12 + 0.88 * (1 - (1 - clamp(at / 0.35, 0, 1)) ** 3)), thick = wind ? 0.34 * pwfS(0, 0.4, u) : out ? pwfS(0, 0.12, at) * (1 - 0.6 * pwfS(5.5, 6, at)) : 0.4 * (1 - pwfS(0, 0.8, u)), c = camera.position;
+  // am I in it? (my eyes, not the rule's number: right for the kill cam too)
+  const h = Math.hypot(c.x - x, c.z - z) / Math.max(grow, 0.01), v = Math.max(0, c.y - y) / Math.max(grow / 9 * PWF.H, 0.01), dep = 1 - (h * h * h + v * v * v), inside = !wind && dep > 0 && c.y > y - 3, inn = inside ? pwfS(0, 0.5, dep) : 0, friend = !!o.friend || !!o.mine;
+  S.C.set(x, y, z, grow); S.K.set(thick, wind ? pwfS(0, 0.7, u) * 0.85 : out ? 1 : 1 - pwfS(0.2, 1, u), friend ? 1 : 0, wind ? -1 : at); S.E.set(friend ? 0.22 * inn * thick : inn * thick * (0.55 + 0.45 * pwfS(0, 2, at)), camera.aspect, wind ? (1.9 - 1.1 * u) * 2.6 / Math.max(grow, 0.3) : 1, inside ? 1 : 0);
+  if (SMOKE.scene) { if (S.storm.parent !== SMOKE.scene) SMOKE.scene.add(S.storm, S.snow, S.man); S.snow.visible = !wind && h < 1.9 && thick > 0.01; const L = o.list, n = friend && !wind && L ? Math.min(L.length, PWF.MAX) : 0; const A = S.man.geometry.attributes.aP, d = PWF.d; let nb = 0, ns = 0; for (let i = 0; i < n; i++) d[i] = (L[i][0] - c.x) ** 2 + (L[i][2] - c.z) ** 2 + i * 1e-6;
+    for (let i = 0; i < n; i++) { let rk = 0; for (let k = 0; k < n && rk < PWF_BODIES; k++) if (d[k] < d[i]) rk++; const root = rk < PWF_BODIES ? o.roots && o.roots[i] || pwfWho(L[i][0], L[i][1], L[i][2]) : null; if (root && pwfBody(S, nb, root)) { nb++; continue; } A.array[ns * 3] = L[i][0]; A.array[ns * 3 + 1] = L[i][1]; A.array[ns * 3 + 2] = L[i][2]; ns++; }
+    pwfBodies(S, nb); S.nb = nb; S.ns = ns; PWF.vis.value = thick; S.man.visible = ns > 0; if (ns) A.needsUpdate = true; S.man.geometry.instanceCount = ns; }
+  S.lift = wind ? pwfS(0, 0.6, u) : 0; S.down = out ? 1 - pwfS(0.22, 0.6, at) : 0;
+  if (ph !== S.ph) { pwfSnd(ph, x, y + 1.2, z, inn); if (out) for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, q = rand(4, 9); partNorm.spawn(x + Math.cos(a) * 0.6, y + 0.2, z + Math.sin(a) * 0.6, Math.cos(a) * q, rand(0.5, 3), Math.sin(a) * q, rand(0.4, 0.8), 0.10, 0.5, 0.75, 0.82, 0.9, 0.5, 2, 1.5); } S.ph = ph; S.howl = 0.25; }
+  if (out && at < 5.4) { S.howl -= dt; if (S.howl <= 0) { S.howl = 0.62; pwfSnd('howl', x, y + 1.6, z, inn); } }
+  // the cold is drawn in to him
+  if (wind) { S.puff += dt; while (S.puff > 0.02) { S.puff -= 0.02; const a = rand(TAU), q = rand(1.8, 4.2), l = 0.34; partNorm.spawn(x + Math.cos(a) * q, y + rand(0.1, 1.6), z + Math.sin(a) * q, (-Math.cos(a) * 0.8 - Math.sin(a) * 0.5) * q / l * 0.8, rand(0.3, 1.8), (-Math.sin(a) * 0.8 + Math.cos(a) * 0.5) * q / l * 0.8, l, 0.05, 0.13, 0.75, 0.86, 0.95, 0.7, 0, 0.3); } }
+}
+const pwfDone = id => { for (const S of PWF.slots) if (S.on && S.id === id) pwfOff(S); };
+function pwfPrep() {
+  const k = MAP.id + (UL.on ? 'u' : '') + (UM.on ? 'm' : '') + post.tier; if (!SMOKE.scene || PWF.warm || PWF.warmed === k) return; PWF.warmed = k; const S = { C: new THREE.Vector4(0, -50, 0, 0.1), K: new THREE.Vector4(), E: new THREE.Vector4() }, g = new THREE.Group(), geo = [pwfStormGeo(), pwfManGeo()]; geo[1].instanceCount = 1; g.add(pwfMk(S, geo[0], pwfStormMat(), 20), pwfMk(S, pwfSnowGeo(), pwfSnowMat(), 21), pwfMk(S, geo[1], pwfManMat(), 22)); SMOKE.scene.add(g); const root = newSoldier(skinLook('rifle', '')), rig = root.userData.rig, b = new THREE.SkinnedMesh(rig.lods[1].geometry, pwfBodyMat()); b.bind(rig.skel, IDENT4); b.frustumCulled = false; const bg = new THREE.Mesh(rig.lods[1].geometry, pwfBodyMat()); bg.frustumCulled = false; PWF.vis.value = 0; g.add(b, bg); PWF.warm = { g, geo, rig, n: 2 };
+}
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); let on = false; const lo = !!SK7.lo, m = pwfSnowMat(); if (!!(m.defines && m.defines.PWF_LO !== undefined) !== lo) { m.defines = lo ? { PWF_LO: '' } : {}; m.needsUpdate = true; }
+  if (PWF.warm) { on = true; if (--PWF.warm.n < 1) { SMOKE.scene.remove(PWF.warm.g); for (const g of PWF.warm.geo) g.dispose(); PWF.warm.rig.skel.dispose(); PWF.warm = null; } }
+  for (const S of PWF.slots) if (S.on) { if (!paused && ++S.idle > 4 && performance.now() - S.at > 500) pwfOff(S); else { on = true; if (S.bones) pwfLift(S); if (S.bodies) for (const b of S.bodies) if (b.g.visible && b.gun) { b.gun.updateWorldMatrix(true, false); b.g.matrixWorld.copy(b.gun.matrixWorld); } } }
+  if (on && SMOKE.parts) SMOKE.parts.points.visible = true; }; }          // (the smoke's pass is only drawn when there is something in it)
+{ const r0 = resetFx; resetFx = function () { r0(); for (const S of PWF.slots) if (S.on) pwfOff(S); }; }
+if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.frost = { frame: pwfFrame, done: pwfDone, prep: pwfPrep, S: PWF }; }
 
 /* =====================================================================
    GUN PARTS AGAINST PLAYERS
@@ -31011,9 +31605,11 @@ const MYP = {
   // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
   eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 5, back: 0.35, near: 3 },
   // THUNDER: from the sky onto every enemy with nothing over his head; stun: seconds he can neither move nor fight; safe: seconds after the strike before it can stun him again
-  odin: { name: 'THUNDER', cd: 30, wind: 1.5, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' }
+  odin: { name: 'THUNDER', cd: 30, wind: 1.5, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' },
+  // WHITEOUT: a dome of blizzard r wide stands where he struck: enemies inside are slowed (times slow), lose dmg a second and see no further than see; nobody sees in or out.  It ends early if he dies
+  frost: { name: 'WHITEOUT', cd: 30, wind: 0.6, out: 6, back: 0.8, r: 9, h: 6, see: 4, slow: 0.6, dmg: 4, dmgAi: 20, w: 'whiteout' }
 };
-const MYP_IDS = ['levi', 'magma', 'eclipse', 'odin'];
+const MYP_IDS = ['levi', 'magma', 'eclipse', 'odin', 'frost'];
 const mypBurns = [];          // (host) { by, id, n, t }
 const MYS = { stunT: -9, vUp: true, press: -1, readyAt: -99, on: new Map(), say: '' };          // on: owner's id -> the snatch under way
 const mypOn = () => !(CAM.on || (MAP && MAP.camp) || (typeof LY !== 'undefined' && LY.on)) && !(PV.on && (PV.myth === 0 || PV.mode === 'gun' || PV.mode === 'siege'));
@@ -31053,7 +31649,8 @@ function mypLoose(s) {
 }
 // who a power may touch, as bodies: [id, place]; id is a player's number in a match, a hostile's in waves
 const mypFoe = (by, v) => { const a = NET.players.get(by); return !!v && v.id !== by && v.inRun && !pDead(v) && !(pvpTeams() && a && v.team === a.team) && !(PV.mode === 'warden' && (v.id === PV.wd) === (by === PV.wd)) && !(v.bot && timeNow < (v.botInv || 0)); };
-function mypFoes(by) { const L = []; if (PV.on) { if (!PV.live || (PV.mode === 'snd' && !sdLive())) return L; for (const v of NET.players.values()) { const b = mypFoe(by, v) && mypPos(v.id); if (b) L.push([v.id, b]); } } else for (const e of enemies) if (e.alive && !e.suit) L.push([e.id, e.pos]); return L; }
+function mypFoes(by) { const L = []; if (PV.on) { if ((!NET.on || NET.host) && (!PV.live || (PV.mode === 'snd' && !sdLive()))) return L;          // (only the host knows; a guest just draws)
+  for (const v of NET.players.values()) { const b = mypFoe(by, v) && mypPos(v.id); if (b) L.push([v.id, b]); } } else for (const e of enemies) if (e.alive && !e.suit) L.push([e.id, e.pos]); return L; }
 const mypSees = (a, b) => losClear(a.x, a.y + 1.2, a.z, b.x, b.y + 1.15, b.z) || losClear(a.x, a.y + 1.5, a.z, b.x, b.y + 1.5, b.z);
 function mypHurt(by, id, amt, amtAi, w, st) {          // (host, or alone)
   const a = mypPos(by) || player.pos; if (PV.on) { pvpDeliver({ to: id, a: amt, by, w, x: r1(a.x), z: r1(a.z) }); return; }
@@ -31070,7 +31667,7 @@ function mypSkyWarn(by) { if (PV.on && by !== NET.me && pvpFoe(by) && !player.de
 function mypJudge2(s, by, m) {
   const P = MYP[s.c], a = mypPos(by), ids = [];
   if (s.c === 'odin') for (const [id, b] of mypFoes(by)) { if (ids.length >= 40) break; if (!mypOpen(b)) continue; ids.push(id); mypHurt(by, id, P.dmg, P.dmgAi, P.w, 0); const e = PV.on ? (NET.players.get(id) || {}).brain : enemies.find(e => e.id === id); if (e && e.alive && e.kind !== 'boss' && !(timeNow < e.zapSafe)) { e.zapT = timeNow + P.stun; e.zapSafe = e.zapT + P.safe; e.zx = e.pos.x; e.zz = e.pos.z; } }
-  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c !== 'odin'); s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false); if (s.c === 'odin') { if (PV.on) mypStunMe(ids); if (by === mypMe() && !ids.length) hudBanner('NOBODY IN THE OPEN', '', 1.6); }
+  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c !== 'odin'); if (s.c === 'frost' && Math.hypot(s.x - a.x, s.z - a.z) > 5) { s.x = m.x = r1(a.x); s.y = m.y = r1(a.y); s.z = m.z = r1(a.z); } s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false); if (s.c === 'odin') { if (PV.on) mypStunMe(ids); if (by === mypMe() && !ids.length) hudBanner('NOBODY IN THE OPEN', '', 1.6); }
   if (NET.on) netAll({ t: 'my', k: 'o', by, v: -1, e: -1, h: s.hit ? 1 : 0, x: m.x, y: m.y, z: m.z, l: ids });
 }
 // he comes up: the host (or I, alone) says who stood too near
@@ -31116,7 +31713,18 @@ function mypBurnTick(dt) {
   for (let i = mypBurns.length - 1; i >= 0; i--) { const b = mypBurns[i]; if ((b.t -= dt) > 0) continue; b.t = P.every; const v = PV.on ? NET.players.get(b.id) : enemies.find(e => e.id === b.id), ok = PV.on ? mypFoe(b.by, v) : v && v.alive; if (!ok || b.n-- <= 0) { mypBurns.splice(i, 1); continue; } mypHurt(b.by, b.id, P.burn[1], P.burn[2], P.w, 0); }
 }
 // ECLIPSE in his blackout: is this one (a player's view) out of sight for something this far off
-function mypHid(view, dist) { if (!MYS.on.size) return false; for (const s of MYS.on.values()) if (s.c === 'eclipse' && s.ph === 'out' && dist > MYP.eclipse.near && (netView(s.by) === view || (s.by === mypMe() && view === player))) return true; return false; }
+// WHITEOUT: how much of the way between two places runs through somebody's snow; whose: only domes this one is no friend of (him: his number, or -1 for a hostile)
+const mypIn = (s, p) => Math.hypot(p.x - s.x, p.z - s.z) < MYP.frost.r && p.y > s.y - 3 && p.y < s.y + MYP.frost.h;
+const mypMate = (by, id) => { if (id === by) return true; if (id < 0) return false; const v = NET.players.get(id); return !!v && !mypFoeOf(by, v); };
+const mypFoeOf = (by, v) => { const a = NET.players.get(by); return v.id !== by && !(pvpTeams() && a && v.team === a.team) && !(PV.mode === 'warden' && (v.id === PV.wd) === (by === PV.wd)); };
+function mypVeil(a, b, him) {
+  for (const s of MYS.on.values()) { if (s.c !== 'frost' || s.ph !== 'out' || mypMate(s.by, him)) continue; const P = MYP.frost; if (Math.min(a.y, b.y) > s.y + P.h) continue;
+    const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); if (L < P.see) continue; const ux = dx / L, uz = dz / L, t = (s.x - a.x) * ux + (s.z - a.z) * uz, q = Math.hypot(a.x + ux * t - s.x, a.z + uz * t - s.z); if (q >= P.r) continue; const h = Math.sqrt(P.r * P.r - q * q); if (Math.min(L, t + h) - Math.max(0, t - h) > P.see) return true; }
+  return false;
+}
+// what it does to my own feet
+function mypSlow() { if (!MYS.on.size || !PV.on) return 1; const v = NET.players.get(NET.me); for (const s of MYS.on.values()) if (s.c === 'frost' && s.ph === 'out' && v && mypFoeOf(s.by, v) && mypIn(s, player.pos)) return MYP.frost.slow; return 1; }
+function mypHid(view, dist, e) { if (!MYS.on.size) return false; if (e && mypVeil(e.pos, view.pos, e.bot ? e.bot.id : -1)) return true; for (const s of MYS.on.values()) if (s.c === 'eclipse' && s.ph === 'out' && dist > MYP.eclipse.near && (netView(s.by) === view || (s.by === mypMe() && view === player))) return true; return false; }
 function mypReveal(s) { if (s.ph === 'out') { s.ph = 'back'; s.t = 0; } }
 /* ---------- the host: could it be true ---------- */
 function mypJudge(by, m) {
@@ -31159,7 +31767,7 @@ function mypDrag(s, e, a, P) {
   const dx = c.x - s.px, dz = c.z - s.pz, st = Math.hypot(dx, dz); if (st > 1e-4 && !rayWorld(s.px, c.y + 0.5, s.pz, dx / st, 0, dz / st, st + 0.35)) { s.px = c.x; s.pz = c.z; }
   if (e.cover) releaseCover(e); e.pos.set(s.px, Math.max(c.y, groundH(s.px, s.pz, c.y)), s.pz); if (e.root) e.root.position.copy(e.pos); e.path = null; e.repathT = 0.2; e.crouch = 0; if (e.state === 'cover' || e.state === 'peek') e.state = 'advance';
 }
-{ const u0 = updateEnemies; updateEnemies = function (dt) { if (!(NET.on && !NET.host)) for (const e of enemies) if (e.zapT > timeNow) { e.stun = Math.max(e.stun, 0.2); e.wantFire = false; e.burstLeft = 0; e.aimSettle = 0.2; e.zx = e.pos.x; e.zz = e.pos.z; } u0(dt); if (!(NET.on && !NET.host)) for (const e of enemies) if (e.alive && e.zapT > timeNow) { e.pos.x = e.zx; e.pos.z = e.zz; if (e.root) { e.root.position.x = e.zx; e.root.position.z = e.zz; } } if (!MYS.on.size || (NET.on && !NET.host)) return; for (const s of MYS.on.values()) if (s.c === 'levi' && s.ph === 'pull' && s.hit) { const a = mypPos(s.by), e = s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e); if (a && e) mypDrag(s, e, a, MYP.levi); } }; }
+{ const u0 = updateEnemies; updateEnemies = function (dt) { if (!(NET.on && !NET.host)) for (const e of enemies) if (e.zapT > timeNow) { e.stun = Math.max(e.stun, 0.2); e.wantFire = false; e.burstLeft = 0; e.aimSettle = 0.2; e.zx = e.pos.x; e.zz = e.pos.z; } let snow = false; if (MYS.on.size && !(NET.on && !NET.host)) { for (const s of MYS.on.values()) if (s.c === 'frost' && s.ph === 'out') snow = true; if (snow) for (const e of enemies) { e.wx = e.pos.x; e.wz = e.pos.z; } } u0(dt); if (snow) for (const e of enemies) { if (!e.alive || e.wx === undefined) continue; for (const s of MYS.on.values()) if (s.c === 'frost' && s.ph === 'out' && mypIn(s, e.pos) && !mypMate(s.by, e.bot ? e.bot.id : -1)) { e.pos.x = lerp(e.wx, e.pos.x, MYP.frost.slow); e.pos.z = lerp(e.wz, e.pos.z, MYP.frost.slow); if (e.root) { e.root.position.x = e.pos.x; e.root.position.z = e.pos.z; } break; } } if (!(NET.on && !NET.host)) for (const e of enemies) if (e.alive && e.zapT > timeNow) { e.pos.x = e.zx; e.pos.z = e.zz; if (e.root) { e.root.position.x = e.zx; e.root.position.z = e.zz; } } if (!MYS.on.size || (NET.on && !NET.host)) return; for (const s of MYS.on.values()) if (s.c === 'levi' && s.ph === 'pull' && s.hit) { const a = mypPos(s.by), e = s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e); if (a && e) mypDrag(s, e, a, MYP.levi); } }; }
 // me: my own game carries me; I look and shoot as I like
 function mypDragMe(s, a, P, dt) {
   if (player.dead) return; player.climb = null; const c = mypCarry(s, a, P), p = player.pos, h = Math.max(dt, 0.008), lim = v => clamp(v, -26, 26); player.vel.set(lim((c.x - p.x) / h), lim((c.y - p.y) / h) + 16 * h, lim((c.z - p.z) / h)); player.onGround = false; player.sprint = false;
@@ -31169,8 +31777,8 @@ function mypTick(dt) {
   const live = gameState === 'playing' || gameState === 'dead'; if (!live) { if (MYS.on.size) mypClear(); mypHud(); return; }
   const me = mypMe(); if (mypBurns.length) mypBurnTick(dt);
   for (const s of [...MYS.on.values()]) {
-    const P = MYP[s.c], mine = s.by === me, a = mypPos(s.by); s.t += dt; if (!a || (!mypUp(s.by) && s.ph !== 'back')) { mypEnd(s.by); continue; }
-    if (mine && (s.ph === 'wind' || (s.ph === 'out' && s.c !== 'eclipse'))) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
+    const P = MYP[s.c], mine = s.by === me, a = mypPos(s.by); s.t += dt; if (s.c === 'frost' && s.ph === 'out' && a && !mypUp(s.by)) { s.ph = 'back'; s.t = 0; } if (!a || (!mypUp(s.by) && s.ph !== 'back')) { mypEnd(s.by); continue; }
+    if (mine && (s.ph === 'wind' || (s.ph === 'out' && s.c !== 'eclipse' && s.c !== 'frost'))) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
     if (mine && s.c === 'levi' && s.ph === 'wind') { const q = mypPick(P); if (q.e) { s.last = q.e; s.lastT = timeNow; } }
     if (s.ph === 'wind' && s.t >= P.wind) { if (mine) mypLoose(s); else if (s.t > P.wind + 1.2) { mypEnd(s.by); continue; } }
     if (s.c !== 'levi') { mypRest(s, P, mine, a, dt); continue; }
@@ -31193,9 +31801,12 @@ function mypRest(s, P, mine, a, dt) {
   if (s.ph === 'out' && s.shot0 === undefined) { s.shot0 = wp.lastShotT; s.nd0 = player.nades; }
   if (s.c === 'magma' && mine && s.ph === 'out') { if (!s.moved) { s.moved = true; player.climb = null; player.pos.set(s.at[0], s.at[1] + 0.02, s.at[2]); player.vel.set(0, 0, 0); } player.invT = Math.max(player.invT, timeNow + 0.12); }          // (under the ground nothing touches him)
   if (s.ph === 'out' && s.t >= P.out) { s.ph = 'back'; s.t = 0; if (s.c === 'magma' && s.at) mypErupt(s); } if (s.ph === 'back' && s.t >= P.back) { mypEnd(s.by); return; }
+  if (s.c === 'frost') { const L = s.ids || (s.ids = []); L.length = 0; if (s.ph === 'out') for (const [id, b] of mypFoes(s.by)) if (L.length < 40 && mypIn(s, b)) L.push(id);
+    if (s.ph === 'out' && (!NET.on || NET.host) && (s.tick = (s.tick === undefined ? 1 : s.tick) - dt) <= 0) { s.tick = 1; for (const id of L) mypHurt(s.by, id, P.dmg, P.dmgAi, P.w, 0); }
+    if (PV.on) for (let i = L.length - 1; i >= 0; i--) { const q = MYS.on.get(L[i]); if (q && q.c === 'eclipse' && q.ph === 'out') L.splice(i, 1); } }          // (ECLIPSE out of sight does not glow in it either)
   const A = MYTH.act && MYTH.act[s.c]; if (!A) return; const o = s.o, p = NET.players.get(s.by), L = s.list; let n = 0, me = false;
   if (s.ids) for (const id of s.ids) { const q = PV.on ? mypPos(id) : (enemies.find(e => e.id === id) || {}).pos; if (!q) continue; const c = L[n] || (L[n] = [0, 0, 0]); c[0] = q.x; c[1] = q.y + 1.15; c[2] = q.z; n++; if (PV.on && id === mypMe()) me = true; } L.length = n;
-  o.mine = mine; o.me = me; o.list = L; o.hit = s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; if (s.at) { o.dx = s.at[0]; o.dy = s.at[1]; o.dz = s.at[2]; } else o.dx = o.dy = o.dz = undefined; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.ph = s.ph; o.u = clamp(s.t / P[s.ph], 0, 1); o.dt = dt; o.mate = !mine && !!p && PV.on && !pvpFoe(s.by) || !PV.on; A.frame(o);
+  o.mine = mine; o.me = me; o.list = L; o.hit = s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; if (s.at) { o.dx = s.at[0]; o.dy = s.at[1]; o.dz = s.at[2]; } else if (s.c === 'frost' && s.ph !== 'wind') { o.dx = s.x; o.dy = s.y; o.dz = s.z; } else { o.dx = a.x; o.dy = a.y; o.dz = a.z; if (s.c !== 'frost') o.dx = o.dy = o.dz = undefined; } if (s.c === 'frost') { const v = NET.on ? NET.players.get(NET.me) : null, C = camera.position; o.r = P.r; o.friend = !PV.on || !v || !mypFoeOf(s.by, v); o.inn = s.ph === 'wind' || C.y > s.y + P.h + 1 || C.y < s.y - 3 ? 0 : clamp((P.r - Math.hypot(C.x - s.x, C.z - s.z)) / 1.2, 0, 1); } o.tx = s.x; o.ty = s.y; o.tz = s.z; o.ph = s.ph; o.u = clamp(s.t / P[s.ph], 0, 1); o.dt = dt; o.mate = !mine && !!p && PV.on && !pvpFoe(s.by) || !PV.on; A.frame(o);
 }
 /* ---------- what I see of it: ready or how long, under the grenades ---------- */
 let _mypEl = null;
@@ -31212,7 +31823,7 @@ function mypHud() {
 /* ---------- the lobby switch ---------- */
 const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">MYTHIC POWERS <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
 function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; saveSettings(); netLobbySync(); sfxUI('hover'); }
-queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD DIVES THROUGH LAVA TO ANY SPOT ON THE MAP, ECLIPSE GOES UNSEEN, ALLFATHER STUNS EVERYONE IN THE OPEN, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes, mypSpot, mypOpen, mypStunned, mypBusy, KSM, ksMapSend: () => ksMapSend(), keys }); });
+queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD DIVES THROUGH LAVA TO ANY SPOT ON THE MAP, ECLIPSE GOES UNSEEN, ALLFATHER STUNS EVERYONE IN THE OPEN, LEVIATHAN SNATCHES, FROST TITAN BLINDS THEM IN A BLIZZARD.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes, mypSpot, mypVeil, mypSlow, mypIn, mypOpen, mypStunned, mypBusy, KSM, ksMapSend: () => ksMapSend(), keys }); });
 // worked out ahead, in the menu and the lobby, one at a time: my own power, and in a room everybody's
 { let at = 0, i = 0; const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (gameState !== 'menu') return; const n = performance.now(); if (n - at < 700) return; at = n; const L = NET.on ? MYP_IDS : [mypMine()], c = L[i++ % L.length]; if (!c || SK8P.q.length || SK7Q.length) return; const A = c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[c]; if (A && A.prep) try { A.prep(); } catch (e) { console.warn('power', c, e); } }; }
 /* ---------- bots that snipe ---------- */
@@ -31249,7 +31860,7 @@ function snpNest(e) {
 function snpMove(e) { e.nest = snpNest(e) || e.nest; e.nestN = 0; e.nestT = timeNow + SNP.wait; e.path = null; e.goT = timeNow + 25; e.atNest = false; }
 { const t0 = think; think = function (e, TH, dist) {
   if (!e.bot || !e.snipe) { t0(e, TH, dist); return; }
-  const P = TP.pos, idle = !!TP.idle; e.TH = TH; e.hasLOS = !idle && dist < 80 && !mypHid(TP, dist) && sightClear(e.pos.x, eyeY(e), e.pos.z, P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS);
+  const P = TP.pos, idle = !!TP.idle; e.TH = TH; e.hasLOS = !idle && dist < 80 && !mypHid(TP, dist, e) && sightClear(e.pos.x, eyeY(e), e.pos.z, P.x, P.y + TP.eyeCur - 0.15, P.z); if (MAP.mnp) e.hasLOS = mnpSee(e, TH, dist, e.hasLOS);
   if (e.hasLOS) { e.seenT = 0; e.lastX = P.x; e.lastZ = P.z; e.aimSettle = Math.min(e.supT > 0 ? 0.35 : 1, e.aimSettle + TH * e.T.settle * TP_settle()); if (e.atNest) e.nestT = timeNow + SNP.wait; } else { e.seenT += TH; e.aimSettle = Math.max(0.2, e.aimSettle - TH * 0.5); }
   if (e.cover) releaseCover(e); if (!e.nest) snpMove(e); const n = e.nest, close = e.hasLOS && dist < SNP.near; if (e.lastShot !== e.nestL) { if (e.nestL !== undefined) e.nestN++; e.nestL = e.lastShot; }
   if (e.atNest && (e.nestN >= SNP.shots || timeNow > e.nestT || e.hp < e.nestHp - 60 || (close && timeNow > (e.fleeT || 0)))) { if (close) e.fleeT = timeNow + 8; snpMove(e); }
