@@ -5898,7 +5898,7 @@ function updatePlayer(dt) {
   { const cap = PV.on ? PERK_N.platesPvp : PERK_N.platesWaves; if (MOD.perk.plates && !P.dead && P.armor < cap && timeNow - P.lastHurt > PERK_N.platesWait) P.armor = Math.min(cap, P.armor + PERK_N.platesRate * dt); }
   if (P.hp < 35 && !P.dead) { P.beatT -= dt; if (P.beatT <= 0) { P.beatT = 0.85; sfxUI('beat'); } }
   P.flinch = damp(P.flinch, 0, 6, dt);
-  P.eyeCur = damp(P.eyeCur, P.down ? 0.6 : P.crouch ? 1.02 : 1.65, P.down ? 5 : 12, dt);
+  P.eyeCur = mypEye(damp(P.eyeCur, P.down ? 0.6 : P.crouch ? 1.02 : 1.65, P.down ? 5 : 12, dt));
 }
 function stepSurface() { const c = player.groundCol; if (c && !c.dirt) return c.ice ? c.panel !== undefined ? 'ice' : 'snow' : c.mat === 'metal' ? 'metal' : c.mat === 'wood' ? 'wood' : 'concrete'; return isIndoor(player.pos.x, player.pos.z) ? 'concrete' : MAP.snow ? hpaSurf() : 'dirt'; }
 
@@ -8251,7 +8251,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 44, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 45, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -10633,7 +10633,7 @@ const sdLive = () => PV.sd.ph === 1 || PV.sd.ph === 2;
 // which site is this spot on (-1: neither)?
 function sdSiteAt(x, y, z, more = 0) { for (let i = 0; i < PV.sites.length; i++) { const s = PV.sites[i]; if (Math.hypot(x - s[0], z - s[2]) < PVP.sndSiteR + more && Math.abs(y - s[1]) < 2.2) return i; } return -1; }
 // must the player stand still and hold his fire? (the count before a round; planting; defusing)
-const pvpHold = () => PV.on && !player.dead && ((PV.mode === 'snd' && (PV.sd.ph === 0 || PV.sd.busy)) || (PV.mode === 'siege' && (PV.sg.busy || PV.sg.riding || PV.sg.riding2)));
+const pvpHold = () => mypBusy() || PV.on && !player.dead && ((PV.mode === 'snd' && (PV.sd.ph === 0 || PV.sd.busy)) || (PV.mode === 'siege' && (PV.sg.busy || PV.sg.riding || PV.sg.riding2)));
 function sdReset() { const S = PV.sd; S.rd = 0; S.ph = 3; S.att = 0; S.left = 0; S.fuse = 0; S.pp = 0; S.pb = -1; S.dp = 0; S.db = -1; S.busy = false; S.wait = false; S.beepT = 0; S.sent = -1; S.c.st = 3; S.c.by = -1; S.c.site = -1; }
 
 /* ---------- the host: rounds and the charge ---------- */
@@ -16476,7 +16476,7 @@ function ksTick(dt) {
   if (!live) { if (KS.turs.length || KS.jobs.length || KS.marks.length || KS.runs.length || KSM.open) ksClear(); ksHud(); return; }
   const up = !(player.dead || player.down || gameState === 'dead'); if (KS.up && !up) KS.pts = 0; KS.up = up;          // (the count ends with the life; what was earned is kept)
   if (!KS.baked && ksOn()) { KS.baked = true; try { ksMapBake(); ksWarm(); } catch (e) { } }          // (the map is drawn as the match starts, not when it is first taken out)
-  if (KSM.open) { if (!up || paused || !KS.have[0] || !ksOn()) ksMapClose(); else { wp.nadeDip = Math.max(wp.nadeDip, 2.4); ksMapDraw(); } }          // (the gun is held down out of the way while the map is up)
+  if (KSM.open) { if (!up || paused || (!KSM.dive && (!KS.have[0] || !ksOn()))) ksMapClose(); else { wp.nadeDip = Math.max(wp.nadeDip, 2.4); ksMapDraw(); } }          // (the gun is held down out of the way while the map is up)
   for (let i = KS.jobs.length - 1; i >= 0; i--) { const j = KS.jobs[i]; j.t -= dt; if (j.t <= 0) { KS.jobs.splice(i, 1); try { j.fn(); } catch (e) { } } }
   for (let i = KS.turs.length - 1; i >= 0; i--) if (!ksTurTick(KS.turs[i], dt)) KS.turs.splice(i, 1);
   for (let i = KS.runs.length - 1; i >= 0; i--) if (!ksRunTick(KS.runs[i], dt)) KS.runs.splice(i, 1);
@@ -17318,7 +17318,7 @@ function kcRec(dt) {
   }
   // what is in the air, and the mythic powers under way (what their pictures are told, whatever phases they have)
   let g = null, m = null; for (const k of grenades) if (k.on && !k.smoke) (g || (g = [])).push(k.nid || 0, k.p.x, k.p.y, k.p.z);
-  if (typeof MYS !== 'undefined') for (const s of MYS.on.values()) { const o = s.o; if (o.ph === undefined) continue; (m || (m = [])).push({ by: s.by, c: s.c, ph: o.ph, u: o.u, hit: o.hit, tx: o.tx, ty: o.ty, tz: o.tz, list: o.list ? o.list.map(q => q.slice()) : [] }); }
+  if (typeof MYS !== 'undefined') for (const s of MYS.on.values()) { const o = s.o; if (o.ph === undefined) continue; (m || (m = [])).push({ by: s.by, c: s.c, ph: o.ph, u: o.u, hit: o.hit, tx: o.tx, ty: o.ty, tz: o.tz, dx: o.dx, dy: o.dy, dz: o.dz, list: o.list ? o.list.map(q => q.slice()) : [] }); }
   KC.fr.push({ t: timeNow, p: a, g, m }); const t0 = timeNow - KC.keep; while (KC.fr.length && KC.fr[0].t < t0) KC.fr.shift(); while (KC.ev.length && KC.ev[0].t < t0) KC.ev.shift();
 }
 // another player's shots as they reach me, and my own as I fire them
@@ -17429,7 +17429,7 @@ function kcLive() {
 function kcPowers(A, B, k, dt) {
   for (const by of KC.pw) if (!A.m || !A.m.some(q => q.by === by)) kcPwOff(by); if (!A.m) return;
   for (const s of A.m) { const a = KC.pup.get(s.by), P = s.c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[s.c]; if (!a || !a.inF || !P) continue; const b = B.m && B.m.find(q => q.by === s.by && q.ph === s.ph && q.u >= s.u), L = (p, q) => b ? p + (q - p) * k : p; KC.pw.add(s.by);
-    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
+    P.frame({ kc: true, id: kcPwId(s.by), mine: false, prey: false, me: false, mate: true, root: a.root, ax: a.pos.x, ay: a.pos.y, az: a.pos.z, yaw: a.yaw - Math.PI, pitch: a.pitch, tx: L(s.tx, b && b.tx), ty: L(s.ty, b && b.ty), tz: L(s.tz, b && b.tz), dx: s.dx, dy: s.dy, dz: s.dz, hit: s.hit, ph: s.ph, u: L(s.u, b && b.u), list: s.list, dt }); }
 }
 // the camera: at the killer's shoulder, close behind his eye, looking at what he aims at; toward the kill it closes in on that. It changes shoulder, or comes in, rather than go through a wall
 function kcCam(s, dt) {
@@ -30575,13 +30575,13 @@ function sn8Prep() {
 if (typeof MYTH !== 'undefined') MYTH.snatch = { frame: sn8Frame, done: sn8Done, prep: sn8Prep, S: SN8 };
 
 /* =====================================================================
-   ERUPTION: MAGMA WARLORD rears up, slams down, and the ground breaks open round him. This file is what is seen and heard; the rules are elsewhere.
-   MYTH.act.magma.frame(o) once a frame for every one under way, done(id), prep().
-   Two draws for all of them together: PWM.G (ground, fire, lava, rock; one instance an owner) and PWM.B (the fire on those hit; one instance a man).
-   Everything moves in the vertex shader by one number, the age: -0.45..0 he rears up, 0 he strikes, 0.6..2.0 it cools.
+   LAVA DIVE: MAGMA WARLORD sinks into a pool of lava, goes under the ground and bursts out somewhere else in an ERUPTION. What is seen and heard; the rules are elsewhere.
+   MYTH.act.magma.frame(o) once a frame for every one under way, done(id), prep(). Phases: wind 0.7 (he sinks), out 0.9 (he is gone; the other place warns), back 2.0 (the eruption).
+   PWM.G (ground, fire, lava, rock; an instance a place: the pool he left, the ground that breaks open), PWM.B (the fire on those hit), PWM.V (only for the owner: what is before his eyes).
+   Everything moves in the vertex shader by one number, the age. Eruption: -0.45..0 the warning, 0 it bursts, 0.6..2.0 it cools. Pool: 0..0.7 open, ..1.6 it closes.
    ===================================================================== */
 const PWM_W = 1.5;          // everything over the ground this much wider than it was drawn for (4 m): keep MYP.magma.r = 4 x this
-const PWM = { slots: [], G: null, B: null, u: { uT: SK7.t, uPx: { value: 0.002 }, uAmb: { value: 0.4 } }, warm: null, warmed: '', max: 8, maxB: 32, q: new THREE.Quaternion(), p: new THREE.Quaternion(), r: new THREE.Quaternion(), x: new THREE.Vector3(), H: ['iH0', 'iH1', 'iH2', 'iH3', 'iH4', 'iH5'] };
+const PWM = { slots: [], G: null, B: null, u: { uT: SK7.t, uPx: { value: 0.002 }, uAmb: { value: 0.4 } }, warm: null, warmed: '', max: 8, maxB: 32, V: null, q: new THREE.Quaternion(), p: new THREE.Quaternion(), r: new THREE.Quaternion(), x: new THREE.Vector3(), H: ['iH0', 'iH1', 'iH2', 'iH3', 'iH4', 'iH5'] };
 const pwmS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const PWM_V = K8_V.slice(0, K8_V.indexOf('// how high the ground')).replace('attribute vec4 iH3;', 'attribute vec4 iH3; attribute vec4 iH4; attribute vec4 iH5;') + `
 float gCut = 0.0;
@@ -30598,7 +30598,13 @@ void main() {
  float k = floor( aA.x + 0.5 ), t = iP.w; vSd = iQ.x; vT = t; vA = aA; vB = aB; vS = vec4( 0.0 ); vN = vec3( 0.0, 1.0, 0.0 ); vec3 wp = iP.xyz; vec4 mvPosition; vec2 q = aA.yz; bool bb = false; float sz = 0.0, r = aA.w * 83.0 + vSd * 40.0, a = h1( r ) * 6.28318;
 `;
 const PWM_GV = PWM_V + `
- if ( k == 0.0 ) { vec2 d = vec2( sin( aA.y ), cos( aA.y ) ) * aA.z * 4.2; vS.xy = d; wp = gP( d, 0.03 ); vS.z = gCut; }
+ vN.z = iQ.z; if ( iQ.z > 0.5 ) { // the pool he goes down into: all of it within a metre or so
+  if ( k == 0.0 ) { vec2 d = vec2( sin( aA.y ), cos( aA.y ) ) * aA.z; vS.xy = d; wp = gP( d, 0.035 ); vS.z = gCut; }
+  else if ( k == 5.0 ) { float st = 0.08 + 0.75 * h1( r + 3.0 ), l = clamp( ( t - st ) / 0.6, 0.0, 1.0 ), h = ( 0.20 + 0.28 * h1( r + 4.0 ) ) * ss( 0.0, 0.2, l ) * ( 1.0 - ss( 0.45, 1.0, l ) ); wp = gP( vec2( sin( a ), cos( a ) ) * ( 0.52 + 0.22 * h1( r + 2.0 ) ), 0.0 ); wp.y += h * 0.74; sz = h; q.x *= 0.6; vS.x = l; bb = true; }
+  else if ( k == 6.0 ) { float l = t - ( aA.w > 0.5 ? 0.05 : 0.56 ) - 0.12 * h1( r + 1.0 ), v = 0.25 + 0.7 * h1( r + 2.0 ), y = ( 1.6 + 2.0 * h1( r + 4.0 ) ) * l - 4.9 * l * l; vec2 d = vec2( sin( a ), cos( a ) ) * ( 0.28 + v * max( l, 0.0 ) ); wp = gP( d, max( y, 0.02 ) ); sz = ( 0.030 + 0.045 * h1( r + 5.0 ) ) * step( 0.0, l ) * mix( 1.0, 1.0 - ss( 0.5, 0.9, l ), step( y, 0.0 ) ); vS.x = l; bb = true; }
+  else if ( k < 4.0 ) { float l = t - 1.1 * h1( r + 9.0 ), u = l / 0.6; wp = gP( vec2( sin( a ), cos( a ) ) * 0.7 * sqrt( h1( r + 3.0 ) ), 0.05 ); wp.y += max( l, 0.0 ) * ( 0.9 + 1.2 * h1( r + 4.0 ) ); sz = u < 0.0 || u > 1.0 ? 0.0 : 0.013 * ( 1.0 - 0.5 * u ); vS.x = u; bb = true; }
+  if ( gCut > 0.4 ) sz = 0.0; }
+ else if ( k == 0.0 ) { vec2 d = vec2( sin( aA.y ), cos( aA.y ) ) * aA.z * 4.2; vS.xy = d; wp = gP( d, 0.03 ); vS.z = gCut; }
  else if ( k == 5.0 ) { // fire: aB.x 0 it stands up where the front passes; 1 a spout of lava; 2 what licks round his feet before
   float rr, tb, L, h; if ( aB.x < 0.5 ) { a = ( aB.y + 0.5 * h1( r + 1.0 ) ) * 6.28318; rr = 0.7 + 3.2 * h1( r + 2.0 ); tb = tF( rr ); L = 0.45 + 0.45 * h1( r + 3.0 ); h = 0.55 + 0.75 * h1( r + 4.0 ); }
   else if ( aB.x < 1.5 ) { a = ( aB.y + 0.08 * h1( r + 1.0 ) ) * 6.28318; rr = 1.5 + 1.9 * h1( r + 2.0 ); tb = tF( rr ); L = 0.75; h = 1.5 + 0.8 * h1( r + 4.0 ); }
@@ -30619,7 +30625,11 @@ void main() {
  float k = floor( vA.x + 0.5 ), t = vT; vec3 cov = vec3( 0.0 ), add = vec3( 0.0 ); float a = 0.0;
 `;
 const PWM_GF = K8_F + PWM_FIRE + `
- if ( k == 0.0 ) { vec2 p = vS.xy; float r = length( p ); if ( r > 4.18 || vS.z > 0.45 ) discard; float fw = max( length( fwidth( p ) ), 1e-5 ), w0 = skN( vec3( p * 0.9, vSd ) ), w1 = skN( vec3( p * 2.7, vSd + 4.0 ) );
+ if ( k == 0.0 && vN.z > 0.5 ) { vec2 p = vS.xy; float r = length( p ), w0 = skN( vec3( p * 3.6, vSd * 7.0 ) ), w1 = skN( vec3( p * 9.0, vSd + 4.0 ) ), shut = ss( 0.75, 1.6, t ), d = 0.76 * ss( 0.0, 0.28, t ) * ( 1.0 - 0.35 * shut ) * ( 0.84 + 0.32 * w0 ) - r, in0 = smoothstep( 0.0, 0.05, d ), end = 1.0 - ss( 1.15, 1.6, t - 0.2 * w1 ); if ( vS.z > 0.45 || r > 0.99 ) discard;
+  float an = atan( p.x, p.y + 1e-6 ) + 2.2 * r - t * 1.6, rp = 0.5 + 0.5 * sin( r * 34.0 + t * 15.0 + w0 * 4.0 ), fl = skN( vec3( cos( an ) * r * 6.0, sin( an ) * r * 6.0, t * 1.4 ) ); vec4 V = skV( vec3( p * 5.5, vSd * 3.0 ) ); float cool = ss( 0.0, 0.35, t - 0.72 - 0.4 * clamp( d / 0.6, 0.0, 1.0 ) - 0.1 * V.y ), gap = mix( 0.7, 0.03, cool ), pl = smoothstep( gap, gap + 0.1, V.x );
+  add = mix( skLava( 0.22 + 0.55 * fl + 0.16 * rp ) * 0.55, vec3( 0.6, 0.05, 0.002 ) * exp( - V.x * 7.0 ), pl ) * in0 * ( 1.0 - 0.5 * shut ) + vec3( 1.5, 0.28, 0.02 ) * exp( - abs( d ) / 0.035 ) * ss( 0.0, 0.1, t ) * ( 1.0 - shut ) + vec3( 0.6, 0.07, 0.004 ) * exp( - max( - d, 0.0 ) * 9.0 ) * ( 1.0 - in0 ) * ss( 0.0, 0.2, t ) * ( 1.0 - shut );
+  cov = mix( vec3( 0.006, 0.005, 0.005 ), vec3( 0.035, 0.029, 0.027 ), V.y * w1 ) * ( 0.5 + 0.9 * uAmb ); a = max( in0 * 0.97, 0.65 * smoothstep( - 0.16, 0.0, d ) * ss( 0.05, 0.3, t ) ) * end; add *= end; }
+ else if ( k == 0.0 ) { vec2 p = vS.xy; float r = length( p ); if ( r > 4.18 || vS.z > 0.45 ) discard; float fw = max( length( fwidth( p ) ), 1e-5 ), w0 = skN( vec3( p * 0.9, vSd ) ), w1 = skN( vec3( p * 2.7, vSd + 4.0 ) );
   // how far it has broken open: first only cracks round his feet, then the front runs out
   float R = t < 0.0 ? 1.7 * ss( - 0.45, - 0.05, t ) : 1.7 * exp( - t * 9.0 ) + 4.5 * ( 1.0 - exp( - t * 5.2 ) ), rE = min( R, 3.95 ) * ( 0.88 + 0.24 * w0 ), d = rE - r, in0 = smoothstep( 0.0, 0.12, d ), pre = 1.0 - step( 0.0, t ), end = 1.0 - ss( 1.35, 2.0, t + 0.22 * ( w1 - 0.5 ) + 0.07 * r );
   vec4 V = skV( vec3( p * 1.55 + ( vec2( w1, skN( vec3( p * 2.7, vSd + 9.0 ) ) ) - 0.5 ) * 0.75, vSd * 5.0 ) ); float fl = skN( vec3( p * 3.2, t * 0.9 ) ), near = exp( - max( d, 0.0 ) * 2.2 ), cool = ss( 0.25, 1.7, t );
@@ -30643,54 +30653,89 @@ void main() { float t = iP.w, r = aA.w * 83.0 + iQ.x * 40.0, a = h1( r ) * 6.283
  vec4 mvPosition = viewMatrix * vec4( wp, 1.0 ); mvPosition.xy += q * sz; mvPosition.z += 0.22;
 ` + K8_VEND;
 const PWM_BF = K8_F + PWM_FIRE + ` if ( vB.x > 0.5 ) { float d = max( 0.0, 1.0 - length( vA.yz ) ); add = vec3( 4.5, 1.6, 0.3 ) * d * d; } else add = fire( vA.yz, vA.w, t, vS.x ) * 1.4; add *= smoothstep( 0.7, 1.5, distance( cameraPosition, vW ) ); k8Out( cov, a, add ); }`;
+// before the owner's own eyes. uK: how high the lava stands (-1.4..1.4), how much rock streams by instead, how wide it has torn open again, the shape of the picture
+const PWM_VF = 'varying vec2 v; uniform float uT; uniform vec4 uK;\n' + G8_NOISE + G8_LAVA + `
+void main() { vec2 p = v * vec2( uK.w, 1.0 ); float r = length( p ), t = uT; vec3 c = vec3( 0.0 );
+ float dr = skN( vec3( p.x * 3.0, p.y * 0.8 + t * 1.3, 3.0 ) ) * 0.7 + skN( vec3( p.x * 8.0, p.y * 2.0 + t * 2.1, 5.0 ) ) * 0.3, wv = 0.07 * sin( p.x * 4.0 + t * 5.0 ) + 0.22 * ( skN( vec3( p.x * 2.4, t * 1.5, 1.0 ) ) - 0.5 ), d = uK.x - v.y + wv, a = smoothstep( 0.0, 0.03, d );
+ float hd = r * 0.85 + ( dr - 0.5 ) * 0.75 + 0.12 * v.y - uK.z; if ( uK.z > 0.0 ) a *= smoothstep( 0.0, 0.05, hd );
+ if ( a < 0.004 ) discard;
+ if ( uK.y < 0.999 ) { float f = skN( vec3( p * 2.0 + vec2( dr, - t * 0.5 ), t * 0.5 ) ) * 0.6 + dr * 0.4, e = exp( - max( d, 0.0 ) * 9.0 ); if ( uK.z > 0.0 ) e = max( e, exp( - max( hd, 0.0 ) * 9.0 ) ); float g = skN( vec3( p * 9.0 + dr * 3.0, t * 0.9 ) ), cr = smoothstep( 0.52, 0.70, skN( vec3( p.x * 4.5 + dr, p.y * 3.0 + t * 0.9, 9.0 ) ) * 0.7 + g * 0.3 ) * ( 1.0 - e ); c = skLava( 0.08 + 0.42 * smoothstep( 0.3, 0.75, f ) * ( 0.7 + 0.6 * g ) + 0.26 * e ) * 0.33 * ( 1.0 - 0.88 * cr ); }
+ if ( uK.y > 0.001 ) { vec2 u = p / max( r, 1e-3 ); float z = 0.75 / max( r, 0.06 ); vec4 V = skV( vec3( u * 1.9, z + t * 3.4 ) ); float far = smoothstep( 0.10, 0.55, r ), k = 1.0 - smoothstep( 0.03, 0.14, V.x ), f = skN( vec3( u * 3.0, z * 2.0 + t * 6.8 ) );
+  vec3 q = mix( vec3( 0.010, 0.007, 0.006 ), vec3( 0.050, 0.030, 0.022 ), V.y * f ) * far + skLava( k * ( 0.25 + 0.45 * f ) ) * 0.30 * far + vec3( 0.42, 0.055, 0.004 ) * exp( - r * 3.0 ); c = mix( c, q, uK.y ); }
+ gl_FragColor = vec4( min( c, vec3( 0.95 ) ), a ); }`;
+function pwmView() {
+  if (PWM.V) return PWM.V; const m = PWM.V = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, fog: false, uniforms: { uT: SK7.t, uK: { value: new THREE.Vector4(-1.6, 0, 0, 1.6) } }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, - 0.5, 1.0 ); }', fragmentShader: PWM_VF.replace('varying vec2 v;', '#define SK7_LO\nvarying vec2 v;') }));
+  m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.name = 'pwmV'; return m;
+}
 function pwmMake() {
   if (PWM.G) return; const mk = (k, n, at, v, f, name) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(k.A.length / 4 * 3), 3)); g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(k.A), 4)); g.setAttribute('aB', new THREE.BufferAttribute(new Float32Array(k.B), 4)); g.setIndex(k.I); for (const a of at) { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, b); } g.instanceCount = 0;
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial(Object.assign({ depthWrite: false, side: THREE.DoubleSide, uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), PWM.u), vertexShader: v, fragmentShader: f, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, K8_BLEND))); m.frustumCulled = false; m.renderOrder = 8; m.userData.noAO = true; m.name = name; return m; };
   const k = k8Kit(); k.disc(12, 44); for (let i = 0; i < 16; i++) { const b = k.A.length / 4; for (const [x, y, z] of [[1, 0, 0], [-0.8, 0.1, 0], [0, 0.8, 0.1], [0.1, -0.7, 0], [0, 0, 0.9], [0.1, 0, -1]]) { const w = 0.75 + 0.5 * k8R(i * 7 + k.A.length); k.A.push(8, 0, 0, i / 16); k.B.push(x * w, y * w, z * w, 0); } for (const [p, q, r] of [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]]) k.I.push(b + p, b + q, b + r); }
   k.quads(5, 6, 300, () => [2, 0, 0, 0]); k.quads(5, 34, 320, i => [0, i / 34, 0, 0]); k.quads(5, 8, 370, i => [1, i / 8, 0, 0]); k.quads(6, 32, 400, i => [0, (i % 8) / 8, 0, 0]); k.quads(3, 60, 450);
-  PWM.G = mk(k, PWM.max, ['iP', 'iQ', ...PWM.H], PWM_GV, PWM_GF, 'pwmG'); const b = k8Kit(); b.quads(0, 9, 600); b.quads(0, 6, 620, () => [1, 0, 0, 0]); PWM.B = mk(b, PWM.maxB, ['iP', 'iQ'], PWM_BV, PWM_BF, 'pwmB');
+  PWM.G = mk(k, PWM.max * 2, ['iP', 'iQ', ...PWM.H], PWM_GV, PWM_GF, 'pwmG'); const b = k8Kit(); b.quads(0, 9, 600); b.quads(0, 6, 620, () => [1, 0, 0, 0]); PWM.B = mk(b, PWM.maxB, ['iP', 'iQ'], PWM_BV, PWM_BF, 'pwmB');
 }
-const pwmSlot = id => { for (const S of PWM.slots) if (S.on && S.id === id) return S; for (const S of PWM.slots) if (!S.on) return S; if (PWM.slots.length >= PWM.max) return null; const S = { on: false, id: 0, i: PWM.slots.length, at: 0, ph: '', age: 0, k: 0, root: null, setY: 0, add: 0, n: 0, me: false, sd: 0, P: new Float32Array(48), H: new Float32Array(24) }; PWM.slots.push(S); return S; };
-// the ground round him, looked up once, when he rears and again when he strikes
-function pwmGround(S, x, y, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, sx = Math.sin(a), sz = Math.cos(a); let was = 0, cut = false; for (let j = 0; j < 3; j++) { const R = 1.4 * PWM_W * (j + 1), h = groundH(x + sx * R, z + sz * R, y + was + 0.6) - y; if (!cut && isFinite(h)) { if (h < was - 1.2) cut = true; else if (h < was + 1.0) was = h; } S.H[j * 8 + i] = cut ? was - 100 : was; } } }
-function pwmSnd(ph, x, y, z, mine) {
-  if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.05, 1.15) * (mine ? 0.8 : 1), o = sOut(p.pan, v, 0.3, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
-  if (ph === 'wind') { sTone(o, t, { type: 'sawtooth', f: 38, f2: 84, dur: 0.08, gain: 0.34, attack: 0.38 }); sNoise(o, t, { type: 'lowpass', f: 160, f2: 900, dur: 0.08, gain: 0.8, attack: 0.38 }); for (let i = 0; i < 5; i++) sNoise(o, t + 0.05 + i * 0.075, { f: 900 + i * 320, q: 2.4, dur: 0.035, gain: 0.22 + i * 0.05 }); }
-  else if (ph === 'out') { sTone(o, t, { f: 120, f2: 26, dur: 0.75, gain: 1.0, attack: 0.002 }); sNoise(o, t, { type: 'lowpass', f: 3200, f2: 140, dur: 0.65, gain: 1.0, attack: 0.002 }); for (let i = 0; i < 9; i++) sNoise(o, t + 0.03 + i * 0.045, { f: 700 + (i * 977) % 2100, q: 2, dur: 0.05, gain: 0.42 * (1 - i / 12) }); sNoise(o, t + 0.05, { f: 700, f2: 2600, q: 0.6, dur: 0.6, gain: 0.35, attack: 0.18 }); }
-  else { sNoise(o, t, { f: 5200, f2: 2200, q: 0.6, dur: 1.2, gain: 0.13, attack: 0.1 }); sNoise(o, t, { type: 'lowpass', f: 260, f2: 80, dur: 1.1, gain: 0.35, attack: 0.05 }); for (let i = 0; i < 9; i++) sNoise(o, t + 0.05 + i * 0.13, { f: 1500 + (i * 1313) % 2600, q: 3, dur: 0.03, gain: 0.16 * (1 - i / 11) }); for (let i = 0; i < 4; i++) sNoise(o, t + 0.04 + i * 0.07, { type: 'lowpass', f: 420, dur: 0.05, gain: 0.3 }); }
+const pwmSlot = id => { for (const S of PWM.slots) if (S.on && S.id === id) return S; for (const S of PWM.slots) if (!S.on) return S; if (PWM.slots.length >= PWM.max) return null; const S = { on: false, id: 0, at: 0, ph: '', age: 0, pool: -1, k: 0, dn: 0, up: 0, root: null, was: null, sc: 1, hid: false, setY: 0, lift: 0, n: 0, sd: 0, P: new Float32Array(48), H: new Float32Array(24), H0: new Float32Array(24), x: 0, y: 0, z: 0, x0: 0, y0: 0, z0: 0 }; PWM.slots.push(S); return S; };
+// the ground round a place, looked up once
+function pwmGround(H, x, y, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, sx = Math.sin(a), sz = Math.cos(a); let was = 0, cut = false; for (let j = 0; j < 3; j++) { const R = 1.4 * PWM_W * (j + 1), h = groundH(x + sx * R, z + sz * R, y + was + 0.6) - y; if (!cut && isFinite(h)) { if (h < was - 1.2) cut = true; else if (h < was + 1.0) was = h; } H[j * 8 + i] = cut ? was - 100 : was; } } }
+function pwmSnd(what, x, y, z, mine) {
+  if (!AU.ctx) return; const p = mine ? { pan: 0, dist: 0 } : spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.05), 0.05, 1.15) * (mine ? 0.75 : 1), o = sOut(p.pan, v, 0.3, clamp(15000 - p.dist * 160, 1600, 15000)), t = AU.ctx.currentTime + 0.004;
+  const bub = (a, n, dt, g) => { for (let i = 0; i < n; i++) { const f = 130 + (i * 577) % 260; sTone(o, a + i * dt, { f, f2: f * 2.2, dur: 0.06, gain: g, attack: 0.01 }); } };
+  if (what === 'sink') { sNoise(o, t, { type: 'lowpass', f: 1500, f2: 260, dur: 0.45, gain: 0.7, attack: 0.02 }); sNoise(o, t, { f: 4200, f2: 1800, q: 0.7, dur: 0.6, gain: 0.16, attack: 0.05 }); bub(t + 0.08, 7, 0.075, 0.24); sTone(o, t + 0.48, { f: 210, f2: 42, dur: 0.30, gain: 0.95, attack: 0.03 }); sNoise(o, t + 0.55, { type: 'lowpass', f: 700, f2: 120, dur: 0.3, gain: 0.7, attack: 0.02 }); }
+  else if (what === 'shut') { sNoise(o, t, { f: 5200, f2: 2400, q: 0.6, dur: 0.7, gain: 0.14, attack: 0.05 }); for (let i = 0; i < 4; i++) sNoise(o, t + 0.12 + i * 0.13, { f: 1500 + (i * 811) % 1400, q: 3, dur: 0.03, gain: 0.18 }); }
+  else if (what === 'near') { sTone(o, t, { type: 'sawtooth', f: 30, f2: 72, dur: 0.06, gain: 0.42, attack: 0.82 }); sNoise(o, t, { type: 'lowpass', f: 120, f2: 800, dur: 0.06, gain: 1.0, attack: 0.82 }); bub(t + 0.1, 9, 0.085, 0.15); for (let i = 0; i < 6; i++) sNoise(o, t + 0.12 + i * 0.13, { f: 800 + i * 260, q: 2.4, dur: 0.035, gain: 0.2 + i * 0.05 }); }
+  else { sTone(o, t, { f: 120, f2: 26, dur: 0.75, gain: 1.0, attack: 0.002 }); sNoise(o, t, { type: 'lowpass', f: 3200, f2: 140, dur: 0.65, gain: 1.0, attack: 0.002 }); for (let i = 0; i < 9; i++) sNoise(o, t + 0.03 + i * 0.045, { f: 700 + (i * 977) % 2100, q: 2, dur: 0.05, gain: 0.42 * (1 - i / 12) }); sNoise(o, t + 0.05, { f: 700, f2: 2600, q: 0.6, dur: 0.6, gain: 0.35, attack: 0.18 });
+    sNoise(o, t + 0.6, { f: 5200, f2: 2200, q: 0.6, dur: 1.2, gain: 0.13, attack: 0.1 }); sNoise(o, t + 0.6, { type: 'lowpass', f: 260, f2: 80, dur: 1.1, gain: 0.35, attack: 0.05 }); for (let i = 0; i < 9; i++) sNoise(o, t + 0.65 + i * 0.13, { f: 1500 + (i * 1313) % 2600, q: 3, dur: 0.03, gain: 0.16 * (1 - i / 11) }); }
 }
+// (o.dx, dy, dz: where he comes up. Without them, as in an old recording: the end of the aim line, or where he stands)
+function pwmTo(S, o) { const b = o.ph === 'back', x = isFinite(o.dx) ? o.dx : b ? o.ax : o.tx, y = isFinite(o.dy) ? o.dy : b ? o.ay : o.ty, z = isFinite(o.dz) ? o.dz : b ? o.az : o.tz; if (S.to && Math.abs(S.x - x) + Math.abs(S.y - y) + Math.abs(S.z - z) < 0.05) return; S.to = true; S.x = x; S.y = y; S.z = z; pwmGround(S.H, x, y, z); }
 function pwmFrame(o) {
-  pwmMake(); const S = pwmSlot(o.id); if (!S) return; if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.sd = Math.random(); S.n = 0; for (const m of [PWM.G, PWM.B]) if (m.parent !== scene) scene.add(m); }
-  S.at = 0; const u = clamp(o.u, 0, 1), ph = o.ph; S.age = ph === 'wind' ? -0.45 * (1 - u) - 0.0001 : ph === 'out' ? 0.6 * u + 0.0001 : 0.6 + 1.4 * u; S.mine = o.mine; S.root = o.root;
-  if (S.ph !== ph) { if (ph !== 'back') { S.x = o.ax; S.y = o.ay; S.z = o.az; pwmGround(S, S.x, S.y, S.z); } pwmSnd(ph, S.x, S.y, S.z, o.mine); if (ph === 'out') { killLight(S.x, S.y + 0.8, S.z, 1, 0.42, 0.1, 420); const d = Math.hypot(S.x - camera.position.x, S.z - camera.position.z); fxShake = Math.max(fxShake, o.mine ? 0.55 : clamp(0.8 - d * 0.06, 0, 0.7)); } S.ph = ph; }
-  if (ph === 'wind') { const y = groundH(o.ax, o.az, o.ay + 0.3); S.x = o.ax; S.z = o.az; S.y = isFinite(y) && Math.abs(y - o.ay) < 1.2 ? y : o.ay; }          // (the cracks go with him until he strikes)
-  if (o.root) sk7Hot(o.root, ph === 'wind' ? 2.4 * u : ph === 'out' ? 2.4 : 1); else if (SK7.arm) SK7.fa = Math.max(SK7.fa, ph === 'wind' ? 2 * u : ph === 'out' ? 2 : 0);
-  // he rears back with both arms up, and comes down with all his weight
-  S.k = ph === 'wind' ? pwmS(0, 0.75, u) : 0; S.dn = ph === 'out' ? (1 - pwmS(0.45, 1, u)) * pwmS(0, 0.12, u) : 0;
-  S.n = ph === 'wind' || !o.list ? 0 : Math.min(o.list.length, 16); S.burn = ph === 'back' ? 1 - pwmS(0.75, 1, u) : pwmS(0, 0.25, u); for (let i = 0; i < S.n; i++) { const c = o.list[i]; S.P[i * 3] = c[0]; S.P[i * 3 + 1] = c[1]; S.P[i * 3 + 2] = c[2]; }
+  pwmMake(); const S = pwmSlot(o.id); if (!S) return; if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.sd = Math.random(); S.n = 0; S.to = false; S.seen = false; for (const m of [PWM.G, PWM.B]) if (m.parent !== scene) scene.add(m); }
+  S.at = 0; const u = clamp(o.u, 0, 1), ph = o.ph, first = S.ph !== ph; S.ph = ph; S.mine = o.mine; S.root = o.root || null; S.k = S.dn = 0; S.age = -9; S.pool = -1;
+  if (ph === 'wind') {
+    if (first) { S.to = false; S.seen = true; S.x0 = o.ax; S.z0 = o.az; const y = groundH(o.ax, o.az, o.ay + 0.3); S.y0 = isFinite(y) && Math.abs(y - o.ay) < 1.2 ? y : o.ay; pwmGround(S.H0, S.x0, S.y0, S.z0); const low = groundH(o.ax, o.az, S.y0 - 1); S.melt = isFinite(low) && low < S.y0 - 1; pwmSnd('sink', S.x0, S.y0, S.z0, o.mine); killLight(S.x0, S.y0 + 0.6, S.z0, 1, 0.42, 0.1, 150); }
+    S.pool = 0.7 * u; S.up = -pwmS(0.12, 1, u);
+  } else if (ph === 'out') {
+    pwmTo(S, o); if (first) { if (S.seen) pwmSnd('shut', S.x0, S.y0, S.z0, false); pwmSnd('near', S.x, S.y, S.z, o.mine); } if (S.seen) S.pool = 0.7 + 0.9 * u; S.age = -0.45 * (1 - u) - 0.0001; S.up = -1;
+  } else {
+    if (first || isFinite(o.dx)) pwmTo(S, o); if (first) { pwmSnd('burst', S.x, S.y, S.z, o.mine); killLight(S.x, S.y + 0.8, S.z, 1, 0.42, 0.1, 420); const d = Math.hypot(S.x - camera.position.x, S.z - camera.position.z); fxShake = Math.max(fxShake, o.mine ? 0.45 : clamp(0.8 - d * 0.06, 0, 0.7)); }
+    // out of the lava with both arms up, a little too high, and down on his feet with all his weight
+    const t = 2 * u; S.age = t + 0.0001; S.up = t < 0.35 ? -1 + pwmS(0, 0.24, t) * 1.0 + (0.13 * Math.sin(Math.PI * clamp((t - 0.12) / 0.23, 0, 1))) : 0; S.k = 1 - pwmS(0.2, 0.36, t); S.dn = pwmS(0.26, 0.38, t) * (1 - pwmS(0.5, 0.85, t));
+  }
+  if (o.root) sk7Hot(o.root, ph === 'wind' ? 2.4 * u : ph === 'back' && u < 0.3 ? 2.4 : 1); else if (SK7.arm) SK7.fa = Math.max(SK7.fa, ph === 'wind' ? 2 * u : ph === 'back' && u < 0.3 ? 2 : 0);
+  S.n = ph !== 'back' || !o.list ? 0 : Math.min(o.list.length, 16); S.burn = pwmS(0, 0.08, u) * (1 - pwmS(0.75, 1, u)); for (let i = 0; i < S.n; i++) { const c = o.list[i]; S.P[i * 3] = c[0]; S.P[i * 3 + 1] = c[1]; S.P[i * 3 + 2] = c[2]; }
+  if (o.mine) { const K = pwmView().material.uniforms.uK.value; K.set(ph === 'wind' ? lerp(-1.35, 1.35, pwmS(0.35, 0.97, u)) : 1.6, ph === 'out' ? pwmS(0, 0.25, u) * (1 - pwmS(0.85, 1, u)) : 0, ph === 'back' ? 0.01 + 1.9 * pwmS(-0.02, 0.26, u) : 0, camera.aspect); PWM.see = ph === 'wind' ? u > 0.33 : ph === 'out' || u < 0.26; PWM.eye = S; }
 }
-function pwmOff(S) { S.on = false; S.n = 0; S.root = null; S.k = S.dn = 0; }
+function pwmOff(S) { S.on = false; S.n = 0; S.root = null; S.k = S.dn = 0; if (PWM.eye === S) { PWM.eye = null; PWM.see = false; } }
 const pwmDone = id => { for (const S of PWM.slots) if (S.on && S.id === id) pwmOff(S); };
 // one bone turned about the body's own left-right line, whatever pose it is in
 function pwmTurn(root, b, a) { b.parent.getWorldQuaternion(PWM.p); root.getWorldQuaternion(PWM.r); PWM.x.set(1, 0, 0).applyQuaternion(PWM.r); PWM.q.setFromAxisAngle(PWM.x, a); b.quaternion.premultiply(PWM.p).premultiply(PWM.q).premultiply(PWM.p.invert()); b.updateMatrixWorld(true); }
-function pwmPose(S) { const R = S.root, r = R.userData.rig; if (!r || !(S.k || S.dn)) return; const B = r.bones, I = SOL.bi; S.setY = R.position.y += 0.34 * S.k * S.k; S.lift = 0.34 * S.k * S.k; S.lifted = R; R.updateMatrixWorld(true);
-  pwmTurn(R, B[I.Spine], -0.34 * S.k + 0.75 * S.dn); for (const n of ['LeftArm', 'RightArm']) pwmTurn(R, B[I[n]], -1.75 * S.k + 0.55 * S.dn); pwmTurn(R, B[I.Head], 0.25 * S.k - 0.35 * S.dn); }
+function pwmPose(S) {
+  const R = S.root, r = R.userData.rig; if (!r) return; if (S.ph === 'out') { if (R.visible) { R.visible = false; S.was = R; S.hid = true; } return; }
+  if (!S.up && !S.k && !S.dn) return; const B = r.bones, I = SOL.bi; S.was = R; S.lift = 0;
+  // (a floor with a room under it: he would be seen hanging from its ceiling, so there he melts down instead)
+  if (S.up) { if (S.melt && S.ph === 'wind') { S.sc = R.scale.y; S.set = R.scale.y *= Math.max(0.02, 1 + S.up); } else { S.lift = 2.35 * R.scale.x * S.up; S.setY = R.position.y += S.lift; } }
+  if (S.k || S.dn) { R.updateMatrixWorld(true); pwmTurn(R, B[I.Spine], -0.34 * S.k + 0.75 * S.dn); for (const n of ['LeftArm', 'RightArm']) pwmTurn(R, B[I[n]], -1.75 * S.k + 0.55 * S.dn); pwmTurn(R, B[I.Head], 0.25 * S.k - 0.35 * S.dn); }
+}
+// everything done to a body is taken back before anything else, every picture, whatever has become of him since
+function pwmBack(S) { const R = S.was; if (!R) return; if (S.hid) { R.visible = true; S.hid = false; } if (S.lift && R.position.y === S.setY) R.position.y -= S.lift; if (S.set !== undefined) { if (R.scale.y === S.set) R.scale.y = S.sc; S.set = undefined; } S.was = null; S.lift = 0; }
 function pwmTick() {
   if (PWM.warm && --PWM.warm.n < 1) { scene.remove(PWM.warm.g); PWM.warm.g.clear(); PWM.warm = null; }
   let n = 0, m = 0; if (!PWM.G || PWM.warm) return; const A = PWM.G.geometry.attributes, C = PWM.B.geometry.attributes, slow = paused ? 0 : 1;
   for (const S of PWM.slots) {
-    if (S.lifted) { if (S.lifted.position.y === S.setY) S.lifted.position.y -= S.lift; S.lifted = null; }          // (nobody has put him back on the ground since)
+    pwmBack(S);
     if (S.on && (S.at += slow) > 6) pwmOff(S);          // (nobody has asked for him for six pictures)
     if (!S.on) continue; if (S.root) pwmPose(S);
-    A.iP.setXYZW(n, S.x, S.y, S.z, S.age); A.iQ.setXYZW(n, S.sd, 1, 0, S.mine ? 0.55 : 1); for (let j = 0; j < 6; j++) A[PWM.H[j]].setXYZW(n, S.H[j * 4], S.H[j * 4 + 1], S.H[j * 4 + 2], S.H[j * 4 + 3]); n++;
+    if (S.age > -1) { A.iP.setXYZW(n, S.x, S.y, S.z, S.age); A.iQ.setXYZW(n, S.sd, 1, 0, S.mine ? 0.55 : 1); for (let j = 0; j < 6; j++) A[PWM.H[j]].setXYZW(n, S.H[j * 4], S.H[j * 4 + 1], S.H[j * 4 + 2], S.H[j * 4 + 3]); n++; }
+    if (S.pool >= 0) { A.iP.setXYZW(n, S.x0, S.y0, S.z0, S.pool); A.iQ.setXYZW(n, S.sd, 1, 1, 1); for (let j = 0; j < 6; j++) A[PWM.H[j]].setXYZW(n, S.H0[j * 4], S.H0[j * 4 + 1], S.H0[j * 4 + 2], S.H0[j * 4 + 3]); n++; }
     for (let i = 0; i < S.n && m < PWM.maxB; i++, m++) { C.iP.setXYZW(m, S.P[i * 3], S.P[i * 3 + 1], S.P[i * 3 + 2], S.age + 2); C.iQ.setXYZW(m, (S.sd + i * 0.37) % 1, S.burn, 0, 0); }
   }
   if (n) { for (const k in A) if (k[0] === 'i') A[k].needsUpdate = true; C.iP.needsUpdate = C.iQ.needsUpdate = true; PWM.u.uPx.value = 2 * Math.tan(camera.fov * DEG / 2) / Math.max(200, post.h || 900); const f = scene.fog && scene.fog.color; PWM.u.uAmb.value = f ? clamp(0.06 + (f.r * 0.3 + f.g * 0.5 + f.b * 0.2) * 0.9, 0.06, 0.7) : 0.45; }
+  if (PWM.V) { if (PWM.see && !PWM.V.parent) scene.add(PWM.V); else if (!PWM.see && PWM.V.parent === scene) scene.remove(PWM.V); }
   PWM.G.geometry.instanceCount = n; PWM.B.geometry.instanceCount = m; PWM.G.visible = n > 0; PWM.B.visible = m > 0; if (!n && PWM.G.parent) { scene.remove(PWM.G); scene.remove(PWM.B); }
 }
 function pwmPrep() {
   pwmMake(); const key = MAP.id + (scene.fog ? scene.fog.isFogExp2 ? 'e' : 'l' : ''); if (PWM.warmed === key || PWM.warm || PWM.slots.some(S => S.on)) return; PWM.warmed = key; const g = new THREE.Group();
-  for (const m of [PWM.G, PWM.B]) { m.geometry.attributes.iP.setXYZW(0, 0, -900, 0, 0.3); m.geometry.attributes.iP.needsUpdate = true; m.geometry.instanceCount = 1; m.visible = true; g.add(m); } scene.add(g); PWM.warm = { g, n: 2 };
+  for (const m of [PWM.G, PWM.B]) { m.geometry.attributes.iP.setXYZW(0, 0, -900, 0, 0.3); m.geometry.attributes.iP.needsUpdate = true; m.geometry.instanceCount = 1; m.visible = true; g.add(m); } PWM.G.geometry.attributes.iQ.setZ(0, 0); { const v = pwmView(); v.material.uniforms.uK.value.set(-9, 0, 0, 1); g.add(v); } scene.add(g); PWM.warm = { g, n: 2 };
 }
 { const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); pwmTick(); }; const r0 = resetFx; resetFx = function () { r0(); for (const S of PWM.slots) if (S.on) pwmOff(S); }; }
 MYTH.act = MYTH.act || {}; MYTH.act.magma = { frame: pwmFrame, done: pwmDone, prep: pwmPrep, S: PWM };
@@ -30799,75 +30844,77 @@ function pwePrep() {
 { const r0 = resetFx; resetFx = function () { r0(); for (const S of PWE.slots) if (S.on) pweOff(S); }; }
 if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.eclipse = { frame: pweFrame, done: pweDone, prep: pwePrep, S: PWE }; }
 /* =====================================================================
-   CHAIN LIGHTNING: ALLFATHER's power, what is seen and heard of it; the rules are elsewhere.
+   THUNDERSTRIKE: ALLFATHER's power, what is seen and heard of it; the rules are elsewhere.
    MYTH.act.odin.frame(o) once a frame for every one under way, done(id), prep().
-   One mesh for each (one draw): the bolt, its branches, the arcs that climb him, those that crawl over the ones hit, and the glows are all ribbons of one shape, bent in the shader.
-   One more draw, the rim of the picture, only for a player who is hit. From outside he lifts his free hand; the bolt leaves it.
+   One mesh for each (one draw): a place that is struck is one instance, with its bolt from the sky, branches, ring and glow on the ground and the arcs that crawl over whoever stands there;
+   his own raised hand is one more.  One more draw for everybody, over the picture: the sky darkens, one soft flash, and for one who is hit the arcs along the edges.
    ===================================================================== */
-const PWO = { slots: [], geo: null, mat: null, rim: null, warm: null, warmed: '', q: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion(), f: new THREE.Vector3(), s: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3() };
+const PWO = { MAX: 41, slots: [], geo: null, mat: null, rim: null, warm: null, warmed: '', q: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion(), f: new THREE.Vector3(), s: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(), d: new Float32Array(41) };
+const PWO_T = { wind: 0.9, out: 0.4, back: 2.6 };
 const pwoS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-function pwoGeo() {
+function pwoBase() {
   if (PWO.geo) return PWO.geo; const P = [], K = [], idx = []; let sd = 0;
-  // kind, a number of its own, one more number, which stretch or which of those hit
-  const strip = (k, N, x, w) => { const v = P.length / 3; sd++; for (let i = 0; i <= N; i++) for (const y of [-1, 1]) { P.push(i / N, y, 0); K.push(k, sd, x, w); } for (let i = 0; i < N; i++) { const a = v + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } };
-  for (const g of [0, 1]) { strip(0, 56, 1, g); strip(0, 40, 0.42, g); for (let i = 0; i < (g ? 4 : 7); i++) strip(1, 14, (g ? 0.2 : 0.16) + i * (g ? 0.19 : 0.115), g); }
-  for (let i = 0; i < 9; i++) strip(2, 12, i / 9, 0);
-  for (const g of [0, 1]) for (let i = 0; i < 7; i++) strip(3, 12, i / 7, g);
-  for (const g of [0, 1, 2]) strip(4, 1, 0, g);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(K), 4)); g.setIndex(idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return PWO.geo = g;
+  const strip = (k, N, x) => { const v = P.length / 3; sd++; for (let i = 0; i <= N; i++) for (const y of [-1, 1]) { P.push(i / N, y, 0); K.push(k, sd, x); } for (let i = 0; i < N; i++) { const a = v + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } };
+  strip(0, 48, 1); strip(0, 26, 0.4); for (let i = 0; i < 3; i++) strip(1, 9, 0.38 + i * 0.17); for (let i = 0; i < 4; i++) strip(3, 8, i / 4); strip(5, 22, 0); strip(4, 1, 0); strip(6, 1, 0);
+  return PWO.geo = { p: new THREE.BufferAttribute(new Float32Array(P), 3), k: new THREE.BufferAttribute(new Float32Array(K), 3), i: new THREE.BufferAttribute(new Uint16Array(idx), 1), tris: idx.length / 3 };
 }
+function pwoGeo() { const B = pwoBase(), g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', B.p); g.setAttribute('aK', B.k); g.setIndex(B.i); const t = new THREE.InstancedBufferAttribute(new Float32Array(PWO.MAX * 4), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', t); g.instanceCount = 1; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return g; }
 function pwoMat() {
-  if (PWO.mat) return PWO.mat; const v3 = () => ({ value: new THREE.Vector3() }), v4 = () => ({ value: new THREE.Vector4() });
-  // uS: shape of the bolt, its light, how far it has come (0..2: one for each stretch), is there a second one hit.  uW: arcs on him, arcs on those hit, 1 for the owner's own eyes, clock.  uH: hit, light of the hand, a clock that runs up with the wind, breadth
+  if (PWO.mat) return PWO.mat; const v4 = () => ({ value: new THREE.Vector4() });
+  // aT: a chest (or his hand), and 0 plain, 1 thick, 2 his hand.  uS: shape of the bolts, their light, how far down they have come, seconds since the strike.  uW: arcs up his body, arcs on those hit, 1 for the owner's own eyes, clock.  uH: light of the hand
   return PWO.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    uniforms: { uA: v3(), uB: v3(), uC: v3(), uF: v3(), uS: v4(), uW: v4(), uH: v4() },
-    vertexShader: `attribute vec4 aK; uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uF; uniform vec4 uS; uniform vec4 uW; uniform vec4 uH; varying vec4 vV; varying vec4 vP;
+    uniforms: { uF: { value: new THREE.Vector3() }, uS: v4(), uW: v4(), uH: { value: 0 } },
+    vertexShader: `attribute vec3 aK; attribute vec4 aT; uniform vec3 uF; uniform vec4 uS; uniform vec4 uW; uniform float uH; varying vec4 vV; varying vec4 vP;
 vec3 h3( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yxz + 33.33 ); return fract( ( q.xxy + q.yzz ) * q.zyx ); }
 vec3 nz( float x, float s ) { float i = floor( x ); return mix( h3( vec2( i, s ) ), h3( vec2( i + 1.0, s ) ), x - i ) - 0.5; }
 vec3 jag( float u, float s ) { return nz( u * 6.0, s ) + 0.50 * nz( u * 15.0 + 3.0, s + 7.0 ) + 0.30 * nz( u * 31.0 + 5.0, s + 13.0 ); }
-vec3 path( vec3 p, vec3 q, float u, float s ) { float l = length( q - p ), e = min( 1.0, min( u, 1.0 - u ) * 6.0 ); return mix( p, q, u ) + jag( u, s ) * e * clamp( l * 0.17, 0.10, 1.15 ) * uH.w; }
+// down from the sky: wide swings high up, none where it strikes
+vec3 path( vec3 p, vec3 q, float u, float s ) { return mix( p, q, u ) + jag( u, s ) * vec3( 3.4, 1.2, 3.4 ) * min( 1.0, ( 1.0 - u ) * 4.0 ) + nz( u * 71.0, s + 21.0 ) * vec3( 0.75, 0.0, 0.75 ) * min( 1.0, ( 1.0 - u ) * 22.0 ); }
 void main() {
- float k = aK.x, u = position.x, y = position.y, sd = aK.y, g = aK.w, w = 0.0, lit = 0.0, d1 = 0.02; vec3 P = uA, D = vec3( 0.0, 1.0, 0.0 ), p = g > 0.5 ? uB : uA, q = g > 0.5 ? uC : uB; vec4 mv;
- bool on = g < 0.5 || uS.w > 0.5; float come = clamp( uS.z - g, 0.0, 1.0 );
- if ( k < 0.5 ) { float s = floor( uS.x ) * 17.0 + g * 5.0 + ( aK.z < 0.9 ? 31.0 : 0.0 ); P = path( p, q, u, s ); D = path( p, q, u + d1, s ) - path( p, q, u - d1, s ); w = aK.z * ( g > 0.5 ? 0.78 : 1.0 ) * ( 1.0 - 0.25 * u ); lit = uS.y * step( u, come + 0.001 ) * ( on ? 1.0 : 0.0 ); }
- else if ( k < 1.5 ) { float s = floor( uS.x ) * 17.0 + g * 5.0, r = aK.z + 0.05 * h3( vec2( sd, s ) ).x, l = length( q - p ); vec3 R = path( p, q, r, s ), t = ( q - p ) / max( l, 1e-3 ), o = h3( vec2( sd + 3.0, s ) ) - 0.5; o -= t * dot( o, t ); o /= max( length( o ), 1e-3 );
-  vec3 T = R + ( t * 0.75 + o * 0.85 ) * ( 0.35 + l * 0.17 ) * ( 0.6 + 0.8 * h3( vec2( sd, s + 2.0 ) ).y ); float am = ( 0.16 + 0.05 * l ) * uH.w; P = mix( R, T, u ) + jag( u * 0.7, sd + s ) * am * min( u * 4.0, 1.0 ); D = mix( R, T, u + d1 ) + jag( ( u + d1 ) * 0.7, sd + s ) * am * min( ( u + d1 ) * 4.0, 1.0 ) - P;
-  w = 0.50 * ( 1.0 - 0.85 * u ); lit = uS.y * 0.8 * step( r, come ) * ( on ? 1.0 : 0.0 ) * ( 1.0 - 0.6 * u ); }
- else if ( k < 2.5 ) { float c = uH.z * 1.25 + aK.z, f = fract( c ), n = floor( c ), v0 = f * 1.15 + ( u - 0.5 ) * 0.30, v1 = v0 + 0.03, a = aK.z * 6.2832 * 4.0 + n * 2.4, rr = mix( 0.40, 0.17, uW.z ); vec3 ax = uA - uF;
-  float a0 = a + v0 * 4.0, a1 = a + v1 * 4.0, c0 = clamp( v0, 0.0, 1.0 ), c1 = clamp( v1, 0.0, 1.0 ); P = uF + ax * v0 + vec3( cos( a0 ), 0.0, sin( a0 ) ) * rr * ( 1.0 - 0.75 * c0 * c0 ) + jag( u * 0.6, sd + n ) * rr * 0.42; D = ax * 0.03 + ( vec3( cos( a1 ), 0.0, sin( a1 ) ) - vec3( cos( a0 ), 0.0, sin( a0 ) ) ) * rr + ( jag( ( u + d1 ) * 0.6, sd + n ) - jag( u * 0.6, sd + n ) ) * rr * 0.42 * 4.0;
-  w = 0.62 * sin( u * 3.1416 ); lit = 1.35 * uW.x * sin( f * 3.1416 ); }
- else if ( k < 3.5 ) { float c = uW.w * 1.7 + aK.z * 3.0, f = fract( c ), n = floor( c ); vec3 o = h3( vec2( sd, n ) ) - 0.5, C = g > 0.5 ? uC : uB; float a0 = o.x * 12.0 + u * 1.7, a1 = a0 + d1 * 1.7, h = o.y * 1.25 - 0.10; P = C + vec3( cos( a0 ) * 0.33, h + ( u - 0.5 ) * o.z * 1.3, sin( a0 ) * 0.33 ) + jag( u * 0.6, sd + n ) * 0.17;
-  D = vec3( ( cos( a1 ) - cos( a0 ) ) * 0.33, d1 * o.z * 1.3, ( sin( a1 ) - sin( a0 ) ) * 0.33 ) + ( jag( ( u + d1 ) * 0.6, sd + n ) - jag( u * 0.6, sd + n ) ) * 0.17; w = 0.30 * sin( u * 3.1416 ); lit = uW.y * uH.x * sin( f * 3.1416 ) * ( on ? 1.0 : 0.0 ); }
- if ( k > 3.5 ) { P = g < 0.5 ? uA : g < 1.5 ? uB : uC; mv = viewMatrix * vec4( P, 1.0 ); float hit = g < 0.5 ? uH.y : g < 1.5 ? max( uS.y * step( 0.95, uS.z ), uW.y * uH.x * 0.35 ) : max( uS.y * step( 1.95, uS.z ), uW.y * uH.x * 0.35 ) * uS.w; float R = ( g < 0.5 ? mix( 0.72, 0.13, uW.z ) : 0.62 ) * ( 0.6 + 0.4 * hit ); mv.xy += vec2( u * 2.0 - 1.0, y ) * R; mv.z += g < 0.5 ? 0.05 : 0.40; lit = hit; }
- else { mv = viewMatrix * vec4( P, 1.0 ); vec2 t = ( viewMatrix * vec4( D, 0.0 ) ).xy; float tl = length( t ), z = max( - mv.z, 0.05 ); vec2 n = tl > 1e-6 ? vec2( - t.y, t.x ) / tl : vec2( 0.0, 1.0 ); mv.xy += n * y * max( 0.25 * w * uH.w * clamp( z / 2.6, 0.10, 1.0 ), z * 0.0075 * step( 0.01, w ) * ( 0.4 + 0.6 * w ) ); }
- if ( uW.z < 0.5 ) lit *= smoothstep( 0.5, 2.2, - mv.z );
+ float k = aK.x, u = position.x, y = position.y, sd = aK.y, id = float( gl_InstanceID ), w = 0.0, lit = 0.0, d1 = 0.02, big = step( 0.5, aT.w ), his = step( 1.5, aT.w ), ts = uS.w; vec3 P = aT.xyz, D = vec3( 0.0, 1.0, 0.0 ), G = aT.xyz - vec3( 0.0, 1.10, 0.0 ); vec4 mv; bool flat_ = false;
+ float s = uS.x * 17.0 + id * 5.0; vec3 r = h3( vec2( id + 2.0, uS.x ) ) - 0.5, q = his > 0.5 ? aT.xyz : G, p = q + vec3( r.x * 9.0, 32.0, r.z * 9.0 );
+ if ( k < 0.5 ) { float e = s + ( aK.z < 0.9 ? 31.0 : 0.0 ); u = 1.0 - pow( max( 1.0 - u, 0.0 ), 1.7 ); P = path( p, q, u, e ); D = path( p, q, min( u + 0.006, 1.0 ), e ) - path( p, q, u - 0.006, e ); w = aK.z * mix( 0.55, 1.5, big ) * mix( 1.0, 0.55, his ) * ( 1.0 - 0.35 * u ); lit = uS.y * step( u, uS.z + 0.001 ) * ( aK.z < 0.9 ? big : 1.0 ); }
+ else if ( k < 1.5 ) { float a = aK.z; vec3 R = path( p, q, a, s ), o = h3( vec2( sd, s ) ) - 0.5; o.y = -0.55 - 0.3 * o.y; vec3 T = R + o * vec3( 9.0, 6.0, 9.0 ); P = mix( R, T, u ) + jag( u * 0.7, sd + s ) * min( u * 4.0, 1.0 ) * 1.1; D = mix( R, T, u + d1 ) + jag( ( u + d1 ) * 0.7, sd + s ) * min( ( u + d1 ) * 4.0, 1.0 ) * 1.1 - P;
+  w = 0.6 * ( 1.0 - 0.85 * u ); lit = uS.y * 0.8 * big * step( a, uS.z ) * ( 1.0 - 0.6 * u ); }
+ else if ( k < 3.5 && his > 0.5 ) { float c = uW.w * 1.5 + aK.z, f = fract( c ), n = floor( c ), v0 = f * 1.15 + ( u - 0.5 ) * 0.30, rr = mix( 0.40, 0.17, uW.z ), a0 = aK.z * 25.13 + n * 2.4 + v0 * 4.0, a1 = a0 + 0.12, c0 = clamp( v0, 0.0, 1.0 ); vec3 ax = aT.xyz - uF; P = uF + ax * v0 + vec3( cos( a0 ), 0.0, sin( a0 ) ) * rr * ( 1.0 - 0.75 * c0 * c0 ) + jag( u * 0.6, sd + n ) * rr * 0.42;
+  D = ax * 0.03 + ( vec3( cos( a1 ), 0.0, sin( a1 ) ) - vec3( cos( a0 ), 0.0, sin( a0 ) ) ) * rr + ( jag( ( u + d1 ) * 0.6, sd + n ) - jag( u * 0.6, sd + n ) ) * rr * 1.7; w = 0.62 * sin( u * 3.1416 ); lit = 1.35 * uW.x * sin( f * 3.1416 ); }
+ else if ( k < 3.5 ) { float c = uW.w * 1.5 + aK.z * 3.0 + id * 0.37, f = fract( c ), n = floor( c ); vec3 o = h3( vec2( sd + id * 3.0, n ) ) - 0.5; float a0 = o.x * 12.0 + u * 1.9, a1 = a0 + d1 * 1.9, h = o.y * 1.35 - 0.12; P = aT.xyz + vec3( cos( a0 ) * 0.36, h + ( u - 0.5 ) * o.z * 1.5, sin( a0 ) * 0.36 ) + jag( u * 0.6, sd + n ) * 0.19;
+  D = vec3( ( cos( a1 ) - cos( a0 ) ) * 0.36, d1 * o.z * 1.5, ( sin( a1 ) - sin( a0 ) ) * 0.36 ) + ( jag( ( u + d1 ) * 0.6, sd + n ) - jag( u * 0.6, sd + n ) ) * 0.19; w = 0.72 * sin( u * 3.1416 ); lit = 1.6 * uW.y * sin( f * 3.1416 ); }
+ else if ( k < 4.5 ) { lit = his > 0.5 ? uH : max( uS.y * step( 0.98, uS.z ), 0.22 * uW.y ); mv = viewMatrix * vec4( P, 1.0 ); mv.xy += vec2( u * 2.0 - 1.0, y ) * ( his > 0.5 ? mix( 0.72, 0.13, uW.z ) : 0.85 ) * ( 0.6 + 0.4 * lit ); mv.z += his > 0.5 ? 0.05 : 0.4; flat_ = true; }
+ else if ( k < 5.5 ) { float a = u * 6.2832, R = 0.3 + 3.0 * ( 1.0 - exp( - ts * 3.2 ) ); P = G + vec3( cos( a ), 0.0, sin( a ) ) * ( R + y * 0.22 * ( 1.0 + ts ) + 0.10 * nz( u * 22.0, sd + id ).x * step( 0.02, u ) * step( u, 0.98 ) ) + vec3( 0.0, 0.10, 0.0 ); lit = 0.9 * exp( - ts * 3.6 ) * step( 0.0005, ts ) * ( 1.0 - his ); mv = viewMatrix * vec4( P, 1.0 ); mv.z += 0.12; flat_ = true; }
+ else { P = G + vec3( ( u * 2.0 - 1.0 ), 0.07, y ) * vec3( 1.25, 1.0, 1.25 ); lit = exp( - ts * 1.1 ) * step( 0.0005, ts ) * ( 1.0 - his ); mv = viewMatrix * vec4( P, 1.0 ); mv.z += 0.10; flat_ = true; }
+ if ( ! flat_ ) { mv = viewMatrix * vec4( P, 1.0 ); vec2 t = ( viewMatrix * vec4( D, 0.0 ) ).xy; float tl = length( t ), z = max( - mv.z, 0.05 ); vec2 n = tl > 1e-6 ? vec2( - t.y, t.x ) / tl : vec2( 0.0, 1.0 ); mv.xy += n * y * max( 0.25 * w * clamp( z / 2.6, 0.10, 1.0 ), z * 0.0075 * step( 0.01, w ) * ( 0.4 + 0.6 * min( w, 1.0 ) ) ); }
+ if ( uW.z < 0.5 || his < 0.5 ) lit *= smoothstep( 0.6, 2.2, - mv.z );
  gl_Position = projectionMatrix * mv; vP = gl_Position; if ( lit < 0.004 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); vV = vec4( u * 2.0 - 1.0, y, k, lit );
 }`,
     fragmentShader: `varying vec4 vV; varying vec4 vP; uniform vec4 uW;
-void main() { float l = vV.w, al; vec3 c; if ( vV.z > 3.5 ) { float a = max( 0.0, 1.0 - length( vV.xy ) ); c = ( vec3( 0.20, 0.36, 1.10 ) * a * a + vec3( 1.1, 1.3, 1.7 ) * a * a * a * a * a ) * l; al = a * a * 0.25 * min( l, 1.0 ); }
+void main() { float l = vV.w, al, k = vV.z; vec3 c;
+ if ( k > 5.6 ) { float r = length( vV.xy ), a = max( 0.0, 1.0 - r ); c = mix( vec3( 0.85, 0.24, 0.05 ), vec3( 0.35, 0.55, 1.3 ), l * l ) * a * a * l * 0.9; al = smoothstep( 0.0, 0.7, a ) * 0.55 * min( l * 1.6, 1.0 ); }
+ else if ( k > 4.6 ) { float h = 1.0 - abs( vV.y ); c = ( vec3( 0.16, 0.32, 1.05 ) * h * h + vec3( 1.0, 1.2, 1.6 ) * pow( max( h, 0.0 ), 6.0 ) ) * l; al = h * h * 0.3 * l; }
+ else if ( k > 3.6 ) { float a = max( 0.0, 1.0 - length( vV.xy ) ); c = ( vec3( 0.20, 0.36, 1.10 ) * a * a + vec3( 1.1, 1.3, 1.7 ) * a * a * a * a * a ) * l; al = a * a * 0.25 * min( l, 1.0 ); }
  else { float y = abs( vV.y ), core = 1.0 - smoothstep( 0.14, 0.28, y ), h = max( 0.0, 1.0 - y ); h *= h * h; c = ( vec3( 1.9, 2.3, 3.1 ) * core + vec3( 0.16, 0.30, 1.15 ) * h ) * l; al = ( core * 0.85 + h * 0.32 ) * min( l, 1.0 ); }
  // (his own crosshair stays free)
  vec2 s = vP.xy / max( vP.w, 1e-3 ); float cl = mix( 1.0, 0.12 + 0.88 * smoothstep( 0.035, 0.16, length( s * vec2( 1.6, 1.0 ) ) ), uW.z ); gl_FragColor = vec4( c * cl, al * cl ); }` });
 }
-function pwoPre() { const S = this.userData.pwo, u = PWO.mat.uniforms; if (!S) return; u.uA.value.copy(S.A); u.uB.value.copy(S.B); u.uC.value.copy(S.C); u.uF.value.copy(S.F); u.uS.value.copy(S.S); u.uW.value.copy(S.W); u.uH.value.copy(S.H); PWO.mat.uniformsNeedUpdate = true; }
-// what one who is hit sees: white-blue at the edges, once, and gone
+function pwoPre() { const S = this.userData.pwo, u = PWO.mat.uniforms; if (!S) return; u.uF.value.copy(S.F); u.uS.value.copy(S.S); u.uW.value.copy(S.W); u.uH.value = S.hand; PWO.mat.uniformsNeedUpdate = true; }
+// over the picture. uV: how dark the sky, the flash, the edge at the strike, the arcs along the edge
 function pwoRim() {
-  if (PWO.rim) return PWO.rim; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, uniforms: { uV: { value: 0 }, uT: { value: 0 }, uAs: { value: 1.6 } }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
-    fragmentShader: `varying vec2 v; uniform float uV; uniform float uT; uniform float uAs;
+  if (PWO.rim) return PWO.rim; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uV: { value: new THREE.Vector4() }, uT: { value: 0 }, uAs: { value: new THREE.Vector3(1.6, 0, 0.7) } }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    fragmentShader: `varying vec2 v; uniform vec4 uV; uniform float uT; uniform vec3 uAs;
 float h2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float n2( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + 1.0 ), f.x ), f.y ); }
-void main() { vec2 p = v * vec2( uAs, 1.0 ); float r = length( v * vec2( 0.80, 0.86 ) ), e = smoothstep( 0.72, 1.15, r ), d = abs( n2( p * 3.1 + vec2( uT * 0.7, 3.0 ) ) - n2( p * 3.3 + vec2( 9.0, - uT * 0.6 ) ) + ( n2( p * 17.0 ) - 0.5 ) * 0.16 ), l = ( 1.0 - smoothstep( 0.006, 0.030, d ) ) * smoothstep( 0.66, 0.90, r );
- gl_FragColor = vec4( mix( vec3( 0.22, 0.42, 1.0 ), vec3( 0.95, 1.05, 1.25 ), max( l, e * 0.45 ) ), ( e * 0.55 + l * 0.75 ) * uV ); }` })); m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.visible = false; return PWO.rim = m;
+void main() { float up = smoothstep( -0.10, 0.75, uAs.y + v.y * uAs.z ), dk = uV.x * ( 0.10 + 0.58 * up ), fl = uV.y * ( 0.07 + 0.16 * up ); vec3 c = vec3( 0.010, 0.014, 0.035 ) * dk + vec3( 0.55, 0.72, 1.15 ) * fl; float a = 1.0 - ( 1.0 - dk ) * ( 1.0 - fl * 0.6 );
+ if ( uV.z + uV.w > 0.004 ) { vec2 p = v * vec2( uAs.x, 1.0 ); float r = length( v * vec2( 0.80, 0.86 ) ), e = smoothstep( 0.74, 1.15, r ), d = abs( n2( p * 3.1 + vec2( uT * 0.7, 3.0 ) ) - n2( p * 3.3 + vec2( 9.0, - uT * 0.6 ) ) + ( n2( p * 15.0 + uT ) - 0.5 ) * 0.10 ), l = ( 1.0 - smoothstep( 0.005, 0.024, d ) ) * smoothstep( 0.72, 0.93, r ), b = min( ( e * 0.42 ) * uV.z + ( l * 0.80 + e * 0.12 ) * uV.w, 0.85 );
+  c = c * ( 1.0 - b ) + mix( vec3( 0.20, 0.38, 0.95 ), vec3( 0.95, 1.05, 1.25 ), max( l, e * 0.35 ) ) * b; a = 1.0 - ( 1.0 - a ) * ( 1.0 - b ); }
+ gl_FragColor = vec4( c, a ); }` })); m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.visible = false; return PWO.rim = m;
 }
 function pwoSlot(id) {
   for (const S of PWO.slots) if (S.on && S.id === id) return S; for (const S of PWO.slots) if (!S.on) return S; if (PWO.slots.length >= 8) return null; const v = () => new THREE.Vector3(), v4 = () => new THREE.Vector4();
-  const S = { on: false, id: 0, ph: '', at: 0, idle: 0, clock: 0, wc: 0, me: 0, root: null, bones: null, lift: 0, mine: false, spark: 0, A: v(), B: v(), C: v(), F: v(), S: v4(), W: v4(), H: v4(), dir: v(), q0: [new THREE.Quaternion(), new THREE.Quaternion()], q1: [new THREE.Quaternion(), new THREE.Quaternion()], wrote: false, mesh: new THREE.Mesh(pwoGeo(), pwoMat()) };
-  S.mesh.frustumCulled = false; S.mesh.renderOrder = 8; S.mesh.userData.noAO = true; S.mesh.userData.pwo = S; S.mesh.onBeforeRender = pwoPre; PWO.slots.push(S); return S;
+  const S = { on: false, id: 0, ph: '', at: 0, idle: 0, clock: 0, hand: 0, root: null, bones: null, lift: 0, mine: false, spark: 0, buzz: 0, n: 0, A: v(), F: v(), S: v4(), W: v4(), R: v4(), dir: v(), q0: [new THREE.Quaternion(), new THREE.Quaternion()], q1: [new THREE.Quaternion(), new THREE.Quaternion()], wrote: false, mesh: new THREE.Mesh(pwoGeo(), pwoMat()) };
+  S.T = S.mesh.geometry.attributes.aT; S.mesh.frustumCulled = false; S.mesh.renderOrder = 8; S.mesh.userData.noAO = true; S.mesh.userData.pwo = S; S.mesh.onBeforeRender = pwoPre; PWO.slots.push(S); return S;
 }
 const pwoSame = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) + Math.abs(a.w - b.w) < 1e-6;
 function pwoDrop(S) { if (S.wrote) for (let i = 0; i < 2; i++) if (S.bones && S.bones[i] && pwoSame(S.bones[i].quaternion, S.q1[i])) S.bones[i].quaternion.copy(S.q0[i]); S.wrote = false; }          // (only if nobody has posed him since)
-function pwoOff(S) { pwoDrop(S); scene.remove(S.mesh); S.on = false; S.ph = ''; S.root = S.bones = null; S.me = 0; pwoRimSet(); }
-function pwoRimSet() { let v = 0; for (const S of PWO.slots) if (S.on) v = Math.max(v, S.me); if (v > 0.01) { const r = pwoRim(); if (r.parent !== scene) scene.add(r); r.visible = true; r.material.uniforms.uV.value = v; r.material.uniforms.uT.value = SK7.t.value; r.material.uniforms.uAs.value = camera.aspect; } else if (PWO.rim && PWO.rim.parent) { PWO.rim.visible = false; scene.remove(PWO.rim); } }
 // his free arm goes up. After his body has been posed for this picture, before it is drawn; the next pose writes over it
 function pwoLift(S) {
   const B = S.bones; if (!B || !B[0] || !B[1] || !B[2]) return; pwoDrop(S); const { a, b, q, q2, q3, up } = PWO; S.q0[0].copy(B[0].quaternion); S.q0[1].copy(B[1].quaternion);
@@ -30875,44 +30922,50 @@ function pwoLift(S) {
     q.setFromUnitVectors(b, up); B[i].parent.getWorldQuaternion(q2); q3.copy(q2).invert().multiply(q).multiply(q2).multiply(B[i].quaternion); B[i].quaternion.slerp(q3, S.lift); S.q1[i].copy(B[i].quaternion); } S.q1[0].copy(B[0].quaternion); S.wrote = true; }
   B[2].updateWorldMatrix(true, false); S.A.setFromMatrixPosition(B[2].matrixWorld); a.setFromMatrixPosition(B[1].matrixWorld); a.subVectors(S.A, a).normalize(); S.A.addScaledVector(a, 0.13);
 }
-function pwoSnd(ph, x, y, z, hit, mine) {
-  if (!AU.ctx) return; const p = spat(x, y, z), v = clamp(1.5 / (1 + p.dist * 0.045), 0.05, 1.15) * (mine ? 0.75 : 1), o = sOut(p.pan, v, 0.4, clamp(16000 - p.dist * 170, 1600, 16000)), t = AU.ctx.currentTime + 0.004;
-  const tick = (at, n, g, f) => { for (let i = 0; i < n; i++) sNoise(o, t + at + i * (0.03 + 0.045 * Math.random()), { type: 'highpass', f: f * (0.8 + 0.6 * Math.random()), dur: 0.012 + 0.02 * Math.random(), gain: g * (0.5 + 0.7 * Math.random()), attack: 0.001 }); };
-  if (ph === 'wind') { sNoise(o, t, { type: 'lowpass', f: 90, f2: 420, dur: 0.12, gain: 0.95, attack: 0.36 }); sTone(o, t, { type: 'sawtooth', f: 74, f2: 210, dur: 0.06, gain: 0.20, attack: 0.36 }); sNoise(o, t, { f: 2600, f2: 7200, q: 2.5, dur: 0.05, gain: 0.30, attack: 0.36 }); tick(0.03, 8, 0.45, 3200); }
-  else if (ph === 'out') { sNoise(o, t, { type: 'highpass', f: 5200, f2: 900, dur: 0.09, gain: 1.0, attack: 0.001 }); sNoise(o, t, { type: 'lowpass', f: 3800, f2: 160, dur: 0.42, gain: 1.0, attack: 0.002 }); sTone(o, t, { f: 170, f2: 34, dur: 0.40, gain: 0.75 }); sNoise(o, t + 0.09, { f: 2400, f2: 700, q: 0.7, dur: 0.12, gain: 0.55, attack: 0.002 }); sNoise(o, t + 0.18, { type: 'lowpass', f: 300, f2: 60, dur: 0.95, gain: 0.75, attack: 0.12 }); }
-  else if (hit) { tick(0, 9, 0.38, 2600); sTone(o, t, { type: 'sawtooth', f: 118, f2: 92, dur: 0.24, gain: 0.10, attack: 0.02 }); sNoise(o, t, { f: 5200, f2: 2400, q: 0.8, dur: 0.36, gain: 0.16, attack: 0.02 }); }
-  else tick(0, 4, 0.22, 3000);
+function pwoOff(S) { pwoDrop(S); scene.remove(S.mesh); S.on = false; S.ph = ''; S.root = S.bones = null; S.R.set(0, 0, 0, 0); pwoRimSet(); }
+function pwoRimSet() {
+  let x = 0, y = 0, z = 0, w = 0; for (const S of PWO.slots) if (S.on) { x = Math.max(x, S.R.x); y = Math.max(y, S.R.y); z = Math.max(z, S.R.z); w = Math.max(w, S.R.w); }
+  if (x + y + z + w > 0.004) { const r = pwoRim(), u = r.material.uniforms; if (r.parent !== scene) scene.add(r); r.visible = true; u.uV.value.set(x, y, z, w); u.uT.value = SK7.t.value; u.uAs.value.set(camera.aspect, camera.getWorldDirection(PWO.up).y, Math.tan(camera.fov * Math.PI / 360)); } else if (PWO.rim && PWO.rim.parent) { PWO.rim.visible = false; scene.remove(PWO.rim); }
 }
+// thunder is heard everywhere: it only grows duller with the distance
+function pwoSnd(ph, x, y, z, mine) {
+  if (!AU.ctx) return; const p = spat(x, y, z), far = clamp(p.dist / 70, 0, 1), t = AU.ctx.currentTime + 0.004;
+  if (ph === 'wind') { const o = sOut(p.pan * 0.8, lerp(1.1, 0.7, far), 0.6, lerp(9000, 1500, far)); sNoise(o, t, { type: 'lowpass', f: 70, f2: 330, dur: 0.5, gain: 1.0, attack: 0.55 }); for (let i = 0; i < 4; i++) sNoise(o, t + 0.12 + i * 0.19, { type: 'lowpass', f: 210 - i * 22, f2: 60, dur: 0.30, gain: 0.55 + 0.15 * i, attack: 0.05 }); sTone(o, t, { f: 38, f2: 52, dur: 0.4, gain: 0.5, attack: 0.6 }); if (far < 0.5) sNoise(o, t, { f: 2400, f2: 7000, q: 2.5, dur: 0.05, gain: 0.26 * (1 - far * 2), attack: 0.84 }); }
+  else if (ph === 'out') { const o = sOut(p.pan * 0.8, lerp(1.25, 0.75, far) * (mine ? 0.9 : 1), 0.6, lerp(16000, 2600, far)); sNoise(o, t, { type: 'highpass', f: 5200, f2: 800, dur: 0.12, gain: 1.0, attack: 0.001 }); sNoise(o, t, { type: 'lowpass', f: 3600, f2: 120, dur: 0.55, gain: 1.0, attack: 0.002 }); sTone(o, t, { f: 150, f2: 28, dur: 0.6, gain: 0.8 }); sNoise(o, t + 0.10, { f: 1900, f2: 500, q: 0.7, dur: 0.16, gain: 0.5 }); sNoise(o, t + 0.30, { type: 'lowpass', f: 260, f2: 48, dur: 1.7, gain: 0.85, attack: 0.16 }); }
+}
+function pwoCrackle(P, me) { if (!AU.ctx) return; const p = spat(P[0], P[1], P[2]); if (p.dist > 22 && !me) return; const o = sOut(me ? 0 : p.pan, me ? 0.5 : clamp(1 / (1 + p.dist * 0.12), 0.08, 0.7), 0.15, 9000), t = AU.ctx.currentTime + 0.004; for (let i = 0; i < 2; i++) sNoise(o, t + i * 0.06 * (1 + Math.random()), { type: 'highpass', f: 2400 + 1600 * Math.random(), dur: 0.02, gain: 0.16 + 0.14 * Math.random(), attack: 0.001 }); sTone(o, t, { type: 'sawtooth', f: 112, f2: 98, dur: 0.16, gain: 0.07, attack: 0.03 }); }
 function pwoFrame(o) {
-  const S = pwoSlot(o.id); if (!S) return; const { f, s } = PWO, u = clamp(o.u, 0, 1), ph = o.ph, dt = Math.min(o.dt || 0.016, 0.05);
-  if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.clock = o.id * 0.37 % 1; S.wc = S.clock; S.spark = 0; S.me = 0; S.lift = 0; S.wrote = false; S.S.set(0, 0, 0, 0); S.W.set(0, 0, 0, 0); S.H.set(0, 0, 0, 1); S.root = null; S.bones = null; scene.add(S.mesh); }
+  const S = pwoSlot(o.id); if (!S) return; const { f, s, d } = PWO, u = clamp(o.u, 0, 1), ph = o.ph, dt = Math.min(o.dt || 0.016, 0.05), wind = ph === 'wind', out = ph === 'out', back = !wind && !out;
+  if (!S.on) { S.on = true; S.id = o.id; S.ph = ''; S.clock = o.id * 0.37 % 1; S.spark = S.buzz = 0; S.lift = 0; S.wrote = false; S.root = null; S.bones = null; scene.add(S.mesh); }
   if (S.root !== o.root) { pwoDrop(S); S.root = o.root || null; const rig = S.root && S.root.userData.rig, B = rig && rig.bones; S.bones = B ? [B[SOL.bi.LeftArm], B[SOL.bi.LeftForeArm], B[SOL.bi.LeftHand]] : null; }
   S.at = performance.now(); S.idle = 0; S.mine = !!o.mine; const cp = Math.cos(o.pitch || 0); f.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); s.set(Math.cos(o.yaw), 0, -Math.sin(o.yaw)); S.dir.copy(f);
   if (S.mine) { const e = camera.position; f.set(f.x * cp, Math.sin(o.pitch || 0), f.z * cp); PWO.up.crossVectors(s, f); S.A.copy(e).addScaledVector(f, 0.62).addScaledVector(s, -0.40).addScaledVector(PWO.up, -0.20); S.F.copy(e).addScaledVector(f, 0.50).addScaledVector(s, -0.46).addScaledVector(PWO.up, -0.62); }
   else { S.F.set(o.ax, o.ay + 0.05, o.az); if (!S.bones) S.A.set(o.ax, o.ay + 2.15, o.az).addScaledVector(s, -0.3); }
-  // where it goes: to the first one hit, from there to the second
-  const L = o.list || [], n = o.hit ? L.length : 0; if (n) S.B.set(L[0][0], L[0][1], L[0][2]); else S.B.set(o.tx, o.ty, o.tz); if (n > 1) S.C.set(L[1][0], L[1][1], L[1][2]); else S.C.copy(S.B);
-  if (ph !== S.ph) { const h = ph === 'back'; pwoSnd(ph, h ? S.B.x : S.A.x, h ? S.B.y : S.A.y, h ? S.B.z : S.A.z, n > 0, S.mine); if (ph === 'out') { for (let i = 0; i < Math.max(1, Math.min(n, 2)); i++) pwoBurst(i ? S.C : S.B, n ? 16 : 12); S.S.x = (S.S.x + 1 + (o.id * 5) % 40) % 90; S.seed = S.S.x; } S.ph = ph; }
-  S.clock += dt; const k = ph === 'wind' ? pwoS(0, 0.5, u) : ph === 'out' ? 1 - pwoS(0.3, 1, u) * 0.6 : 0.4 * (1 - pwoS(0, 0.5, u)); S.wc += dt * (ph === 'wind' ? 0.8 + 1.4 * u : 1);
-  S.lift = ph === 'wind' ? pwoS(0, 0.55, u) : ph === 'out' ? 1 : 1 - pwoS(0.15, 0.95, u);
-  // the bolt comes at once, takes a new shape twice, and only gets weaker: it never goes out and on again
-  const bolt = ph === 'out' ? 1 - 0.55 * u : ph === 'back' ? 0.45 * (1 - pwoS(0, 0.30, u)) : 0, body = ph === 'out' ? pwoS(0.15, 0.4, u) : ph === 'back' ? 1 - pwoS(0.55, 1, u) : 0;
-  if (ph === 'out') S.S.x = S.seed + (u < 0.34 ? 0 : u < 0.68 ? 1 : 2); S.S.y = bolt; S.S.z = ph === 'out' ? (n > 1 ? 2 : 1) * clamp(u / 0.16, 0, 1) : ph === 'back' ? 2 : 0; S.S.w = n > 1 ? 1 : 0;
-  S.W.set(k * (S.mine ? 0.8 : 1), body, S.mine ? 1 : 0, S.clock); S.H.set(n ? 1 : 0, ph === 'wind' ? 0.9 * pwoS(0.2, 1, u) : Math.max(bolt, 0.5 * k), S.wc, S.mine ? 0.62 : o.me ? 0.5 : 1);
-  // sparks and smoke, a few
-  S.spark += dt; if (S.spark > 0.035) { S.spark = 0; if (ph === 'wind' && !S.mine) { partAdd.spawn(S.A.x + rand(-0.4, 0.4), S.A.y + rand(-0.2, 0.4), S.A.z + rand(-0.4, 0.4), 0, 0.2, 0, 0.2, 0.05, 0.01, 0.5, 0.75, 1.4, 0.8); partNorm.spawn(S.A.x + rand(-0.35, 0.35), S.A.y + 0.35 + rand(0, 0.25), S.A.z + rand(-0.35, 0.35), 0, 0.05, 0, 0.55, 0.16, 0.42, 0.05, 0.06, 0.09, 0.38, 0, 1); }
-    if (ph === 'back') for (let i = 0; i < Math.min(n, 2); i++) { if (i === 0 && o.me) continue; const P = i ? S.C : S.B; partNorm.spawn(P.x + rand(-0.2, 0.2), P.y + rand(-0.2, 0.35), P.z + rand(-0.2, 0.2), rand(-0.1, 0.1), 0.7, rand(-0.1, 0.1), 0.8, 0.12, 0.45, 0.16, 0.17, 0.20, 0.30, -0.2, 1); } }
-  S.me = o.me ? ph === 'out' ? pwoS(0.04, 0.20, u) * (1 - 0.35 * u) : ph === 'back' ? 0.65 * (1 - pwoS(0, 0.7, u)) : 0 : 0; pwoRimSet();
-  // one who is hit has the light in front of him, not in his eyes: it ends at the lower edge of what he sees
-  if (o.me) { const e = camera.position; for (const P of [S.B, S.C]) if (Math.hypot(P.x - e.x, P.z - e.z) < 0.6 && Math.abs(P.y - e.y) < 1.2) { P.y = e.y - 0.55; S.W.y = 0; } }
+  // the places: his hand first, then everyone hit; the nearest eight to my eyes are drawn in full
+  const L = o.list, n = L ? Math.min(L.length, PWO.MAX - 1) : 0, T = S.T.array, e = camera.position; for (let i = 0; i < n; i++) d[i] = (L[i][0] - e.x) ** 2 + (L[i][2] - e.z) ** 2 + i * 1e-6;
+  for (let i = 0; i < n; i++) { let r = 0; for (let k = 0; k < n && r < 8; k++) if (d[k] < d[i]) r++; const j = i * 4 + 4; T[j] = L[i][0]; T[j + 1] = L[i][1]; T[j + 2] = L[i][2]; T[j + 3] = r < 8 ? 1 : 0; }
+  T[0] = S.A.x; T[1] = S.A.y; T[2] = S.A.z; T[3] = 2; S.T.needsUpdate = true; S.n = n; S.mesh.geometry.instanceCount = n + 1;
+  if (ph !== S.ph) { if (!back) pwoSnd(ph, o.ax, o.ay + 2, o.az, S.mine); if (out) for (let i = 0; i < n; i++) if (d[i] < 1600) pwoBurst(L[i], n > 8 ? 5 : 12); S.ph = ph; }
+  S.clock += dt * (wind ? 0.7 + 0.9 * u : 1); const at = out ? u * PWO_T.out : back ? PWO_T.out + u * PWO_T.back : 0;
+  S.lift = wind ? pwoS(0, 0.35, u) : out ? 1 : 1 - pwoS(0.04, 0.20, u);
+  // the bolts come at once, take a new shape twice, and only get weaker: they never go out and on again
+  const bolt = out ? 1 - 0.5 * u : back ? 0.5 * (1 - pwoS(0, 0.09, u)) : 0, arcs = wind ? pwoS(0, 0.6, u) : out ? 1 - 0.5 * u : 0.5 * (1 - pwoS(0, 0.15, u));
+  S.S.set((o.id * 5) % 40 + (wind ? 0 : out ? u < 0.34 ? 0 : u < 0.68 ? 1 : 2 : 2), bolt, out ? clamp(u / 0.14, 0, 1) : back ? 1 : 0, out && u < 0.14 ? 0 : at); S.W.set(arcs * (S.mine ? 0.8 : 1), out ? pwoS(0.2, 0.6, u) : back ? 1 - pwoS(0.92, 1, u) : 0, S.mine ? 1 : 0, S.clock); S.hand = wind ? 0.9 * pwoS(0.1, 1, u) : Math.max(bolt, 0.6 * arcs);
+  // the sky, the one flash (up in a twentieth of a second, down over half a second), and the edges for one who is hit
+  S.R.set(wind ? pwoS(0, 0.7, u) : out ? 1 : 1 - pwoS(0, 0.25, u), out ? pwoS(0, 0.14, u) * (1 - 0.6 * u) : back ? 0.4 * (1 - pwoS(0, 0.10, u)) : 0, o.me ? out ? pwoS(0.05, 0.2, u) : back ? 1 - pwoS(0, 0.2, u) : 0 : 0, o.me ? out ? pwoS(0.1, 0.4, u) : back ? (1 - 0.65 * u) * (1 - pwoS(0.93, 1, u)) : 0 : 0); pwoRimSet();
+  // his ravens go up with it (they come home by themselves)
+  const K = S.root && S.root.userData.sk7; if (K && K.ra !== undefined && (wind || out)) { K.ra = Math.min(1, K.ra + dt * 2.6); K.rb = Math.min(1, K.rb + dt * 2.2); }
+  S.spark += dt; if (S.spark > 0.04) { S.spark = 0; if (wind && !S.mine) { partAdd.spawn(S.A.x + rand(-0.4, 0.4), S.A.y + rand(-0.2, 0.4), S.A.z + rand(-0.4, 0.4), 0, 0.2, 0, 0.2, 0.05, 0.01, 0.5, 0.75, 1.4, 0.8); partNorm.spawn(S.A.x + rand(-0.4, 0.4), S.A.y + 0.4 + rand(0, 0.3), S.A.z + rand(-0.4, 0.4), 0, 0.05, 0, 0.55, 0.18, 0.46, 0.05, 0.06, 0.09, 0.38, 0, 1); }
+    if (back && n && u < 0.94) { const i = Math.random() * n | 0; if (d[i] < 900) partAdd.spawn(L[i][0] + rand(-0.3, 0.3), L[i][1] - 1.05, L[i][2] + rand(-0.3, 0.3), rand(-1, 1), rand(0.6, 2.0), rand(-1, 1), rand(0.15, 0.3), 0.045, 0.01, 0.6, 0.9, 1.7, 0.9, 8, 0.5); } }
+  if (back && n && u < 0.92) { S.buzz -= dt; if (S.buzz <= 0) { S.buzz = 0.17 + 0.1 * Math.random(); let b = 0; for (let i = 1; i < n; i++) if (d[i] < d[b]) b = i; pwoCrackle(L[b], o.me); } }
 }
-function pwoBurst(P, n) { for (let i = 0; i < n; i++) partAdd.spawn(P.x, P.y, P.z, rand(-3.2, 3.2), rand(-0.5, 3.4), rand(-3.2, 3.2), rand(0.18, 0.45), 0.055, 0.012, 0.65, 0.95, 1.8, 0.95, 9, 0.6); }
+function pwoBurst(P, n) { for (let i = 0; i < n; i++) partAdd.spawn(P[0], P[1] - 0.95, P[2], rand(-3.4, 3.4), rand(0.8, 4.2), rand(-3.4, 3.4), rand(0.2, 0.5), 0.06, 0.012, 0.65, 0.95, 1.8, 0.95, 9, 0.6); }
 const pwoDone = id => { for (const S of PWO.slots) if (S.on && S.id === id) pwoOff(S); };
 function pwoPrep() {
-  const key = MAP.id + (UL.on ? 'u' : '') + (UM.on ? 'm' : ''); if (PWO.warm || PWO.warmed === key) return; PWO.warmed = key; const g = new THREE.Group(), a = new THREE.Mesh(pwoGeo(), pwoMat()), r = new THREE.Mesh(pwoRim().geometry, pwoRim().material); r.material.uniforms.uV.value = 0; g.add(a, r); g.traverse(m => { m.frustumCulled = false; m.userData.noAO = true; }); scene.add(g); PWO.warm = { g, n: 2 };
+  const key = MAP.id + (UL.on ? 'u' : '') + (UM.on ? 'm' : ''); if (PWO.warm || PWO.warmed === key) return; PWO.warmed = key; const g = new THREE.Group(), a = new THREE.Mesh(pwoGeo(), pwoMat()), r = new THREE.Mesh(pwoRim().geometry, pwoRim().material); r.material.uniforms.uV.value.set(0, 0, 0, 0); g.add(a, r); g.traverse(m => { m.frustumCulled = false; m.userData.noAO = true; }); scene.add(g); PWO.warm = { g, a, n: 2 };
 }
 // (his arm, once he has been posed; and what was forgotten puts itself away: nobody has asked for it for half a second)
-{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (PWO.warm && --PWO.warm.n < 1) { scene.remove(PWO.warm.g); PWO.warm = null; } for (const S of PWO.slots) if (S.on) { if (!paused && ++S.idle > 4 && performance.now() - S.at > 500) pwoOff(S); else if (S.bones) pwoLift(S); } }; }
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (PWO.warm && --PWO.warm.n < 1) { scene.remove(PWO.warm.g); PWO.warm.a.geometry.dispose(); PWO.warm = null; } for (const S of PWO.slots) if (S.on) { if (!paused && ++S.idle > 4 && performance.now() - S.at > 500) pwoOff(S); else if (S.bones) pwoLift(S); } }; }
 { const r0 = resetFx; resetFx = function () { r0(); for (const S of PWO.slots) if (S.on) pwoOff(S); }; }
 if (typeof MYTH !== 'undefined') { MYTH.act = MYTH.act || {}; MYTH.act.odin = { frame: pwoFrame, done: pwoDone, prep: pwoPrep, S: PWO }; }
 
@@ -30952,17 +31005,17 @@ queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { czOver 
 // hostiles; a player who is caught is dragged by his own game.  What it looks like is MYTH.snatch (sk8_snatch.js).
 const MYP = {
   hold: 0.2,                                 // V held this long is the power; let go sooner it is a strike
-  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 1.3, back: 0.35, reach: 9, reachAi: 14, dmg: 70, dmgAi: 150, stop: 2.2, up: 1.2, held: 0.5, off: 1.3, cone: 0.88, slack: 3 },
-  // ERUPTION: everyone within r of him, then they burn.  burn: [how many times, how much, on hostiles]
-  magma: { name: 'ERUPTION', cd: 20, wind: 0.45, out: 0.6, back: 1.4, r: 6, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
+  levi: { name: 'SNATCH', cd: 20, wind: 0.5, out: 0.16, pull: 1.3, back: 0.35, reach: 9, reachAi: 14, dmg: 90, dmgAi: 200, stop: 2.2, up: 1.2, held: 0.5, off: 1.3, cone: 0.88, slack: 3 },
+  // LAVA DIVE: he sinks (wind), is under the ground and cannot be hurt (out), and comes up where he chose on the map in an eruption: everyone within r of it, then they burn
+  magma: { name: 'LAVA DIVE', cd: 30, wind: 0.7, out: 0.9, back: 2, r: 6, dy: 2.2, dmg: 35, dmgAi: 120, burn: [4, 5, 15], every: 0.5, w: 'eruption' },
   // BLACKOUT: out of sight for `out` seconds, or until he fires, strikes or throws.  near: bots and hostiles this close see him all the same
   eclipse: { name: 'BLACKOUT', cd: 25, wind: 0.2, out: 3, back: 0.35, near: 3 },
-  // CHAIN LIGHTNING: the one aimed at, then the nearest other one within jump of him
-  odin: { name: 'LIGHTNING', cd: 20, wind: 0.4, out: 0.35, back: 0.4, reach: 14, reachAi: 22, dmg: 40, dmg2: 20, dmgAi: 160, dmg2Ai: 80, jump: 6, off: 1.0, slack: 4, w: 'lightning' }
+  // THUNDER: from the sky onto every enemy on the map; stun: seconds he can neither move nor fight; safe: seconds after the strike before it can stun him again
+  odin: { name: 'THUNDER', cd: 45, wind: 0.9, out: 0.4, back: 2.6, stun: 3, safe: 10, dmg: 30, dmgAi: 60, w: 'lightning' }
 };
 const MYP_IDS = ['levi', 'magma', 'eclipse', 'odin'];
 const mypBurns = [];          // (host) { by, id, n, t }
-const MYS = { press: -1, readyAt: -99, on: new Map(), say: '' };          // on: owner's id -> the snatch under way
+const MYS = { stunT: -9, vUp: true, press: -1, readyAt: -99, on: new Map(), say: '' };          // on: owner's id -> the snatch under way
 const mypOn = () => !(CAM.on || (MAP && MAP.camp) || (typeof LY !== 'undefined' && LY.on)) && !(PV.on && (PV.myth === 0 || PV.mode === 'gun' || PV.mode === 'siege'));
 const mypMine = () => { const c = sk8pChar(COS.s); return MYP_IDS.indexOf(c) >= 0 ? c : ''; };
 const mypMe = () => (NET.on ? NET.me : 0);
@@ -30972,14 +31025,14 @@ const mypCan = () => gameState === 'playing' && !paused && !buyOpen && !player.d
 const mypReady = () => mypCan() && timeNow >= MYS.readyAt && !MYS.on.has(mypMe()) && !pvpHold();
 
 function mypPress() { if (mypReady()) MYS.press = timeNow; else melStrike(); }
-function mypStart() {
-  MYS.press = -1; const c = mypMine(), P = MYP[c]; if (!c) return; MYS.readyAt = timeNow + P.cd; if (EMO.me.on) emoMeStop(true);
-  mypAdd(mypMe(), c); mypTell({ t: 'my', k: 'w' });
+function mypStart(at) {
+  MYS.press = -1; const c = mypMine(), P = MYP[c]; if (!c) return; if (c === 'magma' && !at) { mypMapOpen(); return; } MYS.readyAt = timeNow + P.cd; if (EMO.me.on) emoMeStop(true);
+  const s = mypAdd(mypMe(), c), m = { t: 'my', k: 'w' }; if (at) { s.at = at; m.p = at; } mypTell(m);
 }
 function mypTell(m) { if (!NET.on) return; if (NET.host) { m.by = NET.me; netAll(m); } else netSend(m); }
 function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, ids: null, list: [], shot: wp.lastShotT, o: { id: by } }; MYS.on.set(by, s); return s; }
 function mypEnd(by) { if (!MYS.on.delete(by)) return; if (MYTH.snatch && MYTH.snatch.done) MYTH.snatch.done(by); if (MYTH.act) for (const k in MYTH.act) if (MYTH.act[k].done) MYTH.act[k].done(by); }
-function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); mypBurns.length = 0; MYS.press = -1; MYS.readyAt = -99; }
+function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); mypBurns.length = 0; MYS.stunT = -9; MYS.press = -1; MYS.readyAt = -99; }
 
 /* ---------- the owner: who is in front of me ---------- */
 function mypPick(P) {
@@ -31008,14 +31061,48 @@ function mypHurt(by, id, amt, amtAi, w, st) {          // (host, or alone)
 }
 function mypJudge2(s, by, m) {
   const P = MYP[s.c], a = mypPos(by), ids = [];
-  if (s.c === 'magma') { for (const [id, b] of mypFoes(by)) if (Math.hypot(b.x - a.x, b.z - a.z) <= P.r + 0.3 && Math.abs(b.y - a.y) <= P.dy && mypSees(a, b)) ids.push(id); for (const id of ids) { mypHurt(by, id, P.dmg, P.dmgAi, P.w, 0.6); mypBurns.push({ by, id, n: P.burn[0], t: P.every }); } }
-  else if (s.c === 'odin') {
-    const F = mypFoes(by), want = PV.on ? m.v : m.e, one = F.find(f => f[0] === want), max = (PV.on ? P.reach : P.reachAi) + P.slack;
-    if (one && Math.hypot(one[1].x - a.x, one[1].y - a.y, one[1].z - a.z) <= max) { ids.push(one[0]); let two = null, bd = P.jump; for (const f of F) { if (f === one) continue; const d = Math.hypot(f[1].x - one[1].x, f[1].y - one[1].y, f[1].z - one[1].z); if (d < bd && mypSees(one[1], f[1])) { bd = d; two = f; } } if (two) ids.push(two[0]); mypHurt(by, ids[0], P.dmg, P.dmgAi, P.w, 0.8); if (two) mypHurt(by, ids[1], P.dmg2, P.dmg2Ai, P.w, 0.6); }
-  }
-  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c === 'eclipse'); s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false);
+  if (s.c === 'odin') for (const [id, b] of mypFoes(by)) { if (ids.length >= 40) break; ids.push(id); mypHurt(by, id, P.dmg, P.dmgAi, P.w, 0); const e = PV.on ? (NET.players.get(id) || {}).brain : enemies.find(e => e.id === id); if (e && e.alive && e.kind !== 'boss' && !(timeNow < e.zapSafe)) { e.zapT = timeNow + P.stun; e.zapSafe = e.zapT + P.safe; e.zx = e.pos.x; e.zz = e.pos.z; } }
+  s.sure = true; m.v = m.e = -1; mypOut(s, m, ids.length > 0 || s.c !== 'odin'); s.ids = ids; if (by === mypMe() && ids.length) hudHitmarker(false, false); if (s.c === 'odin' && PV.on) mypStunMe(ids);
   if (NET.on) netAll({ t: 'my', k: 'o', by, v: -1, e: -1, h: s.hit ? 1 : 0, x: m.x, y: m.y, z: m.z, l: ids });
 }
+// he comes up: the host (or I, alone) says who stood too near
+function mypErupt(s) {
+  if (NET.on && !NET.host) return; const P = MYP.magma, a = { x: s.at[0], y: s.at[1], z: s.at[2] }, ids = [];
+  for (const [id, b] of mypFoes(s.by)) if (Math.hypot(b.x - a.x, b.z - a.z) <= P.r + 0.3 && Math.abs(b.y - a.y) <= P.dy && mypSees(a, b)) ids.push(id);
+  for (const id of ids) { mypHurt(s.by, id, P.dmg, P.dmgAi, P.w, 0.6); mypBurns.push({ by: s.by, id, n: P.burn[0], t: P.every }); } s.ids = ids; if (s.by === mypMe() && ids.length) hudHitmarker(false, false); if (NET.on) netAll({ t: 'my', k: 'l', by: s.by, l: ids });
+}
+/* ---------- stunned: I can look about, nothing else ---------- */
+const mypStunned = () => timeNow < MYS.stunT && !player.dead;
+function mypStunMe(ids) { if (ids.indexOf(NET.me) < 0 || player.dead || timeNow < player.invT || timeNow < MYS.stunT + MYP.odin.safe) return; MYS.stunT = timeNow + MYP.odin.stun; if (KSM.open) ksMapClose(); wp.burstLeft = 0; wp.aimLatch = false; hudBanner('STUNNED', 'You can move again in 3 seconds', 2.6); }
+// nothing of mine moves or fires: stunned, or on my way under the ground
+const mypBusy = () => { if (mypStunned()) return true; if (!MYS.on.size) return false; const s = MYS.on.get(mypMe()); return !!s && s.c === 'magma' && s.ph !== 'back'; };
+// my eyes: down into the lava, under the ground, and up again
+function mypEye(y) { const s = MYS.on.size ? MYS.on.get(mypMe()) : null; if (!s || s.c !== 'magma' || player.dead) return y; const P = MYP.magma; return s.ph === 'wind' ? lerp(1.65, 0.12, sstep(0.1, 1, s.t / P.wind)) : s.ph === 'out' ? 0.12 : lerp(0.12, y > 1.3 ? 1.65 : y, sstep(0, 0.35, s.t)); }
+/* ---------- LAVA DIVE's map: the airstrike's, with another use ---------- */
+function mypMapOpen() { if (PV.on && PV.carry >= 0) { hudBanner('NOT WITH THE FLAG', '', 1.4); sfxUI('deny'); return; } KSM.dive = true; KSM.fl = 0; MYS.vUp = false; ksMapEl().classList.add('dive'); mypMapSide(); ksMapOpen(); if (!KSM.open) { KSM.dive = false; KSM.el.classList.remove('dive'); } }
+function mypMapSide() { let d = KSM.el.querySelector('#ksDive'); if (d) return; d = document.createElement('div'); d.id = 'ksDive'; d.innerHTML = '<b>LAVA DIVE</b><span id="ksDvN"></span><dl><dt>RANGE</dt><dd id="ksDvR"></dd></dl><em id="ksDvW"></em><ul><li><b>MOUSE</b>PICK THE SPOT</li><li id="ksDvF"><b>SCROLL · Q E</b>CHANGE FLOOR</li><li><b>CLICK</b>DIVE</li><li><b>RIGHT-CLICK · V</b>STAY HERE</li></ul>'; KSM.el.querySelector('#ksSide').appendChild(d); }
+// where he would come up for a spot on the map: the nearest free ground he could also walk to; on a map with floors, the floor chosen
+function mypSpot(x, z) {
+  const L = []; for (let l = 0; l < (NAV.n || 1); l++) { let c = navCell(x, z, player.pos.y); if (NAV.n > 1) { const cx = Math.floor((x - NAV.x0) / NAV.cs), cz = Math.floor((z - NAV.z0) / NAV.cs); if (cx < 0 || cz < 0 || cx >= NAV.w || cz >= NAV.h0) return L; c = l * LAY.lc + cz * NAV.w + cx; } c = nearestFree(c); if (c < 0) continue; const X = cellX(c), Z = cellZ(c), y = NAV.n > 1 || LAY.on ? navY[c] : groundH(X, Z); if (!isFinite(y) || Math.hypot(X - x, Z - z) > 3 || L.some(q => Math.abs(q[1] - y) < 1.5)) continue; if (NAV.n === 1 && !navReach(player.pos.x, player.pos.z, player.pos.y, X, Z, y)) continue; L.push([X, y, Z]); }
+  return L.sort((a, b) => a[1] - b[1]);
+}
+{ const s0 = ksMapSend; ksMapSend = function () {
+  if (!KSM.dive) return s0(); if (performance.now() - KSM.t0 < 250) return; const L = mypSpot(KSM.x, KSM.z), q = L[Math.min(KSM.fl, L.length - 1)]; if (!q) { sfxUI('deny'); return; } ksMapClose(); if (mypCan() && timeNow >= MYS.readyAt && !MYS.on.has(mypMe())) mypStart([r2(q[0]), r2(q[1]), r2(q[2])]);
+}; const c0 = ksMapClose; ksMapClose = function () { c0(); if (KSM.dive) { KSM.dive = false; const el = KSM.el; setTimeout(() => { if (!KSM.dive && el) el.classList.remove('dive'); }, 340); } };
+const k0 = ksMapKey; ksMapKey = function (c) { if (!KSM.dive) return k0(c); if (c === 'KeyV' && MYS.vUp) { ksMapClose(); ksSnd('tabOff'); } else if (c !== 'KeyV') k0(c); };
+const t0 = ksMapTurn; ksMapTurn = function (n) { if (!KSM.dive) return t0(n); const m = mypSpot(KSM.x, KSM.z).length; if (m > 1) { KSM.fl = ((Math.min(KSM.fl, m - 1) + (n > 0 ? 1 : -1)) % m + m) % m; ksSnd('turn'); } };
+const d0 = ksMapDraw; ksMapDraw = function () {
+  if (!KSM.dive) return d0(); const B = KSM.bake, cv = KSM.cv, c = KSM.ctx; if (!B || !c) return; const now = performance.now(); if (now - KSM.drawn < 10) return; KSM.drawn = now; const W = cv.width, H2 = cv.height, m = W / (B.x1 - B.x0), X = x => (x - B.x0) * m, Z = z => (z - B.z0) * m, u = W / 640;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(B.cv, 0, 0, W, H2);
+  if (NET.on) for (const p of NET.players.values()) { if (p.id === NET.me || !p.inRun || p.dead || !p.view || !PV.on || pvpFoe(p.id)) continue; c.fillStyle = pvpCol(p); c.beginPath(); c.arc(X(p.view.pos.x), Z(p.view.pos.z), 3.4 * u, 0, TAU); c.fill(); }
+  const f = camera.getWorldDirection(_ksA); c.save(); c.translate(X(player.pos.x), Z(player.pos.z)); c.rotate(Math.atan2(f.x, -f.z)); c.beginPath(); c.moveTo(0, -9.5 * u); c.lineTo(6.2 * u, 7.5 * u); c.lineTo(0, 3.6 * u); c.lineTo(-6.2 * u, 7.5 * u); c.closePath(); c.fillStyle = '#f0b429'; c.fill(); c.restore();
+  const L = mypSpot(KSM.x, KSM.z), n = Math.min(KSM.fl, L.length - 1), q = L[n], tx = X(q ? q[0] : KSM.x), tz = Z(q ? q[2] : KSM.z), k = 0.5 + 0.5 * Math.sin(now * 0.006), col = q ? '#ff7a2a' : '#8b9094';
+  c.beginPath(); c.arc(tx, tz, MYP.magma.r * m, 0, TAU); c.fillStyle = q ? `rgba(255,96,24,${(0.2 + 0.12 * k).toFixed(2)})` : 'rgba(139,144,148,.12)'; c.fill(); c.strokeStyle = col; c.lineWidth = 1.7 * u; c.stroke(); if (q) { c.beginPath(); c.arc(tx, tz, 1.6 * m, 0, TAU); c.fillStyle = '#ffb347'; c.fill(); }
+  const a = X(KSM.x), b = Z(KSM.z); c.strokeStyle = '#fff'; c.lineWidth = 1.3 * u; c.beginPath(); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { c.moveTo(a + i * 10 * u, b + j * 10 * u); c.lineTo(a + i * 3.5 * u, b + j * 3.5 * u); } c.stroke();
+  const rng = Math.round(Math.hypot(player.pos.x - KSM.x, player.pos.z - KSM.z)) + ' M', info = rng + L.length + n; if (info !== KSM.info) { KSM.info = info; const g = id => KSM.el.querySelector(id); g('#ksDvN').textContent = MAP.title || MAP.name || ''; g('#ksDvR').textContent = rng; g('#ksDvW').textContent = !q ? 'NO WAY UP HERE' : L.length > 1 ? 'FLOOR ' + (n + 1) + ' OF ' + L.length : ''; g('#ksDvF').style.display = L.length > 1 ? '' : 'none'; }
+}; }
+document.addEventListener('keyup', e => { if (e.code === 'KeyV') MYS.vUp = true; });
+{ const st = document.createElement('style'); st.textContent = '#ksDive{display:none;flex-direction:column}#ksMap.dive #ksDive{display:flex}#ksMap.dive #ksSide>:not(#ksDive){display:none!important}#ksDive>b{font-size:1.25em;letter-spacing:.2em;color:#ff8a3c}#ksDive>span{font-size:.76em;opacity:.7;margin:.15em 0 1.1em}#ksDive em{font-style:normal;color:#ffb347;margin:.7em 0;min-height:1.2em}#ksDive ul{list-style:none;margin:0;padding:0;font-size:.7em;line-height:1.5}#ksDive li{margin-bottom:.6em}#ksDive li b{display:block;opacity:.65;font-weight:600}'; document.head.appendChild(st); }
 function mypBurnTick(dt) {
   if (NET.on && !NET.host) return; const P = MYP.magma;
   for (let i = mypBurns.length - 1; i >= 0; i--) { const b = mypBurns[i]; if ((b.t -= dt) > 0) continue; b.t = P.every; const v = PV.on ? NET.players.get(b.id) : enemies.find(e => e.id === b.id), ok = PV.on ? mypFoe(b.by, v) : v && v.alive; if (!ok || b.n-- <= 0) { mypBurns.splice(i, 1); continue; } mypHurt(b.by, b.id, P.burn[1], P.burn[2], P.w, 0); }
@@ -31033,14 +31120,15 @@ function mypJudge(by, m) {
 function mypOut(s, m, hit) { if (s.ph === 'wind') { s.ph = 'out'; s.t = 0; } s.v = m.v | 0; s.e = m.e | 0; s.hit = hit; s.x = +m.x || 0; s.y = +m.y || 0; s.z = +m.z || 0; }
 function mypHostRx(p, d) {
   if (!p.inRun || pDead(p) || !mypOn()) return; const c = sk8pChar(cosOf(p.id)[2]), P = MYP[c]; if (!P || !P.cd) return;
-  if (d.k === 'w') { if (timeNow - (p.mypT === undefined ? -99 : p.mypT) < P.cd - 1.5) return; p.mypT = timeNow; mypAdd(p.id, c); netAll({ t: 'my', k: 'w', by: p.id }, false, p.id); }
+  if (d.k === 'w') { if (timeNow - (p.mypT === undefined ? -99 : p.mypT) < P.cd - 1.5) return; let at = null; if (c === 'magma') { if (!Array.isArray(d.p) || !d.p.every(v => isFinite(+v))) return; at = [+d.p[0], +d.p[1], +d.p[2]]; if (Math.abs(at[0]) > MAP.bounds.x + 6 || Math.abs(at[2]) > MAP.bounds.z + 6) return; } p.mypT = timeNow; const s = mypAdd(p.id, c), m = { t: 'my', k: 'w', by: p.id }; if (at) { s.at = at; m.p = at; } netAll(m, false, p.id); }
   else if (d.k === 'x') { const s = MYS.on.get(p.id); if (s && s.c === 'eclipse') { mypReveal(s); netAll({ t: 'my', k: 'x', by: p.id }, false, p.id); } }
   else if (d.k === 'o') { const s = MYS.on.get(p.id); if (s && s.ph === 'wind') mypJudge(p.id, { v: d.v === undefined ? -1 : d.v | 0, e: d.e === undefined ? -1 : d.e | 0, x: +d.x || 0, y: +d.y || 0, z: +d.z || 0 }); }
 }
 function mypRx(d) {
-  const by = d.by | 0; if (d.k === 'w') { const c = sk8pChar(cosOf(by)[2]); if (by !== NET.me && MYP[c]) mypAdd(by, c); return; }
+  const by = d.by | 0; if (d.k === 'w') { const c = sk8pChar(cosOf(by)[2]); if (by !== NET.me && MYP[c]) { const s = mypAdd(by, c); if (d.p) s.at = d.p; } return; }
+  if (d.k === 'l') { const s = MYS.on.get(by); if (s) { s.ids = Array.isArray(d.l) ? d.l : []; if (by === NET.me && s.ids.length) hudHitmarker(false, false); } return; }
   if (d.k === 'x') { const s = MYS.on.get(by); if (s) mypReveal(s); return; }
-  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (s.c !== 'levi') { s.ids = Array.isArray(d.l) ? d.l.slice(0, 40).map(i => i | 0) : []; if (by === NET.me) { s.hit = !!d.h; if (s.ids.length) hudHitmarker(false, false); } else mypOut(s, d, !!d.h); return; } if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
+  if (d.k === 'o') { const s = MYS.on.get(by); if (!s) return; s.sure = true; if (s.c !== 'levi') { s.ids = Array.isArray(d.l) ? d.l.slice(0, 40).map(i => i | 0) : []; if (s.c === 'odin' && PV.on) mypStunMe(s.ids); if (by === NET.me) { s.hit = !!d.h; if (s.ids.length) hudHitmarker(false, false); } else mypOut(s, d, !!d.h); return; } if (by === NET.me) { s.hit = !!d.h; if (!d.h && s.ph === 'pull') { s.ph = 'back'; s.t = 0; } } else mypOut(s, d, !!d.h); }
 }
 /* ---------- the bite, and the dragging ---------- */
 const mypPrey = s => s.v >= 0 ? mypPos(s.v) : s.e >= 0 || !PV.on ? (enemies.find(e => e.id === s.e) || {}).pos : null;
@@ -31063,13 +31151,13 @@ function mypDrag(s, e, a, P) {
   const dx = c.x - s.px, dz = c.z - s.pz, st = Math.hypot(dx, dz); if (st > 1e-4 && !rayWorld(s.px, c.y + 0.5, s.pz, dx / st, 0, dz / st, st + 0.35)) { s.px = c.x; s.pz = c.z; }
   if (e.cover) releaseCover(e); e.pos.set(s.px, Math.max(c.y, groundH(s.px, s.pz, c.y)), s.pz); if (e.root) e.root.position.copy(e.pos); e.path = null; e.repathT = 0.2; e.crouch = 0; if (e.state === 'cover' || e.state === 'peek') e.state = 'advance';
 }
-{ const u0 = updateEnemies; updateEnemies = function (dt) { u0(dt); if (!MYS.on.size || (NET.on && !NET.host)) return; for (const s of MYS.on.values()) if (s.c === 'levi' && s.ph === 'pull' && s.hit) { const a = mypPos(s.by), e = s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e); if (a && e) mypDrag(s, e, a, MYP.levi); } }; }
+{ const u0 = updateEnemies; updateEnemies = function (dt) { if (!(NET.on && !NET.host)) for (const e of enemies) if (e.zapT > timeNow) { e.stun = Math.max(e.stun, 0.2); e.wantFire = false; e.burstLeft = 0; e.aimSettle = 0.2; e.zx = e.pos.x; e.zz = e.pos.z; } u0(dt); if (!(NET.on && !NET.host)) for (const e of enemies) if (e.alive && e.zapT > timeNow) { e.pos.x = e.zx; e.pos.z = e.zz; if (e.root) { e.root.position.x = e.zx; e.root.position.z = e.zz; } } if (!MYS.on.size || (NET.on && !NET.host)) return; for (const s of MYS.on.values()) if (s.c === 'levi' && s.ph === 'pull' && s.hit) { const a = mypPos(s.by), e = s.v >= 0 ? (NET.players.get(s.v) || {}).brain : enemies.find(e => e.id === s.e); if (a && e) mypDrag(s, e, a, MYP.levi); } }; }
 // me: my own game carries me; I look and shoot as I like
 function mypDragMe(s, a, P, dt) {
   if (player.dead) return; player.climb = null; const c = mypCarry(s, a, P), p = player.pos, h = Math.max(dt, 0.008), lim = v => clamp(v, -26, 26); player.vel.set(lim((c.x - p.x) / h), lim((c.y - p.y) / h) + 16 * h, lim((c.z - p.z) / h)); player.onGround = false; player.sprint = false;
 }
 function mypTick(dt) {
-  if (MYS.press >= 0) { if (!mypCan()) MYS.press = -1; else if (!keys.KeyV) { MYS.press = -1; melStrike(); } else if (timeNow - MYS.press >= MYP.hold) mypStart(); }
+  if (MYS.press >= 0) { if (!mypCan() || mypBusy()) MYS.press = -1; else if (!keys.KeyV) { MYS.press = -1; melStrike(); } else if (timeNow - MYS.press >= MYP.hold) mypStart(); }
   const live = gameState === 'playing' || gameState === 'dead'; if (!live) { if (MYS.on.size) mypClear(); mypHud(); return; }
   const me = mypMe(); if (mypBurns.length) mypBurnTick(dt);
   for (const s of [...MYS.on.values()]) {
@@ -31095,10 +31183,11 @@ function mypTick(dt) {
 function mypRest(s, P, mine, a, dt) {
   if (s.c === 'eclipse' && mine && s.ph === 'out' && (wp.lastShotT > s.shot0 || wp.meleeA > 0 || player.nades < s.nd0)) { mypReveal(s); mypTell({ t: 'my', k: 'x' }); }
   if (s.ph === 'out' && s.shot0 === undefined) { s.shot0 = wp.lastShotT; s.nd0 = player.nades; }
-  if (s.ph === 'out' && s.t >= P.out) { s.ph = 'back'; s.t = 0; } if (s.ph === 'back' && s.t >= P.back) { mypEnd(s.by); return; }
+  if (s.c === 'magma' && mine && s.ph === 'out') { if (!s.moved) { s.moved = true; player.climb = null; player.pos.set(s.at[0], s.at[1] + 0.02, s.at[2]); player.vel.set(0, 0, 0); } player.invT = Math.max(player.invT, timeNow + 0.12); }          // (under the ground nothing touches him)
+  if (s.ph === 'out' && s.t >= P.out) { s.ph = 'back'; s.t = 0; if (s.c === 'magma' && s.at) mypErupt(s); } if (s.ph === 'back' && s.t >= P.back) { mypEnd(s.by); return; }
   const A = MYTH.act && MYTH.act[s.c]; if (!A) return; const o = s.o, p = NET.players.get(s.by), L = s.list; let n = 0, me = false;
   if (s.ids) for (const id of s.ids) { const q = PV.on ? mypPos(id) : (enemies.find(e => e.id === id) || {}).pos; if (!q) continue; const c = L[n] || (L[n] = [0, 0, 0]); c[0] = q.x; c[1] = q.y + 1.15; c[2] = q.z; n++; if (PV.on && id === mypMe()) me = true; } L.length = n;
-  o.mine = mine; o.me = me; o.list = L; o.hit = s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.ph = s.ph; o.u = clamp(s.t / P[s.ph], 0, 1); o.dt = dt; o.mate = !mine && !!p && PV.on && !pvpFoe(s.by) || !PV.on; A.frame(o);
+  o.mine = mine; o.me = me; o.list = L; o.hit = s.hit; o.root = mine ? null : p && p.av ? p.av.root : null; o.ax = a.x; o.ay = a.y; o.az = a.z; o.yaw = mine ? player.yaw : p ? p.tyaw || 0 : 0; o.pitch = mine ? player.pitch : p ? p.tpitch || 0 : 0; if (s.at) { o.dx = s.at[0]; o.dy = s.at[1]; o.dz = s.at[2]; } else o.dx = o.dy = o.dz = undefined; o.tx = s.x; o.ty = s.y; o.tz = s.z; o.ph = s.ph; o.u = clamp(s.t / P[s.ph], 0, 1); o.dt = dt; o.mate = !mine && !!p && PV.on && !pvpFoe(s.by) || !PV.on; A.frame(o);
 }
 /* ---------- what I see of it: ready or how long, under the grenades ---------- */
 let _mypEl = null;
@@ -31115,7 +31204,7 @@ function mypHud() {
 /* ---------- the lobby switch ---------- */
 const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">MYTHIC POWERS <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
 function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; saveSettings(); netLobbySync(); sfxUI('hover'); }
-queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD ERUPTS, ECLIPSE GOES UNSEEN, ALLFATHER THROWS LIGHTNING, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes }); });
+queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD DIVES THROUGH LAVA TO ANY SPOT ON THE MAP, ECLIPSE GOES UNSEEN, ALLFATHER STUNS EVERYONE, LEVIATHAN SNATCHES.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes, mypSpot, mypStunned, mypBusy, KSM, ksMapSend: () => ksMapSend(), keys }); });
 // worked out ahead, in the menu and the lobby, one at a time: my own power, and in a room everybody's
 { let at = 0, i = 0; const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (gameState !== 'menu') return; const n = performance.now(); if (n - at < 700) return; at = n; const L = NET.on ? MYP_IDS : [mypMine()], c = L[i++ % L.length]; if (!c || SK8P.q.length || SK7Q.length) return; const A = c === 'levi' ? MYTH.snatch : MYTH.act && MYTH.act[c]; if (A && A.prep) try { A.prep(); } catch (e) { console.warn('power', c, e); } }; }
 /* ---------- bots that snipe ---------- */
