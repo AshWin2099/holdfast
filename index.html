@@ -8280,7 +8280,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 51, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 52, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -33645,7 +33645,7 @@ function mypRest(s, P, mine, a, dt) {
 /* ---------- what I see of it: ready or how long, under the grenades ---------- */
 let _mypEl = null;
 function mypHud() {
-  const c = mypMine(), show = !!c && (gameState === 'playing') && mypOn() && !player.dead, P = MYP[c], left = show ? Math.max(0, MYS.readyAt - timeNow) : 0, say = show ? (left > 0 ? P.name + '  ' + Math.ceil(left) + ' S' : c === 'necro' ? (NT.souls ? 'HOLD [V]  ' + P.name + ' · ' + NT.souls : 'RAISE DEAD · KILL SOMEONE FIRST') : 'HOLD [V]  ' + P.name) : '';
+  const c = mypMine(), show = !!c && (gameState === 'playing') && mypOn() && !player.dead, P = MYP[c], left = show ? Math.max(0, MYS.readyAt - timeNow) : 0, say = show ? (left > 0 ? P.name + (c === 'necro' && NT.souls ? ' · ' + NT.souls + ' OF ' + NTP.max : '') + '  ' + Math.ceil(left) + ' S' : c === 'necro' ? (NT.souls ? 'HOLD [V]  ' + P.name + ' · ' + NT.souls + ' OF ' + NTP.max : 'RAISE DEAD · KILL SOMEONE FIRST') : 'HOLD [V]  ' + P.name) : '';
   if (say === MYS.say) return; if (!_mypEl) { _mypEl = document.createElement('div'); _mypEl.id = 'mypHud'; const s = $('slots'); s.parentNode.insertBefore(_mypEl, s); }
   if (say && left <= 0 && / S$/.test(MYS.say)) sfxUI('tick'); MYS.say = say; _mypEl.textContent = say; _mypEl.className = !say ? 'hidden' : left > 0 ? 'wait' : '';
 }
@@ -33764,25 +33764,27 @@ queueMicrotask(() => { COS_TABS.sk[3] = COS_TABS.sk[3].replace('MYTHICS HAVE A P
 // RAISE DEAD: the host keeps the raised (NT.L), walks and fires them; ten times a second everybody hears where they are.  They are no hostiles and no players: they are on no list, in no count.
 // Whoever fights their master can shoot them, and hostiles and bots go for them when they are near.
 const NT = { L: [], B: new Map(), souls: 0, dead: new Map(), next: 1, sendT: 0, quiet: 0, shots: [], hist: [], hT: 0, lureT: 0 };          // B: id -> the body on this screen; dead: (host) player -> the names of the last two he killed
-const NTP = { max: 2, hp: 100, life: 12, rise: 0.9, speed: 4.9, range: 30, near: 13, acc: 0.6, dmg: 8, dmgAi: 26, burst: 4, rof: 0.13, pause: [0.55, 0.9], lure: 17, w: 'raised', back: 4, step: 0.1 };
+const NTP = { max: 5, hp: 100, life: 12, rise: 0.9, speed: 4.9, range: 30, near: 13, acc: 0.6, dmg: 8, dmgAi: 26, burst: 4, rof: 0.13, pause: [0.55, 0.9], lure: 17, w: 'raised', back: 4, step: 0.1 };
 const ntHost = () => !NET.on || NET.host;
 const ntHeir = by => NET.on ? NET.players.get(by) : null;
 // is this one (a player's number) an enemy of the master of these
 const ntFoe = (by, id) => { const v = NET.players.get(id); return PV.on && !!v && mypFoeOf(by, v); };
-function ntSoul(by, name) { const L = NT.dead.get(by) || []; L.push(String(name || '').slice(0, 14)); while (L.length > NTP.max) L.shift(); NT.dead.set(by, L); }
+function ntSoul(by, name) { const k = by === mypMe() ? null : ntHeir(by); if (by === mypMe() ? player.dead : k && pDead(k)) return; const L = NT.dead.get(by) || []; L.push(String(name || '').slice(0, 14)); while (L.length > NTP.max) L.shift(); NT.dead.set(by, L); }
 { const k0 = pvpKillIn; pvpKillIn = function (vid, m) { const v = NET.players.get(vid), k = NET.players.get(m.by | 0); if (PV.live && v && k && k !== v && !(pvpTeams() && k.team === v.team)) ntSoul(k.id, v.name.replace(/^BOT /, '')); return k0.apply(this, arguments); };
   const e0 = killEnemy; killEnemy = function (e, info) { if (!PV.on && info && info.byPlayer && ntHost()) ntSoul(info.by === undefined ? mypMe() : info.by | 0, ''); return e0.apply(this, arguments); };
-  const c0 = czKill; czKill = function () { const r = c0.apply(this, arguments); if (NT.souls < NTP.max) { NT.souls++; } return r; }; }
+  const c0 = czKill; czKill = function () { const r = c0.apply(this, arguments); if (NT.souls < NTP.max && !player.dead) { NT.souls++; } return r; }; }
 
 /* ---------- the host: up they come ---------- */
-function ntSpot(a, yaw, side) {
-  for (const [an, r] of [[0.85, 1.9], [1.5, 1.8], [2.3, 1.9], [0.3, 2.6]]) { const t = yaw + an * side, x = a.x - Math.sin(t) * r, z = a.z - Math.cos(t) * r, c = navCell(x, z, a.y); if (c < 0 || navBlocked[c]) continue; const y = groundH(x, z, a.y); if (Math.abs(y - a.y) > 1.2 || !losClear(a.x, a.y + 1, a.z, x, y + 1, z)) continue; return [x, y, z]; }
+// a place of its own for each of them, in a half ring round him: free ground, on his floor, in his sight
+const NT_RING = [[0.85, 1.9], [-0.85, 1.9], [1.7, 2], [-1.7, 2], [0, 2.8], [2.5, 2.1], [-2.5, 2.1], [0.45, 3.2], [-0.45, 3.2]];
+function ntSpot(a, yaw, used) {
+  for (const [an, r] of NT_RING) { const t = yaw + an, x = a.x - Math.sin(t) * r, z = a.z - Math.cos(t) * r, c = navCell(x, z, a.y); if (c < 0 || navBlocked[c] || used.some(q => Math.hypot(q[0] - x, q[2] - z) < 0.9)) continue; const y = groundH(x, z, a.y); if (Math.abs(y - a.y) > 1.2 || !losClear(a.x, a.y + 1, a.z, x, y + 1, z)) continue; return [x, y, z]; }
   return [a.x, a.y, a.z];
 }
 function ntRaise(by) {
   const a = mypPos(by), names = (NT.dead.get(by) || []).slice(); if (!a) return 0; const p = ntHeir(by), yaw = by === mypMe() ? player.yaw : p ? p.tyaw || 0 : 0, n = clamp(names.length, 1, NTP.max); NT.dead.delete(by);
   for (const r of NT.L.filter(r => r.by === by)) ntGone(r);
-  for (let i = 0; i < n; i++) { const q = ntSpot(a, yaw, i ? -1 : 1), id = NT.next++, r = { id, by, name: names[i] || '', pos: new THREE.Vector3(q[0], q[1], q[2]), yaw: yaw + Math.PI, pitch: 0, hp: NTP.hp, t: 0, eng: 0, tgt: null, thinkT: rand(0.1), path: null, pi: 0, pathT: 0, burst: 0, shotT: 0, pauseT: 0.4, los: false, d: 99, set: 0, side: Math.random() < 0.5 ? 1 : -1, sideT: 0 };
+  const used = []; for (let i = 0; i < n; i++) { const q = ntSpot(a, yaw, used); used.push(q); const id = NT.next++, r = { id, by, name: names[i] || '', pos: new THREE.Vector3(q[0], q[1], q[2]), yaw: yaw + Math.PI, pitch: 0, hp: NTP.hp, t: 0, eng: 0, tgt: null, thinkT: rand(0.1), path: null, pi: 0, pathT: 0, burst: 0, shotT: 0, pauseT: 0.4, los: false, d: 99, set: 0, side: Math.random() < 0.5 ? 1 : -1, sideT: 0 };
     r.view = { pos: r.pos, eyeCur: 1.6, speedH: 0, crouch: false, onGround: true, campT: 0, pid: -1, mod: { settle: 1, farAcc: 1 }, nt: r }; NT.L.push(r); }
   NT.sendT = 0; return n;
 }
@@ -33880,9 +33882,9 @@ function ntRewind(s) {
 }; }
 { const t0 = mypTick; mypTick = function (dt) {
   t0(dt); const live = gameState === 'playing' || gameState === 'dead'; if (!live) { if (NT.L.length || NT.B.size) ntClear(); return; }
-  { const c = mypMine(), P = MYP[c]; MYTH.ready = P ? 1 - clamp((MYS.readyAt - timeNow) / P.cd, 0, 1) : 1; } ntRemember(dt); if (ntHost()) ntSim(dt); ntBodies(dt); ntSend(dt);
+  { const c = mypMine(), P = MYP[c]; MYTH.ready = P ? 1 - clamp((MYS.readyAt - timeNow) / P.cd, 0, 1) : 1; } ntRemember(dt); if (player.dead) NT.souls = 0; if (ntHost()) { for (const by of [...NT.dead.keys()]) { const p = by === mypMe() ? null : ntHeir(by); if (by === mypMe() ? player.dead : !p || pDead(p)) NT.dead.delete(by); } ntSim(dt); } ntBodies(dt); ntSend(dt);
 }; const n0 = newRun; newRun = function () { ntClear(); return n0.apply(this, arguments); }; const c0 = mypClear; mypClear = function () { c0(); ntClear(); }; }
-queueMicrotask(() => { COS_TABS.sk[3] = COS_TABS.sk[3].replace('FROST TITAN BLINDS THEM IN A BLIZZARD.', 'FROST TITAN BLINDS THEM IN A BLIZZARD, NECROMANCER RAISES THE LAST TWO HE KILLED, TIME KING GOES BACK 4 SECONDS.'); if (window.__game) Object.assign(window.__game, { NT, NTP, ntRaise, ntHurt, ntPath, ntClear, ntSoul }); });
+queueMicrotask(() => { COS_TABS.sk[3] = COS_TABS.sk[3].replace('FROST TITAN BLINDS THEM IN A BLIZZARD.', 'FROST TITAN BLINDS THEM IN A BLIZZARD, NECROMANCER RAISES UP TO 5 HE KILLED IN ONE LIFE, TIME KING GOES BACK 4 SECONDS.'); if (window.__game) Object.assign(window.__game, { NT, NTP, ntRaise, ntHurt, ntPath, ntClear, ntSoul }); });
 
 /* ---------- TIME KING, killed: a moment in which he may still go back ----------
    The hit that would kill him while REWIND is ready does not count yet: for NTP.brink seconds he stands still, cannot act and cannot be hurt, a golden clock at his feet.  V: he goes back (with at most
@@ -33977,7 +33979,7 @@ const MYTH_SAYS = {
   eclipse: P => `Turn invisible for ${P.out} seconds. Shooting, striking or throwing ends it early.`,
   odin: P => `Lightning hits every enemy who is out in the open: ${P.dmg} damage, and they can't move or shoot for ${P.stun} seconds. Anyone under a roof is safe.`,
   frost: P => `A blizzard moves with you for ${P.out} seconds. Enemies inside can barely see, move at half speed and lose ${P.dmg} life a second. After ${P.cold} seconds inside they freeze solid.`,
-  necro: P => `The last ${NTP.max} people you killed rise as skeletons and fight for you for ${NTP.life} seconds. You need a kill first. They fall if you die.`,
+  necro: P => `Every kill saves a skeleton, up to ${NTP.max}. They all rise at once and fight for you for ${NTP.life} seconds. If you die, they fall and your saved kills are gone.`,
   timek: P => `Go back to where you were ${NTP.back} seconds ago, and get back the life and armor you had then. Killed? Press V within ${NTP.brink} seconds to undo it, with half life and a ${NTP.brinkCd} second wait.`,
   hydra: () => `You start with 1 head and ${HYD.hp} life. Every kill grows another head with ${HYD.hp} more, up to ${HYD.max}. Run out of life and you lose a head. You only die with the last one. No armor in multiplayer.`
 };
