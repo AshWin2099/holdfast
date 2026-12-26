@@ -679,6 +679,11 @@ html.hol .hfMark svg{overflow:visible}
 @media (max-height:720px){#hol .w,#hol .l{background-size:250px auto}}
 html.hol #menu.boot #bootBar i,html.hol #menu.front #frontRow .btn::before{background:repeating-linear-gradient(-67deg,#d8262c 0 8px,#f6f3ee 8px 16px)}
 @media (prefers-reduced-motion:reduce){#hol i{animation:none!important}}
+
+#mythInfo{flex:none;height:9.4em;box-sizing:border-box;margin-top:.7em;padding:.75em .95em .5em;background:rgba(233,237,232,.06);border-left:3px solid #ff3b6b;overflow:hidden}
+#mythInfo em{display:block;font-style:normal;font-size:.66em;letter-spacing:.16em;color:var(--dim);margin-bottom:.25em}#mythInfo b{font-size:1.15em;font-weight:600;letter-spacing:.1em;color:var(--fg);margin-right:.7em}#mythInfo i{font-style:normal;font-size:.74em;letter-spacing:.08em;color:var(--plate)}
+#mythInfo p{margin:.45em 0 0;font-size:.9em;line-height:1.42;letter-spacing:.01em;color:var(--fg);text-transform:none}
+#smith.lk #smCamos.sk .smC.ask em{letter-spacing:0;font-size:.58em;white-space:nowrap}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
@@ -777,7 +782,7 @@ window.__holSeason=q?q==='1':m===11||m===0&&d.getDate()<7;if(window.__holSeason&
   <div id="lkTop"><div id="lkTitle">LOCKER</div><div id="smTabs"></div><div id="lkRight"><div id="lkBank"></div><button id="lkWeek" class="lkBtn">CHALLENGES</button><button id="smBack" class="lkBtn">BACK</button></div></div>
   <div id="smGuns"></div>
   <div id="smBars"></div>
-  <div id="smSide"><div id="lkSub"></div><div id="lkHead"></div><div id="smList"></div></div>
+  <div id="smSide"><div id="lkSub"></div><div id="lkHead"></div><div id="smList"></div><div id="mythInfo" class="hidden"></div></div>
   <div id="lkFoot"><span id="lkHint">DRAG TO TURN · SCROLL TO ZOOM</span><span id="smMsg"></span></div>
 </div>
 
@@ -33936,6 +33941,25 @@ function holStep() {
 function holSet(on) { HOL.on = on; document.documentElement.classList.toggle('hol', on); try { localStorage.setItem('holdfast_holiday', on ? '1' : '0'); } catch (e) { } holTick(); }
 // SETTINGS gets a line for it while the season lasts
 if (window.__holSeason && $('musT')) { const r = document.createElement('div'); r.className = 'optR'; r.innerHTML = '<span>HOLIDAY THEME</span><select id="holT"><option value="on">ON</option><option value="off">OFF</option></select><span></span>'; const row = $('musT').closest('.optR'); row.parentNode.insertBefore(r, row.nextSibling); $('holT').value = HOL.on ? 'on' : 'off'; $('holT').onchange = () => holSet($('holT').value === 'on'); }
+
+/* ===================== the locker says what a mythic does ===================== */
+// one plain text for each, with the numbers of the rules themselves (MYP, NTP, HYD), so that a change there is a change here
+const MYTH_SAYS = {
+  levi: P => `A sea serpent bursts from his back and grabs the enemy you aim at, up to ${P.reach} m away, for ${P.dmg} damage. If they live, it drags them to you. You can both shoot while it does.`,
+  magma: P => `Sink into the ground and pick any spot on the map. You erupt there for ${P.dmg} damage to every enemy within ${P.r} m, and they burn for ${P.burn[0] * P.burn[1]} more. Not while you carry the flag.`,
+  eclipse: P => `Turn invisible for ${P.out} seconds. Shooting, striking or throwing ends it early.`,
+  odin: P => `Lightning hits every enemy who is out in the open: ${P.dmg} damage, and they can't move or shoot for ${P.stun} seconds. Anyone under a roof is safe.`,
+  frost: P => `A blizzard moves with you for ${P.out} seconds. Enemies inside can barely see, move at half speed and lose ${P.dmg} life a second. After ${P.cold} seconds inside they freeze solid.`,
+  necro: P => `The last ${NTP.max} people you killed rise as skeletons and fight for you for ${NTP.life} seconds. You need a kill first. They fall if you die.`,
+  timek: P => `Go back to where you were ${NTP.back} seconds ago, and get back the life and armor you had then. Enemies see a golden ghost where you will come out.`,
+  hydra: () => `You start with 1 head and ${HYD.hp} life. Every kill grows another head with ${HYD.hp} more, up to ${HYD.max}. Run out of life and you lose a head. You only die with the last one. No armor in multiplayer.`
+};
+function mythSays(c) { const f = MYTH_SAYS[c]; if (!f) return null; const P = MYP[c]; return c === 'hydra' ? { name: 'MANY HEADS', how: 'ALWAYS ON', text: f() } : P ? { name: P.name, how: `HOLD [V] · EVERY ${P.cd} SECONDS`, text: f(P) } : null; }
+function mythBox() {
+  const el = $('mythInfo'); if (!el) return; const on = SM.tab === 'sk'; el.classList.toggle('hidden', !on); if (!on) return; const v = (SM.hovCos || SM.pick || '').split(':'), id = v[0] === 's' ? v[1] : cosMine()[2], S = SKIN_BY[id], c = S && S.char, d = c ? mythSays(c) : null, key = d ? c : S && id ? 'none' : ''; if (el._k === key) return; el._k = key;
+  el.innerHTML = d ? `<em>${escH(S.name)}</em><b>${d.name}</b><i>${d.how}</i><p>${escH(d.text)}</p>` : `<em>${key ? 'NO ABILITY' : 'ABILITIES'}</em><p>${key ? 'This one is a look only.' : ''} Every mythic has an ability of its own. Click one to see what it does. They are off in Gun Game, the castle and the campaign.</p>`;
+}
+{ const v0 = smithView; smithView = function () { const r = v0.apply(this, arguments); mythBox(); return r; }; const p0 = smithPaint; smithPaint = function () { const r = p0.apply(this, arguments); mythBox(); return r; }; }
 
 window.__game = { HOL, holSet, holPlace, mypNoName,
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
