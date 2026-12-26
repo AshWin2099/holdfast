@@ -10071,7 +10071,7 @@ function pvpTick(dt) {
   if (PV.mode === 'siege') { const mt = sgTeamOf(NET.me); for (const e of enemies) if (e.alive && e.sg && e.sg.team !== mt) PV.foes.push(e); }          // (the other side's soldiers can be shot like any opponent)
   // an opponent's name shows only while you can see them, never while they crouch and never through smoke; a team-mate's always does, and so does the Warden's (through smoke: only his compass mark)
   PV.tagT -= dt;
-  if (PV.tagT <= 0) { PV.tagT = 0.15; const c = camera.position; for (const p of NET.players.values()) { const a = p.av; if (!a || a.dying) continue; const foe = pvpFoe(p.id), wd = PV.mode === 'warden' && p.id === PV.wd; a.seen = !foe || wd || (!p.view.crouch && a.dist < 70 && losClear(c.x, c.y, c.z, a.hc.x, a.hc.y, a.hc.z)); a.tag.visible = a.seen && (!foe || !smokeBlocks(c.x, c.y, c.z, a.hc.x, a.hc.y, a.hc.z)); } }
+  if (PV.tagT <= 0) { PV.tagT = 0.15; const c = camera.position; for (const p of NET.players.values()) { const a = p.av; if (!a || a.dying) continue; const foe = pvpFoe(p.id), wd = PV.mode === 'warden' && p.id === PV.wd; a.seen = !foe || wd || (!p.view.crouch && a.dist < 70 && losClear(c.x, c.y, c.z, a.hc.x, a.hc.y, a.hc.z)); a.tag.visible = a.seen && !(foe && mypNoName(p.id)) && (!foe || !smokeBlocks(c.x, c.y, c.z, a.hc.x, a.hc.y, a.hc.z)); } }
   if (PV.mode === 'siege') { sgClient(dt); sgClient2(dt); }
   if (PV.mode === 'snd') sdClient(dt);          // (one life a round: nobody is back until the next one)
   else if (player.dead && gameState === 'dead' && !NET.over) { PV.respT -= dt; setText($('coopMsg'), PV.respT > 0 ? 'BACK IN ' + Math.ceil(PV.respT) : ''); if (PV.respT <= 0) pvpRespawn(); }
@@ -32310,7 +32310,7 @@ function mypStart(at) {
   const s = mypAdd(mypMe(), c), m = { t: 'my', k: 'w' }; if (at) { s.at = at; m.p = at; } mypTell(m);
 }
 function mypTell(m) { if (!NET.on) return; if (NET.host) { m.by = NET.me; netAll(m); } else netSend(m); }
-function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, ids: null, list: [], shot: wp.lastShotT, o: { id: by } }; MYS.on.set(by, s); if (c === 'odin') mypSkyWarn(by); return s; }
+function mypAdd(by, c) { const o = MYS.on.get(by); if (o) mypEnd(by); const s = { by, c, t: 0, ph: 'wind', v: -1, e: -1, hit: false, sure: false, x: 0, y: 0, z: 0, done: false, ids: null, list: [], shot: wp.lastShotT, o: { id: by } }; MYS.on.set(by, s); if (c === 'frost') PV.tagT = 0; if (c === 'odin') mypSkyWarn(by); return s; }
 function mypEnd(by) { if (!MYS.on.delete(by)) return; if (MYTH.snatch && MYTH.snatch.done) MYTH.snatch.done(by); if (MYTH.act) for (const k in MYTH.act) if (MYTH.act[k].done) MYTH.act[k].done(by); }
 function mypClear() { for (const id of [...MYS.on.keys()]) mypEnd(id); mypBurns.length = 0; MYS.stunT = -9; MYS.zapT = -99; MYS.press = -1; MYS.readyAt = -99; }
 
@@ -32399,6 +32399,7 @@ function mypBurnTick(dt) {
 // ECLIPSE in his blackout: is this one (a player's view) out of sight for something this far off
 // WHITEOUT: how much of the way between two places runs through somebody's snow; whose: only domes this one is no friend of (him: his number, or -1 for a hostile)
 const mypIn = (s, p) => Math.hypot(p.x - s.x, p.z - s.z) < MYP.frost.r && p.y > s.y - 3 && p.y < s.y + MYP.frost.h;
+const mypNoName = id => { const s = MYS.on.size ? MYS.on.get(id) : null; return !!s && s.c === 'frost'; };
 const mypMate = (by, id) => { if (id === by) return true; if (id < 0) return false; const v = NET.players.get(id); return !!v && !mypFoeOf(by, v); };
 const mypFoeOf = (by, v) => { const a = NET.players.get(by); return v.id !== by && !(pvpTeams() && a && v.team === a.team) && !(PV.mode === 'warden' && (v.id === PV.wd) === (by === PV.wd)); };
 function mypVeil(a, b, him) {
@@ -32685,7 +32686,7 @@ function holSet(on) { HOL.on = on; document.documentElement.classList.toggle('ho
 // SETTINGS gets a line for it while the season lasts
 if (window.__holSeason && $('musT')) { const r = document.createElement('div'); r.className = 'optR'; r.innerHTML = '<span>HOLIDAY THEME</span><select id="holT"><option value="on">ON</option><option value="off">OFF</option></select><span></span>'; const row = $('musT').closest('.optR'); row.parentNode.insertBefore(r, row.nextSibling); $('holT').value = HOL.on ? 'on' : 'off'; $('holT').onchange = () => holSet($('holT').value === 'on'); }
 
-window.__game = { HOL, holSet, holPlace,
+window.__game = { HOL, holSet, holPlace, mypNoName,
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
   FW, FOS, FO_BR, FO_FALLS, FO_DECKS, foSet, foHurt, foShot, foH, terrH, foOut, foFallPose, foBridgeY, foBridgeAt, foClear, foInLane, foHutAt, foDeck, get linkD() { return linkD; }, streamZ, inStream, netOutNow: () => { const m = []; foOutNet(m); return m; },
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
