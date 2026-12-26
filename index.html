@@ -5815,6 +5815,7 @@ function damagePlayer(amt, sx, sz) {
   if (player.hp <= 0) {
     if (hydLose()) { }          // HYDRA: a head less
     else if (MOD.perk.wind && !player.windUsed) { player.windUsed = true; player.hp = 30; player.invT = timeNow + 1.2; hudBanner('SECOND WIND', 'Back on 30 health · get to cover', 1.8); sfxUI('clear'); }
+    else if (ntBrink(sx, sz)) { }          // TIME KING may still go back
     else if (NET.on && netGoDown()) { }          // co-op: down, not out
     else { player.hp = 0; player.dead = true; onPlayerDeath(); }
   }
@@ -7857,6 +7858,7 @@ function buyItem(id) {
 function onKeyDown(e) {
   if (gameState !== 'playing' || paused || player.down) return;
   const c = e.code;
+  if (NT.br) { if (c === 'KeyV') ntSave(); return; }          // (TIME KING, killed: only V counts)
   if (CAM.on && camKey(c)) return;
   if (KSM.open) { ksMapKey(c); return; }
   if (PV.on && PV.mode === 'siege' && sgKey(c)) return;          // (at the supply table the number keys buy)
@@ -8278,7 +8280,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 50, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 51, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -10764,7 +10766,7 @@ function sdClient(dt) {
     if (att && c.st === 0 && c.by === NET.me && S.ph === 1) { const s = sdSiteAt(P.pos.x, P.pos.y, P.pos.z); if (s >= 0) { can = true; what = 'PLANT ON ' + 'AB'[s]; } }
     else if (!att && c.st === 2 && Math.hypot(P.pos.x - c.x, P.pos.z - c.z) < PVP.sndReach && Math.abs(P.pos.y - c.y) < 2.5 && losClear(P.pos.x, P.pos.y + 1.2, P.pos.z, c.x, c.y + 0.4, c.z)) { can = true; what = 'DEFUSE'; }
   }
-  const hold = can && !!keys.KeyE && P.onGround; S.busy = hold; if (hold) { mouse.l = false; wp.aimLatch = false; }
+  const hold = can && !!keys.KeyE && P.onGround && !NT.br; S.busy = hold; if (hold) { mouse.l = false; wp.aimLatch = false; }
   if ((hold ? 1 : 0) !== S.sent) { S.sent = hold ? 1 : 0; if (NET.host) { if (me) me.sdUse = S.sent; } else netSend({ t: 'sx', on: S.sent }); }
   const prog = att ? (S.pb === NET.me ? S.pp : 0) : (S.db === NET.me ? S.dp : 0), bar = `[${'█'.repeat(Math.round(prog * 12))}${'░'.repeat(12 - Math.round(prog * 12))}]`;
   let msg = '';
@@ -33436,7 +33438,7 @@ const mypPos = id => { if (id === mypMe()) return player.pos; const p = NET.play
 const mypCan = () => gameState === 'playing' && !paused && !buyOpen && !player.dead && !player.down && !player.climb && mypOn() && !!mypMine();
 const mypReady = () => mypCan() && timeNow >= MYS.readyAt && !MYS.on.has(mypMe()) && !pvpHold();
 
-function mypPress() { if (mypReady()) MYS.press = timeNow; else melStrike(); }
+function mypPress() { if (NT.br) { ntSave(); return; } if (mypReady()) MYS.press = timeNow; else melStrike(); }
 function mypStart(at) {
   MYS.press = -1; const c = mypMine(), P = MYP[c]; if (!c) return; if (c === 'magma' && !at) { mypMapOpen(); return; } MYS.readyAt = timeNow + P.cd; if (EMO.me.on) emoMeStop(true);
   const s = mypAdd(mypMe(), c), m = { t: 'my', k: 'w' }; if (at) { s.at = at; m.p = at; } mypTell(m);
@@ -33496,7 +33498,7 @@ function mypErupt(s) {
 const mypStunned = () => timeNow < MYS.stunT && !player.dead;
 function mypStunMe(ids) { if (ids.indexOf(NET.me) < 0 || player.dead || timeNow < player.invT || timeNow < (MYS.zapT || -99) + MYP.odin.safe) return; MYS.stunT = MYS.zapT = timeNow + MYP.odin.stun; if (KSM.open) ksMapClose(); wp.burstLeft = 0; wp.aimLatch = false; hudBanner('STUNNED', 'You can move again in 3 seconds', 2.6); }
 // nothing of mine moves or fires: stunned, or on my way under the ground
-const mypBusy = () => { if (mypStunned()) return true; if (!MYS.on.size) return false; const s = MYS.on.get(mypMe()); return !!s && (s.c === 'magma' || s.c === 'timek') && s.ph !== 'back'; };
+const mypBusy = () => { if (NT.br || mypStunned()) return true; if (!MYS.on.size) return false; const s = MYS.on.get(mypMe()); return !!s && (s.c === 'magma' || s.c === 'timek') && s.ph !== 'back'; };
 // my eyes: down into the lava, under the ground, and up again
 function mypEye(y) { const s = MYS.on.size ? MYS.on.get(mypMe()) : null; if (!s || s.c !== 'magma' || player.dead) return y; const P = MYP.magma; return s.ph === 'wind' ? lerp(1.65, 0.12, sstep(0.1, 1, s.t / P.wind)) : s.ph === 'out' ? 0.12 : lerp(0.12, y > 1.3 ? 1.65 : y, sstep(0, 0.35, s.t)); }
 /* ---------- LAVA DIVE's map: the airstrike's, with another use ---------- */
@@ -33859,7 +33861,7 @@ function ntClear() { for (const a of [...NT.B.values()]) ntDrop(a, true); NT.L.l
 
 /* ---------- TIME KING: the last four seconds of me ---------- */
 function ntRemember(dt) {
-  const P = player, H = NT.hist; if (P.dead || P.down || gameState !== 'playing' || mypMine() !== 'timek') { H.length = 0; return; } const run = MYS.on.get(mypMe()); if (run && run.c === 'timek' && run.ph !== 'back') return; if ((NT.hT -= dt) > 0) return; NT.hT = NTP.step;
+  const P = player, H = NT.hist; if (P.dead || P.down || gameState !== 'playing' || mypMine() !== 'timek') { H.length = 0; return; } if (NT.br) return; const run = MYS.on.get(mypMe()); if (run && run.c === 'timek' && run.ph !== 'back') return; if ((NT.hT -= dt) > 0) return; NT.hT = NTP.step;
   const l = H[H.length - 1]; if (l && Math.hypot(P.pos.x - l[0], P.pos.y - l[1], P.pos.z - l[2]) > 5) H.length = 0; H.push([P.pos.x, P.pos.y, P.pos.z, P.hp, P.armor, timeNow]); while (H.length && timeNow - H[0][5] > NTP.back + 0.05) H.shift();
 }
 function ntPath() { const H = NT.hist; if (H.length < 8) return null; const L = [[r2(player.pos.x), r2(player.pos.y), r2(player.pos.z)]]; for (let i = H.length - 4; i > 0; i -= 3) L.push([r2(H[i][0]), r2(H[i][1]), r2(H[i][2])]); L.push([r2(H[0][0]), r2(H[0][1]), r2(H[0][2])]); return L; }
@@ -33881,6 +33883,31 @@ function ntRewind(s) {
   { const c = mypMine(), P = MYP[c]; MYTH.ready = P ? 1 - clamp((MYS.readyAt - timeNow) / P.cd, 0, 1) : 1; } ntRemember(dt); if (ntHost()) ntSim(dt); ntBodies(dt); ntSend(dt);
 }; const n0 = newRun; newRun = function () { ntClear(); return n0.apply(this, arguments); }; const c0 = mypClear; mypClear = function () { c0(); ntClear(); }; }
 queueMicrotask(() => { COS_TABS.sk[3] = COS_TABS.sk[3].replace('FROST TITAN BLINDS THEM IN A BLIZZARD.', 'FROST TITAN BLINDS THEM IN A BLIZZARD, NECROMANCER RAISES THE LAST TWO HE KILLED, TIME KING GOES BACK 4 SECONDS.'); if (window.__game) Object.assign(window.__game, { NT, NTP, ntRaise, ntHurt, ntPath, ntClear, ntSoul }); });
+
+/* ---------- TIME KING, killed: a moment in which he may still go back ----------
+   The hit that would kill him while REWIND is ready does not count yet: for NTP.brink seconds he stands still, cannot act and cannot be hurt, a golden clock at his feet.  V: he goes back (with at most
+   NTP.half of his life, no armor, and a longer wait until the next).  Otherwise he dies of that same hit, by the same hand.  So no kill is ever counted and taken back. */
+Object.assign(NTP, { brink: 1.5, half: 0.5, brinkCd: 45 }); Object.assign(NT, { br: null, brs: new Map() });          // br: mine; brs: everybody's, id -> since when
+function ntBrink(sx, sz) {
+  const P = player; if (NT.sure || mypMine() !== 'timek' || !mypOn() || (PV.on && (PV.end || PV.carry >= 0))) return false; const run = MYS.on.get(mypMe());
+  if (run && run.c === 'timek' && run.ph === 'wind') { P.hp = 1; P.invT = timeNow + MYP.timek.wind + 0.3; run.brink = true; MYS.readyAt = Math.max(MYS.readyAt, timeNow + NTP.brinkCd); return true; }          // (he had pressed already: it takes him along)
+  if (timeNow < MYS.readyAt || run || buyOpen || !ntPath()) return false; const early = MYS.press >= 0; if (KSM.open) ksMapClose();
+  NT.br = { t: timeNow, sx, sz, by: PV.lastBy, w: PV.lastW, h: PV.lastH, x: PV.lastX, z: PV.lastZ, lt: PV.lastT }; P.hp = 1; P.invT = timeNow + NTP.brink + 0.4; P.vel.set(0, 0, 0); P.climb = null; MYS.press = -1; wp.burstLeft = 0; wp.aimLatch = false;
+  NT.brs.set(mypMe(), timeNow); mypTell({ t: 'my', k: 'b', v: 1 }); if (early) ntSave(); else hudBanner('PRESS [V] TO REWIND', 'You were killed. Go back before time runs out', NTP.brink); return true;
+}
+function ntBrinkEnd() { NT.br = null; ntBrs(mypMe(), 0); mypTell({ t: 'my', k: 'b', v: 0 }); }
+function ntSave() { if (!NT.br) return; ntBrinkEnd(); mypStart(); const s = MYS.on.get(mypMe()); if (!s) { player.invT = 0; return; } s.brink = true; player.invT = timeNow + MYP.timek.wind + 0.3; MYS.readyAt = timeNow + NTP.brinkCd; hudBanner('REWIND', '', 0.9); }
+function ntBrinkTick() {
+  const b = NT.br, P = player; if (b) { if (gameState !== 'playing' || P.dead || P.down) ntBrinkEnd(); else { P.hp = 1; if (timeNow - b.t >= NTP.brink) { ntBrinkEnd(); PV.lastBy = b.by; PV.lastW = b.w; PV.lastH = b.h; PV.lastX = b.x; PV.lastZ = b.z; PV.lastT = b.lt > timeNow - NTP.brink - 1 ? timeNow : b.lt; P.invT = 0; P.armor = 0; NT.sure = true; try { damagePlayer(5, b.sx, b.sz); } finally { NT.sure = false; } } } }
+  const A = MYTH.act && MYTH.act.timek; for (const [id, t] of NT.brs) { const a = mypPos(id); if (!a || timeNow - t > NTP.brink + 0.6 || !mypUp(id)) { NT.brs.delete(id); if (A) A.done(500 + id); continue; } if (A && !KC.on) { const q = [a.x, a.y, a.z]; A.frame({ id: 500 + id, mine: id === mypMe(), me: id === mypMe(), root: null, ax: a.x, ay: a.y, az: a.z, yaw: id === mypMe() ? P.yaw : (NET.players.get(id) || {}).tyaw || 0, pitch: 0, ph: 'wind', u: clamp((timeNow - t) / NTP.brink, 0, 1), dt: 0.016, path: [q, q], tx: q[0], ty: q[1], tz: q[2] }); } }
+}
+{ const h0 = mypHostRx; mypHostRx = function (p, d) { if (d.k !== 'b') return h0(p, d); if (!p.inRun || sk8pChar(cosOf(p.id)[2]) !== 'timek') return; ntBrs(p.id, d.v); netAll({ t: 'my', k: 'b', by: p.id, v: d.v ? 1 : 0 }, false, p.id); };
+  const r0 = mypRx; mypRx = function (d) { if (d.k !== 'b') return r0(d); if ((d.by | 0) !== NET.me) ntBrs(d.by | 0, d.v); };
+  const e0 = ntRewind; ntRewind = function (s) { const was = s.home; e0(s); if (s.brink && s.home && !was) { player.hp = Math.max(1, Math.round(Math.min(MOD.hpMax * NTP.half, s.then ? s.then[3] : 1))); player.armor = 0; } };
+  const t0 = mypTick; mypTick = function (dt) { t0(dt); if (NT.br || NT.brs.size) ntBrinkTick(); };
+  const c0 = ntClear; ntClear = function () { c0(); NT.br = null; const A = MYTH.act && MYTH.act.timek; for (const id of NT.brs.keys()) if (A) A.done(500 + id); NT.brs.clear(); }; }
+function ntBrs(id, on) { if (on) NT.brs.set(id, timeNow); else if (NT.brs.delete(id) && MYTH.act && MYTH.act.timek) MYTH.act.timek.done(500 + id); }
+queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { ntBrink, ntSave }); });
 
 /* ====================== HOLIDAY THEME (hol_src.py has the snow, the lights and the plate) ======================
    html.hol = the theme is on; html.holM = a screen outside a match is up. A lit fir with presents stands in front of the front screen's camera; it is built when first seen and
@@ -33951,7 +33978,7 @@ const MYTH_SAYS = {
   odin: P => `Lightning hits every enemy who is out in the open: ${P.dmg} damage, and they can't move or shoot for ${P.stun} seconds. Anyone under a roof is safe.`,
   frost: P => `A blizzard moves with you for ${P.out} seconds. Enemies inside can barely see, move at half speed and lose ${P.dmg} life a second. After ${P.cold} seconds inside they freeze solid.`,
   necro: P => `The last ${NTP.max} people you killed rise as skeletons and fight for you for ${NTP.life} seconds. You need a kill first. They fall if you die.`,
-  timek: P => `Go back to where you were ${NTP.back} seconds ago, and get back the life and armor you had then. Enemies see a golden ghost where you will come out.`,
+  timek: P => `Go back to where you were ${NTP.back} seconds ago, and get back the life and armor you had then. Killed? Press V within ${NTP.brink} seconds to undo it, with half life and a ${NTP.brinkCd} second wait.`,
   hydra: () => `You start with 1 head and ${HYD.hp} life. Every kill grows another head with ${HYD.hp} more, up to ${HYD.max}. Run out of life and you lose a head. You only die with the last one. No armor in multiplayer.`
 };
 function mythSays(c) { const f = MYTH_SAYS[c]; if (!f) return null; const P = MYP[c]; return c === 'hydra' ? { name: 'MANY HEADS', how: 'ALWAYS ON', text: f() } : P ? { name: P.name, how: `HOLD [V] · EVERY ${P.cd} SECONDS`, text: f(P) } : null; }
