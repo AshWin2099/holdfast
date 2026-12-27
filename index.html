@@ -5921,7 +5921,7 @@ function meleeLand() {
 function onAimPress() { if (settings.aimToggle && gameState === 'playing' && !paused && !buyOpen) wp.aimLatch = !wp.aimLatch; }
 
 function damagePlayer(amt, sx, sz) {
-  if (player.dead || player.down || gameState !== 'playing' || timeNow < player.invT || (CAM.on && (CAM.cut || CAM.noHurt || (CAM.mach && camTankTakes(amt, sx, sz))))) return;
+  if (player.dead || player.down || gameState !== 'playing' || timeNow < player.invT || (CAM.on && (CAM.cut || CAM.noHurt || (CAM.mach && camTankTakes(amt, sx, sz))))) return; amt = skaHurt(amt);
   if (player.armor > 0) { const ab = Math.min(player.armor, amt * MOD.soak); player.armor -= ab; amt -= ab; if (Math.random() < 0.5) sfxUI('armor'); }
   sndKick(0.3); player.hp -= amt; wstats.dmg += amt; player.lastHurt = timeNow; player.flinch = Math.min(1, player.flinch + amt * 0.03);
   sfxUI('hurt'); hudDamageFrom(sx, sz);
@@ -5977,7 +5977,7 @@ function updatePlayer(dt) {
   const wx = (-sy * f + cy * r) * sp, wz = (-cy * f - sy * r) * sp;
   if (P.onGround) { const fr = P.groundCol && P.groundCol.ice ? P.groundCol.ice : il > 0 ? 11 : 14; P.vel.x = damp(P.vel.x, wx, fr, dt); P.vel.z = damp(P.vel.z, wz, fr, dt); }          // (on ice, feet take hold slowly: speed comes and goes slowly)
   else { P.vel.x = damp(P.vel.x, wx, 1.6, dt); P.vel.z = damp(P.vel.z, wz, 1.6, dt); }
-  if (keys.Space && P.onGround && !P.jumpHeld && !P.down && !P.slide && !held) { if (P.crouch && settings.crouchToggle) { if (headClear(1.8)) P.crouch = false; } else { P.vel.y = 5.5; P.onGround = false; sfxStep(stepSurface(), 0.8); } }
+  if (keys.Space && P.onGround && !P.jumpHeld && !P.down && !P.slide && !held) { if (P.crouch && settings.crouchToggle) { if (headClear(1.8)) P.crouch = false; } else { P.vel.y = 5.5 * (MOD.jump || 1); P.onGround = false; sfxStep(stepSurface(), 0.8); } }
   P.jumpHeld = !!keys.Space;
   P.vel.y -= 16 * dt;
   const prevY = p.y, ox = p.x, oz = p.z;
@@ -6801,7 +6801,7 @@ function applyLoadout() {
   MOD.nadeMax = n.nadeMax + (P.demo ? 2 : 0); MOD.nadeStart = MOD.nadeMax - 2;
   MOD.blastR = P.demo ? 1.25 : 1; MOD.blastTaken = P.blast ? 0.5 : 1;
   MOD.settle = P.ghost ? 0.6 : 1; MOD.farAcc = P.ghost ? 0.75 : 1;
-  MOD.nadeWarn = P.alert ? 15 : 9; if (CAM.on) camMod();
+  MOD.nadeWarn = P.alert ? 15 : 9; skaMod(); if (CAM.on) camMod();
 }
 const price = c => Math.round(c * MOD.price / 10) * 10;
 
@@ -8393,7 +8393,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 53, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 54, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -10084,7 +10084,7 @@ function pvpLadderGun() {
 }
 function pvpKit() {
   if (PV.mode === 'gun') pvpLadderGun(); else { wp.inv = [newWeapon(pvpGun()), newWeapon('pistol'), null]; wp.switchT = 0; wp.queued = -1; wp.reloadT = 0; wp.burstLeft = 0; boltKit(); equip(0); wp.lastSlot = 1; }
-  player.nades = PV.mode === 'gun' ? 0 : Math.min(MOD.nadeMax, PVP.nades + (MOD.perk.demo ? 2 : 0)); PV.sgSm = PV.mode === 'siege' && !sgDefender(NET.me); player.smokes = (MOD.perk.smoke ? PVP.smokes : 0) + (PV.sgSm ? PVP.sgSmokes : 0); player.cash = 0; player.armor = Math.max(MOD.armorStart, MOD.perk.plate ? 50 : 0); player.hp = MOD.hpMax; player.windUsed = false;          // (per life, where a wave run gives things per wave)
+  player.nades = PV.mode === 'gun' ? 0 : Math.min(MOD.nadeMax, PVP.nades + (MOD.perk.demo ? 2 : 0) + ((MOD.ska && MOD.ska.nade) || 0)); PV.sgSm = PV.mode === 'siege' && !sgDefender(NET.me); player.smokes = (MOD.perk.smoke ? PVP.smokes : 0) + (PV.sgSm ? PVP.sgSmokes : 0); player.cash = 0; player.armor = Math.max(MOD.armorStart, MOD.perk.plate ? 50 : 0); player.hp = MOD.hpMax; player.windUsed = false;          // (per life, where a wave run gives things per wave)
 }
 
 /* ---------- a match ---------- */
@@ -10328,7 +10328,7 @@ function pvpKillShow(d) {
   if (d.by === NET.me && ks > 0 && !player.dead) {
     PV.ks = ks; PV.hudT = 0;
     if (ks === PVP.streakSweep) { PV.sweepT = timeNow + PVP.sweepSecs; setTimeout(() => { if (PV.on) hudBanner('SWEEP · ' + ks + ' KILLS', 'Every opponent is on your compass for ' + PVP.sweepSecs + ' s', 2.6); }, 500); sfxUI('buy'); }
-    if (ks === PVP.streakResupply) { for (const w of wp.inv) if (w) { w.mag = w.E.mag; w.reserve = w.E.reserveMax; } player.nades = Math.min(MOD.nadeMax, PVP.nades + (MOD.perk.demo ? 2 : 0)); setTimeout(() => { if (PV.on) hudBanner('RESUPPLY · ' + ks + ' KILLS', 'Full ammunition and grenades', 2.6); }, 500); sfxUI('buy'); }
+    if (ks === PVP.streakResupply) { for (const w of wp.inv) if (w) { w.mag = w.E.mag; w.reserve = w.E.reserveMax; } player.nades = Math.min(MOD.nadeMax, PVP.nades + (MOD.perk.demo ? 2 : 0) + ((MOD.ska && MOD.ska.nade) || 0)); setTimeout(() => { if (PV.on) hudBanner('RESUPPLY · ' + ks + ' KILLS', 'Full ammunition and grenades', 2.6); }, 500); sfxUI('buy'); }
   }
   if (d.by === NET.me) {
     hudHitmarker(true, !!d.h); sfxUI('kill'); if (d.h) sfxUI('head'); CAR.pk++; CAR.dirty = true; stats.kills++; if (d.h) stats.headKills++;
@@ -13944,7 +13944,7 @@ function czKill(o) {
   const S = WEAPONS[o.w], pay = STORE.pay; MT.kills++; if (o.head) MT.hs++;
   CZ.botKill = !!o.bot;          // (a bot: paid by how good the bots are, and it counts toward no challenge, killstreak reward or beam)
   bankPay('kills', Math.round((o.pvp ? pay.pvp + (o.head ? pay.pvpHead : 0) : pay.kill + (o.head ? pay.head : 0)) * (o.bot ? botLv().pay : 1)), true);
-  if (MOD.perk && MOD.perk.adren && !player.dead && !player.down && gameState === 'playing') player.hp = Math.min(MOD.hpMax, player.hp + (o.pvp ? STORE.adrenPvp : STORE.adren));          // Adrenaline: a kill gives health back
+  if (MOD.perk && MOD.perk.adren && !player.dead && !player.down && gameState === 'playing') player.hp = Math.min(MOD.hpMax, player.hp + (o.pvp ? STORE.adrenPvp : STORE.adren)); skaKill();          // Adrenaline: a kill gives health back
   if (S) {
     const pts = (o.pvp ? MAST.pvp : MAST.kill) + (o.head ? (o.pvp ? MAST.pvpHead : MAST.head) : 0), was = mastTier(o.w);
     CZ.gk[o.w] = Math.min(1e7, mastPts(o.w) + pts); MT.gp[o.w] = (MT.gp[o.w] || 0) + pts;
@@ -16683,7 +16683,7 @@ function crOpen(id) {
 function crSpin(C, win) {
   const pool = crPool(), N = 44, at = 37, el = CR.el || (CR.el = (() => { const d = document.createElement('div'); d.id = 'crOv'; $('smith').appendChild(d); return d; })());
   const cards = []; for (let i = 0; i < N; i++) { if (i === at) { cards.push(win.it); continue; } const rar = crPickRar(C.odds, Math.random()), L = pool.filter(it => it.rar === rar); cards.push(L[Math.floor(Math.random() * L.length)] || win.it); }
-  el.className = ''; el.innerHTML = `<div id="crTitle">${C.name}</div><div id="crWin"><div id="crStrip">${cards.map(it => `<div class="crC" style="border-color:${RARITY[it.rar][1]}"><i style="${crSw(it)}"></i><b>${escH(it.name)}</b><u style="color:${RARITY[it.rar][1]}">${RARITY[it.rar][0]}</u></div>`).join('')}</div><div id="crMark"></div></div>`;
+  el.className = ''; el.innerHTML = `<div id="crTitle">${C.name}</div><div id="crWin"><div id="crStrip">${cards.map(it => `<div class="crC" style="border-color:${RARITY[it.show || it.rar][1]}"><i style="${crSw(it)}"></i><b>${escH(it.name)}</b><u style="color:${RARITY[it.show || it.rar][1]}">${RARITY[it.show || it.rar][0]}</u></div>`).join('')}</div><div id="crMark"></div></div>`;
   const strip = $('crStrip'), w = $('crWin').clientWidth, c = strip.children[at], cw = c.offsetWidth || 1, x1 = c.offsetLeft + cw / 2 - w / 2 + (Math.random() - 0.5) * cw * 0.7;
   strip.style.transition = 'none'; strip.style.transform = 'translateX(0px)'; void strip.offsetWidth;
   strip.style.transition = `transform ${CR.dur}ms cubic-bezier(.1,.72,.1,1)`; strip.style.transform = `translateX(${-x1}px)`;
@@ -16712,11 +16712,11 @@ function crClick(v) { if (v === 'wear') { crWear(); smithPaint(); } else crOpen(
 // the CRATES tab of the locker
 function crateHtml() {
   const pool = crPool(), cnt = r => { const L = pool.filter(it => it.rar === r); return L.filter(crOwned).length + ' OF ' + L.length; }; let h = '';
-  if (CR.last) { const w = CR.last, it = w.it, R = RARITY[it.rar];
+  if (CR.last) { const w = CR.last, it = w.it, R = RARITY[it.show || it.rar];
     h += `<div id="crGot" style="border-color:${R[1]}"><i style="${crSw(it)}"></i><div><u style="color:${R[1]}">${R[0]} · ${CR_KIND[it.kind]}</u><b>${escH(it.name)}</b><em>${w.dup ? 'YOU HAVE THIS ONE · ' + hbText(w.refund) + ' BACK' : 'NEW · WORTH ' + hbText(it.price)}</em></div><button class="lkBuy" data-crate="wear">${it.kind === 'e' ? 'ON MY WHEEL' : it.kind === 'm' ? 'TAKE IT IN HAND' : 'WEAR IT'}</button></div>`; }
   h += '<div id="crList">' + Object.keys(CRATES).map(id => { const C = CRATES[id], tot = C.odds.reduce((a, o) => a + o[1], 0);
     return `<div class="crB"><i style="${C.sw}"></i><b>${C.name}</b><div class="crO">${C.odds.map(o => `<span style="color:${RARITY[o[0]][1]}">${RARITY[o[0]][0]} ${Math.round(o[1] / tot * 100)}%</span>`).join('')}</div><button class="lkBuy${BANK.hb < C.price ? ' poor' : ''}" data-crate="${id}"${CR.busy ? ' disabled' : ''}>OPEN · ${hbText(C.price)}</button></div>`; }).join('') + '</div>';
-  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER, KILL EFFECT, EMOTE OR MELEE WEAPON. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
+  h += `<div class="smNote">YOU HAVE · ${['legend', 'epic', 'rare', 'common'].map(r => `<span style="color:${RARITY[r][1]}">${RARITY[r][0]} ${cnt(r)}</span>`).join(' · ')}<br>RARE CHARACTERS COME AT THE EPIC CHANCE, COMMON ONES AT THE RARE CHANCE.<br>A CRATE HOLDS A CHARACTER, CAMO, TRACER, KILL EFFECT, EMOTE OR MELEE WEAPON. IT NEVER GIVES ONE YOU HAVE WHILE THERE IS ONE OF THAT RARITY YOU DO NOT. WHEN YOU HAVE THEM ALL, A QUARTER OF ITS PRICE COMES BACK. CRATES OPENED · ${FUN.cr.toLocaleString('en-US')}</div>`;
   return h;
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target.closest('[data-crate]') : null; if (t && !t.disabled) crClick(t.dataset.crate); });
@@ -33774,7 +33774,7 @@ function mypHud() {
 { const t0 = toMenu; toMenu = function () { mypClear(); return t0.apply(this, arguments); }; }
 { const o0 = pvpOff; pvpOff = function () { mypClear(); return o0.apply(this, arguments); }; }
 /* ---------- the lobby switch ---------- */
-const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">MYTHIC POWERS <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
+const mypChip = () => PV.mode === 'gun' ? '' : `<button class="chip" data-rule="myth">SKIN ABILITIES <b>${PV.myth === 0 ? 'OFF' : 'ON'}</b></button>`;
 function mypCycle() { PV.myth = PV.myth === 0 ? 1 : 0; settings.myth = PV.myth; saveSettings(); netLobbySync(); sfxUI('hover'); }
 queueMicrotask(() => { if (settings.myth === 0) PV.myth = 0; COS_TABS.sk[3] = COS_TABS.sk[3].replace('ONLY A LOOK: THE SAME SIZE TO HIT, NO EXTRA ARMOR.', 'THE SAME SIZE TO HIT, NO EXTRA ARMOR. MYTHICS HAVE A POWER, HOLD [V]: MAGMA WARLORD DIVES THROUGH LAVA TO ANY SPOT ON THE MAP, ECLIPSE GOES UNSEEN, ALLFATHER STUNS EVERYONE IN THE OPEN, LEVIATHAN SNATCHES, FROST TITAN BLINDS THEM IN A BLIZZARD.'); if (window.__game) Object.assign(window.__game, { MYP, MYS, mypPress, mypStart, mypReady, mypOn, mypClear, mypMine, mypPos, mypHid, mypBurns, mypFoes, mypSpot, mypVeil, mypSlow, mypIn, mypOpen, mypStunned, mypBusy, KSM, ksMapSend: () => ksMapSend(), keys }); });
 // worked out ahead, in the menu and the lobby, one at a time: my own power, and in a room everybody's
@@ -34105,7 +34105,7 @@ const MYTH_SAYS = {
 function mythSays(c) { const f = MYTH_SAYS[c]; if (!f) return null; const P = MYP[c]; return c === 'hydra' ? { name: 'MANY HEADS', how: 'ALWAYS ON', text: f() } : P ? { name: P.name, how: `HOLD [V] · EVERY ${P.cd} SECONDS`, text: f(P) } : null; }
 function mythBox() {
   const el = $('mythInfo'); if (!el) return; const on = SM.tab === 'sk'; el.classList.toggle('hidden', !on); if (!on) return; const v = (SM.hovCos || SM.pick || '').split(':'), id = v[0] === 's' ? v[1] : cosMine()[2], S = SKIN_BY[id], c = S && S.char, d = c ? mythSays(c) : null, key = d ? c : S && id ? 'none' : ''; if (el._k === key) return; el._k = key;
-  el.innerHTML = d ? `<em>${escH(S.name)}</em><b>${d.name}</b><i>${d.how}</i><p>${escH(d.text)}</p>` : `<em>${key ? 'NO ABILITY' : 'ABILITIES'}</em><p>${key ? 'This one is a look only.' : ''} Every mythic has an ability of its own. Click one to see what it does. They are off in Gun Game, the castle and the campaign.</p>`;
+  el.innerHTML = d ? `<em>${escH(S.name)}</em><b>${d.name}</b><i>${d.how}</i><p>${escH(d.text)}</p>` : `<em>${key ? 'NO ABILITY' : 'ABILITIES'}</em><p>${key ? 'Common characters are a look only. ' : ''}Rare characters have a small buff, legendary ones a better one, and mythics a power on V. Click one to see what it does.</p>`;
 }
 { const v0 = smithView; smithView = function () { const r = v0.apply(this, arguments); mythBox(); return r; }; const p0 = smithPaint; smithPaint = function () { const r = p0.apply(this, arguments); mythBox(); return r; }; }
 
@@ -35460,7 +35460,45 @@ function hgInit() {
 { const m0 = menuScreen; menuScreen = function () { H.menu.classList.remove('boot'); }; }
 { const c0 = camUiInit; camUiInit = function () { c0(); hgInit(); }; }          // (the last of the game's screens to be set up)
 
-window.__game = { HOL, HG, hgShut, hgPause: () => showPause(false), hgGo, hgDeploy, hgMode, hgPick, hgHost, hgSec, holSet, holPlace, mypNoName,
+/* ====================== WHAT A SKIN DOES (sa_src.py): new tiers, new prices, and a buff for every RARE and LEGENDARY character ======================
+   COMMON (the old common and rare ones): a look only.  RARE (the old epic ones): one small thing each.  LEGENDARY: two.  MYTHIC: their powers, as they were.
+   Off where the mythics' powers are off: Gun Game, the castle, the campaign, and any room whose host has switched them off. */
+const SKA = {
+  knight: ['Shining armor', 'Start every life with 15 extra armor.', { armor: 15 }],
+  samurai: ['Quick draw', 'Swap weapons 15% faster.', { swap: 0.85 }],
+  robot: ['Servo arms', '12% less recoil.', { recoil: 0.88 }],
+  astronaut: ['Low gravity', 'Jump 15% higher.', { jump: 1.15 }],
+  reaper: ['Harvest', 'Every kill gives back 8 health.', { heal: 8 }],
+  krampus: ['Thick hide', 'Explosions do 15% less damage to you.', { blast: 0.85 }],
+  ninja: ['Light feet', 'Move 5% faster.', { move: 1.05 }],
+  viking: ['Stubborn', 'Below 40% health, you take 12% less damage.', { last: 0.88 }],
+  santa: ['Deep sack', 'Carry one more grenade.', { nade: 1 }],
+  eggplant: ['Grows back', 'Health starts coming back 0.7 seconds sooner.', { regen: 0.7 }],
+  street: ['Quick hands', 'Reload 8% faster.', { reload: 0.92 }],
+  gold: ['Solid gold', '25 more health, and 15 extra armor at the start of every life.', { hp: 25, armor: 15 }],
+  hasid: ['Steady aim', 'Shots land 20% tighter, and you aim down sights 15% faster.', { spread: 0.8, ads: 0.85 }],
+  chicken: ['Free range', 'Move 8% faster and jump 20% higher.', { move: 1.08, jump: 1.2 }]
+};
+const SKA_X = 1.75, SKA_NONE = {};
+for (const s of SKINS) {
+  const was = s.rar; s.crar = was === 'common' ? 'rare' : was; if (was === 'common') s.price = 1500;          // (the old common ones joined the tier above them)
+  s.rar = was === 'epic' ? 'rare' : was === 'rare' ? 'common' : was; s.price = Math.round(s.price * SKA_X / 25) * 25;
+}
+const skaOn = () => !(CAM.on || (MAP && MAP.camp) || LY.on) && !(NET.on && PV.mode !== 'coop' && (PV.myth === 0 || PV.mode === 'gun' || PV.mode === 'siege'));
+const skaOf = c => SKA[c] ? SKA[c][2] : SKA_NONE, skaMine = () => skaOn() ? skaOf((SKIN_BY[COS.s] || {}).char) : SKA_NONE;
+function skaMod() {
+  const A = MOD.ska = skaMine(); MOD.jump = A.jump ? Math.sqrt(A.jump) : 1; MOD.lastStand = A.last || 1; if (A === SKA_NONE) return;
+  if (A.hp) MOD.hpMax += A.hp; if (A.armor) MOD.armorStart += A.armor; if (A.move) MOD.move = Math.min(CAPS.move, MOD.move * A.move); if (A.swap) MOD.swap = Math.max(CAPS.swap, MOD.swap * A.swap); if (A.reload) MOD.reload = Math.max(CAPS.reload, MOD.reload * A.reload);
+  if (A.recoil) MOD.recoil *= A.recoil; if (A.spread) MOD.spread *= A.spread; if (A.ads) MOD.adsTime *= A.ads; if (A.blast) MOD.blastTaken *= A.blast; if (A.regen) MOD.regenDelay = Math.max(CAPS.regenDelay, MOD.regenDelay - A.regen); if (A.nade) { MOD.nadeMax += A.nade; MOD.nadeStart += A.nade; }
+}
+const skaHurt = amt => MOD.lastStand < 1 && player.hp < MOD.hpMax * 0.4 ? amt * MOD.lastStand : amt;
+function skaKill() { const h = MOD.ska && MOD.ska.heal; if (h && !player.dead && !player.down && gameState === 'playing') player.hp = Math.min(MOD.hpMax, player.hp + h); }
+{ const m0 = mythSays; mythSays = function (c) { const d = m0(c); if (d) return d; const a = SKA[c]; return a ? { name: a[0].toUpperCase(), how: 'ALWAYS ON', text: a[1] } : null; }; }
+{ const p0 = crPool; crPool = function () { return p0().map(it => it.kind === 's' && SKIN_BY[it.id] ? { ...it, show: SKIN_BY[it.id].rar, rar: SKIN_BY[it.id].crar || it.rar } : it); }; }          // (a crate gives each character at the chance it always had)
+{ const k0 = hgKit; hgKit = function () { k0(); const s = SKIN_BY[cosMine()[2]], a = s && mythSays(s.char), e = $('hgKit').querySelector('.g'); if (s && e) e.insertAdjacentHTML('afterend', `<span class="g">Wearing ${hgTitle(s.name)}${a ? ': ' + hgCase(a.name) : ''}</span>`); }; }
+queueMicrotask(() => { const p = r => (SKINS.find(s => s.rar === r) || { price: 0 }).price.toLocaleString('en-US'); COS_TABS.sk[3] = `WHO OTHER PLAYERS SEE WHEN THEY LOOK AT YOU. COMMON ${p('common')}, A LOOK ONLY. RARE ${p('rare')}, WITH A SMALL BUFF. LEGENDARY ${p('legend')}, WITH A BETTER ONE. MYTHIC ${p('mythic')}, WITH A POWER, AND NEVER IN A CRATE. CLICK ONE TO SEE WHAT IT DOES. ABILITIES ARE OFF IN GUN GAME, THE CASTLE AND THE CAMPAIGN.`; });
+
+window.__game = { HOL, SKA, skaOn, skaMine, MOD, mythSays, crPool, SKINS2: SKINS, HG, hgShut, hgPause: () => showPause(false), hgGo, hgDeploy, hgMode, hgPick, hgHost, hgSec, holSet, holPlace, mypNoName,
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
   FW, FOS, FO_BR, FO_FALLS, FO_DECKS, foSet, foHurt, foShot, foH, terrH, foOut, foFallPose, foBridgeY, foBridgeAt, foClear, foInLane, foHutAt, foDeck, get linkD() { return linkD; }, streamZ, inStream, netOutNow: () => { const m = []; foOutNet(m); return m; },
   PVP, PV, TEAM, pvpFoe, pvpMapInit, pvpFlagTick, pvpFlagDrop, pvpFlagHome, pvpLadderGun, pvpKillIn, pvpDied, pvpKit, pvpRespawn, PVP_FLAGS, meleeStrike, meleeLand, pvpSetMode, pvpEnd, pvpHit, pvpZoneNext, navFlood,
