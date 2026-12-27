@@ -1505,7 +1505,7 @@ const GROUND_IN = { mat: 'concrete', ground: true }, GROUND_OUT = { mat: 'dirt',
 const STEP_H = 0.42;
 
 function addCol(x0, y0, z0, x1, y1, z1, mat = 'concrete', extra) {
-  const c = { x0, y0, z0, x1, y1, z1, mat, dead: false };
+  const c = { x0, y0, z0, x1, y1, z1, mat, dead: false, tri: undefined, fine: undefined, playerOnly: false, crown: false };
   if (extra) Object.assign(c, extra);
   colliders.push(c); return c;
 }
@@ -1515,7 +1515,8 @@ function rayWorld(ox, oy, oz, dx, dy, dz, maxT) {
   const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
   let best = maxT, bc = null, bax = 0, fnx = 0, fny = 0, fnz = 0;
   for (let i = 0, n = colliders.length; i < n; i++) {
-    const c = colliders[i]; if (c.dead || c.playerOnly) continue;
+    const c = colliders[i]; if (c.dead || c.playerOnly || c.crown) continue;          // (leaves stop sight, not bullets)
+    const tr = c.tri; if (tr !== undefined && triOk(c)) { let a = (tr.a - ox) * ix, b = (tr.d - ox) * ix, lo = a < b ? a : b, hi = a < b ? b : a; a = (tr.c - oz) * iz; b = (tr.f - oz) * iz; let l = a < b ? a : b, h = a < b ? b : a; if (l > lo) lo = l; if (h < hi) hi = h; if (lo > hi || hi < 0 || lo >= best) continue; a = (tr.b - oy) * iy; b = (tr.e - oy) * iy; l = a < b ? a : b; h = a < b ? b : a; if (l > hi || h < lo) continue; const t = triRay(tr, ox, oy, oz, dx, dy, dz, 0, best); if (t < 0) continue; best = t; bc = c; bax = 4; fnx = _fn.x; fny = _fn.y; fnz = _fn.z; continue; }
     let a = (c.x0 - ox) * ix, b = (c.x1 - ox) * ix; let tn = a < b ? a : b, tf = a < b ? b : a, ax = 0;
     a = (c.y0 - oy) * iy; b = (c.y1 - oy) * iy; let lo = a < b ? a : b, hi = a < b ? b : a;
     if (lo > tn) { tn = lo; ax = 1; } if (hi < tf) tf = hi;
@@ -1540,7 +1541,7 @@ function losClear(ax, ay, az, bx, by, bz) {
   if (Math.abs(dx) < 1e-9) dx = 1e-9; if (Math.abs(dy) < 1e-9) dy = 1e-9; if (Math.abs(dz) < 1e-9) dz = 1e-9;
   const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
   for (let i = 0, n = colliders.length; i < n; i++) {
-    const c = colliders[i]; if (c.dead || c.playerOnly) continue;
+    const c = colliders[i]; if (c.dead || c.playerOnly) continue; const tr = c.tri; if (tr !== undefined && triOk(c)) { let a = (tr.a - ax) * ix, b = (tr.d - ax) * ix, lo = a < b ? a : b, hi = a < b ? b : a; a = (tr.c - az) * iz; b = (tr.f - az) * iz; let l = a < b ? a : b, h = a < b ? b : a; if (l > lo) lo = l; if (h < hi) hi = h; if (lo > hi || hi < 0 || lo >= dist) continue; a = (tr.b - ay) * iy; b = (tr.e - ay) * iy; l = a < b ? a : b; h = a < b ? b : a; if (l > hi || h < lo) continue; if (triRay(tr, ax, ay, az, dx, dy, dz, 0, dist) < 0) continue; return false; }
     let a = (c.x0 - ax) * ix, b = (c.x1 - ax) * ix; let tn = a < b ? a : b, tf = a < b ? b : a;
     a = (c.y0 - ay) * iy; b = (c.y1 - ay) * iy; let lo = a < b ? a : b, hi = a < b ? b : a;
     if (lo > tn) tn = lo; if (hi < tf) tf = hi; if (tn > tf) continue;
@@ -13207,6 +13208,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.rep
 
 let frameNo = 0;
 function render(dt) {
+  if (!TRI.done || TRI.map !== mapObjs) triStep(gameState === 'playing' ? 1.5 : 5);
   if (HOL.on || HOL.root) holTick();
   tutTick(dt);
   pcTick();
@@ -33989,6 +33991,76 @@ function mythBox() {
   el.innerHTML = d ? `<em>${escH(S.name)}</em><b>${d.name}</b><i>${d.how}</i><p>${escH(d.text)}</p>` : `<em>${key ? 'NO ABILITY' : 'ABILITIES'}</em><p>${key ? 'This one is a look only.' : ''} Every mythic has an ability of its own. Click one to see what it does. They are off in Gun Game, the castle and the campaign.</p>`;
 }
 { const v0 = smithView; smithView = function () { const r = v0.apply(this, arguments); mythBox(); return r; }; const p0 = smithPaint; smithPaint = function () { const r = p0.apply(this, arguments); mythBox(); return r; }; }
+
+/* ===================== a bullet meets what is drawn =====================
+   A collider is a plain box (walking uses it as it is).  Where the box is not what stands there on the screen (a car, a palm, a sandbag wall, a fence), it gets the drawn triangles themselves (c.tri), and shots and
+   lines of sight are tested against those: rayWorld and losClear in game.js.  Made once for each map, from the map's own meshes, the same on every graphics setting; a little in every frame of the menu, the rest when a run starts.
+   A box that moves, or is put there later, is again a plain box. */
+const TRI = { m: 0.5, big: 0.15, job: null, map: null, n: 0, tris: 0, ms: 0, done: false };
+const triOk = c => { const T = c.tri; return T.x === c.x0 && T.y === c.y0 && T.z === c.z0; };
+// the nearest triangle on the ray before max, or -1; the way it faces goes to _fn
+function triRay(T, ox, oy, oz, dx, dy, dz, min, max) {
+  const V = T.V, B = T.B, N = T.N, S = T.S, ix = 1 / dx, iy = 1 / dy, iz = 1 / dz, st = triSt;
+  { let a = (S[0] - ox) * ix, c = (S[3] - ox) * ix, lo = a < c ? a : c, hi = a < c ? c : a; a = (S[1] - oy) * iy; c = (S[4] - oy) * iy; let l = a < c ? a : c, h = a < c ? c : a; if (l > lo) lo = l; if (h < hi) hi = h; if (lo > hi) return -1; a = (S[2] - oz) * iz; c = (S[5] - oz) * iz; l = a < c ? a : c; h = a < c ? c : a; if (l > lo) lo = l; if (h < hi) hi = h; if (lo > hi || hi < min || lo >= max) return -1; if (lo > min) min = lo; if (hi < max) max = hi; }          // (only round about the thing itself)
+  let sp = 0, best = max, bi = -1; st[sp++] = 0;
+  while (sp) {
+    const n = st[--sp], b = n * 6; let a = (B[b] - ox) * ix, c = (B[b + 3] - ox) * ix, lo = a < c ? a : c, hi = a < c ? c : a; a = (B[b + 1] - oy) * iy; c = (B[b + 4] - oy) * iy; let l = a < c ? a : c, h = a < c ? c : a; if (l > lo) lo = l; if (h < hi) hi = h; a = (B[b + 2] - oz) * iz; c = (B[b + 5] - oz) * iz; l = a < c ? a : c; h = a < c ? c : a; if (l > lo) lo = l; if (h < hi) hi = h;
+    if (lo > hi + 1e-6 || hi < 0 || lo > best) continue; const k = n * 2, cnt = N[k + 1]; if (!cnt) { st[sp++] = N[k]; st[sp++] = n + 1; continue; }
+    for (let i = N[k], e = i + cnt; i < e; i++) {
+      const o = i * 9, ax = V[o], ay = V[o + 1], az = V[o + 2], e1x = V[o + 3] - ax, e1y = V[o + 4] - ay, e1z = V[o + 5] - az, e2x = V[o + 6] - ax, e2y = V[o + 7] - ay, e2z = V[o + 8] - az, px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (det < 1e-12 && det > -1e-12) continue;
+      const id = 1 / det, sx = ox - ax, sy = oy - ay, sz = oz - az, u = (sx * px + sy * py + sz * pz) * id; if (u < -1e-5 || u > 1.00001) continue; const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dy * qy + dz * qz) * id; if (v < -1e-5 || u + v > 1.00001) continue;
+      const t = (e2x * qx + e2y * qy + e2z * qz) * id; if (t >= min && t < best) { best = t; bi = o; } }
+  }
+  if (bi < 0) return -1; { const e1x = V[bi + 3] - V[bi], e1y = V[bi + 4] - V[bi + 1], e1z = V[bi + 5] - V[bi + 2], e2x = V[bi + 6] - V[bi], e2y = V[bi + 7] - V[bi + 1], e2z = V[bi + 8] - V[bi + 2]; let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x; const l = (Math.hypot(nx, ny, nz) || 1) * (nx * dx + ny * dy + nz * dz > 0 ? -1 : 1); _fn.x = nx / l; _fn.y = ny / l; _fn.z = nz / l; }
+  return best;
+}
+const triSt = new Int32Array(128), S0 = (T, k) => +T.S[k];
+// a tree of boxes over the triangles L (nine numbers each): the left child follows its parent, N holds the right one, or the first triangle and how many
+function triTree(L) {
+  const n = L.length / 9, id = new Uint32Array(n), mid = new Float32Array(n * 3), B = [], N = []; for (let i = 0; i < n; i++) { id[i] = i; for (let k = 0; k < 3; k++) mid[i * 3 + k] = (L[i * 9 + k] + L[i * 9 + 3 + k] + L[i * 9 + 6 + k]) / 3; }
+  (function node(a, b, deep) {
+    const me = N.length / 2; N.push(0, 0); const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], cl = [1e9, 1e9, 1e9], ch = [-1e9, -1e9, -1e9]; for (let i = a; i < b; i++) { const o = id[i]; for (let k = 0; k < 3; k++) { for (let j = 0; j < 9; j += 3) { const v = L[o * 9 + j + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } const m = mid[o * 3 + k]; if (m < cl[k]) cl[k] = m; if (m > ch[k]) ch[k] = m; } } B.push(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
+    let ax = 0; for (let k = 1; k < 3; k++) if (ch[k] - cl[k] > ch[ax] - cl[ax]) ax = k; const cut = (cl[ax] + ch[ax]) / 2; let m = a; if (b - a > 6 && deep < 40 && ch[ax] - cl[ax] > 1e-5) { for (let i = a; i < b; i++) if (mid[id[i] * 3 + ax] < cut) { const t = id[i]; id[i] = id[m]; id[m++] = t; } }
+    if (m === a || m === b) { N[me * 2] = a; N[me * 2 + 1] = b - a; return; } node(a, m, deep + 1); N[me * 2] = N.length / 2; node(m, b, deep + 1);
+  })(0, n, 0);
+  const V = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let j = 0; j < 9; j++) V[i * 9 + j] = L[id[i] * 9 + j]; return { V, B: Float32Array.from(B), N: Int32Array.from(N) };
+}
+const triLeafy = m => !!m.alphaTest;
+function* triWork() {
+  const E = TRI.m, S = 2, cand = colliders.filter(c => !c.dead && !c.playerOnly && !c.yard && !c.crown && !c.mover && c.mat !== 'glass' && c.foLog === undefined && !(c.fine && (c.fine.k === 'car' || c.mat === 'glass'))); if (!cand.length) return;
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const c of cand) { c.tl = []; c.te = Math.max(c.x1 - c.x0, c.y1 - c.y0, c.z1 - c.z0) < 9 ? E : TRI.big; if (c.x0 < x0) x0 = c.x0; if (c.z0 < z0) z0 = c.z0; if (c.x1 > x1) x1 = c.x1; if (c.z1 > z1) z1 = c.z1; } x0 -= 1; z0 -= 1; x1 += 1; z1 += 1; const w = Math.ceil((x1 - x0) / S), h = Math.ceil((z1 - z0) / S), cells = Array.from({ length: w * h }, () => []), ci = (v, o, n) => { const q = Math.floor((v - o) / S); return q < 0 ? 0 : q >= n ? n - 1 : q; };
+  cand.forEach((c, i) => { c.ti = -1; for (let z = ci(c.z0 - E, z0, h), ze = ci(c.z1 + E, z0, h); z <= ze; z++) for (let x = ci(c.x0 - E, x0, w), xe = ci(c.x1 + E, x0, w); x <= xe; x++) cells[z * w + x].push(c); });
+  const any = (a, b, c, d, e, f) => { if (a > x1 || d < x0 || c > z1 || f < z0) return false; for (let z = ci(c, z0, h), ze = ci(f, z0, h); z <= ze; z++) for (let x = ci(a, x0, w), xe = ci(d, x0, w); x <= xe; x++) for (const k of cells[z * w + x]) if (a < k.x1 + E && d > k.x0 - E && b < k.y1 + E && e > k.y0 - E && c < k.z1 + E && f > k.z0 - E) return true; return false; };
+  const list = []; const shown = q => { for (; q && q !== scene; q = q.parent) if (q === LY.grp || !q.visible && !q.userData.sec && UM.hid.indexOf(q) < 0 && UMA.hid.indexOf(q) < 0) return false; return q === scene; }; for (const o of mapObjs) o.traverse(q => { if (!q.isMesh || q.isSkinnedMesh || !q.geometry || !q.geometry.attributes.position || q.userData.fx || !shown(q)) return;          // (a stand-in that is not shown is not there; a cellar out of sight is)
+    const m = Array.isArray(q.material) ? q.material[0] : q.material; if (!m || m.transparent || m.side === THREE.BackSide || m.depthWrite === false) return; list.push([q, triLeafy(m)]); });
+  const own = o => o === crateMesh || o === barrelMesh || o === tankMesh, loose = o => own(o) || o.parent !== scene;          // (what can go away or move is part of nothing but its own box)
+  const M = new THREE.Matrix4(), bb = new THREE.Box3(), q = new Float32Array(9); let tick = 0, serial = 0;
+  for (const [o, leafy] of list) {
+    const lo = loose(o), mine = own(o); if (o === doorMesh) continue;
+    o.updateWorldMatrix(true, false); const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, dr = g.drawRange, s0 = dr.start || 0, s1 = Math.min(n, isFinite(dr.count) ? s0 + dr.count : n), many = o.isInstancedMesh ? o.count : 1; if (!g.boundingBox) g.computeBoundingBox();
+    for (let k = 0; k < many; k++) {
+      if (o.isInstancedMesh) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); } else M.copy(o.matrixWorld); if (Math.abs(M.determinant()) < 1e-12) continue; bb.copy(g.boundingBox).applyMatrix4(M); if ((++tick & 63) === 0) yield; if (!any(bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z)) continue; const m = M.elements;
+      for (let i = s0; i + 2 < s1; i += 3) {
+        let ax = 1e9, ay = 1e9, az = 1e9, bx = -1e9, by = -1e9, bz = -1e9; for (let j = 0; j < 3; j++) { const v = I ? I.getX(i + j) : i + j, x = P.getX(v), y = P.getY(v), z = P.getZ(v), X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13], Z = m[2] * x + m[6] * y + m[10] * z + m[14]; q[j * 3] = X; q[j * 3 + 1] = Y; q[j * 3 + 2] = Z; if (X < ax) ax = X; if (X > bx) bx = X; if (Y < ay) ay = Y; if (Y > by) by = Y; if (Z < az) az = Z; if (Z > bz) bz = Z; }
+        if ((++tick & 255) === 0) yield; if (ax > x1 || bx < x0 || az > z1 || bz < z0) continue; serial++;
+        for (let z = ci(az, z0, h), ze = ci(bz, z0, h); z <= ze; z++) for (let x = ci(ax, x0, w), xe = ci(bx, x0, w); x <= xe; x++) for (const c of cells[z * w + x]) { if (c.ti === serial || (mine && !c.ref)) continue; const e = lo ? 0.04 : ax < c.x0 - 1 || bx > c.x1 + 1 || ay < c.y0 - 1 || by > c.y1 + 1 || az < c.z0 - 1 || bz > c.z1 + 1 ? TRI.big : c.te; if (ax > c.x1 + e || bx < c.x0 - e || ay > c.y1 + e || by < c.y0 - e || az > c.z1 + e || bz < c.z0 - e || (by - ay < 0.03 && by < c.y0 + 0.04 && (q[5] - q[2]) * (q[6] - q[0]) - (q[3] - q[0]) * (q[8] - q[2]) > 0)) continue; c.ti = serial; if (leafy && (c.trunk || c.fine || c.mat === 'wood' || c.mat === 'dirt')) continue; for (let j = 0; j < 9; j++) c.tl.push(q[j]); }
+      }
+    }
+  }
+  // which boxes are what is drawn: rays from round about through them, box against triangles
+  const rnd = mulberry32(77); for (const c of cand) {
+    const L = c.tl, E = c.te; delete c.tl; delete c.ti; delete c.te; if (!L.length || c.dead) continue; const T = triTree(L); T.S = Float32Array.of(c.x0 - E, c.y0 - E, c.z0 - E, c.x1 + E, c.y1 + E, c.z1 + E); const sx = c.x1 - c.x0, sy = c.y1 - c.y0, sz = c.z1 - c.z0, R = Math.hypot(sx, sy, sz) + 1; let off = 0;
+    const n = 48 + Math.min(200, Math.round(Math.max(sx, sz) * 6)); for (let i = 0; i < n && !off; i++) { const px = c.x0 + sx * rnd(), py = i & 1 && sy > 2 ? c.y1 - 1.3 * rnd() : c.y0 + sy * rnd(), pz = c.z0 + sz * rnd(), a = rnd() * TAU, e = -0.35 + rnd() * 0.9, dx = Math.cos(a) * Math.cos(e) || 1e-9, dy = -Math.sin(e) || 1e-9, dz = Math.sin(a) * Math.cos(e) || 1e-9, ox = px - dx * R, oy = py - dy * R, oz = pz - dz * R; let lo = -1e9, hi = 1e9; for (const [o, d, p, r] of [[ox, dx, c.x0, c.x1], [oy, dy, c.y0, c.y1], [oz, dz, c.z0, c.z1]]) { const u = (p - o) / d, v = (r - o) / d; lo = Math.max(lo, Math.min(u, v)); hi = Math.min(hi, Math.max(u, v)); } if (lo > hi) continue; const t = triRay(T, ox, oy, oz, dx, dy, dz, Math.max(0, lo - 0.04), hi + E); if (t < 0 || t - lo > 0.04) off = 1; }
+    if (off) { T.x = c.x0; T.y = c.y0; T.z = c.z0; { const B = T.B, S = T.S; for (let k = 0; k < 3; k++) { S[k] = Math.max(S[k], B[k] - 0.001); S[k + 3] = Math.min(S[k + 3], B[k + 3] + 0.001); } } T.a = S0(T, 0); T.b = S0(T, 1); T.c = S0(T, 2); T.d = S0(T, 3); T.e = S0(T, 4); T.f = S0(T, 5); c.tri = T; TRI.n++; TRI.tris += L.length / 9; } yield;
+  }
+}
+// ms: how long it may take now
+function triStep(ms) {
+  if (TRI.map !== mapObjs) { TRI.map = mapObjs; TRI.job = triWork(); TRI.done = false; TRI.n = TRI.tris = TRI.ms = 0; } if (TRI.done) return; const t = performance.now();
+  try { for (;;) { if (TRI.job.next().done) { TRI.done = true; TRI.job = null; break; } if (performance.now() - t > ms) break; } } catch (e) { console.warn('shapes for shots', e); TRI.done = true; TRI.job = null; } TRI.ms += performance.now() - t;
+}
+{ const n0 = newRun; newRun = function () { triStep(1e9); return n0.apply(this, arguments); }; }
+queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { setDestInstance, TRI, triStep, triRay }); });
 
 window.__game = { HOL, holSet, holPlace, mypNoName,
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
