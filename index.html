@@ -6885,7 +6885,7 @@ function damageEnemy(e, amt, info) {
   if (e.sg && info.byPlayer && sgTeamOf(info.by === undefined ? NET.me : info.by) === e.sg.team) return false;          // (a soldier of your own side)
   if (NET.client) return netHit(e, amt, info);
   if (e.sg && !sgHitOk(e, info)) return false;          // in co-op the host owns every hostile: a joined player reports the hit
-  const A = netView(info.by);
+  amt = dlHard(e, amt, info); const A = netView(info.by);
   if (!info.head && e.T.armor) amt *= lerp(e.T.armor, 1, info.ap === true ? 1 : (info.ap || 0));
   if (e.buff) amt *= AURA.taken;          // inside a living commander's ring
   if (NET.on) amt = netRoleHit(e, amt, info);          // co-op team jobs (marksman: exposed hostiles take more)
@@ -8281,7 +8281,7 @@ const COOP = {
   snap: 1 / 15,      // how often the host sends the world to the others
   send: 1 / 20       // how often a player sends their own movement to the host
 };
-const PROTO = 52, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
+const PROTO = 53, PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', ROOM = 'holdfast1-';
 const ALLY_T = { name: 'TEAMMATE', scale: 1, reload: 2.2 }, WARDEN_T = { name: 'WARDEN', scale: ETYPES.boss.scale, reload: 2.2 };
 const ROLE = {
   breacher: ['MEDIC', 'you revive teammates in half the time, to 60% health'], quartermaster: ['SUPPLY', 'press T to drop an ammo box, once a wave'],
@@ -8737,7 +8737,7 @@ function netHostRx(c, d) {
     }
     case 'hit': {
       const e = netEnemy(d.i); if (!e || !e.alive || !p.inRun) break;
-      damageEnemy(e, clamp(+d.a || 0, 0, 3000), { byPlayer: true, by: p.id, head: !!d.h, ap: d.ap === 1 ? true : +d.ap || 0, stagger: +d.st || 0, suppress: !!d.su, quiet: !!d.q, melee: !!d.m, dir: d.d ? new THREE.Vector3(+d.d[0] || 0, 0, +d.d[1] || 0) : null, weapon: null, wkey: String(d.w || '') });
+      damageEnemy(e, dlCoop(p, e, d), { byPlayer: true, by: p.id, head: !!d.h, ap: d.ap === 1 ? true : +d.ap || 0, stagger: +d.st || 0, suppress: !!d.su, quiet: !!d.q, melee: !!d.m, dir: d.d ? new THREE.Vector3(+d.d[0] || 0, 0, +d.d[1] || 0) : null, weapon: null, wkey: String(d.w || '') });
       break;
     }
     case 'my': mypHostRx(p, d); break;          // mythic powers (myp.js)
@@ -8767,7 +8767,7 @@ function netHostRx(c, d) {
     case 'lb': boardIn(d, p); break;          // leaderboard cards
     case 'ch': if (typeof d.x === 'string') socSayHost(p, d.x); break;          // a line of lobby chat
     case 'tm': if (pvpTeams() && (!NET.run || (!p.inRun && pvpCanSwitch(p)))) { p.team = p.team ? 0 : 1; netLobbySync(); } break;          // PvP: change sides in the lobby (and, while a match is on, a player who has not gone in yet, so long as the sides stay within one of each other)
-    case 'ph': if (PV.live && p.inRun && pvpHitOk(p, d)) { d.by = p.id; pvpDeliver(d); } break;          // PvP: their shot hit someone on their screen
+    case 'ph': if (PV.live && p.inRun && pvpHitOk(p, d)) { d.by = p.id; dlCheck(p, d); pvpDeliver(d); } break;          // PvP: their shot hit someone on their screen
     case 'pd': if (p.inRun) pvpKillIn(p.id, d); break;          // PvP: they died
     case 'rdy': NET.ready.add(p.id); break;
     case 'bx': if (p.inRun && p.char === 'quartermaster') { const m = { t: 'bx', x: +d.x || 0, y: +d.y || 0, z: +d.z || 0, n: p.name }; netAll(m); netBoxAdd(m); } break;
@@ -8843,7 +8843,7 @@ function netClientRx(d) {
 function netHit(e, amt, info) {
   if (info.dir) { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), along = info.dir.x * fx + info.dir.z * fz, across = info.dir.x * fz - info.dir.z * fx, k = clamp(amt / 60, 0.25, 1) * (e.T.armor ? 0.5 : 1); e.hitX = clamp(e.hitX + along * 0.5 * k, -0.6, 0.6); e.hitZ = clamp(e.hitZ - across * 0.45 * k, -0.5, 0.5); if (info.head) e.headX = -0.5 * Math.sign(along || -1); }
   if (e.hitT <= 0.1) e.hitT = 0.42;
-  netSend({ t: 'hit', i: e.id, a: r1(amt), h: info.head ? 1 : 0, ap: info.ap === true ? 1 : info.ap || 0, st: info.stagger || 0, su: info.suppress ? 1 : 0, q: info.quiet ? 1 : 0, m: info.melee ? 1 : 0, d: info.dir ? [r2(info.dir.x), r2(info.dir.z)] : 0, w: info.weapon ? info.weapon.key : '' });
+  netSend({ t: 'hit', i: e.id, a: r1(amt), h: info.head ? 1 : 0, ap: info.ap === true ? 1 : info.ap || 0, st: info.stagger || 0, su: info.suppress ? 1 : 0, q: info.quiet ? 1 : 0, m: info.melee ? 1 : 0, f: info.fin ? 1 : 0, d: info.dir ? [r2(info.dir.x), r2(info.dir.z)] : 0, w: info.weapon ? info.weapon.key : '' });
   return false;
 }
 // host: tell everyone a hostile died. True when a teammate made the kill, so the reward goes to them and not to the host.
@@ -10113,7 +10113,7 @@ function pvpHit(a, dmg, head, w) {
   const pid = -1 - a.id, p = NET.players.get(pid); if (!p || !pvpFoe(pid)) return false;
   let amt = dmg * PVP.dmg; if (w && w.mods && w.mods.ap) amt *= PP_AP / ATTACH.ap.fx.dmg; if (head && w && w.E.head > PVP.headMax) amt *= PVP.headMax / w.E.head;
   if (!w && PV.mode === 'gun') amt = PVP.ladderMelee;
-  const m = { t: 'ph', to: pid, a: r1(amt), h: head ? 1 : 0, w: w ? w.key : 'melee', x: r1(player.pos.x), z: r1(player.pos.z) };
+  const m = { t: 'ph', to: pid, a: r1(amt), h: head ? 1 : 0, w: w ? w.key : 'melee', x: r1(player.pos.x), z: r1(player.pos.z) }; if (DL.claim) m.f = 1;
   if (NET.host) { m.by = 0; pvpDeliver(m); } else netSend(m);
   return false;
 }
@@ -17015,8 +17015,8 @@ const MELS = [
 ];
 const MEL_BY = {}; MELS.forEach((m, i) => { MEL_BY[m.id] = m; m.i = i; });
 const ML = { dip: 0, arm: null, hold: null, cur: MELS[0], lunge: 0, lx: 0, lz: 0, mats: [{}, {}], pic: {} };
-const melOwned = id => { const m = MEL_BY[id]; return !!m && (!m.price || !!BANK.own['m_' + id]); };
-const melMine = () => MEL_BY[melOwned(settings.melee) ? settings.melee : 'fists'];
+const melOwned = id => { const m = MEL_BY[id]; return !!m && (!m.skin || sk8pChar(COS.s) === m.skin) && (!m.price || !!BANK.own['m_' + id]); };
+const melMine = () => sk8pChar(COS.s) === 'duelist' ? MEL_BY.moon : MEL_BY[melOwned(settings.melee) ? settings.melee : 'fists'];
 // what a player's strike is called in the kill feed (his last swing told everyone what he holds)
 const melFeed = p => p && p.id === NET.me ? melMine().feed : (MELS[p && p.mel | 0] || MELS[0]).feed;
 
@@ -17109,7 +17109,7 @@ function melLand() {
   const hx = best.pos.x - _fwd.x * 0.25, hy = best.pos.y + 1.25 * best.T.scale, hz = best.pos.z - _fwd.z * 0.25;
   if (shieldBlocks(best, _fwd)) { shieldSpark(hx, hy, hz, _fwd); fxShake = Math.max(fxShake, 0.3); melSnd('clang', m, null); return true; }
   impactFx(hx, hy, hz, -_fwd.x, 0, -_fwd.z, best.suit ? 'metal' : 'flesh'); melSnd(best.suit ? 'clang' : m.hit, m, null); fxShake = Math.max(fxShake, 0.42); wp.krx += 0.035;
-  const killed = PV.on ? pvpHit(best, MELEE.pvp, false, null) : damageEnemy(best, MELEE.dmg, { byPlayer: true, head: false, dir: _fwd, ap: 0, weapon: null, melee: true, stagger: best.kind === 'boss' ? 0 : MELEE.stagger });
+  const killed = PV.on ? dlPvp(best) : dlWave(best, { byPlayer: true, head: false, dir: _fwd, ap: 0, weapon: null, melee: true, stagger: best.kind === 'boss' ? 0 : MELEE.stagger });
   hudHitmarker(killed, false); return true;
 }
 // nobody there: if the swing meets a wall it says so
@@ -17156,7 +17156,7 @@ function melBlend(e, dt, P) {
 
 /* ---------- between players: a swing is told to everyone, so they see it and know what it was made with ---------- */
 function melSend(i) { const me = NET.players.get(NET.me); if (me) me.mel = i; kcMelEv(NET.me, i); if (!NET.on) return; if (NET.host) netAll({ t: 'mlx', by: NET.me, i }); else netSend({ t: 'ml', i }); }
-function melAsk(p, d) { if (!p || !p.inRun) return; const now = performance.now(); if (now - (p.mlT || 0) < 250) return; p.mlT = now; const m = { t: 'mlx', by: p.id, i: clamp(d.i | 0, 0, MELS.length - 1) }; melIn(m); netAll(m, false, p.id); }
+function melAsk(p, d) { if (!p || !p.inRun) return; const now = performance.now(); if (now - (p.mlT || 0) < 250) return; p.mlT = now; const m = { t: 'mlx', by: p.id, i: clamp(d.i | 0, 0, MELS.length - 1) }; if (MELS[m.i].skin && sk8pChar(cosOf(p.id)[2]) !== MELS[m.i].skin) m.i = 0; melIn(m); netAll(m, false, p.id); }
 function melIn(d) { const p = NET.players.get(d.by), m = MELS[d.i | 0]; if (!p || !m || d.by === NET.me) return; p.mel = m.i; const a = p.av; if (!a || p.dead) return; if (a.em) a.em = null; melSwing(a, m); melSnd('swing', m, a.pos); kcMelEv(d.by, m.i); }
 
 /* ---------- the locker: GUNS · MELEE ---------- */
@@ -17178,15 +17178,15 @@ function melPic(id, px = 96) {
 function melShown() { const v = SM.pick && SM.pick.split(':'); return v && v[0] === 'm' && MEL_BY[v[1]] ? v[1] : melMine().id; }
 function melHtml() {
   const mine = melMine().id, sel = melShown(), sd = MEL_BY[sel], own = melOwned(sel), ask = SM.ask === 'm:' + sel;
-  let h = '<div id="mlGrid">' + MELS.map(d => { const o = melOwned(d.id), a = SM.ask === 'm:' + d.id;
+  let h = '<div id="mlGrid">' + MELS.filter(d => !d.skin || melOwned(d.id)).map(d => { const o = melOwned(d.id), a = SM.ask === 'm:' + d.id;
     return `<button class="smC${mine === d.id ? ' on' : ''}${sel === d.id ? ' pick' : ''}${o ? '' : BANK.hb < d.price ? ' poor' : ''}${a ? ' ask' : ''}" data-mel="${d.id}" style="border-top:3px solid ${RARITY[d.rar][1]}"><i style="background-image:url(${melPic(d.id)})"></i><b>${d.name}</b><u style="color:${RARITY[d.rar][1]}">${RARITY[d.rar][0]}</u><em>${o ? (mine === d.id ? 'IN HAND' : d.price ? 'OWNED' : 'FREE') : a ? 'CLICK AGAIN TO BUY' : hbText(d.price)}</em></button>`; }).join('') + '</div>';
-  h += `<div id="emSel"><div><b>${sd.name}</b><span style="color:${RARITY[sd.rar][1]}">${RARITY[sd.rar][0]} · ${{ punch: 'A STRAIGHT PUNCH', stab: 'A THRUST', slash: 'A SLASH ACROSS', over: 'AN OVERHEAD CHOP' }[sd.style]}</span></div>` +
+  h += `<div id="emSel"><div><b>${sd.name}</b><span style="color:${RARITY[sd.rar][1]}">${RARITY[sd.rar][0]} · ${{ punch: 'A STRAIGHT PUNCH', stab: 'A THRUST', slash: 'A SLASH ACROSS', over: 'AN OVERHEAD CHOP', sabre: 'A LONG CUT ACROSS · COMES WITH THE LAST DUELIST' }[sd.style]}</span></div>` +
     (own ? `<button class="btn ghost${mine === sel ? ' on' : ''}" data-mel="${sel}">${mine === sel ? 'IN YOUR HAND [V]' : 'TAKE IT IN HAND'}</button>` : `<button class="lkBuy${ask ? ' ask' : BANK.hb < sd.price ? ' poor' : ''}" data-mel="${sel}" data-buy2="1">${ask ? 'CLICK AGAIN TO BUY' : 'BUY · ' + hbText(sd.price)}</button>`) + '</div>';
   return h + '<div class="smNote">PRESS <b>V</b> TO STRIKE. EVERY ONE HITS THE SAME: WHAT YOU BUY IS THE LOOK, THE SWING, THE SOUND AND THE NAME IN THE KILL FEED. A STRIKE AT SOMEONE A FEW STEPS OFF CARRIES YOU IN AT THEM.</div>';
 }
 function melClick(d) {
   const id = d.mel, e = MEL_BY[id]; if (!e) return; const v = 'm:' + id, was = SM.pick === v || d.buy2; SM.pick = v; GV.mlT = 0;
-  if (melOwned(id)) { SM.ask = ''; settings.melee = id; saveSettings(); smithSay(e.name + ' · IN YOUR HAND'); sfxUI('tick'); }
+  if (melOwned(id)) { SM.ask = ''; if (melMine().skin && !e.skin) { smithSay('THE LAST DUELIST ALWAYS CARRIES MOONRISE'); sfxUI('tick'); return; } if (!e.skin) settings.melee = id; saveSettings(); smithSay(e.name + ' · IN YOUR HAND'); sfxUI('tick'); }
   else if (BANK.hb < e.price) { SM.ask = ''; smithSay('NOT ENOUGH · ' + e.name + ' IS ' + hbText(e.price) + ', YOU HAVE ' + hbText(BANK.hb), true); if (was) sfxUI('deny'); }
   else if (SM.ask !== v) { SM.ask = was ? v : ''; smithSay(''); }
   else { SM.ask = ''; BANK.hb -= e.price; BANK.own['m_' + id] = 1; settings.melee = id; bankSave(); saveSettings(); sfxUI('buy'); smithSay('BOUGHT · ' + e.name + ' · IN YOUR HAND'); }
@@ -29506,7 +29506,7 @@ function k8Fire(id, x, y, z, o = {}) {
   let over = false; if (!lite && o.root && o.rig && o.rig.lods && K8.bodies.length < K8.maxBody) { over = true; const b = k8Body(id, o.root, o.rig, gx, gz, t, o.e); b.sd = rnd * 0.9; if (o.e) { o.e.bv = null; o.e.kv = null; if (o.e.an) o.e.an.rootK *= K8_BODY[id].solid ? 0.35 : 0.5; } b.gx = gx; b.gz = gz; }
   if ((K8_BODY[id].ice || K8_BODY[id].twin) && !over && o.root && o.rig) K8.later.push([t + (K8_BODY[id].twin ? (lite ? 0.5 : 1.0) : id === 'hydra' ? (lite ? 0.42 : 0.74) : lite ? 0.18 : 0.58), () => { if (o.root.parent && !(o.e && o.e.alive)) { k8Hide({ root: o.root, m: null }); } }]);          // (without a skin of his own he is simply gone as the pieces fly, or at the second bite)
   k8Sound(id, x, y, z, lite);
-  if (id === 'odin') killLight(x, y + 1.6, z, 0.45, 0.65, 1, lite ? 200 : 420); else if (id === 'magma') killLight(x, y + 0.9, z, 1, 0.42, 0.1, lite ? 160 : 330); else if (id === 'levi') killLight(x, y + 0.8, z, 0.1, 0.8, 0.9, lite ? 60 : 130); else if (id === 'frost') { if (!lite) K8.later.push([t + 0.58, () => killLight(x, y + 1.1, z, 0.55, 0.85, 1, 150)]); } else if (id === 'necro') { if (!lite) killLight(x, y + 1.3, z, 0.35, 1, 0.55, 45); } else if (id === 'timek') { if (!lite) killLight(x, y + 0.9, z, 1, 0.72, 0.3, 60); } else if (id === 'hydra') { if (!lite) K8.later.push([t + 0.52, () => killLight(x, y + 1.3, z, 0.5, 1, 0.25, 55)]); } else if (!lite) K8.later.push([t + 1.84, () => killLight(x, y + 1.3, z, 1, 0.78, 0.5, 260)]);
+  if (id === 'odin') killLight(x, y + 1.6, z, 0.45, 0.65, 1, lite ? 200 : 420); else if (id === 'magma') killLight(x, y + 0.9, z, 1, 0.42, 0.1, lite ? 160 : 330); else if (id === 'levi') killLight(x, y + 0.8, z, 0.1, 0.8, 0.9, lite ? 60 : 130); else if (id === 'frost') { if (!lite) K8.later.push([t + 0.58, () => killLight(x, y + 1.1, z, 0.55, 0.85, 1, 150)]); } else if (id === 'necro') { if (!lite) killLight(x, y + 1.3, z, 0.35, 1, 0.55, 45); } else if (id === 'timek') { if (!lite) killLight(x, y + 0.9, z, 1, 0.72, 0.3, 60); } else if (id === 'duelist') { if (!lite) killLight(x, y + 1.2, z, 0.62, 0.78, 1, 70); } else if (id === 'hydra') { if (!lite) K8.later.push([t + 0.52, () => killLight(x, y + 1.3, z, 0.5, 1, 0.25, 55)]); } else if (!lite) K8.later.push([t + 1.84, () => killLight(x, y + 1.3, z, 1, 0.78, 0.5, 260)]);
   K8.last = { id, lite, x, y, z, t };
 }
 for (const id in K8_FX) MYTH.kill[id] = (x, y, z, o) => k8Fire(id, x, y, z, o);
@@ -29526,6 +29526,7 @@ function k8Tick() {
 /* ---------- what they sound like ---------- */
 function k8Sound(id, x, y, z, lite) {
   if (!AU.ctx) return; const now = AU.ctx.currentTime, gap = now - (K8.sndT[id] || -9); if (gap < 0.11) return; K8.sndT[id] = now; const p = spat(x, y, z), v = clamp(1.25 / (1 + p.dist * 0.055), 0.04, 1) * (lite ? 0.55 : 1) * (gap < 0.5 ? 0.6 : 1), o = sOut(p.pan, v, 0.3, clamp(15000 - p.dist * 160, 1600, 15000)), t = now + 0.005; if (v < 0.05) return;
+  if (id === 'duelist') { duKillSnd(o, t, lite); return; }
   if (id === 'odin') { sNoise(o, t, { type: 'highpass', f: 5200, f2: 900, dur: 0.10, gain: 0.55, attack: 0.001 }); sNoise(o, t + 0.02, { type: 'lowpass', f: 2400, f2: 90, dur: 0.75, gain: 0.8, q: 0.4 }); sTone(o, t, { f: 118, f2: 30, dur: 0.6, gain: 0.55 }); if (!lite) { for (let i = 0; i < 7; i++) sNoise(o, t + 0.14 + i * 0.13 + rand(0, 0.07), { f: rand(3800, 7200), q: 4, dur: 0.05, gain: 0.13 * (1 - i / 9) }); sNoise(o, t + 0.3, { type: 'lowpass', f: 210, f2: 60, dur: 1.6, gain: 0.4, attack: 0.15 }); for (const [d, f] of [[0.95, 640], [1.22, 590]]) { sTone(o, t + d, { type: 'sawtooth', f, f2: f * 0.68, dur: 0.15, gain: 0.03, attack: 0.02 }); sNoise(o, t + d, { f: 1350, f2: 900, q: 5, dur: 0.17, gain: 0.10, attack: 0.02 }); } } }
   else if (id === 'levi') { sTone(o, t, { f: 210, f2: 48, dur: 0.42, gain: 0.55, attack: 0.02 }); sNoise(o, t, { type: 'lowpass', f: 900, f2: 180, dur: 0.5, gain: 0.5, attack: 0.03 }); if (!lite) { sTone(o, t + 0.25, { type: 'triangle', f: 92, f2: 58, dur: 1.2, gain: 0.3, attack: 0.3 }); sTone(o, t + 0.3, { type: 'triangle', f: 137, f2: 88, dur: 1.0, gain: 0.12, attack: 0.3 }); for (let i = 0; i < 11; i++) { const f = rand(280, 620); sTone(o, t + 0.35 + i * 0.15 + rand(0, 0.08), { f, f2: f * 2.1, dur: 0.055, gain: 0.10, attack: 0.008 }); } sNoise(o, t + 1.62, { type: 'lowpass', f: 1500, f2: 240, dur: 0.4, gain: 0.45, attack: 0.05 }); sTone(o, t + 2.3, { f: 300, f2: 70, dur: 0.22, gain: 0.4 }); } }
   else if (id === 'magma') { sTone(o, t, { f: 84, f2: 34, dur: 0.75, gain: 0.55, attack: 0.01 }); sNoise(o, t, { type: 'lowpass', f: 1500, f2: 260, dur: 0.6, gain: 0.55, attack: 0.02 }); for (let i = 0; i < (lite ? 2 : 8); i++) sNoise(o, t + 0.03 + i * 0.09 + rand(0, 0.06), { f: rand(900, 2600), q: 2.2, dur: 0.035, gain: 0.32 }); if (!lite) { sNoise(o, t + 0.5, { f: 5200, f2: 2400, q: 0.6, dur: 1.9, gain: 0.13, attack: 0.5 }); sNoise(o, t + 0.45, { type: 'lowpass', f: 240, f2: 90, dur: 1.6, gain: 0.45, attack: 0.3 }); for (let i = 0; i < 4; i++) sTone(o, t + 0.8 + i * 0.28 + rand(0, 0.1), { f: rand(90, 150), f2: 55, dur: 0.12, gain: 0.25, attack: 0.01 }); } }
@@ -29564,6 +29565,7 @@ sk8pStep = function (id, s) {
   const c = sk8pSkin(id); if (!c) return; const me = id === sk8pMe(), p = NET.on && !me ? NET.players.get(id) : null, P = me ? player.pos : p && p.av ? p.av.root.position : null; if (!P) return; const col = SK8P_STEP[c] || SK8P_STEP.eclipse, n = s.step; SK8P.lastStep = { id, c, n };
   kring(P.x, P.y + 0.06, P.z, col[0], col[1], col[2], 0.5, 2.0 + 0.55 * n, 0.55); if (n >= 3) kring(P.x, P.y + 0.06, P.z, col[0] * 0.6, col[1] * 0.6, col[2] * 0.6, 0.4, 1.4 + 0.5 * n, 0.5, 0.12);
   if (!AU.ctx) return; const q = me ? { pan: 0, dist: 0 } : spat(P.x, P.y + 1, P.z), v = me ? 0.55 : clamp(0.9 / (1 + q.dist * 0.08), 0.03, 0.7); if (v < 0.05) return; const o = sOut(q.pan, v, 0.3), t = AU.ctx.currentTime + 0.05, st = [0, 3, 7, 12][clamp(n - 1, 0, 3)], F = f => f * Math.pow(2, st / 12);
+  if (c === 'duelist') { duStepSnd(o, t, F, n); return; }
   if (c === 'necro') { for (let i = 0; i < 5; i++) { const f = rand(700, 1500); sTone(o, t + i * 0.055, { type: 'triangle', f, dur: 0.03, gain: 0.17, attack: 0.001 }); sNoise(o, t + i * 0.055, { f: f * 1.8, q: 5, dur: 0.015, gain: 0.20 }); } sTone(o, t + 0.12, { type: 'triangle', f: F(110), f2: F(131), dur: 0.7, gain: 0.22, attack: 0.2 }); sTone(o, t + 0.16, { type: 'triangle', f: F(165), f2: F(175), dur: 0.7, gain: 0.10, attack: 0.25 }); sNoise(o, t + 0.1, { type: 'highpass', f: 2400, f2: 1300, dur: 0.6, gain: 0.08, attack: 0.15 }); }
   else if (c === 'timek') { for (let i = 0; i < 2 + n; i++) sNoise(o, t + i * 0.09, { f: i % 2 ? 2300 : 3000, q: 8, dur: 0.012, gain: 0.38, attack: 0.001 }); for (const [d, f, g] of [[0.05, 523, 0.10], [0.12, 784, 0.07], [0.2, 1047, 0.045]]) sTone(o, t + d, { f: F(f) / 2, dur: 1.0, gain: g, attack: 0.003 }); sNoise(o, t + 0.05, { type: 'highpass', f: 5600, f2: 3600, dur: 0.4, gain: 0.06, attack: 0.1 }); }
   else if (c === 'hydra') { sNoise(o, t, { type: 'highpass', f: 6400, f2: 3000, dur: 0.22, gain: 0.22, attack: 0.10 }); sTone(o, t + 0.22, { type: 'sawtooth', f: F(62), f2: F(49), dur: 0.55, gain: 0.13, attack: 0.10 }); sTone(o, t + 0.22, { type: 'triangle', f: F(93), f2: F(73), dur: 0.5, gain: 0.22, attack: 0.10 }); for (let i = 0; i < 12; i++) sNoise(o, t + 0.24 + i * 0.036, { type: 'lowpass', f: 620 + 45 * n, dur: 0.028, gain: 0.30 * Math.sin((i + 1) / 13 * Math.PI) }); }
@@ -33600,7 +33602,7 @@ function mypTick(dt) {
   const me = mypMe(); if (mypBurns.length) mypBurnTick(dt);
   for (const s of [...MYS.on.values()]) {
     const P = MYP[s.c], mine = s.by === me, a = mypPos(s.by); s.t += dt; if (s.c === 'frost' && s.ph === 'out' && a && !mypUp(s.by)) { s.ph = 'back'; s.t = 0; } if (!a || (!mypUp(s.by) && s.ph !== 'back')) { mypEnd(s.by); continue; }
-    if (mine && (s.ph === 'wind' || (s.ph === 'out' && s.c !== 'eclipse' && s.c !== 'frost'))) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
+    if (mine && (s.ph === 'wind' || (s.ph === 'out' && s.c !== 'eclipse' && s.c !== 'frost' && s.c !== 'duelist'))) { wp.trigBuf = 0; wp.fireCD = Math.max(wp.fireCD, 0.06); }
     if (mine && s.c === 'levi' && s.ph === 'wind') { const q = mypPick(P); if (q.e) { s.last = q.e; s.lastT = timeNow; } }
     if (s.ph === 'wind' && s.t >= P.wind) { if (mine) mypLoose(s); else if (s.t > P.wind + 1.2) { mypEnd(s.by); continue; } }
     if (s.c !== 'levi') { mypRest(s, P, mine, a, dt); continue; }
@@ -33647,11 +33649,11 @@ function mypRest(s, P, mine, a, dt) {
 /* ---------- what I see of it: ready or how long, under the grenades ---------- */
 let _mypEl = null;
 function mypHud() {
-  const c = mypMine(), show = !!c && (gameState === 'playing') && mypOn() && !player.dead, P = MYP[c], left = show ? Math.max(0, MYS.readyAt - timeNow) : 0, say = show ? (left > 0 ? P.name + (c === 'necro' && NT.souls ? ' · ' + NT.souls + ' OF ' + NTP.max : '') + '  ' + Math.ceil(left) + ' S' : c === 'necro' ? (NT.souls ? 'HOLD [V]  ' + P.name + ' · ' + NT.souls + ' OF ' + NTP.max : 'RAISE DEAD · KILL SOMEONE FIRST') : 'HOLD [V]  ' + P.name) : '';
+  const c = mypMine(), show = !!c && (gameState === 'playing') && mypOn() && !player.dead, P = MYP[c], left = show ? Math.max(0, MYS.readyAt - timeNow) : 0, cut = show && c === 'duelist' ? dlLeft(mypMe()) : 0, say = show ? (cut > 0 ? P.name + ' · ANY MELEE HIT KILLS  ' + Math.ceil(cut) + ' S' : left > 0 ? P.name + (c === 'necro' && NT.souls ? ' · ' + NT.souls + ' OF ' + NTP.max : '') + '  ' + Math.ceil(left) + ' S' : c === 'necro' ? (NT.souls ? 'HOLD [V]  ' + P.name + ' · ' + NT.souls + ' OF ' + NTP.max : 'RAISE DEAD · KILL SOMEONE FIRST') : 'HOLD [V]  ' + P.name) : '';
   if (say === MYS.say) return; if (!_mypEl) { _mypEl = document.createElement('div'); _mypEl.id = 'mypHud'; const s = $('slots'); s.parentNode.insertBefore(_mypEl, s); }
-  if (say && left <= 0 && / S$/.test(MYS.say)) sfxUI('tick'); MYS.say = say; _mypEl.textContent = say; _mypEl.className = !say ? 'hidden' : left > 0 ? 'wait' : '';
+  if (say && left <= 0 && / S$/.test(MYS.say)) sfxUI('tick'); MYS.say = say; _mypEl.textContent = say; _mypEl.className = !say ? 'hidden' : cut > 0 ? 'cut' : left > 0 ? 'wait' : '';
 }
-{ const st = document.createElement('style'); st.textContent = '#mypHud{margin-top:4px;font-size:12px;letter-spacing:.14em;color:#7ff0e6;white-space:pre;text-shadow:0 1px 3px #000}#mypHud.wait{color:#9aa3a8}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = '#mypHud{margin-top:4px;font-size:12px;letter-spacing:.14em;color:#7ff0e6;white-space:pre;text-shadow:0 1px 3px #000}#mypHud.wait{color:#9aa3a8}#mypHud.cut{color:#eaf2ff;text-shadow:0 0 8px #7fa8ff,0 1px 3px #000}'; document.head.appendChild(st); }
 { const m0 = melTick; melTick = function (dt) { m0(dt); mypTick(dt); }; }
 { const n0 = netDeadFrame; netDeadFrame = function (dt) { n0(dt); mypTick(dt); }; }          // (dead and waiting: the others' go on, and a host still judges and drags)
 { const t0 = toMenu; toMenu = function () { mypClear(); return t0.apply(this, arguments); }; }
@@ -34061,6 +34063,516 @@ function triStep(ms) {
 }
 { const n0 = newRun; newRun = function () { triStep(1e9); return n0.apply(this, arguments); }; }
 queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { setDestInstance, TRI, triStep, triRay }); });
+/* ===================== THE LAST DUELIST: Moonrise, his saber, and FINAL CUT, the rules of it ===================== */
+// FINAL CUT: for P.out seconds any strike of his that lands kills, as a strike and by a strike's rules (reach, sight, timing, whoever cannot be hurt just then is not).  His game swings and finds
+// who was hit; the host says whether it can be true (dlHostOk) and only then sends what kills.  What takes more than a soldier to bring down (a boss) takes P.big instead.
+// The wait begins when the ten seconds are over, or when he dies in the middle of them.
+MYP.duelist = { name: 'FINAL CUT', cd: 30, wind: 0.3, out: 10, back: 0.5, big: 400, near: 8, slack: 1.7, late: 0.35, w: 'melee' };
+MYP_IDS.push('duelist');
+const DL = { claim: false, bots: new Map() };          // claim: the hit being sent now is said to be a final cut
+const dlState = id => { const s = MYS.on.size ? MYS.on.get(id) : null; return s && s.c === 'duelist' ? s : null; };
+const dlLive = id => { const s = dlState(id); return !!s && s.ph === 'out'; };
+const dlLeft = id => { const s = dlState(id); return !s || s.ph === 'back' ? 0 : s.ph === 'wind' ? MYP.duelist.out : Math.max(0, MYP.duelist.out - s.t); };
+const dlBig = e => !!e && (e.kind === 'boss' || !!e.suit);
+/* ---------- my strike has landed (melLand asks) ---------- */
+function dlPvp(e) {
+  if (!dlLive(mypMe())) return pvpHit(e, MELEE.pvp, false, null); if (e.suit || e.sg) return pvpHit(e, e.suit ? MYP.duelist.big : MELEE.pvp, false, null);
+  DL.claim = true; try { return pvpHit(e, 400 / PVP.dmg, false, null); } finally { DL.claim = false; }
+}
+function dlWave(e, info) { if (!dlLive(mypMe()) || e.sg) return damageEnemy(e, MELEE.dmg, info); info.fin = true; info.ap = true; return damageEnemy(e, dlBig(e) ? MYP.duelist.big : 2900, info); }
+/* ---------- the host: a guest says his strike has landed ---------- */
+// within a strike's reach of where the host has the two of them (both are a moment behind, and he is carried in at 9 m a second), nothing solid between them, and his ten seconds not over
+function dlHostOk(p, b) {
+  const s = dlState(p.id), a = mypPos(p.id), P = MYP.duelist; if (!s || !a || !b || !(s.ph === 'out' || (s.ph === 'back' && s.t < P.late))) return false;
+  if (Math.hypot(b.x - a.x, b.z - a.z) > MELEE.reach + 0.3 + P.slack || Math.abs(b.y - a.y) > 2.4) return false;
+  for (const h of [1.6, 1.0]) for (const k of [1.1, 1.6, 0.5]) if (losClear(a.x, a.y + h, a.z, b.x, b.y + k, b.z)) return true; return false;
+}
+// a strike between players: no guest says how hard it was.  The host does
+function dlCheck(p, d) {
+  if (String(d.w) !== 'melee') return; const plain = PV.mode === 'gun' ? PVP.ladderMelee : r1(MELEE.pvp * PVP.dmg), ok = !!d.f && mypFoe(p.id, NET.players.get(d.to | 0)) && dlHostOk(p, mypPos(d.to | 0)); d.a = ok ? 400 : Math.min(+d.a || 0, plain); DL.last = { by: p.id, ok, f: !!d.f, a: d.a };
+}
+// ... and at a hostile in co-op
+function dlCoop(p, e, d) {
+  if (!d.m) return clamp(+d.a || 0, 0, 3000); if (d.f) { const ok = dlHostOk(p, e.pos); DL.last = { by: p.id, ok, f: true }; if (ok) return dlBig(e) ? MYP.duelist.big : 1e6; } return clamp(+d.a || 0, 0, MELEE.dmg);
+}
+const dlHard = (e, amt, info) => info && info.fin && !dlBig(e) && info.byPlayer && !e.bot && !e.sg ? 1e6 : amt;          // (on the host nothing is left of him, whatever he wears; a guest's word is judged above)
+/* ---------- when the wait begins ---------- */
+function dlOver(s) { if (s.over) return; s.over = true; if (s.by === mypMe()) MYS.readyAt = timeNow + MYP.duelist.cd; else { const p = NET.players.get(s.by); if (p) p.mypT = timeNow; } }
+{ const e0 = mypEnd; mypEnd = function (by) { const s = dlState(by); if (s) dlOver(s); return e0(by); };
+  const r0 = mypRest; mypRest = function (s, P, mine, a, dt) { r0(s, P, mine, a, dt); if (s.c === 'duelist' && s.ph === 'back') dlOver(s); };
+  const s0 = mypStart; mypStart = function (at) { const r = s0(at); if (mypMine() === 'duelist' && dlState(mypMe())) MYS.readyAt = timeNow + MYP.duelist.wind + MYP.duelist.out + MYP.duelist.cd; return r; }; }
+/* ---------- a bot that wears him ---------- */
+function dlBots(dt) {
+  if (!PV.on || !NET.on || !NET.host || !PV.live || PV.end || !mypOn()) { if (DL.bots.size) for (const p of [...DL.bots.keys()]) dlCalm(p); return; } const P = MYP.duelist, i = MEL_BY.moon.i;
+  for (const p of NET.players.values()) {
+    if (!p.bot || !p.inRun || sk8pChar(cosOf(p.id)[2]) !== 'duelist') continue; const e = p.brain, s = dlState(p.id); if (!e || p.dead || !e.alive) { dlCalm(p); continue; }
+    if (s && s.ph === 'wind' && s.t >= P.wind) mypJudge(p.id, { v: -1, e: -1, x: r1(e.pos.x), y: r1(e.pos.y), z: r1(e.pos.z) });
+    let best = null, bd = 1e9; for (const [id, b] of mypFoes(p.id)) { const d = Math.hypot(b.x - e.pos.x, b.z - e.pos.z); if (d < bd && Math.abs(b.y - e.pos.y) < 1.6 && !(id === mypMe() ? player.dead : false) && losClear(e.pos.x, e.pos.y + 1.4, e.pos.z, b.x, b.y + 1.1, b.z)) { bd = d; best = [id, b]; } }
+    if (!s) { dlCalm(p); if (best && bd < P.near && timeNow - (p.mypT === undefined ? -99 : p.mypT) >= P.cd && !(e.zapT > timeNow)) { p.mypT = timeNow; mypAdd(p.id, 'duelist'); netAll({ t: 'my', k: 'w', by: p.id }); } continue; }
+    if (s.ph !== 'out' || !best || bd > P.near + 4 || e.zapT > timeNow || e.stun > 0.3) { dlCalm(p); continue; }
+    // he runs at whoever is nearest and strikes
+    if (!DL.bots.has(p)) { DL.bots.set(p, { speed: e.T.speed, run: e.T.run, hit: 0, to: -1, next: 0 }); e.T.speed = e.T.run = 0.01; } const q = DL.bots.get(p), b = best[1]; e.path = null; if (e.cover) releaseCover(e); if (bd > 1.35) toward(e, b.x, b.z, q.run, dt); if (e.root) e.root.position.copy(e.pos); { const w = Math.atan2(b.x - e.pos.x, b.z - e.pos.z); e.yaw = w; }
+    if (q.hit > 0 && (q.hit -= dt) <= 0) { const c = mypPos(q.to), v = NET.players.get(q.to); if (c && mypFoe(p.id, v) && Math.hypot(c.x - e.pos.x, c.z - e.pos.z) - 0.29 <= MELEE.reach && losClear(e.pos.x, e.pos.y + 1.5, e.pos.z, c.x, c.y + 1.1, c.z)) pvpDeliver({ to: q.to, a: 400, h: 0, w: 'melee', by: p.id, x: r1(e.pos.x), z: r1(e.pos.z) }); }
+    if (q.hit <= 0 && bd - 0.29 < MELEE.reach - 0.15 && timeNow >= q.next) { q.next = timeNow + MELEE.cd + 0.15; q.hit = MELEE.swing * MELEE.hitAt; q.to = best[0]; const m = { t: 'mlx', by: p.id, i }; melIn(m); netAll(m); }
+  }
+}
+function dlCalm(p) { const q = DL.bots.get(p); if (!q) return; DL.bots.delete(p); if (p.brain) { p.brain.T.speed = q.speed; p.brain.T.run = q.run; p.brain.repathT = 0; } }
+{ const u0 = updateEnemies; updateEnemies = function (dt) { u0(dt); if (MYS.on.size || DL.bots.size || (NET.host && PV.bots)) dlBots(dt); }; const n0 = newRun; newRun = function () { DL.bots.clear(); return n0.apply(this, arguments); }; }
+
+/* ---------- Moonrise: it comes with him, and only he has it ---------- */
+MELS.push({ id: 'moon', name: 'MOONRISE', feed: 'MOONRISE', rar: 'mythic', price: 0, style: 'sabre', hit: 'cut', sw: 1.6, skin: 'duelist' }); { const m = MELS[MELS.length - 1]; MEL_BY.moon = m; m.i = MELS.length - 1; }
+MEL_SWING.sabre = [0, 0.42, -0.02, -0.40, -0.30, 0, -0.75, 0.20, 0.36, 0.05, -0.48, -0.72, 0, -1.02, 0.40, 0.14, -0.07, -0.58, -1.10, 0, -0.42, 0.60, -0.12, -0.19, -0.57, -1.42, 0, 0.48, 0.80, -0.33, -0.33, -0.46, -1.68, 0, 1.12, 1, -0.44, -0.60, -0.32, -1.62, 0, 1.30];          // (from high on the right, straight across the view, to low on the left)
+MEL_POSE.sabre = (S, u) => { const k = ek(u, 0, 0, 0.62, 1, 1, 1); eArm(S, 1, lerp(0.85, -0.45, k), lerp(0.70, -0.30, k), lerp(0.05, 0.80, k), lerp(0.35, -0.95, k), lerp(0.95, -0.25, k), lerp(-0.45, 0.45, k)); S.fist[1] = 1; S.sp[1] = lerp(-0.50, 0.55, k); };
+// the edge light of every saber there is: 0 as it always is, 1 in the ten seconds.  Mine has a value of its own
+const DLB = { roll: 1.12, mats: [null, null], geo: null, u: [{ value: 0 }, { value: 0 }] };
+// a blade: grip at the origin, edge towards -z where the swing goes, the point 0.98 m up and bent back.  aB: how far along, across (0 back, 1 edge), what (0 steel, 1 silver, 2 grip)
+function dlBladeGeo() {
+  if (DLB.geo) return DLB.geo; const P = [], N = [], B = [], I = [], L = 0.82, y0 = 0.155, put = (p, n, b) => { P.push(...p); N.push(...n); B.push(...b); return P.length / 3 - 1; }, nz = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  const mid = t => [0, y0 + L * t - 0.030 * t * t * t, 0.010 - 0.075 * t + 0.265 * t * t], tan = t => nz([0, L - 0.090 * t * t, -0.075 + 0.530 * t]), wide = t => 0.0325 * (0.84 + 0.42 * t - 0.40 * t * t) * (t > 0.74 ? Math.sqrt(Math.max(0, 1 - ((t - 0.74) / 0.26) ** 1.8)) : 1), n = 34;
+  // five lines along the blade: back, fuller, ridge, bevel, edge; two sides
+  for (const s of [1, -1]) { const rows = []; for (let i = 0; i <= n; i++) { const t = i / n, m = mid(t), T = tan(t), W = [0, -T[2], T[1]], w = wide(t), th = 0.0046 * (1 - 0.35 * t) * Math.min(1, (1 - t) * 14 + 0.05), row = [];          // W: from the edge to the back
+    for (const [a, h, q] of [[1, 0.55, 0], [0.62, 0.95, 0.2], [0.30, 0.60, 0.4], [-0.10, 1, 0.62], [-1, 0.02, 1]]) { const nn = a > 0.9 ? 0.5 : a > 0.5 ? 0.12 : a > 0.2 ? -0.10 : a > -0.5 ? -0.16 : -0.30; row.push(put([s * th * h, m[1] + W[1] * a * w, m[2] + W[2] * a * w], nz([s, W[1] * nn, W[2] * nn]), [t, q, 0])); } rows.push(row); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j], d = rows[i + 1][j + 1]; if (s > 0) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d); } }
+  const tube = (f, r, m, k, what, flat = 1) => { let last = null; for (let i = 0; i <= m; i++) { const t = i / m, p = f(t), q = f(Math.min(1, t + 0.01)), o = f(Math.max(0, t - 0.01)), T = nz([q[0] - o[0], q[1] - o[1], q[2] - o[2]]), X = Math.abs(T[0]) > 0.9 ? [0, 1, 0] : [1, 0, 0], U = nz([T[1] * X[2] - T[2] * X[1], T[2] * X[0] - T[0] * X[2], T[0] * X[1] - T[1] * X[0]]), V = [T[1] * U[2] - T[2] * U[1], T[2] * U[0] - T[0] * U[2], T[0] * U[1] - T[1] * U[0]], row = []; for (let j = 0; j <= k; j++) { const a = j / k * TAU, c = Math.cos(a), s = Math.sin(a), R = r(t, a), nn = nz([0, 1, 2].map(e => U[e] * c + V[e] * s * flat)); row.push(put([0, 1, 2].map(e => p[e] + (U[e] * c + V[e] * s * flat) * R), nn, [t, j / k, what])); } if (last) for (let j = 0; j < k; j++) I.push(last[j], last[j + 1], row[j], last[j + 1], row[j + 1], row[j]); last = row; } };
+  tube(t => [0, -0.070 + 0.205 * t, -0.006 + 0.010 * Math.sin(t * 3)], (t, a) => 0.0128 * (0.90 + 0.14 * Math.sin(t * Math.PI)) * (1 + 0.035 * Math.sin(t * 95)), 40, 9, 2); tube(t => [0, -0.092 + 0.026 * t, -0.006], t => 0.0150 * Math.sin(0.35 + t * 2.3), 7, 10, 1);
+  tube(t => [0, 0.128 + 0.026 * t, 0.004], t => 0.0190 - 0.0020 * t, 4, 10, 1); { const a0 = -2.05, a1 = 2.05; tube(t => { const a = lerp(a0, a1, t); return [0, 0.072 + 0.080 * Math.cos(a), -0.002 - 0.088 * Math.sin(a) * (1 + 0.08 * Math.sin(a))]; }, t => 0.0012 + 0.0125 * Math.sin(t * Math.PI) ** 0.85, 34, 9, 1, 0.55); }          // (the guard: one thin crescent, its horns towards the hand)
+  const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k); g.setAttribute('position', F(P, 3)); g.setAttribute('normal', F(N, 3)); g.setAttribute('aB', F(B, 3)); g.setIndex(I); return DLB.geo = g;
+}
+function dlBladeMat(vm) {
+  if (DLB.mats[vm]) return DLB.mats[vm]; const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 1, envMapIntensity: 1.05, side: THREE.DoubleSide }); if (vm) { m.userData.vm = true; m.userData.ul = 'K'; } patchStd(m); const obc = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { if (obc) obc.call(m, sh, r); sh.uniforms.uCut = DLB.u[vm]; sh.uniforms.uSkT = SK7.t; sh.vertexShader = 'attribute vec3 aB; varying vec3 vB; varying vec3 vBp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = aB; vBp = position;');
+    sh.fragmentShader = 'varying vec3 vB; varying vec3 vBp; uniform float uCut; uniform float uSkT;\nfloat dH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }\nfloat dN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( dH( i ), dH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( dH( i + vec2( 0.0, 1.0 ) ), dH( i + 1.0 ), f.x ), f.y ); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ float dRo = 0.2, dMe = 1.0; vec3 dEm = vec3( 0.0 ); { float k = floor( vB.z + 0.5 ), t = vB.x, q = vB.y; if ( k < 0.5 ) { float wave = 0.60 + 0.10 * dN( vec2( t * 34.0, 1.0 ) ) + 0.05 * dN( vec2( t * 90.0, 4.0 ) ), ed = smoothstep( wave, wave + 0.10, q ), ful = 1.0 - smoothstep( 0.05, 0.14, abs( q - 0.30 ) ), gr = dN( vec2( t * 9.0, q * 160.0 ) );
+   diffuseColor.rgb = mix( mix( vec3( 0.40, 0.47, 0.60 ), vec3( 0.52, 0.59, 0.72 ), gr ), vec3( 0.84, 0.89, 0.96 ), ed ); diffuseColor.rgb *= 1.0 - 0.45 * ful * smoothstep( 0.0, 0.05, t ) * ( 1.0 - smoothstep( 0.60, 0.72, t ) ); dRo = mix( 0.24 + 0.10 * gr, 0.16, ed ); float ln = smoothstep( 0.80, 1.0, q ), run = 0.5 + 0.5 * sin( t * 9.0 - uSkT * 5.0 ), mo = dN( vec2( t * 14.0 - uSkT * 2.2, q * 3.0 + uSkT * 0.7 ) );
+   dEm = vec3( 0.42, 0.62, 1.0 ) * ln * ( 0.16 + 0.10 * run ) + uCut * ( vec3( 0.62, 0.80, 1.15 ) * ( 0.34 + 0.75 * mo ) + vec3( 1.5, 1.75, 2.1 ) * smoothstep( 0.62, 1.0, q ) * ( 0.75 + 0.45 * run ) ); }
+  else if ( k < 1.5 ) { float n = dN( vBp.yz * 260.0 ); diffuseColor.rgb = mix( vec3( 0.46, 0.50, 0.57 ), vec3( 0.74, 0.78, 0.84 ), n ); dRo = 0.24 + 0.14 * n; dEm = vec3( 0.55, 0.74, 1.1 ) * uCut * ( 0.45 + 0.35 * n ); }
+  else { float w = abs( fract( t * 15.0 + q * 1.0 ) - 0.5 ); diffuseColor.rgb = mix( vec3( 0.016, 0.018, 0.050 ), vec3( 0.075, 0.085, 0.180 ), smoothstep( 0.10, 0.45, w ) ); dRo = 0.62; dMe = 0.0; float si = 1.0 - smoothstep( 0.03, 0.07, w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.50, 0.55, 0.62 ), si ); dMe = si; dRo = mix( dRo, 0.3, si ); } }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = dRo;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = dMe;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += dEm;'); };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|moon' + vm; return DLB.mats[vm] = m;
+}
+{ const b0 = melBuild; melBuild = function (id, vmode) { if (id !== 'moon') return b0(id, vmode); const g = new THREE.Group(), m = new THREE.Mesh(dlBladeGeo(), dlBladeMat(vmode ? 1 : 0)); m.name = 'moon'; if (vmode) m.rotation.y = DLB.roll; m.castShadow = !vmode; m.userData.moon = 1; g.add(m); return g; };
+  const p0 = melPic; melPic = function (id, px = 96) { if (id !== 'moon' || ML.pic[id]) return p0(id, px); const cv = document.createElement('canvas'); cv.width = cv.height = px; const c = cv.getContext('2d'), s = px / 96; c.scale(s, s); c.translate(48, 48); c.rotate(-0.7); c.lineCap = 'round'; c.strokeStyle = '#8d96b8'; c.lineWidth = 6; c.beginPath(); c.moveTo(-42, 4); c.lineTo(-24, 2); c.stroke(); c.strokeStyle = '#dfe8ff'; c.lineWidth = 3.5; c.beginPath(); c.arc(-27, 2, 12, -1.25, 1.25); c.stroke(); c.fillStyle = '#e9f0ff'; c.beginPath(); c.moveTo(-15, 4.5); c.quadraticCurveTo(18, 7, 44, -13); c.quadraticCurveTo(16, 0, -15, -0.5); c.fill(); return ML.pic[id] = cv.toDataURL('image/png'); };
+  // its own sound: a thin drawn-out swish, a clean ringing cut; brighter in the ten seconds
+  const s0 = melSnd; melSnd = function (kind, m, at) {
+    if (!m || m.id !== 'moon' || !AU.ctx || (kind !== 'swing' && kind !== 'cut')) return s0(kind, m, at); const t = AU.ctx.currentTime; let pan = 0, g = 0.9, lp = 0, hot = at ? 0 : DLB.u[1].value; if (at) { const s = spat(at.x, at.y + 1.3, at.z); if (s.dist > 34) return; pan = s.pan; g = 0.95 / (1 + s.dist * s.dist / 70); lp = clamp(10000 - s.dist * 220, 1600, 10000); for (const q of MYS.on.values()) if (q.c === 'duelist' && q.ph === 'out') { const a = mypPos(q.by); if (a && Math.hypot(a.x - at.x, a.z - at.z) < 1.5) hot = 1; } } const o = sOut(pan, g, 0.16, lp);
+    if (kind === 'swing') { sNoise(o, t, { f: 700, f2: 3100, q: 1.6, attack: 0.07, dur: 0.16, gain: 0.42 }); sNoise(o, t + 0.03, { type: 'highpass', f: 6000, attack: 0.05, dur: 0.12, gain: 0.13 }); if (hot > 0.3) { sTone(o, t + 0.03, { f: 1480, f2: 1175, attack: 0.05, dur: 0.38, gain: 0.05 }); sTone(o, t + 0.03, { f: 2217, f2: 1760, attack: 0.05, dur: 0.30, gain: 0.03 }); } return; }
+    sTone(o, t, { f: 120, f2: 55, dur: 0.09, gain: 0.4 }); sNoise(o, t, { type: 'highpass', f: 3400, dur: 0.06, gain: 0.42 }); sNoise(o, t + 0.010, { f: 2300, q: 1.4, dur: 0.06, gain: 0.30 }); for (const [f, v, d] of [[1865, 0.075, 0.6], [2794, 0.05, 0.45], [4435, 0.03, 0.3]]) sTone(o, t, { f, dur: d * (1 + 0.6 * hot), attack: 0.002, gain: v * (1 + 0.5 * hot) });
+  }; }
+MYTH_SAYS.duelist = P => `Final Cut (V): for ${P.out} seconds, any melee hit kills. Recharges in ${P.cd} seconds.`;
+queueMicrotask(() => { COS_TABS.sk[3] = COS_TABS.sk[3].replace('TIME KING GOES BACK 4 SECONDS.', 'TIME KING GOES BACK 4 SECONDS, THE LAST DUELIST KILLS WITH EVERY STRIKE FOR 10 SECONDS.'); if (window.__game) Object.assign(window.__game, { DL, DLB, MELS, MEL_BY, MELEE, melMine, melStrike, melLand, melTarget, dlState, dlLive, dlLeft, dlHostOk, dlCheck, dlCoop, dlBots, losClear, rigOf, animateSoldier, melSwing }); });
+/* =====================================================================
+   THE LAST DUELIST (id `duelist`, mythic, 10,000 GoyBucks): tall and lean, a long split-tail coat of deep indigo piped with silver, a wide flat hat, a pale silk scarf over his face and only
+   two cold eyes in the shadow; one silver gauntlet; on his back a scabbard with nothing in it (Moonrise, his saber: dl.js).
+   Same skeleton, animations and size to hit as everybody. Two draws and his gun. No pictures, no lights. Built with NECROMANCER's workshop (sknKit in sk11_necro.js).
+   aFx: [kind + number / 10, 0, 0, 0]; color: [how far from an edge (1 = 3 cm), how open to the sky, 0]; aLp, what moves: [across -1..1, down 0..1, which cloth, half its width]; aNk: [seed, 4 what moves].
+   ===================================================================== */
+const SKD = { arm: false, geo: {}, fxm: {}, vm: {}, fore: [], warm: {}, q: [], out: null, room: '', mine: '', pow: null, cut: null, gain: '0.62', fa: 0, fpD: { value: new THREE.Vector4(0, 0, 0, 0) } };
+window.__skd = SKD;
+const SKDK = { coat: 0, silver: 1, cloth: 2, scarf: 3, leather: 4, trouser: 5, lacquer: 6, eye: 7, hat: 8, team: 9, face: 10, glove: 11, lining: 12 };
+const skdIs = id => !!(SKIN_BY[id] && SKIN_BY[id].char === 'duelist'), skdPow = root => SKD.pow !== null ? SKD.pow : typeof MYTH !== 'undefined' && MYTH.of ? clamp(+MYTH.of(root) || 0, 0, 1) : 0;
+// his own torso, slimmer than a soldier's: height, half width, front, back
+const SKD_T = [[0.96, 0.158, 0.118, 0.126], [1.00, 0.150, 0.112, 0.120], [1.06, 0.139, 0.106, 0.110], [1.12, 0.140, 0.108, 0.108], [1.20, 0.151, 0.116, 0.114], [1.28, 0.167, 0.127, 0.128], [1.36, 0.181, 0.133, 0.142], [1.42, 0.184, 0.124, 0.146], [1.46, 0.168, 0.104, 0.140], [1.50, 0.128, 0.084, 0.118], [1.54, 0.092, 0.072, 0.094]];
+const skdAt = y => { let i = 0; while (i < SKD_T.length - 2 && y > SKD_T[i + 1][0]) i++; const A = SKD_T[i], C = SKD_T[i + 1], t = sk7S(0, 1, clamp((y - A[0]) / (C[0] - A[0]), 0, 1)) * 0.4 + clamp((y - A[0]) / (C[0] - A[0]), 0, 1) * 0.6; return [1, 2, 3].map(q => lerp(A[q], C[q], t)); };
+const skdSk = (a, y, o = 0) => { const T = skdAt(y), c = Math.cos(a), s = Math.sin(a), z = c > 0 ? T[1] : T[2]; return [Math.sign(s) * Math.abs(s) ** 0.90 * (T[0] + o), y, -0.012 + Math.sign(c) * Math.abs(c) ** 0.92 * (z + o)]; };
+function skdBody(k, mate, lo) {
+  const F = sknKit(k), { B, now, put, tube, sheet, ball, spline, lin, mix, fill, hi } = F, K = SKDK, ad = (p, x, y, z) => [p[0] + x, p[1] + y, p[2] + z], wy = y => sknW(y), smooth = (f, o = {}) => Object.assign({ closed: 1, inn: undefined }, o);
+  /* ---- head: a dark face, two eyes, the hat ---- */
+  ball('Head', [0, 1.664, 0.002], [0.074, 0.112, 0.090], lo ? 9 : 16, K.face); ball('Head', [0, 1.676, -0.030], [0.080, 0.094, 0.078], lo ? 8 : 14, K.face, { num: 1 });
+  for (const s of [1, -1]) { const a = now(); ball('Head', [0, 0, 0], [0.0145, 0.0052, 0.0060], lo ? 6 : 10, K.eye); for (let v = a; v < now(); v++) { const x = B.pos[v * 3], y = B.pos[v * 3 + 1], z = B.pos[v * 3 + 2]; B.pos[v * 3] = s * (0.0305 + x * 0.98 * s) ; B.pos[v * 3 + 1] = 1.6885 + y + x * s * 0.24; B.pos[v * 3 + 2] = 0.0800 + z - Math.abs(x) * 0.35; } }
+  const HT = p => { const y = p[1] - 1.735, c = Math.cos(0.085), q = Math.sin(0.085), z = p[2] - 0.004; return [p[0], 1.735 + y * c - z * q, 0.004 + z * c + y * q]; };          // (tipped a little over his eyes)
+  sheet('Head', (u, v) => { const a = u * TAU, r = lerp(0.080, 0.262, v), c = Math.cos(a), q = Math.sin(a); return HT([q * r * 0.985, 1.738 + 0.020 * q * q * v * v - 0.010 * c * c * v * v + 0.004 * Math.sin(a * 3 + 1) * v, 0.002 + c * r * 1.04]); }, 40, 5, K.hat, [0, 1.60, 0], { closed: 1, th: 0.0075, inn: k.M(0, 0, 0, 0.3) });
+  sheet('Head', (u, v) => { const a = u * TAU, c = Math.cos(a), q = Math.sin(a), e = v * 1.32, side = Math.min(1, e), top = clamp((e - 1) / 0.32, 0, 1), r = lerp(1, 0.90, side) * (1 - top * 0.985) * (side < 1 ? 1 : 1), y = 0.128 * Math.sin(side * Math.PI / 2) ** 0.75 - 0.010 * top * top + 0.004 * top; return HT([q * 0.096 * r, 1.738 + y, -0.002 + c * 0.114 * r]); }, 26, 9, K.hat, [0, 1.75, 0], smooth(0, { num: 1 }));
+  tube('Head', t => { const a = t * TAU; return HT([Math.sin(a) * 0.0965, 1.757, -0.002 + Math.cos(a) * 0.1145]); }, () => [0.0125, 0.0030], lin(lo ? 14 : 30), 5, K.lining, { wide: [0, 1, 0.01], num: 2 }); for (const y of [1.7445, 1.7700]) tube('Head', t => { const a = t * TAU; return HT([Math.sin(a) * 0.0985, y, -0.002 + Math.cos(a) * 0.1165]); }, () => 0.0019, lin(lo ? 14 : 30), 4, K.silver);
+  /* ---- the scarf: over nose and mouth, wound twice round his neck; its two ends stream behind him ---- */
+  sheet(p => p[1] < 1.590 ? [['Head', 0.6], ['Neck', 0.4]] : 'Head', (u, v) => { const a = lerp(-2.75, 2.75, u), c = Math.cos(a), q = Math.sin(a), yt = 1.6530 + 0.0100 * sk7E(a, 0.24) - 0.012 * Math.abs(q), y = lerp(yt, 1.545, v), f = 0.0030 * Math.sin(v * 21 + a * 2.6) + 0.0022 * Math.sin(v * 39 - a * 4.0), r = 0.0060 + 0.010 * v + f; return [q * (0.0790 + r), y - 0.010 * sk7E(a, 0.7) * v, 0.000 + c * ((c > 0 ? 0.0900 : 0.094) + r) + 0.0165 * sk7E(a, 0.21) * sk7S(0.52, 0.06, v) + 0.0060 * sk7E(a, 0.45) * sk7E(v - 0.55, 0.25)]; }, 30, 12, K.scarf, [0, 1.62, -0.01], { th: 0.004 });
+  for (const [y0, R, th, ph, tl] of [[1.536, 0.104, 0.0290, 0.0, 0.020], [1.507, 0.119, 0.0310, 1.9, -0.022]]) tube([['Neck', 0.65], ['Spine2', 0.35]], t => { const a = t * TAU; return [Math.sin(a) * R * (1 + 0.03 * Math.sin(a * 3 + ph)), y0 + tl * Math.sin(a + ph) + 0.010 * Math.cos(a), -0.022 + Math.cos(a) * R * 1.02]; }, t => { const m = 1 + 0.14 * Math.sin(t * TAU * 3 + ph); return [th * m, 0.0170 * (2 - m)]; }, lin(lo ? 14 : 34), lo ? 7 : 12, K.scarf, { wide: [0, 1, 0.01], num: 1, ao: 0.85 });
+  ball([['Neck', 0.5], ['Spine2', 0.5]], [0.028, 1.517, -0.140], [0.027, 0.030, 0.021], 9, K.scarf, { num: 1 });
+  /* ---- the coat: body, the wide front turned over it, lapels, high collar, two rows of buttons ---- */
+  sheet(p => wy(p[1]), (u, v) => { const y = lerp(1.525, 0.985, v), a = u * TAU; return skdSk(a, y, 0.004 + 0.003 * sk7S(1.0, 0.985, y)); }, 36, 20, K.coat, [0, 1.25, -0.012], smooth(0, { num: 1 }));
+  sheet(p => wy(p[1]), (u, v) => { const y = lerp(1.395, 0.990, v), a = lerp(-0.60 + 0.10 * v, 0.72, u), top = 0.075 * sk7S(0.55, 1.0, u) * (1 - v) * 0; return skdSk(a, y + top, 0.0125 + 0.003 * Math.sin(u * Math.PI)); }, 14, 14, K.coat, [0, 1.2, -0.012], { th: 0.006 });
+  k.pair((s, L) => { // lapel: broad, turned back, moon-blue inside of the coat showing
+    sheet(p => wy(p[1]), (u, v) => { const y = lerp(1.492, 1.285, v), a = s * lerp(0.115 + 0.02 * v, lerp(0.62, 0.90, sk7S(0, 0.55, v)) * (1 - 0.86 * sk7S(0.50, 1, v)), u); return skdSk(a, y + 0.012 * u, 0.0125 + 0.0095 * Math.sin(u * Math.PI * 0.9) + 0.004 * u); }, 8, 9, K.lining, [0, 1.38, -0.05], { th: 0.005 }); });
+  for (const s of [1, -1]) for (let i = 0; i < 4; i++) { const y = 1.255 - i * 0.066, p = skdSk(s * (0.36 - 0.02 * i) + 0.05, y, 0.0175); ball(wy(y), p, [0.0098, 0.0098, 0.0052], lo ? 5 : 8, K.silver); }
+  sheet([['Spine2', 0.45], ['Neck', 0.55]], (u, v) => { const a = lerp(0.62, TAU - 0.62, u), b = Math.abs(u - 0.5) * 2, h = lerp(0.140, 0.095, b * b), fl = 0.034 * v * v + 0.012 * v, r = 0.118 + fl + 0.018 * b * b * v; return [Math.sin(a) * r * 1.06, 1.482 + h * v - 0.012 * Math.cos(a) * (1 - v), -0.026 + Math.cos(a) * r]; }, 26, 7, K.coat, [0, 1.55, -0.02], { th: 0.0065 });
+  // seams that shape the back, a half belt with two buttons
+  for (const s of [1, -1]) tube(t => wy(lerp(1.44, 1.00, t)), t => skdSk(Math.PI - s * lerp(0.78, 0.26, sk7S(0, 1, t)), lerp(1.44, 1.00, t), 0.0055), () => 0.0020, lin(lo ? 6 : 14), 4, K.silver); sheet(wy(1.05), (u, v) => skdSk(lerp(Math.PI - 0.62, Math.PI + 0.62, u), lerp(1.066, 1.026, v), 0.013), 8, 2, K.coat, [0, 1.05, 0], { th: 0.005 }); for (const s of [1, -1]) ball(wy(1.05), skdSk(Math.PI - s * 0.48, 1.046, 0.018), [0.0100, 0.0100, 0.0055], 8, K.silver);
+  tube('Hips', t => skdSk(t * TAU, 1.004, 0.013), () => [0.0190, 0.0050], lin(lo ? 14 : 30), 5, K.leather, { wide: [0, 1, 0.01] }); tube('Hips', t => { const a = t * TAU, p = skdSk(0.0 + Math.sin(a) * 0.20, 1.004 + Math.cos(a) * 0.0225, 0.021); return p; }, () => 0.0036, lin(lo ? 8 : 16), 5, K.silver);
+  /* ---- arms ---- */
+  k.pair((s, L) => { const A = sknBP(L + 'Arm'), E = sknBP(L + 'ForeArm'), H = sknBP(L + 'Hand'), gaunt = s < 0, bone = t => t < 0.10 ? [[L + 'Shoulder', 0.75], ['Spine2', 0.25]] : t < 0.20 ? [[L + 'Shoulder', 0.45], [L + 'Arm', 0.55]] : t < 0.50 ? L + 'Arm' : t < 0.57 ? [[L + 'Arm', 0.65], [L + 'ForeArm', 0.35]] : t < 0.63 ? [[L + 'Arm', 0.3], [L + 'ForeArm', 0.7]] : L + 'ForeArm';
+    const P = spline([ad(A, s * -0.070, 0.004, 0.002), ad(A, s * 0.010, 0.006, 0), ad(A, s * 0.130, -0.002, 0), ad(E, 0, 0.002, -0.004), ad(E, s * 0.120, 0, 0), ad(H, s * -0.030, 0, 0)]); tube(bone, P, t => { const r = lerp(0.0700, 0.0475, sk7S(0.05, 0.55, t)) - 0.0050 * sk7S(0.6, 1, t) + 0.0040 * sk7E(t - 0.56, 0.06) + 0.0016 * Math.sin(t * 60); return [r * 1.02, r * lerp(1.16, 1, sk7S(0, 0.25, t))]; }, hi ? lin(22) : lin(11), lo ? 9 : 15, K.coat, { num: 2, wide: [0, 0, 1] });
+    // a narrow yoke over each shoulder
+    sheet([[L + 'Shoulder', 0.70], ['Spine2', 0.30]], (u, v) => { const x = lerp(0.092, 0.232, v), a = lerp(-1.25, 1.25, u) * (1 - 0.16 * v), r = lerp(0.082, 0.074, v); return [s * (x + 0.010 * Math.cos(a)), A[1] + lerp(0.012, 0.000, v) + Math.cos(a) * r + lerp(0.006, 0, v), A[2] + 0.004 + Math.sin(a) * r * 1.18]; }, 12, 5, K.coat, [s * 0.16, A[1], A[2]], { th: 0.006 });
+    const ring = (x0, x1, r0, r1, kind, o = {}) => sheet(o.bone || L + 'ForeArm', (u, v) => { const a = u * TAU, t = v, x = lerp(x0, x1, t), r = lerp(r0, r1, t) + (o.f ? o.f(a, t) : 0); return [s * (x + (o.dx ? o.dx(a, t) : 0)), lerp(E[1], H[1], clamp((x - 0.443) / 0.247, 0, 1)) + Math.cos(a) * r, lerp(E[2], H[2], clamp((x - 0.443) / 0.247, 0, 1)) + Math.sin(a) * r]; }, o.nu || 20, o.nv || 4, kind, [s * (x0 + x1) / 2, H[1], H[2]], { closed: 1, th: o.th || 0.005, inn: k.M(0, 0, 0, 0.3) });
+    if (!gaunt) { ring(0.566, 0.652, 0.0640, 0.0555, K.lining, { dx: (a, t) => (1 - t) * 0.016 * Math.cos(a), num: 1 }); for (const q of [-0.5, 0.0, 0.5]) ball(L + 'ForeArm', [s * (0.612 + q * 0.030), H[1] + 0.024, H[2] - 0.056], [0.0068, 0.0068, 0.0048], 6, K.silver); ring(0.645, 0.688, 0.0400, 0.0372, K.scarf, { nv: 2 }); }
+    else { ring(0.505, 0.600, 0.0690, 0.0555, K.silver, { th: 0.004, nv: 6, dx: (a, t) => -(1 - t) * 0.050 * Math.max(0, Math.cos(a)) ** 1.6, f: (a, t) => 0.006 * (1 - t) * (1 - t) }); ring(0.588, 0.642, 0.0560, 0.0480, K.silver, { nv: 3 }); ring(0.632, 0.686, 0.0500, 0.0430, K.silver, { nv: 3 }); ring(0.676, 0.706, 0.0460, 0.0420, K.silver, { nv: 2, bone: L + 'Hand' }); }
+    // the hand
+    const G = gaunt ? K.silver : K.glove, bx = ad(H, s * 0.058, -0.004, 0.010); ball(L + 'Hand', bx, [0.056, 0.0195, 0.0430], lo ? 8 : 12, G); if (gaunt && !lo) for (let i = 0; i < 3; i++) sheet(L + 'Hand', (u, v) => { const x = 0.020 + i * 0.026 + v * 0.032, z = lerp(-0.040, 0.044, u); return [H[0] + s * x, H[1] + 0.0165 + 0.0085 * Math.sin(u * Math.PI) - 0.10 * (x - 0.02) + 0.002 * (1 - v), H[2] + 0.008 + z]; }, 6, 2, K.silver, ad(H, s * 0.05, -0.03, 0), { th: 0.003 });
+    for (const [f, r] of [['Thumb', 0.0112], ['Index', 0.0100], ['Middle', 0.0102], ['Ring', 0.0097], ['Pinky', 0.0086]]) { const J = [1, 2, 3, 4].map(i => sknBP(L + 'Hand' + f + i)), b = [1, 2, 3].map(i => L + 'Hand' + f + i); for (let i = 0; i < 3; i++) { if (lo && i === 2) continue; const p = J[i], q = lo && i === 1 ? J[3] : J[i + 1]; tube(b[i], t => mix(p, q, t), t => r * (gaunt ? 1.10 - 0.16 * t : 1.02) * (1 - 0.10 * i) * (i === (lo ? 1 : 2) && t > 0.9 ? 0.55 : 1), gaunt && hi ? [0, 0.10, 0.85, 1] : [0, 0.5, 1], lo ? 5 : 7, G); } } });
+  /* ---- legs: slim trousers, riding boots with a heel ---- */
+  ball('Hips', [0, 0.948, -0.006], [0.144, 0.080, 0.098], lo ? 10 : 16, K.trouser); k.pair((s, L) => { const U = sknBP(L + 'UpLeg'), N = sknBP(L + 'Leg'), T = sknBP(L + 'Foot');
+    tube(t => t < 0.10 ? [['Hips', 0.55], [L + 'UpLeg', 0.45]] : t < 0.72 ? L + 'UpLeg' : t < 0.82 ? [[L + 'UpLeg', 0.6], [L + 'Leg', 0.4]] : [[L + 'UpLeg', 0.15], [L + 'Leg', 0.85]], spline([ad(U, s * -0.044, 0.060, 0.002), ad(U, s * -0.022, -0.060, 0.004), ad(U, s * -0.006, -0.220, 0.006), ad(N, 0, 0.020, 0.006), ad(N, 0, -0.100, -0.006)]), t => { const r = lerp(0.0880, 0.0550, sk7S(0, 0.80, t)) + 0.0014 * Math.sin(t * 48); return [r, r * 1.10]; }, hi ? lin(17) : lin(8), lo ? 9 : 14, K.trouser, { wide: [1, 0, 0] });
+    const BT = spline([ad(N, 0, -0.030, 0.004), ad(N, s * 0.004, -0.120, -0.014), ad(N, s * 0.008, -0.240, -0.022), ad(T, 0, 0.050, -0.004), ad(T, 0, -0.020, 0.004)]); tube(t => t > 0.86 ? [[L + 'Leg', 0.5], [L + 'Foot', 0.5]] : L + 'Leg', BT, t => { const r = 0.0590 + 0.0050 * sk7E(t - 0.32, 0.22) - 0.0170 * sk7S(0.40, 0.90, t) + 0.0016 * Math.sin(t * 40) * sk7S(0.5, 0.8, t); return [r * 0.96, r * 1.12]; }, hi ? lin(16) : lin(8), lo ? 9 : 15, K.leather, { wide: [1, 0, 0] });
+    sheet(L + 'Leg', (u, v) => { const a = u * TAU, c = Math.cos(a), y = lerp(0.470 + 0.034 * Math.max(0, c), 0.408, v), r = lerp(0.0730, 0.0635, v); return [N[0] + Math.sin(a) * r, y, N[2] - 0.002 + c * r * 1.12]; }, 20, 3, K.leather, [N[0], 0.44, N[2]], { closed: 1, th: 0.005, num: 1, inn: k.M(0, 0, 0, 0.3) });
+    const FT = spline([[T[0], 0.086, T[2] - 0.034], [T[0], 0.066, T[2] + 0.014], [T[0] + s * 0.003, 0.047, T[2] + 0.085], [T[0] + s * 0.006, 0.034, T[2] + 0.150], [T[0] + s * 0.006, 0.027, T[2] + 0.212]]); tube(t => t > 0.78 ? L + 'ToeBase' : L + 'Foot', FT, t => t > 0.985 ? [0.010, 0.008] : [lerp(0.0400, 0.0410, sk7S(0.2, 0.6, t)) * (1 - 0.42 * sk7S(0.74, 1, t)), lerp(0.0480, 0.0230, sk7S(0.0, 0.75, t))], hi ? [0, 0.08, 0.2, 0.32, 0.45, 0.58, 0.7, 0.8, 0.88, 0.94, 0.98, 1] : [0, 0.25, 0.5, 0.75, 0.95, 1], lo ? 8 : 13, K.leather, { wide: [1, 0, 0] });
+    tube(L + 'Foot', t => [T[0], lerp(0.052, 0.002, t), T[2] - 0.036 - 0.004 * t], t => [0.0330 - 0.004 * t, 0.0300 - 0.004 * t], [0, 0.5, 1], lo ? 7 : 10, K.leather, { wide: [1, 0, 0] }); ball(L + 'Foot', [T[0], 0.003, T[2] - 0.040], [0.029, 0.003, 0.026], 8, K.leather); tube(t => t > 0.72 ? L + 'ToeBase' : L + 'Foot', t => [T[0] + s * 0.004, 0.012, lerp(T[2] + 0.030, T[2] + 0.200, t)], t => [0.0400 * (1 - 0.45 * sk7S(0.6, 1, t)), 0.0080], [0, 0.35, 0.7, 0.9, 1], 6, K.leather, { wide: [1, 0, 0], num: 2 });
+    if (mate) { const g = new THREE.BoxGeometry(1, 1, 1), m = k.M(0, 0, 0, 0.3), a0 = now(); k.prim(L + 'Arm', m, g, s * 0.310, 1.468, -0.046, 0, 0, s * -0.05, 0.085, 0.014, 0.040); k.prim(L + 'Leg', m, g, N[0] + s * 0.066, 0.330, -0.018, 0, 0, 0, 0.014, 0.115, 0.030); fill(); for (let v = a0; v < now(); v++) { B.fx[v * 4] = K.team; B.col[v * 3] = 1; B.col[v * 3 + 1] = 1; } } });
+  if (mate) { const g = new THREE.BoxGeometry(1, 1, 1), m = k.M(0, 0, 0, 0.3), a0 = now(); k.prim('Spine2', m, g, -0.075, 1.345, 0.139, 0.02, -0.38, 0, 0.055, 0.020, 0.010); k.prim('Spine1', m, g, 0, 1.120, -0.140, 0, 0, 0, 0.120, 0.020, 0.012); fill(); for (let v = a0; v < now(); v++) { B.fx[v * 4] = K.team; B.col[v * 3] = 1; B.col[v * 3 + 1] = 1; } }
+  /* ---- the empty scabbard, slung over his back from the right shoulder; its strap ---- */
+  { const P = spline([[-0.205, 1.600, -0.176], [-0.130, 1.440, -0.188], [-0.020, 1.225, -0.168], [0.085, 1.010, -0.168], [0.172, 0.800, -0.220], [0.206, 0.700, -0.250]]), at = q => { const y = P(q)[1]; return y > 1.33 ? 'Spine2' : y < 1.02 ? 'Hips' : wy(y); }, SB = t => at(t); tube(SB, P, t => [0.0360 * (1 - 0.24 * t), 0.0140 * (1 - 0.22 * t)], hi ? lin(20) : lin(8), lo ? 7 : 12, K.lacquer, { wide: [1, 0.55, 0] });
+    for (const [a, b, r] of [[0.0, 0.055, 1.20], [0.235, 0.262, 1.16], [0.500, 0.527, 1.16], [0.925, 1.0, 1.18]]) tube(t => at(lerp(a, b, t)), t => P(lerp(a, b, t)), t => { const m = r * (b > 0.99 ? 1 - 0.35 * t : 1) * (t < 0.02 || t > 0.98 ? 0.96 : 1), q = lerp(a, b, t); return [0.0360 * (1 - 0.24 * q) * m, 0.0140 * (1 - 0.22 * q) * m * 1.05]; }, [0, 0.5, 1], lo ? 7 : 12, K.silver, { wide: [1, 0.55, 0] }); ball('Spine2', ad(P(0), -0.0008, 0.0015, 0), [0.0290, 0.0030, 0.0110], 8, K.face); 
+    // strap: from the right shoulder down over the chest to his left side
+    const ST = t => { const y = lerp(1.462, 1.075, t), a = lerp(-0.92, 1.30, t); return skdSk(a, y, 0.0215); }; tube(t => wy(lerp(1.462, 1.075, t)), ST, () => [0.0140, 0.0030], lin(lo ? 8 : 20), 5, K.leather, { wide: [0.5, 1, 0] }); { const p = ST(0.46); tube(wy(p[1]), t => { const a = t * TAU; return [p[0] + Math.sin(a) * 0.0200 + 0.4 * Math.cos(a) * 0.006, p[1] + Math.cos(a) * 0.0165, p[2] + 0.0045]; }, () => 0.0030, lin(lo ? 8 : 14), 5, K.silver); }
+    tube(t => wy(lerp(1.470, 1.075, t)), t => skdSk(Math.PI + lerp(1.10, -1.55, t), lerp(1.470, 1.075, t), 0.0140), () => [0.0140, 0.0030], lin(lo ? 8 : 18), 5, K.leather, { wide: [0.5, 1, 0] }); }
+  /* ---- what moves.  type 0, 1 the two tails behind; 2, 3 the skirts in front, cut away; 4, 5 the ends of the scarf ---- */
+  const cloth = (type, nu, nv, f, w, half, inside) => { const b = now(), Q = [], e = 0.004; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, t = j / nv, p = f(u, t), a = f(Math.min(1, u + e), t), a0 = f(Math.max(-1, u - e), t), c = f(u, Math.min(1, t + e)), c0 = f(u, Math.max(0, t - e)); let n = sk8lN(sk8lX([0, 1, 2].map(q => a[q] - a0[q]), [0, 1, 2].map(q => c[q] - c0[q]))); const o = inside(p); if (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0) n = n.map(x => -x); put(p, n, w(u, t, p), [type > 3 ? K.scarf : K.cloth, 0, 0, 0], [1, 1, 0], [u, t, type, half], [type, 4]); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const A = b + j * (nu + 1) + i, C = A + 1, D = A + nu + 1, E = D + 1, q = v => [B.pos[v * 3], B.pos[v * 3 + 1], B.pos[v * 3 + 2]], a = q(A), g = sk8lX(q(C).map((x, m) => x - a[m]), q(D).map((x, m) => x - a[m])); if (g[0] * B.nrm[A * 3] + g[1] * B.nrm[A * 3 + 1] + g[2] * B.nrm[A * 3 + 2] > 0) B.idx.push(A, C, D, C, E, D); else B.idx.push(A, D, C, C, D, E); } };          // (each side turned outwards, the way its light says)
+  for (const s of [1, -1]) {
+    const L = s > 0 ? 'Left' : 'Right', len = (u, t) => 0.865 - 0.030 * u * u;          // u -1 at the slit, 1 at the side
+    cloth(s > 0 ? 0 : 1, lo ? 7 : 16, lo ? 9 : 22, (u, t) => { const q = u * 0.5 + 0.5, a = Math.PI - s * lerp(0.03, 1.62, q), p = skdSk(a, 1.000, 0.012), fo = Math.sin(q * 15.0 + 0.6) * 0.017 * sk7S(0.05, 0.6, t), o = 0.032 * sk7S(0, 0.10, t) + 0.128 * t + fo, sp = 0.028 * t * (1 - q); return [p[0] + Math.sin(a) * o + s * (sp + 0.030 * t * q), 1.004 - len(u, t) * t, p[2] + Math.cos(a) * o - 0.040 * t * t]; }, (u, t) => { const g = 0.16 * sk7S(0.1, 0.8, t) * sk7S(-0.2, 1, u); return g > 0.01 ? [['Hips', 1 - g], [L + 'UpLeg', g]] : [['Hips', 1]]; }, 0.13, p => [p[0], 0, p[2]]);
+    cloth(s > 0 ? 2 : 3, lo ? 5 : 11, lo ? 8 : 18, (u, t) => { const q = u * 0.5 + 0.5, a = s * lerp(1.60, 0.44, q), p = skdSk(a, 1.000, 0.013), cut = lerp(0, 0.62, sk7S(0, 1, t)) * q, a2 = s * lerp(1.60, 0.44 + cut * 0.9, q), l = lerp(0.835, 0.560, q ** 1.3), o = 0.034 * sk7S(0, 0.10, t) + 0.078 * t + Math.sin(q * 11.0) * 0.012 * sk7S(0.05, 0.6, t); const z = skdSk(a2, 1.0, 0.013); return [lerp(p[0], z[0], t) + Math.sin(a2) * o + s * 0.022 * t, 1.004 - l * t, lerp(p[2], z[2], t) + Math.cos(a2) * o]; }, (u, t) => { const g = lerp(0.36, 0.74, u * 0.5 + 0.5) * sk7S(0.0, 0.42, t); return g > 0.01 ? [['Hips', 1 - g], [L + 'UpLeg', g]] : [['Hips', 1]]; }, 0.10, p => [p[0], 0, p[2]]);
+    cloth(s > 0 ? 4 : 5, lo ? 2 : 6, lo ? 10 : 26, (u, t) => { const w = 0.046 * (0.55 + 0.45 * sk7S(0, 0.12, t)) * (1 + 0.25 * t), a = (s > 0 ? 0.42 : -0.10) * t, d = s > 0 ? 0.86 : 0.70; return [0.028 + s * 0.012 + Math.sin(a) * d * t * 0.55 + u * w * 0.92 + 0.010 * Math.sin(u * 5) * t, 1.512 - 0.30 * d * t - 0.16 * d * t * t + u * w * (s > 0 ? 0.42 : -0.34), -0.150 - d * 0.80 * t + 0.10 * t * t + 0.006 * Math.cos(u * 6)]; }, () => [['Spine2', 0.6], ['Neck', 0.4]], 0.05, () => [0, 1, -0.4]);
+  }
+}
+function skdGeo(kind, li) {
+  const K = LOOK[kind]; if (li > 1) return K.geoMid || skdGeo(kind, 1); const up = UMG.hi && li === 0, ck = (K.mate ? 'm' : 'k') + li + (up ? 'h' : ''); let g = SKD.geo[ck]; if (g) { if (li === 1) K.geoMid = g; return g; }
+  const k = sk7Kit(li ? 0.55 : up ? 1.25 : 1.0), B = k.B; skdBody(k, K.mate, !!li); g = sknMesh(B); const nv = B.pos.length / 3, sw = SOL.meta.atlas.swatch, uv = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { uv[i * 2] = sw[0]; uv[i * 2 + 1] = sw[1]; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(B.si), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(B.wt), 4)); g.boundingSphere = SOL.sphere.clone(); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.2, -1.4), new THREE.Vector3(1.2, 2.4, 1.2)); g.userData.tris = B.idx.length / 3; SKD.geo[ck] = g; if (li === 1) K.geoMid = g; return g;
+}
+/* ---------- the same lines in all his shaders. skD: heat, power, speed sideways, ahead; skCt: FINAL CUT 0..1; skPh: his own clock ---------- */
+const SKD_MOVE = `
+vec4 skD = vec4( 0.0 ); float skPh = 0.0, skCt = 0.0;
+void skdRead( float a, float b, float c, float d ) { float f = floor( a ), g = floor( b / 1024.0 ); skD = vec4( f / 64.0, clamp( ( a - f ) / 0.998, 0.0, 1.0 ), ( b - g * 1024.0 ) / 64.0 - 8.0, g / 64.0 - 8.0 ); skCt = c; skPh = d; }
+// what the air does to his coat and his scarf, on top of how they hang
+vec3 skdAir( float u, float t, float k ) {
+ float p = max( skD.y * 0.7, skCt ), w = skPh * 1.5; vec3 v = vec3( skD.z, 0.0, skD.w ); float sp = min( length( v ), 7.0 ), f = t * t;
+ if ( k > 3.5 ) { float o = k < 4.5 ? 0.0 : 2.1, a = 0.35 + 0.65 * t; return vec3( ( 0.085 * sin( t * 5.2 - w * 1.7 + o ) + 0.035 * sin( t * 11.0 - w * 2.9 + o ) ) * a, ( 0.075 * sin( t * 6.4 - w * 2.0 + o * 1.7 ) + 0.030 * sin( t * 13.0 - w * 3.3 + u ) ) * a + 0.050 * sp * f + 0.13 * p * f, 0.030 * sin( t * 4.0 - w ) * a ) * t - v * vec3( 0.050, 0.0, 0.030 ) * t; }
+ float s = mod( k, 2.0 ) < 0.5 ? 1.0 : - 1.0, back = step( k, 1.5 ), wa = sin( u * 3.4 + t * 2.6 - w * 1.2 + s ) * 0.020 + sin( u * 7.0 - t * 4.0 - w * 2.1 ) * 0.008; vec3 o = vec3( s * ( 0.015 + 0.055 * p ) * f + wa * 0.6 * t, ( 0.010 * sp + 0.060 * p ) * f, ( back > 0.5 ? - 1.0 : 0.35 ) * ( 0.10 * p * f + 0.030 * sin( w * 0.8 + s ) * f ) + wa * t );
+ return o - v * f * mix( vec3( 0.022, 0.0, 0.018 ), vec3( 0.034, 0.0, 0.060 ), back ) * smoothstep( - 0.5, 0.5, back > 0.5 ? 1.0 : 0.5 ); }
+`;
+const SKD_VPARS = `
+attribute vec4 aFx; attribute vec4 aLp; attribute vec2 aNk; varying vec4 vFx; varying vec3 vCo; varying vec3 vRp; varying vec4 vSk; varying vec4 vLo; uniform float uSkT;
+` + SKD_MOVE;
+const SKD_V0 = `
+ vec3 skOf = vec3( 0.0 ); vRp = position; vLo = aNk.y > 3.5 ? aLp : vec4( 0.0, 0.0, - 1.0, 0.0 );
+#ifdef SKD_FP
+ skD = vec4( uSkD.xy, 0.0, 0.0 ); skCt = uSkD.z; skPh = uSkD.w;
+#endif
+#ifdef USE_SKINNING
+ skdRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 );
+ if ( aNk.y > 3.5 ) { skOf = skdAir( aLp.x, aLp.y, aLp.z ); vec3 q = skdAir( aLp.x, aLp.y + 0.03, aLp.z ) - skOf; objectNormal = normalize( objectNormal + ( aLp.z > 3.5 ? vec3( 0.0, 0.0, q.y * 26.0 ) : vec3( 0.0, - q.z * 22.0, 0.0 ) ) ); }
+#endif
+ vCo = color; vFx = aFx; vSk = vec4( skD.xy, skCt, skPh );
+`;
+const SKD_PARS = `
+varying vec4 vFx; varying vec3 vCo; varying vec3 vRp; varying vec4 vSk; varying vec4 vLo; uniform float uSkT;
+float skRo = 0.6, skMe = 0.0, skSp = 1.0; vec3 skEm = vec3( 0.0 ), skTi = vec3( 0.0 );
+float skH1( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
+float skN( vec3 p ) { vec3 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 );
+ return mix( mix( mix( skH1( i ), skH1( i + e.yxx ), f.x ), mix( skH1( i + e.xyx ), skH1( i + e.yyx ), f.x ), f.y ), mix( mix( skH1( i + e.xxy ), skH1( i + e.yxy ), f.x ), mix( skH1( i + e.xyy ), skH1( i + 1.0 ), f.x ), f.y ), f.z ); }
+`;
+const SKD_FRAG = `
+{ float K = floor( vFx.x + 0.02 ), num = floor( fract( vFx.x + 0.02 ) * 10.0 + 0.3 ), hot = min( vSk.x, 1.6 ), pw = vSk.y, ct = vSk.z, ph = vSk.w; vec3 p = vRp, vw = normalize( vViewPosition ), nr = normalize( vNormal ), nn = nr; float ins = 0.0; if ( dot( nn, vw ) < 0.0 ) { nn = - nn; ins = 1.0; } float fr = 1.0 - clamp( dot( nn, vw ), 0.0, 1.0 ), px = max( length( dFdx( vRp ) ), length( dFdy( vRp ) ) ), fine = 1.0 - smoothstep( 0.0018, 0.0060, px );
+ vec3 MO = vec3( 0.46, 0.66, 1.10 ); float lit = 0.035 + 0.40 * pw + 0.45 * hot + 1.55 * ct, run = 0.72 + 0.28 * sin( ph * 2.2 - p.y * 7.0 + p.x * 4.0 );
+ float moves = step( - 0.5, vLo.z ), eD = vCo.x * 0.030; if ( moves > 0.5 ) eD = min( ( 1.0 - abs( vLo.x ) ) * vLo.w, ( 1.0 - vLo.y ) * 0.80 );
+ float pw0 = max( 0.0016, px * 0.55 ), pip = 1.0 - smoothstep( pw0, pw0 + max( 0.0007, px * 0.8 ), abs( eD - 0.0060 ) );
+ if ( K == 0.0 || K == 2.0 || K == 12.0 || K == 8.0 ) { // wool: deep indigo, a nap that catches light at the turn of a fold; silver cord along every edge
+  float n1 = skN( p * vec3( 13.0, 5.0, 13.0 ) + num ), n2 = skN( p * 260.0 ), n3 = skN( p * 46.0 ), we = 0.5 + 0.5 * sin( ( p.x + p.y ) * 1500.0 ) * sin( ( p.x - p.y + p.z ) * 1500.0 ); vec3 dk = vec3( 0.0030, 0.0029, 0.0118 ), md = vec3( 0.0078, 0.0076, 0.0300 ), c = mix( dk, md, 0.25 + 0.50 * n1 + 0.25 * n3 ); c *= 0.80 + 0.30 * mix( 0.5, n2 * 0.5 + we * 0.5, fine );
+  if ( K == 12.0 || ( K == 2.0 && ins > 0.5 ) ) { float sh = skN( vec3( p.x * 26.0 + p.z * 17.0, p.y * 3.2, p.z * 22.0 ) ) * 0.8 + 0.2 * skN( vec3( p.x * 150.0, p.y * 12.0, p.z * 150.0 ) ); c = mix( vec3( 0.042, 0.062, 0.135 ), vec3( 0.110, 0.150, 0.265 ), sh * 0.7 + 0.3 * n1 ); skRo = 0.42; if ( num == 2.0 ) c = vec3( 0.030, 0.036, 0.095 ); }
+  else { skRo = 0.86; skSp = 0.45; }
+  if ( K == 8.0 ) { c = mix( vec3( 0.0032, 0.0032, 0.0105 ), vec3( 0.0074, 0.0076, 0.0250 ), 0.4 * n1 + 0.6 * n3 ) * ( 0.85 + 0.25 * n2 ); if ( num == 1.0 ) pip = 0.0; }
+  if ( K == 0.0 && ( num == 1.0 || num == 2.0 ) ) pip = 0.0; if ( K == 2.0 ) c *= mix( 1.0, 0.72, smoothstep( 0.0, 0.10, 0.10 - vLo.y ) );
+  float dn = K == 2.0 ? 0.25 : 0.0; skTi = ( vec3( n3, skN( p * 46.0 + 7.0 ), skN( p * 46.0 + 13.0 ) ) - 0.5 ) * 0.22 + ( vec3( n1, 0.5, skN( p * vec3( 13.0, 5.0, 13.0 ) + 9.0 ) ) - 0.5 ) * ( 0.55 - dn );
+  c = mix( c, vec3( 0.56, 0.61, 0.70 ), pip ); skMe = 0.92 * pip; skRo = mix( skRo, 0.27, pip ); skSp = mix( skSp, 1.0, pip ); diffuseColor.rgb = c; float gl = exp( - max( abs( eD - 0.0060 ) - pw0, 0.0 ) * 130.0 ) * step( 0.0001, pip + step( 0.5, moves ) );
+  skEm = vec3( 0.014, 0.017, 0.062 ) * fr * fr * fr * ( 1.0 - pip ) * ( K == 12.0 ? 0.4 : 1.0 ) + MO * lit * run * ( pip * 0.85 + gl * 0.16 ); if ( K == 2.0 ) { float hem = smoothstep( 0.55, 1.0, vLo.y ), th = skN( vec3( vLo.x * 9.0 + vLo.z * 5.0, vLo.y * 5.0 - ph * 0.45, 2.0 ) ); skEm += MO * hem * hem * smoothstep( 0.50, 0.85, th ) * ( 0.22 * pw + 0.55 * ct ); } }
+ else if ( K < 1.5 ) { float n1 = skN( p * 34.0 ), n2 = skN( p * vec3( 260.0, 40.0, 260.0 ) ), n3 = skN( p * 420.0 ), ed = 1.0 - smoothstep( 0.05, 0.16, vCo.x ); diffuseColor.rgb = mix( vec3( 0.36, 0.40, 0.47 ), vec3( 0.68, 0.73, 0.81 ), 0.35 * n1 + 0.45 * n2 + 0.2 * n3 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.82, 0.87, 0.94 ), ed * 0.7 ); skMe = 0.96; skRo = 0.22 + 0.16 * n2 + 0.08 * n1; skTi = ( vec3( n2, n1, n3 ) - 0.5 ) * 0.10 * fine; skEm = MO * ( 0.16 * lit * ( 0.4 + fr * fr ) + 0.35 * ed * ( 0.10 * pw + 0.55 * ct ) ); }
+ else if ( K < 3.5 ) { // silk: pale, thin, long soft folds
+  float n1 = skN( vec3( p.x * 11.0 + p.z * 8.0, p.y * 34.0, p.z * 11.0 ) ), n2 = skN( vec3( p.x * 60.0, p.y * 130.0, p.z * 60.0 ) ); if ( moves > 0.5 ) { n1 = skN( vec3( vLo.x * 3.2 + vLo.z, vLo.y * 3.0 - ph * 0.3, 1.0 ) ); n2 = skN( vec3( vLo.x * 22.0, vLo.y * 9.0, vLo.z ) ); float fray = skN( vec3( vLo.x * 26.0, vLo.y * 7.0, vLo.z * 3.0 ) ); if ( vLo.y > 0.965 + 0.05 * fray ) discard; }
+  vec3 c = mix( vec3( 0.120, 0.145, 0.215 ), vec3( 0.330, 0.370, 0.460 ), smoothstep( 0.2, 0.8, n1 * 0.7 + n2 * 0.3 ) ); if ( moves > 0.5 ) c *= mix( 1.0, 0.80, ins ); float st = moves > 0.5 ? max( 1.0 - smoothstep( 0.010, 0.016 + px, abs( vLo.y - 0.90 ) ), 1.0 - smoothstep( 0.008, 0.012 + px, abs( vLo.y - 0.935 ) ) ) : 0.0; c = mix( c, vec3( 0.030, 0.036, 0.130 ), st * 0.85 ); diffuseColor.rgb = c; skRo = 0.44 + 0.2 * n2; skSp = 0.7; skTi = ( vec3( 0.5, n1, skN( vec3( p.x * 11.0, p.y * 34.0 + 9.0, p.z * 11.0 ) ) ) - 0.5 ) * ( moves > 0.5 ? 0.35 : 0.85 );
+  skEm = MO * ( 0.045 * fr * fr + ( moves > 0.5 ? vLo.y * vLo.y : 0.05 ) * ( 0.18 * pw + 0.50 * ct + 0.12 * hot ) * ( 0.5 + 0.8 * n1 ) ); }
+ else if ( K < 4.5 ) { float n1 = skN( p * 24.0 ), n2 = skN( p * 150.0 ), cr = skN( vec3( p.x * 30.0, p.y * 90.0, p.z * 30.0 ) ); diffuseColor.rgb = mix( vec3( 0.0065, 0.0065, 0.0105 ), vec3( 0.027, 0.026, 0.036 ), n1 * 0.6 + n2 * 0.4 ); skRo = 0.26 + 0.24 * n2 + 0.12 * n1; skTi = ( vec3( n1, cr, n2 ) - 0.5 ) * 0.30; if ( num == 1.0 ) { diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.55, 0.60, 0.69 ), pip ); skMe = 0.9 * pip; skEm = MO * lit * pip * 0.45; } if ( num == 2.0 ) { diffuseColor.rgb *= 0.35; skRo = 0.8; } }
+ else if ( K < 5.5 ) { float n1 = skN( p * vec3( 16.0, 7.0, 16.0 ) ), n2 = skN( p * 230.0 ); diffuseColor.rgb = mix( vec3( 0.0070, 0.0072, 0.0125 ), vec3( 0.0205, 0.0210, 0.0350 ), n1 * 0.7 + n2 * 0.3 ); skRo = 0.88; skSp = 0.4; skTi = ( vec3( n1, 0.5, skN( p * vec3( 16.0, 7.0, 16.0 ) + 4.0 ) ) - 0.5 ) * 0.6; }
+ else if ( K < 6.5 ) { float n1 = skN( p * 18.0 ), sp = smoothstep( 0.90, 0.97, skN( p * 420.0 ) ) * fine; diffuseColor.rgb = mix( vec3( 0.0045, 0.0050, 0.0190 ), vec3( 0.0120, 0.0140, 0.0560 ), n1 ) + vec3( 0.20, 0.24, 0.32 ) * sp; skRo = 0.09 + 0.05 * n1; skEm = MO * 0.05 * ct * fr; }
+ else if ( K < 7.5 ) { float x = abs( p.x ) - 0.0305; diffuseColor.rgb = vec3( 0.0 ); skRo = 0.4; skEm = vec3( 1.05, 1.35, 1.75 ) * ( 0.95 + 0.9 * pw + 0.9 * hot + 1.4 * ct ) * ( 1.0 - 0.35 * fr ); }
+ else if ( K < 9.5 ) { skEm = emissive * 0.27; diffuseColor.rgb = vec3( 0.02 ); skRo = 0.5; }
+ else if ( K < 10.5 ) { diffuseColor.rgb = num > 0.5 ? vec3( 0.0035, 0.0035, 0.0055 ) : vec3( 0.0018, 0.0018, 0.0030 ); skRo = 0.95; skSp = 0.1; }
+ else { float n1 = skN( p * 40.0 ), n2 = skN( p * 190.0 ); diffuseColor.rgb = mix( vec3( 0.0085, 0.0085, 0.0135 ), vec3( 0.026, 0.026, 0.037 ), n1 * 0.5 + n2 * 0.5 ); skRo = 0.50 + 0.2 * n2; skTi = ( vec3( n1, n2, skN( p * 40.0 + 3.0 ) ) - 0.5 ) * 0.3; }
+ diffuseColor.rgb *= mix( 0.55, 1.0, vCo.y );
+#ifdef SKD_FP
+ diffuseColor.rgb *= 0.58;
+#endif
+}
+`;
+const SKD_BUMP = ` { vec3 nB = normal + mat3( viewMatrix ) * skTi; if ( dot( nB, nB ) > 1e-6 ) normal = normalize( nB ); }
+`;
+const skdFs = f => f.replace('#include <common>', '#include <common>\n' + SKD_PARS).replace('#include <color_fragment>', '#include <color_fragment>\n' + SKD_FRAG).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SKD_BUMP).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= skSp; reflectedLight.indirectSpecular *= skSp;');
+function skdSurf(m, gv = '') {
+  const obc = m.onBeforeCompile, key = m.customProgramCacheKey, fp = !!m.userData.vm;
+  m.onBeforeCompile = (sh, r) => { if (obc) obc.call(m, sh, r); sh.uniforms.uSkT = SK7.t; const def = fp ? '#define SKD_FP\nuniform vec4 uSkD;\n' : ''; if (fp) sh.uniforms.uSkD = SKD.fpD;
+    sh.vertexShader = def + sh.vertexShader.replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SKD_VPARS).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + SKD_V0).replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += skOf; if ( aNk.y > 3.5 ) transformed.y = max( transformed.y, 0.015 + 0.01 * aLp.y );');
+    sh.fragmentShader = (fp ? '#define SKD_FP\n' : '') + skdFs(sh.fragmentShader).replace('roughnessFactor = vSurf.y;', 'roughnessFactor = skRo;').replace('metalnessFactor = vSurf.x;', 'metalnessFactor = skMe;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = skEm' + (gv ? '' : ' * ( abs( vFx.x - 9.4 ) < 0.5 ? 1.0 : ' + SKD.gain + ' )') + ';\n#include <emissivemap_fragment>'); };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|skd' + (fp ? 'v' : '') + gv; m.needsUpdate = true; return m;
+}
+function skdMat(D, glow) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0, envMapIntensity: D.env, side: THREE.DoubleSide }); if (glow) m.emissive.setRGB(glow[0], glow[1], glow[2]); m.userData.selfLit = 0.03; m.userData.rim = 0.16; patchStd(m); chSurf(m); return skdSurf(m); }
+/* ---------- what is see-through. kinds: 1 an eye's light, 2 moon dust that rises round him with his kills, 3 threads of light off the hem ---------- */
+function skdFxGeo() {
+  if (SKD.geo.fx) return SKD.geo.fx; const P = [], C = [], S = [], si = [], sw = [], idx = [], h = i => sk7R(i + 1300); let n = 0;
+  const quad = (b, p, kind, size, speed, aux, amp = 1) => { const sd = h(++n * 3); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(...p); C.push(x, y, kind, amp); S.push(sd, size, speed, aux); si.push(SOL.bi[b], 0, 0, 0); sw.push(1, 0, 0, 0); } const a = P.length / 3 - 4; idx.push(a, a + 1, a + 2, a, a + 2, a + 3); };
+  for (const s of [1, -1]) quad('Head', [s * 0.0305, 1.6885, 0.090], 1, 0.030, 0, 0, 1);
+  for (let i = 0; i < 46; i++) quad('Hips', [0, 0, 0], 2, 0.0055 + 0.0085 * h(i + 60) ** 2, 0.16 + 0.20 * h(i + 80), h(i + 100), i / 46);
+  for (let i = 0; i < 14; i++) quad('Hips', [0, 0, 0], 3, 0.030 + 0.020 * h(i + 160), 0.30 + 0.20 * h(i + 180), h(i + 200) * 2 - 1, i % 2);
+  const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k); g.setAttribute('position', A(P, 3)); g.setAttribute('aC', A(C, 4)); g.setAttribute('aS', A(S, 4)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(si), 4)); g.setAttribute('skinWeight', A(sw, 4)); g.setIndex(idx); g.boundingSphere = SOL.sphere.clone(); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.2, -1.2), new THREE.Vector3(1.2, 2.7, 1.2)); return SKD.geo.fx = g;
+}
+function skdFxMat(gv) {
+  const ck = gv ? 'g' : 'm'; if (SKD.fxm[ck]) return SKD.fxm[ck]; const u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); u.uSkT = SK7.t; u.uG = { value: gv ? 1 : 0.62 };
+  return SKD.fxm[ck] = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: gv ? THREE.OneFactor : THREE.ZeroFactor, blendDstAlpha: gv ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor, uniforms: u, defines: gv ? { SKD_GV: 1 } : {},
+    vertexShader: `#include <common>
+#include <skinning_pars_vertex>
+#include <fog_pars_vertex>
+attribute vec4 aC; attribute vec4 aS; varying vec4 vC; varying vec4 vS; varying vec4 vQ; uniform float uSkT;
+${SKD_MOVE}
+void main() { float k = floor( aC.z + 0.01 ), t = uSkT, s = aS.x * 43.7, sz = aS.y, vL = 1.0; vec3 transformed = position; vC = aC; vS = aS;
+ skdRead( bindMatrixInverse[ 0 ][ 3 ], bindMatrixInverse[ 1 ][ 3 ], bindMatrixInverse[ 2 ][ 3 ], bindMatrixInverse[ 3 ][ 3 ] - 1.0 ); float pw = max( skD.y, skCt ); vec2 st = vec2( 1.0 ); vec3 vel = vec3( skD.z, 0.0, skD.w );
+ #include <skinbase_vertex>
+ #include <skinning_vertex>
+ if ( k == 2.0 ) { float l = fract( t * aS.z + aS.x ), a = s + l * 1.6 + t * 0.12, R = 0.30 + 0.34 * aS.w; transformed = vec3( sin( a ) * R, 0.05 + 1.95 * l * ( 0.7 + 0.3 * aS.w ), cos( a ) * R ) - vel * 0.07 * l; vL = sin( l * 3.1416 ) * smoothstep( aC.w, aC.w + 0.10, pw * 1.12 ); }
+ if ( k == 3.0 ) { float l = fract( t * aS.z + aS.x ), q = aS.w, sg = aC.w > 0.5 ? 1.0 : - 1.0; transformed = vec3( sg * ( 0.06 + 0.17 * abs( q ) ), 0.17 + 0.05 * sin( s ), - 0.27 ) + skdAir( q, 0.95, aC.w > 0.5 ? 0.0 : 1.0 ) + vec3( 0.06 * sin( s + l * 5.0 ), 0.05 + 0.30 * l, - 0.30 * l ) - vel * 0.10 * l; vL = sin( l * 3.1416 ) * smoothstep( 0.25, 0.9, pw ); st = vec2( 0.45, 1.8 ); }
+ vec4 wp = modelMatrix * vec4( transformed, 1.0 ), mv = viewMatrix * wp; if ( k == 1.0 ) { mv.z += 0.025; sz = max( sz, - mv.z * 0.0052 ); st = vec2( 1.5, 0.55 ); } if ( k == 2.0 ) sz = max( sz * vL, - mv.z * 0.0016 * step( 0.02, vL ) ); mv.xy += aC.xy * st * sz;
+ vQ = vec4( vL, skD.x, skD.y, skCt ); vec4 mvPosition = mv; gl_Position = projectionMatrix * mv;
+ #include <fog_vertex>
+}`,
+    fragmentShader: `#include <common>
+#include <fog_pars_fragment>
+varying vec4 vC; varying vec4 vS; varying vec4 vQ; uniform float uSkT; uniform float uG;
+void main() { float k = floor( vC.z + 0.01 ), r = length( vC.xy ), a = max( 0.0, 1.0 - r ), al = 0.0, hot = min( vQ.y, 1.6 ); vec3 c;
+ if ( k == 1.0 ) c = vec3( 0.42, 0.62, 1.05 ) * a * a * ( 0.42 + 0.5 * vQ.z + 0.5 * hot + 0.9 * vQ.w ); else if ( k == 2.0 ) c = ( vec3( 0.35, 0.52, 0.95 ) * a * a + vec3( 0.8, 0.95, 1.2 ) * a * a * a * a ) * vQ.x * 1.1; else c = vec3( 0.26, 0.40, 0.80 ) * a * a * vQ.x * 0.45;
+ c *= uG; float fo = 1.0;
+#ifdef USE_FOG
+ #ifdef FOG_EXP2
+ fo = exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+ #else
+ fo = 1.0 - smoothstep( fogNear, fogFar, vFogDepth );
+ #endif
+#endif
+ c *= fo;
+#ifdef SKD_GV
+ al = clamp( max( c.r, max( c.g, c.b ) ) * 0.85, 0.0, 1.0 );
+#endif
+ gl_FragColor = vec4( c, al ); }` });
+}
+/* ---------- every frame ---------- */
+const SKD_WRAP = 1000 / 0.55, skdCutOf = root => SKD.cut !== null ? SKD.cut : clamp(+(root && root.userData.cut) || 0, 0, 1);
+function skdPre() {
+  const S = this.userData.sk7, now = performance.now(), e = this.bindMatrixInverse.elements; SK7.t.value = now * 0.001 % 3600;
+  if (now - S.at > 3) { const dt = Math.min(0.1, (now - S.at) / 1000), M = this.matrixWorld.elements, dx = M[12] - S.x, dz = M[14] - S.z; S.at = now; S.x = M[12]; S.z = M[14]; S.hot = Math.max(0, S.hot - dt * (S.hot > 1 ? 1.4 : 2.2)); const fl = typeof MYTH !== 'undefined' && MYTH.flash ? 1.5 * clamp(+MYTH.flash(S.root) || 0, 0, 1) : 0, wt = S.wake ? (now - S.wake) / 1000 : 9, wk = S.wake && wt < 4.4 ? sk7S(0.2, 1.1, wt) * sk7S(4.2, 2.6, wt) : 0, to = Math.max(S.hot, fl); S.h = damp(S.h, to, to > S.h ? 30 : 8, dt); S.p = damp(S.p, Math.max(skdPow(S.root), SKD.pow === null ? wk : 0), 5, dt); S.c = damp(S.c, Math.max(skdCutOf(S.root), SKD.cut === null ? 0.8 * wk : 0), 7, dt);
+    const l = Math.hypot(M[8], M[10]) || 1, f = (dx * M[8] + dz * M[10]) / l / Math.max(dt, 0.004), r = (dx * M[10] - dz * M[8]) / l / Math.max(dt, 0.004), ok = dx * dx + dz * dz < 1; S.f = damp(S.f, ok ? clamp(f, -7, 7) : 0, 6, dt); S.r = damp(S.r, ok ? clamp(r, -7, 7) : 0, 6, dt); S.ph = (S.ph + dt * (0.9 + 0.7 * S.p + 0.8 * S.c + 0.12 * Math.hypot(S.f, S.r))) % SKD_WRAP; }
+  e[3] = Math.floor(Math.min(S.h, 3) * 64) + Math.min(1, Math.max(0, S.p)) * 0.998; e[7] = Math.round((S.r + 8) * 64) + Math.round((S.f + 8) * 64) * 1024; e[11] = S.c < 0.002 ? 0 : S.c; e[15] = 1 + S.ph;
+}
+function skdDress(root, gv) {
+  const rig = root.userData.rig, S = root.userData.sk7 = { root, rig, duelist: true, wake: 0, hot: 0, h: 0, p: 0, c: 0, f: 0, r: 0, x: 0, z: 0, at: 0, ph: Math.random() * 60 }, L = [...rig.lods], fx = new THREE.SkinnedMesh(skdFxGeo(), skdFxMat(gv)); fx.bind(rig.skel, IDENT4); fx.castShadow = fx.receiveShadow = false; fx.boundingSphere = SOL.sphere; fx.renderOrder = 7; fx.userData.noAO = true; root.add(fx); rig.fx = fx; L.push(fx); for (const m of L) { m.userData.sk7 = S; m.onBeforeRender = skdPre; } return root;
+}
+CHX.duelist = { skd: true, env: 0.75, glow: [0.7, 1.1, 2.2], torso: CH_T, paint: { all: null, hand: null }, arms: { seed: 97, pattern: 'plain', pal: [[0.020, 0.023, 0.090]], glove: [0.030, 0.030, 0.042], knuckle: [0.040, 0.040, 0.055] }, gear() { } };
+{
+  const gear0 = chGear, geo0 = chGeo, look0 = chLook, new0 = newSoldier;
+  chGear = function (kind) { return LOOK[kind].char.skd ? { pos: [], nrm: [], col: [], bone: [], glow: [], surf: [] } : gear0(kind); };
+  chGeo = function (kind, li, gear) { return LOOK[kind].char.skd ? skdGeo(kind, li) : geo0(kind, li, gear); };
+  chLook = function (base, s, key) { const D = CHX[s.char]; if (!D || !D.skd) return look0(base, s, key); const B = LOOK[base], mate = base === 'ally', K = LOOK[key] = Object.assign({}, B, { char: D, mate, tint: [1, 1, 1], glow: mate ? B.glow : D.glow, geo: null, geoMid: null, umLo: null, umHi: null });
+    for (const f of ['visor', 'eyes', 'band', 'armor', 'plates', 'pack', 'boonie', 'charge', 'shield', 'aura']) K[f] = false; K.matNear = K.matFar = skdMat(D, K.glow); templates[key] = buildSoldier(key); return key; };
+  newSoldier = function (kind) { const r = new0(kind), D = LOOK[kind].char; if (!D || !D.skd) return r; r.userData.skd = kind; return skdDress(r); };
+}
+if (typeof MYTH !== 'undefined' && MYTH.ids && !MYTH.ids.includes('duelist')) MYTH.ids.push('duelist');
+/* ---------- the locker and the store ---------- */
+{
+  const gvs0 = gvSoldier, gvd0 = gvDraw;
+  gvSoldier = function (skin) { const m = gvs0(skin), D = m.g && LOOK[skinLook('rifle', skin)].char; if (D && D.skd && !m.skd) { m.skd = true; m.tall = 1.98; m.len = 1.35; m.g.position.y = -0.965; const rig = m.g.userData.rig, mat = rig.lods[0].material; mat.color.setScalar(1); mat.envMapIntensity = D.env * 1.25; mat.emissiveIntensity = 1; skdSurf(mat, 'g'); rig.fx.material = skdFxMat(true); rig.fx.frustumCulled = false; } return m; };
+  let was = null, at = 0; gvDraw = function () { const m = GV.cur, now = performance.now(); if (m && m.skd && (was !== m || now - at > 1500)) m.g.userData.sk7.wake = now; if (m && m.skd && !GV.emM) m.tall = 1.98; was = m; at = now; gvd0(); if (m && m.skd) GV.dirty = true; };
+}
+{ const s = { id: 'duelist', name: 'THE LAST DUELIST', price: 10000, rar: 'mythic', char: 'duelist', only: true, tint: [1, 1, 1], sw: 'background:radial-gradient(circle at 63% 30%,transparent 0 15%,rgba(226,236,255,.0) 15.5%),radial-gradient(circle at 57% 34%,#0f1238 0 15.5%,transparent 16.5%),radial-gradient(circle at 51% 37%,#eef4ff 0 17%,rgba(140,170,255,.45) 20%,transparent 40%),linear-gradient(112deg,transparent 47%,rgba(214,224,250,.95) 47.6% 48.6%,transparent 49.4%),linear-gradient(68deg,transparent 60%,rgba(170,186,230,.55) 60.4% 61.1%,transparent 61.8%),linear-gradient(180deg,#1b2160 0,#0d1036 55%,#070818 100%)' };
+  let i = 0; SKINS.forEach((x, j) => { if (x.rar === 'mythic') i = j + 1; }); SKINS.splice(i, 0, s); SKIN_BY.duelist = s; const st = document.createElement('style'); st.textContent = '#smCamos .smC[data-cos="s:duelist"]{position:relative;overflow:hidden}#smCamos .smC[data-cos="s:duelist"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(214,228,255,.28) 50%,transparent 58%) no-repeat;background-size:60% 100%;animation:sk7Sheen 4.2s linear 4.2s infinite}'; document.head.appendChild(st); }
+/* ---------- in first person: indigo sleeves with a turned-back cuff; on the sword arm the gauntlet, and that whole hand is silver ---------- */
+function skdArmPatch() {
+  const m = GM.arm; if (m.userData.skd) return; m.userData.skd = 1; const obc = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { if (obc) obc.call(m, sh, r); if (!SKD.arm) return; sh.uniforms.uSkT = SK7.t; sh.uniforms.uSkD = SKD.fpD;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vFx; varying vec3 vCo; varying vec3 vRp; varying vec4 vSk; varying vec4 vLo; varying vec2 vSl; attribute float aSkd; varying float vCf; uniform vec4 uSkD;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vRp = position * 1.6; vSk = uSkD; vCo = vec3( 1.0, 1.0, 0.0 ); vLo = vec4( 0.0, 0.0, - 1.0, 0.0 ); vSl = uv; vCf = aSkd; vFx = vec4( aSkd > 1.5 ? 1.2 : 11.2, 0.0, 0.0, 0.0 );');
+    sh.fragmentShader = '#define SKD_FP\nvarying vec2 vSl; varying float vCf;\n' + skdFs(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n if ( vSl.x < 0.5 || abs( vCf - 1.0 ) < 0.4 ) discard;').replace('#include <normal_fragment_begin>', ' roughnessFactor = skRo; metalnessFactor = skMe;\n#include <normal_fragment_begin>').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += skEm * 0.6;'); };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + (SKD.arm ? '|skd' : '');
+}
+function skdGuardGeo(left) {          // y from the wrist to the elbow, z up, x across
+  const ck = left ? 'gl' : 'gr'; if (SKD.geo[ck]) return SKD.geo[ck]; const k = sk7Kit(1), F = sknKit(k), { tube, sheet, ball, lin } = F, K = SKDK;
+  const ring = (y0, y1, r0, r1, kind, nv = 4, dy = null, num = 0, th = 0.004) => sheet('Hips', (u, v) => { const a = u * TAU, r = lerp(r0, r1, v); return [Math.sin(a) * r * 1.03, lerp(y0, y1, v) + (dy ? dy(a, v) : 0), Math.cos(a) * r]; }, 30, nv, kind, [0, (y0 + y1) / 2, 0], { closed: 1, th, num, inn: k.M(0, 0, 0, 0.3) });
+  tube('Hips', t => [0, lerp(0.016, 0.335, t), 0], t => { const r = lerp(0.0425, 0.0610, t) + 0.0016 * Math.sin(t * 34) + 0.0010 * Math.sin(t * 71); return [r, r]; }, lin(26), 26, K.coat, { num: 2, wide: [1, 0, 0] });
+  if (left) { ring(0.012, 0.108, 0.0485, 0.0575, K.lining, 5, (a, v) => v * 0.016 * Math.cos(a)); for (const q of [0, 1, 2]) ball('Hips', [-0.040, 0.034 + q * 0.026, 0.034 + q * 0.0022], [0.0060, 0.0060, 0.0042], 8, K.silver); ring(-0.010, 0.022, 0.0385, 0.0400, K.scarf, 2); }
+  else { ring(-0.012, 0.028, 0.0400, 0.0440, K.silver, 3); ring(0.018, 0.074, 0.0450, 0.0505, K.silver, 3); ring(0.064, 0.120, 0.0505, 0.0560, K.silver, 3); ring(0.108, 0.200, 0.0560, 0.0690, K.silver, 7, (a, v) => v * 0.050 * Math.max(0, Math.cos(a)) ** 1.6); for (const y of [0.046, 0.092]) for (const x of [-1, 1]) ball('Hips', [x * 0.034, y, 0.036], [0.0040, 0.0040, 0.0030], 6, K.silver); }
+  return SKD.geo[ck] = sknMesh(F.B);
+}
+function skdGuardMat() { if (SKD.vm.guard) return SKD.vm.guard; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, envMapIntensity: CHX.duelist.env, side: THREE.DoubleSide }); m.userData.vm = true; m.userData.ul = 'K'; patchStd(m); chSurf(m); return SKD.vm.guard = skdSurf(m); }
+{ const f0 = forearm, g0 = forearm0; let inner = false; const note = (p, w, e, left) => { if (UMG.hi || GV.mats && GM.sleeve === GV.mats.sleeve || !p) return; SKD.fore.push({ p, w: [...w], e: [...e], left: e[0] < 0.02 && !(e[0] === 0 && e[2] > 0.4), m: null }); };
+  forearm = function (p, w, e, left) { inner = true; try { f0(p, w, e, left); } finally { inner = false; } note(p, w, e, left); }; forearm0 = function (p, w, e, left) { g0(p, w, e, left); if (!inner) { note(p, w, e, left); if (SKD.arm) skdGuards(); } }; }
+// the hand on this forearm: its cuff goes (1); on the sword arm all of it is silver (2)
+function skdCuff(F, d) {
+  const w = new THREE.Vector3(...F.w), v = new THREE.Vector3(), o = SKD.fore.filter(q => q.p === F.p && q !== F).map(q => new THREE.Vector3(...q.w)); for (const c of F.p.children) { if (!c.isMesh || c.material !== GM.arm || c.name) continue; c.updateMatrix(); const g = c.geometry, P = g.attributes.position, U = g.attributes.uv; if (!U) continue; let A = g.attributes.aSkd; if (!A) { A = new THREE.BufferAttribute(new Float32Array(P.count), 1); g.setAttribute('aSkd', A); } for (let i = 0; i < P.count; i++) { if (U.getX(i) < 0.5) continue; v.fromBufferAttribute(P, i).applyMatrix4(c.matrix); const near = v.distanceTo(w); if (o.some(q => q.distanceTo(v) < near)) continue; v.sub(w); const y = v.dot(d), r = v.addScaledVector(d, -y).length(); if (y > -0.020 && y < 0.056 && r > 0.030 && r < 0.052) A.setX(i, 1); else if (!F.left && near < 0.24 && A.getX(i) === 0) A.setX(i, 2); } A.needsUpdate = true; }
+  if (ML.arm && F.p === ML.arm.userData.FA) ML.arm.userData.F.traverse(c => { const P = c.isMesh && c.material === GM.arm && c.geometry.attributes.position; if (P && !c.geometry.attributes.aSkd) c.geometry.setAttribute('aSkd', new THREE.BufferAttribute(new Float32Array(P.count).fill(2), 1)); });
+}
+function skdGuards() {
+  for (const F of SKD.fore) { if (F.m) F.m.visible = SKD.arm; if (!SKD.arm || F.m) continue; const d = new THREE.Vector3(F.e[0] - F.w[0], F.e[1] - F.w[1], F.e[2] - F.w[2]).normalize(), up = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y); if (up.lengthSq() < 1e-4) up.set(0, 0, 1); up.normalize(); const side = new THREE.Vector3().crossVectors(d, up).normalize();
+    const o = F.m = new THREE.Mesh(skdGuardGeo(F.left), skdGuardMat()); o.name = 'skdguard'; skdCuff(F, d); o.position.set(F.w[0], F.w[1], F.w[2]); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, d, up)); F.p.add(o); }
+}
+{ const m0 = melArmHold; melArmHold = function (id) { m0(id); if (SKD.arm) { const F = SKD.fore.find(f => ML.arm && f.p === ML.arm.userData.FA); if (F) { F.left = false; if (!F.fist) { F.fist = true; if (F.m) { F.p.remove(F.m); F.m = null; } skdGuards(); } } } }; }
+{ const a0 = applyArms; applyArms = function (id) { a0(id); const k = skdIs(COS.s); if (!GM.arm || k === SKD.arm) return; SKD.arm = k; skdArmPatch(); GM.arm.needsUpdate = true; skdGuards(); if (k) skdAsk(true); }; }
+{ const f0 = fireWeapon, h0 = hudHitmarker; fireWeapon = function () { if (SKD.arm) SKD.fa = Math.max(SKD.fa, 0.7); return f0.apply(this, arguments); }; hudHitmarker = function (killed, head) { h0(killed, head); if (killed && SKD.arm) SKD.fa = 2; }; }
+/* ---------- ready before the fight ---------- */
+const skdTag = () => (UL.on ? 'u' : '') + (UM.on ? 'm' : '') + MAP.id;
+function skdAsk(arms) { const k = skdTag(); for (const b of ['ally', 'rifle']) if (SKD.warm[b] !== k && !SKD.q.includes(b)) SKD.q.push(b); if (arms && !SKD.q.includes('arm')) SKD.q.push('arm'); }
+function skdStep() {
+  const b = SKD.q.shift(), g = new THREE.Group(); let rig = null; if (b === 'arm') g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), GM.arm), new THREE.Mesh(skdGuardGeo(true), skdGuardMat()), new THREE.Mesh(skdGuardGeo(false), skdGuardMat()), new THREE.Mesh(dlBladeGeo(), dlBladeMat(1)));
+  else { SKD.warm[b] = skdTag(); if (!templates[b]) templates[b] = buildSoldier(b); const s = newSoldier(skinLook(b, 'duelist')); rig = s.userData.rig; for (const m of rig.lods) m.visible = true; g.add(s, new THREE.Mesh(dlBladeGeo(), dlBladeMat(0))); }
+  g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = false; }); const d = _v1.set(0, 0, 1).applyQuaternion(camera.quaternion); g.position.copy(camera.position).addScaledVector(d, 4); scene.add(g); SKD.out = { g, rig };
+}
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); SKD.fa = Math.max(0, SKD.fa - dt * (SKD.fa > 1 ? 1.4 : 2.4)); { const D = SKD.fpD.value, M = typeof MYTH !== 'undefined' ? MYTH : {}, p = SKD.pow !== null ? SKD.pow : clamp(+M.me || 0, 0, 1), c = SKD.cut !== null ? SKD.cut : clamp(+M.cutMe || 0, 0, 1), to = Math.max(SKD.fa, 1.5 * clamp(+M.meFlash || 0, 0, 1)); D.x = damp(D.x, to, to > D.x ? 30 : 7, dt); D.y = damp(D.y, p, 5, dt); D.z = damp(D.z, c, 8, dt); D.w = (D.w + dt * (0.9 + 0.7 * D.y + 0.8 * D.z)) % SKD_WRAP; DLB.u[1].value = D.z; }
+  if (SKD.out) { const o = SKD.out; SKD.out = null; scene.remove(o.g); if (o.rig) o.rig.skel.dispose(); } if (gameState !== 'menu') return;
+  if (NET.on && SKD.room !== MAP.id + NET.on) { SKD.room = MAP.id + NET.on; skdAsk(); } else if (!NET.on) SKD.room = '';
+  if (SKD.mine !== COS.s + MAP.id) { SKD.mine = COS.s + MAP.id; if (skdIs(COS.s)) skdAsk(true); }
+  if (SKD.q.length && !SK7Q.length && !SK7.out && !SK8L.q.length && !SK8L.out && !SK9F.q.length && !SK9F.out && !SKH.q.length && !SKH.out && !SKN.q.length && !SKN.out) try { skdStep(); } catch (e) { console.warn('THE LAST DUELIST', e); } }; }
+/* =====================================================================
+   FINAL CUT, seen and heard (the rules: dl.js), and what else a mythic has: the finish of his guns, his kill effect MOONFALL, the light and sound of a step.
+   MYTH.act.duelist = { frame(o), done(id), prep() } as the other powers.  While it runs: Moonrise stands behind his shoulder, white as the moon, and jumps to his hand for a strike; every strike
+   leaves a crescent of light that fades slowly; the edges of his coat are lit (root.userData.cut, read by sk13_duelist.js).  One draw for the saber, one for all the crescents there are, one over his own picture.
+   ===================================================================== */
+const PWD = { N: 48, MAX: 8, slots: [], arcs: [], mesh: null, own: null, rim: null, warm: null, warmed: '', live: false, a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Euler(), m: new THREE.Matrix4(), m2: new THREE.Matrix4(), one: new THREE.Vector3(1, 1, 1) };
+const pwdS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, PWD_B = [0, 0.30, -0.020], PWD_T = [0, 0.935, 0.165];          // the part of the blade that draws the crescent, in its own frame
+/* ---------- the crescents: each a band of N + 1 pairs of points; aR: how old (0 new, 1 the start of it), across, its light ---------- */
+function pwdArcMat(vm) {
+  return new THREE.ShaderMaterial(Object.assign({ depthWrite: false, side: THREE.DoubleSide, uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uT: SK7.t, uVmK: VMK }), vertexShader: `#include <common>
+#include <fog_pars_vertex>
+attribute vec3 aR; varying vec3 vR; ${vm ? 'uniform float uVmK;' : ''}
+void main() { vR = aR; vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * mvPosition; ${vm ? VM_DEPTH : ''}
+ #include <fog_vertex>
+}`, fragmentShader: `#include <common>
+#include <fog_pars_fragment>
+varying vec3 vR; uniform float uT;
+float h2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float n2( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h2( i + vec2( 0.0, 1.0 ) ), h2( i + 1.0 ), f.x ), f.y ); }
+void main() { float s = vR.x, v = vR.y, L = vR.z; if ( L < 0.004 ) discard; // a moon's sickle: widest in the middle of the stroke, hard on its outer edge, thinning to nothing inside
+ float w = sin( 3.1416 * clamp( s, 0.0, 1.0 ) ), in0 = 1.0 - 0.95 * sqrt( max( w, 0.0 ) ), body = smoothstep( in0, 1.0, v ), n = n2( vec2( s * 26.0, v * 5.0 - uT * 0.4 ) ), rim = smoothstep( 0.90, 0.975, v ) * ( 1.0 - smoothstep( 0.985, 1.0, v ) ) * smoothstep( 0.0, 0.10, w );
+ vec3 c = vec3( 0.22, 0.38, 0.95 ) * body * ( 0.16 + 0.30 * n ) + vec3( 0.75, 0.92, 1.25 ) * body * body * body * ( 0.35 + 0.45 * n ) + vec3( 1.7, 1.9, 2.2 ) * rim; float al = body * body * 0.22 * L, f = 0.0;
+ ${vm ? '' : `
+#ifdef USE_FOG
+ #ifdef FOG_EXP2
+ f = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+ #else
+ f = smoothstep( fogNear, fogFar, vFogDepth );
+ #endif
+#endif
+`} gl_FragColor = vec4( c * L * ( 1.0 - f ), al * ( 1.0 - f ) ); }` }, K8_BLEND, { fog: true }));
+}
+function pwdArcGeo(k) { const n = PWD.N, g = new THREE.BufferGeometry(), V = (n + 1) * 2 * k, I = []; for (let q = 0; q < k; q++) for (let i = 0; i < n; i++) { const a = q * (n + 1) * 2 + i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } for (const [name, s] of [['position', 3], ['aR', 3]]) { const b = new THREE.BufferAttribute(new Float32Array(V * s), s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, b); } g.setIndex(I); return g; }
+function pwdMeshes() {
+  if (PWD.mesh) return; const mk = (k, vm) => { const m = new THREE.Mesh(pwdArcGeo(k), pwdArcMat(vm)); m.frustumCulled = false; m.renderOrder = vm ? 24 : 9; m.visible = false; m.userData.noAO = true; m.castShadow = m.receiveShadow = false; return m; };
+  PWD.mesh = mk(PWD.MAX, false); PWD.mesh.name = 'pwdArcs'; PWD.own = mk(1, true); PWD.own.name = 'pwdOwn'; for (let i = 0; i < PWD.MAX; i++) PWD.arcs.push({ on: false, who: null, t: 0, light: 0, n: 0, P: [] });
+}
+// the band `i` of a mesh from points along the stroke (oldest first): a smooth line through them
+function pwdBand(mesh, i, P, light) {
+  const n = PWD.N, A = mesh.geometry.attributes, o = i * (n + 1) * 2, m = P.length; for (let k = 0; k <= n; k++) { const s = k / n, x = s * (m - 1), j = Math.min(m - 2, Math.floor(x)), f = x - j, p0 = P[Math.max(0, j - 1)], p1 = P[j], p2 = P[j + 1], p3 = P[Math.min(m - 1, j + 2)];
+    for (let e = 0; e < 2; e++) { const v = []; for (let q = 0; q < 3; q++) { const w = e * 3 + q, a = p0[w], b = p1[w], c = p2[w], d = p3[w]; v.push(0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f)); } A.position.setXYZ(o + k * 2 + e, v[0], v[1], v[2]); A.aR.setXYZ(o + k * 2 + e, s, e, light * (0.35 + 0.65 * s)); } } A.position.needsUpdate = A.aR.needsUpdate = true;
+}
+function pwdDark(mesh, i) { const n = PWD.N, A = mesh.geometry.attributes.aR, o = i * (n + 1) * 2; for (let k = 0; k < (n + 1) * 2; k++) A.setZ(o + k, 0); A.needsUpdate = true; }
+const pwdPt = (M, out) => { PWD.a.set(...PWD_B).applyMatrix4(M); PWD.b.set(...PWD_T).applyMatrix4(M); out.push([PWD.a.x, PWD.a.y, PWD.a.z, PWD.b.x, PWD.b.y, PWD.b.z]); };
+// other people's strikes: the blade in his hand, wherever the swing has it now
+function pwdOthers(dt) {
+  for (const S of PWD.slots) { const e = S.e, L = e && e.ml, o = e && e.mlObj && e.mlObj.moon; if (!L || !o || L.m.id !== 'moon' || !S.root || !S.root.parent) { S.sw = null; continue; }
+    if (S.sw !== L) { S.sw = L; let A = PWD.arcs.find(a => !a.on); if (!A) A = PWD.arcs.reduce((a, b) => b.t > a.t ? b : a); A.on = true; A.t = 0; A.P = []; A.L = L; A.who = S; S.arc = A; } if (S.arc && S.arc.L === L && L.t / MEL_DUR < 0.80 && L.t / MEL_DUR > 0.24) { o.updateWorldMatrix(true, false); if (S.arc.P.length < 40) pwdPt(o.matrixWorld, S.arc.P); S.arc.t = 0; } }
+  let on = false; PWD.arcs.forEach((A, i) => { if (!A.on) return; A.t += dt; const f = 1 - pwdS(0.06, 0.62, A.t); if (f <= 0) { A.on = false; A.L = null; pwdDark(PWD.mesh, i); return; } on = true; if (A.P.length > 1) pwdBand(PWD.mesh, i, A.P, f); }); if (on) { PWD.mesh.visible = true; if (PWD.mesh.parent !== scene) scene.add(PWD.mesh); } else if (PWD.mesh.parent) { PWD.mesh.visible = false; scene.remove(PWD.mesh); }
+}
+// my own: worked out from the swing itself, so that it is the same smooth arc at any speed of the picture
+function pwdMine(dt) {
+  const u = wp.meleeA, on = u > 0 && ML.cur && ML.cur.id === 'moon' && gameState === 'playing' && !player.dead, O = PWD.o || (PWD.o = { t: 9, u: 0, cut: 0 }); if (on) { if (u < O.u) O.t = 0; O.u = u; O.t = 0; O.cut = DLB.u[1].value; } else O.t += dt;
+  const f = on ? 1 : 1 - pwdS(0.0, 0.45, O.t), l = f * (0.16 + 0.84 * O.cut); if (l < 0.01 || O.u <= 0.21) { if (PWD.own.parent) { PWD.own.visible = false; camera.remove(PWD.own); } if (!on) O.u = 0; return; }
+  const P = [], K = MEL_SWING[ML.cur.style], u1 = clamp(O.u, 0, 0.86), u0 = Math.max(0.20, u1 - 0.60); if (u1 <= u0 + 0.01) return; for (let i = 0; i <= 24; i++) { const k = melKey(K, lerp(u0, u1, i / 24)); PWD.c.set(k[0], k[1], k[2]); PWD.q.setFromEuler(PWD.e.set(k[3], k[4], k[5])); PWD.m.compose(PWD.c, PWD.q, PWD.one).multiply(PWD.m2.makeRotationY(DLB.roll)); pwdPt(PWD.m, P); }
+  pwdBand(PWD.own, 0, P, l); PWD.own.visible = true; if (PWD.own.parent !== camera) camera.add(PWD.own);
+}
+/* ---------- over his own picture: cold light along the edges, a thin sickle of it in the lower corners ---------- */
+function pwdRim() {
+  if (PWD.rim) return PWD.rim; const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial(Object.assign({}, K8_BLEND, { fog: false, depthTest: false, depthWrite: false, uniforms: { uV: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uT: SK7.t }, vertexShader: 'varying vec2 v; void main() { v = position.xy; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: 'varying vec2 v; uniform vec4 uV; uniform float uT;\n' + G8_NOISE + `
+void main() { vec2 p = v * vec2( uV.y, 1.0 ); float r = length( v * vec2( 0.80, 0.84 ) ), n = skN( vec3( p * 2.4 + vec2( uT * 0.12, - uT * 0.2 ), uT * 0.15 ) ), e = smoothstep( 0.80, 1.20, r + ( n - 0.5 ) * 0.16 ), a = clamp( e * uV.x * 0.42, 0.0, 0.45 ); float d = abs( length( p - vec2( 0.0, 0.10 ) ) - ( 1.02 + 0.42 * uV.y - 0.42 ) ), sk = exp( - d * d * 900.0 ) * smoothstep( 0.35, 1.0, abs( p.x ) ) * smoothstep( 0.1, - 0.9, v.y ) * uV.x;
+ vec3 c = mix( vec3( 0.05, 0.08, 0.26 ), vec3( 0.42, 0.56, 0.95 ), n ) * a + vec3( 0.55, 0.70, 1.05 ) * sk * 0.16; gl_FragColor = vec4( c, a * 0.7 ); }` }))); m.frustumCulled = false; m.renderOrder = 60; m.userData.noAO = true; m.visible = false; return PWD.rim = m;
+}
+/* ---------- the sounds: a blade drawn slowly, ringing on; and the ring going out ---------- */
+function pwdSnd(k, x, y, z, mine) {
+  if (!AU.ctx) return; const p = mine ? { pan: 0, dist: 0 } : spat(x, y, z), v = clamp((k === 'draw' ? 1.25 : 0.7) / (1 + p.dist * 0.05), 0, 1); if (p.dist > 60 || v < 0.05) return; const o = sOut(p.pan, v, 0.45, clamp(15000 - p.dist * 170, 1800, 15000)), t = AU.ctx.currentTime + 0.005;
+  if (k === 'draw') { sNoise(o, t, { type: 'highpass', f: 3000, f2: 8200, dur: 0.10, gain: 0.34, attack: 0.24 }); sNoise(o, t, { f: 2400, f2: 5200, q: 5, dur: 0.12, gain: 0.40, attack: 0.24 }); for (const [f, g, d] of [[1244, 0.105, 2.4], [1865, 0.075, 2.0], [2794, 0.055, 1.6], [3951, 0.035, 1.1], [622, 0.06, 1.8]]) sTone(o, t + 0.23, { f, f2: f * 0.997, dur: d, gain: g, attack: 0.004 }); sTone(o, t + 0.24, { f: 1251, dur: 2.2, gain: 0.05, attack: 0.02 }); sTone(o, t + 0.22, { f: 96, f2: 62, dur: 0.5, gain: 0.35, attack: 0.01 }); }
+  else { for (const [f, g] of [[1244, 0.05], [932, 0.05], [622, 0.05]]) sTone(o, t, { f, f2: f * 0.75, dur: 0.9, gain: g, attack: 0.06 }); sNoise(o, t, { type: 'highpass', f: 5200, f2: 2600, dur: 0.45, gain: 0.07, attack: 0.05 }); }
+}
+/* ---------- a frame of it ---------- */
+function pwdSlot(id) {
+  let S = PWD.slots.find(s => s.id === id); if (S) return S; if (PWD.slots.length >= PWD.MAX) return null; pwdMeshes(); S = { id, ph: '', at: 0, idle: 0, clock: 0, v: 0, root: null, e: null, mine: false, sw: null, arc: null, blade: new THREE.Mesh(dlBladeGeo(), dlBladeMat(0)) }; S.blade.userData.cutV = S; S.blade.onBeforeRender = pwdBladePre; S.blade.frustumCulled = false; S.blade.castShadow = false; PWD.slots.push(S); return S;
+}
+// (each saber has its own light: the one uniform is set just before that saber is drawn)
+function pwdBladePre() { const S = this.userData.cutV; let v = S ? S.v : 0; if (!S) { let q = this.parent, n = 0; while (q && n++ < 80 && !(q.userData.sk7 && q.userData.sk7.duelist)) q = q.parent; v = q ? q.userData.sk7.c : 0; } if (DLB.u[0].value !== v) { DLB.u[0].value = v; } this.material.uniformsNeedUpdate = true; }
+{ const b0 = melBuild; melBuild = function (id, vmode) { const g = b0(id, vmode); if (id === 'moon' && !vmode) g.traverse(o => { if (o.isMesh) o.onBeforeRender = pwdBladePre; }); return g; }; }
+const pwdUp = S => { if (S.blade.parent) S.blade.parent.remove(S.blade); };
+function pwdFrame(o) {
+  if (!o || !isFinite(o.ax + o.ay + o.az)) return; const S = pwdSlot(o.id); if (!S) return; const u = clamp(+o.u || 0, 0, 1), dt = clamp(o.dt === undefined ? 0.016 : +o.dt || 0, 0, 0.1); S.at = performance.now(); S.idle = 0; S.clock += dt; S.mine = !!o.mine; S.x = o.ax; S.y = o.ay; S.z = o.az; PWD.live = true;
+  if (o.ph !== S.ph) { const was = S.ph; S.ph = o.ph; if (o.ph === 'wind') { pwdSnd('draw', o.ax, o.ay + 1.3, o.az, o.mine); kring(o.ax, o.ay + 0.06, o.az, 1.3, 1.8, 3.0, 0.7, 3.2, 0.5); S.rung = true; } else if (o.ph === 'back' && was === 'out') { pwdSnd('end', o.ax, o.ay + 1.3, o.az, o.mine); S.ended = true; } }
+  S.v = o.ph === 'wind' ? pwdS(0.2, 1, u) : o.ph === 'out' ? 1 - 0.35 * pwdS(0.80, 1, u) * (0.5 + 0.5 * Math.sin(S.clock * 7)) : (1 - u) * 0.65;          // (in the last two seconds it breathes: nearly over)
+  if (S.root !== (o.root || null)) { if (S.root) S.root.userData.cut = 0; pwdUp(S); S.root = o.root || null; S.e = null; } if (S.root) { S.root.userData.cut = S.v; if (!S.e || S.e.root !== S.root) S.e = pwdBodyOf(S.root); }
+  if (S.mine) MYTH.cutMe = S.v; else if (S.root) { const sw = S.e && S.e.ml && S.e.ml.m.id === 'moon', b = S.blade; if (b.parent !== S.root) S.root.add(b); b.visible = !sw; const r = pwdS(0, 1, S.v), t = S.clock; b.position.set(-0.43 - 0.02 * Math.sin(t * 1.3), 0.72 + 0.34 * r + 0.035 * Math.sin(t * 1.9), -0.30); b.rotation.set(-0.10 + 0.05 * Math.sin(t * 1.1), 0.22 * Math.sin(t * 0.7) + 1.10, 0.10 + 0.04 * Math.sin(t * 1.5)); b.scale.setScalar(Math.max(0.001, 1.12 * pwdS(0.02, 0.5, S.v))); }
+}
+function pwdBodyOf(root) { for (const p of NET.players.values()) if (p.av && p.av.root === root) return p.av; if (KC.pup) for (const a of KC.pup.values()) if (a && a.root === root) return a; return PWD.find ? PWD.find(root) : null; }
+function pwdOff(S) { if (S.root) S.root.userData.cut = 0; if (S.mine) MYTH.cutMe = 0; if (S.ph === 'out' && !S.ended && isFinite(S.x)) pwdSnd('end', S.x, S.y + 1.3, S.z, S.mine); pwdUp(S); const i = PWD.slots.indexOf(S); if (i >= 0) PWD.slots.splice(i, 1); }
+const pwdDone = id => { const S = PWD.slots.find(s => s.id === id); if (S) pwdOff(S); };
+function pwdClear() { while (PWD.slots.length) { PWD.slots[0].ended = true; pwdOff(PWD.slots[0]); } MYTH.cutMe = 0; PWD.arcs.forEach((A, i) => { if (A.on) { A.on = false; pwdDark(PWD.mesh, i); } }); if (PWD.mesh) { if (PWD.mesh.parent) scene.remove(PWD.mesh); if (PWD.own.parent) camera.remove(PWD.own); } if (PWD.rim && PWD.rim.parent) { PWD.rim.visible = false; scene.remove(PWD.rim); } }
+function pwdStep(dt) {
+  for (let i = PWD.slots.length - 1; i >= 0; i--) { const S = PWD.slots[i]; if (!paused && ++S.idle > 4 && performance.now() - S.at > 500) pwdOff(S); } const mine = PWD.slots.find(s => s.mine), v = mine ? mine.v : 0, moon = wp.meleeA > 0 || (PWD.o && PWD.o.u > 0);
+  if (moon || PWD.own && PWD.own.parent) { pwdMeshes(); pwdMine(dt); } if (PWD.mesh && (PWD.slots.length || PWD.mesh.parent)) pwdOthers(dt);
+  if (v > 0.004 && gameState === 'playing') { const m = pwdRim(); m.material.uniforms.uV.value.set(v, camera.aspect, 0, 0); m.visible = true; if (m.parent !== scene) scene.add(m); } else if (PWD.rim && PWD.rim.parent && !PWD.warm) { PWD.rim.visible = false; scene.remove(PWD.rim); }
+}
+function pwdPrep() {
+  const key = MAP.id + (UL.on ? 'u' : '') + (UM.on ? 'm' : ''); if (PWD.warm || PWD.warmed === key || PWD.slots.length) return; PWD.warmed = key; pwdMeshes(); const b = new THREE.Mesh(dlBladeGeo(), dlBladeMat(0)), r = pwdRim(); b.frustumCulled = false; b.position.copy(camera.position).addScaledVector(_v1.set(0, 0, 1).applyQuaternion(camera.quaternion), 4); r.material.uniforms.uV.value.set(0, 1, 0, 0); r.visible = PWD.mesh.visible = PWD.own.visible = true; scene.add(b, r, PWD.mesh); camera.add(PWD.own); PWD.warm = { b, n: 2 };
+}
+{ const t0 = sk7Tick; sk7Tick = function (dt) { t0(dt); if (PWD.warm && --PWD.warm.n < 1) { scene.remove(PWD.warm.b); PWD.warm = null; PWD.mesh.visible = PWD.own.visible = PWD.rim.visible = false; scene.remove(PWD.mesh, PWD.rim); camera.remove(PWD.own); } if (!PWD.warm) pwdStep(dt); }; }
+{ const r0 = resetFx; resetFx = function () { r0(); pwdClear(); }; }
+MYTH.act = MYTH.act || {}; MYTH.act.duelist = { frame: pwdFrame, done: pwdDone, prep: pwdPrep, S: PWD }; MYTH.cutMe = 0;
+
+/* ---------- his guns: indigo lacquer over dark steel, thin silver inlay that lights up as he grows ---------- */
+MYTH.gun.duelist = { name: 'INDIGO LACQUER AND SILVER', env: [0.75, 0.75, 0.75], cap: [0.050, 0.17], flat: 0.9, glsl: `
+ float side = step( 0.55, gn.x ), ax = mix( p.x + 0.002, p.y, side ), n0 = skN( p * 12.0 ), n1 = skN( p * vec3( 70.0, 70.0, 24.0 ) ), n2 = skN( p * 240.0 ), fine = 1.0 - smoothstep( 0.0010, 0.0032, fw );
+ // lacquer in many coats: nearly black, blue in its depth, fine silver dust in it, thicker towards the muzzle
+ vec3 dp = p - vec3( vw.xy, 0.0 ) * 0.008; float dust = smoothstep( 0.80 - 0.10 * smoothstep( 0.0, 0.5, al ), 0.96, skN( dp * 520.0 ) ) * fine, cl = smoothstep( 0.35, 0.75, skN( dp * vec3( 16.0, 16.0, 7.0 ) + 3.0 ) ); vec3 lac = mix( vec3( 0.0035, 0.0040, 0.0150 ), vec3( 0.0120, 0.0140, 0.0620 ), cl * 0.7 + 0.3 * n1 );
+ diffuseColor.rgb = lac + vec3( 0.22, 0.27, 0.38 ) * dust * 0.55; g8Me = 0.15; g8Ro = 0.10 + 0.05 * n1; g8Ti = vec3( 0.0 ); g8Ht = 0.0001 * n1;
+ // the inlay: two long lines that bend like a drawn blade, and one sickle
+ float y1 = ax - 0.010 - 0.012 * sin( al * 5.2 + 0.7 ), y2 = ax + 0.013 - 0.010 * sin( al * 6.1 + 2.0 ), wd = max( 0.00055, fw * 0.8 ), ln = max( 1.0 - smoothstep( wd, wd * 1.9, abs( y1 ) ), ( 1.0 - smoothstep( wd * 0.7, wd * 1.5, abs( y2 ) ) ) * step( 0.42, skN( vec3( al * 13.0, 2.0, 5.0 ) ) ) ) * step( gn.z, 0.6 );
+ vec2 mq = vec2( al - 0.045, p.y + 0.004 ); float mo = side * smoothstep( fw, - fw, length( mq ) - 0.0170 ) * smoothstep( - fw, fw, length( mq - vec2( 0.0075, 0.0045 ) ) - 0.0155 );
+ float si = max( max( ln, mo ), max( ed * 0.55, sm8 * 0.5 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.24, 0.27, 0.34 ), vec3( 0.50, 0.55, 0.64 ), 0.5 * n1 + 0.5 * n2 ), si ); g8Me = mix( g8Me, 0.96, si ); g8Ro = mix( g8Ro, 0.25 + 0.12 * n2, si );
+ float run = 0.5 + 0.5 * sin( al * 11.0 - t * 1.8 ); run *= run; float on = 0.05 + 0.42 * pw + ( 0.05 + 0.60 * pw ) * run + 1.0 * fl; g8Em = vec3( 0.42, 0.62, 1.10 ) * ( max( ln, mo * 0.8 ) * on + 0.10 * ( exp( - abs( y1 ) * 420.0 ) + exp( - abs( y2 ) * 420.0 ) * 0.6 ) * step( gn.z, 0.6 ) * pw * run + ed * 0.05 * pw + dust * 0.10 * ( pw * run + fl ) ) + vec3( 0.010, 0.014, 0.055 ) * fr * fr * fr;
+` };
+/* ---------- MOONFALL: one sickle of light through him; he stands for a breath, parts along it, and is moonlight and falling petals of it ---------- */
+Object.assign(K8.T, { duelist: 2.5 }); Object.assign(K8.TB, { duelist: 1.6 }); SK8P_STEP.duelist = [1.3, 1.9, 3.2];
+K8_FX.duelist = {
+  geo(lite) { const k = k8Kit(); k.disc(lite ? 4 : 7, lite ? 16 : 32); k.quads(1, 1, 3); k.quads(3, lite ? 14 : 74, 1400, i => [i % 3, 0, 0, 0]); k.quads(4, lite ? 2 : 6, 1500, i => [i, 0, 0, 0]); return k; },
+  v: `
+void main() {
+ float k = floor( aA.x + 0.5 ), t = uT - iP.w, S = iQ.y; vSd = iQ.x; vT = t; vA = aA; vB = aB; vS = vec4( 0.0 ); vN = vec3( 0.0, 1.0, 0.0 ); vec3 wp = iP.xyz; vec4 mvPosition; vec2 q = aA.yz; bool bb = false; float sz = 0.0, r = aA.w * 91.0 + vSd * 13.0, a = h1( r ) * 6.28318;
+ if ( k == 0.0 ) { vec2 d = vec2( sin( aA.y ), cos( aA.y ) ) * aA.z * 1.6 * S; vS.xy = d / S; wp = gP( d, 0.02 ); }
+ else if ( k == 1.0 ) { wp += vec3( 0.0, 1.12 * S, 0.0 ); sz = t < 0.62 ? 1.45 * S : 0.0; bb = true; }
+ else if ( k == 3.0 ) { // petals: thrown a little apart, then slowly down, turning
+  float h0 = ( 0.15 + 1.55 * h1( r + 1.0 ) ) * S, st = 0.42 + 0.50 * h1( r + 2.0 ), l = max( t - st, 0.0 ), L = 1.0 + 0.55 * h1( r + 3.0 ), u = clamp( l / L, 0.0, 1.0 ), R = ( 0.10 + 0.20 * h1( r + 4.0 ) + ( 0.25 + 0.6 * h1( r + 5.0 ) ) * ( 1.0 - exp( - l * 1.8 ) ) ) * S; wp += vec3( sin( a + 0.6 * l ) * R, 0.0, cos( a + 0.6 * l ) * R ); float up = aB.x > 1.5 ? 0.55 : - 0.42; wp.y += max( h0 + up * l + 0.10 * sin( l * 4.0 + r ), 0.02 + gH( wp.xz - iP.xz ) );
+  float ro = l * ( 2.0 + 3.0 * h1( r + 6.0 ) ) + r; q = vec2( q.x * cos( ro ) - q.y * sin( ro ), q.x * sin( ro ) + q.y * cos( ro ) ) * vec2( 1.0, 0.35 + 0.65 * abs( cos( ro * 1.3 ) ) ); sz = l <= 0.0 || u >= 1.0 ? 0.0 : max( ( 0.018 + 0.022 * h1( r + 7.0 ) ) * S * ( 1.0 - 0.6 * u ), length( cameraPosition - wp ) * uPx ); vS = vec4( u, ro, aB.x, 0.0 ); bb = true; }
+ else { float u = clamp( ( t - 0.40 - 0.05 * aB.x ) / 1.1, 0.0, 1.0 ); wp += vec3( sin( a ) * 0.18, ( 0.4 + 0.22 * aB.x + 0.35 * u ), cos( a ) * 0.18 ) * S; sz = u <= 0.0 || u >= 1.0 ? 0.0 : ( 0.30 + 0.45 * u ) * S; vS.x = u; bb = true; }
+ mvPosition = modelViewMatrix * vec4( wp, 1.0 ); if ( bb ) { mvPosition.xy += q * sz; if ( k == 1.0 ) mvPosition.xyz *= 1.0 - 0.45 / max( length( mvPosition.xyz ), 1.0 ); }
+` + K8_VEND,
+  f: `
+void main() { float k = floor( vA.x + 0.5 ), t = vT; vec3 cov = vec3( 0.0 ), add = vec3( 0.0 ); float a = 0.0;
+ if ( k == 0.0 ) { float r = length( vS.xy ); if ( r > 1.56 ) discard; float R = 1.25 * ( 1.0 - exp( - t * 5.5 ) ), n = skN( vec3( vS.xy * 4.0, vSd * 9.0 + t * 0.3 ) ), f = 1.0 - ss( 0.9, 2.2, t ); add = ( vec3( 0.55, 0.75, 1.25 ) * exp( - sq( ( r - R ) / 0.030 ) ) * exp( - t * 2.2 ) + vec3( 0.10, 0.17, 0.42 ) * smoothstep( R, 0.0, r ) * ( 0.25 + 0.6 * n ) * f ) * ss( 0.0, 0.05, t ); a = 0.25 * smoothstep( 1.2, 0.1, r ) * f * ss( 0.0, 0.2, t ); cov = vec3( 0.004, 0.006, 0.016 ); }
+ else if ( k == 1.0 ) { // the sickle: struck in a tenth of a second from high on one side to low on the other, then fading
+  vec2 p = vA.yz; float an = 0.62 + 0.25 * sin( vSd * 6.28 ); p = vec2( p.x * cos( an ) - p.y * sin( an ), p.x * sin( an ) + p.y * cos( an ) ); float side = vSd > 0.5 ? 1.0 : - 1.0; p.x *= side; vec2 c = vec2( 0.0, - 0.72 ); float r = length( p - c ), th = atan( p.x, p.y - c.y ), s = th / 0.92, on = smoothstep( - 1.05, - 1.0, s ) * ( 1.0 - smoothstep( 1.0, 1.05, s ) ), go = - 1.1 + 2.3 * ss( 0.0, 0.11, t ), w = 0.115 * sqrt( max( 1.0 - s * s, 0.0 ) ) * ( 1.0 - 0.55 * ss( 0.12, 0.6, t ) ), d = r - 0.80, body = smoothstep( - w, 0.0, d ) * ( 1.0 - smoothstep( 0.0, 0.006, d ) ) * step( 0.001, w ), rim = exp( - abs( d ) / 0.010 ) * sqrt( max( 1.0 - s * s, 0.0 ) ), l = on * ( 1.0 - smoothstep( go - 0.10, go, s ) ) * ( 1.0 - ss( 0.14, 0.60, t ) ); add = ( vec3( 0.45, 0.65, 1.20 ) * body * 0.8 + vec3( 1.5, 1.7, 2.1 ) * body * body * 0.7 + vec3( 0.8, 1.0, 1.6 ) * rim * 0.6 ) * l; a = body * 0.35 * l; }
+ else if ( k == 3.0 ) { vec2 p = vA.yz; float pet = 1.0 - smoothstep( 0.75, 1.0, length( p * vec2( 1.0 + 0.7 * smoothstep( - 0.2, 1.0, p.y ), 1.0 ) ) ); if ( pet <= 0.0 ) discard; float gl = 0.5 + 0.5 * cos( vS.y * 1.7 ), u = vS.x; a = pet * ( 1.0 - ss( 0.6, 1.0, u ) ) * 0.85; cov = mix( vec3( 0.20, 0.25, 0.40 ), vec3( 0.62, 0.68, 0.80 ), gl ) * ( 0.10 + 0.95 * uAmb ); add = vec3( 0.40, 0.58, 1.05 ) * a * ( 0.20 + 0.75 * exp( - u * 3.0 ) + 0.25 * gl ); }
+ else { float r = length( vA.yz ), u = vS.x, n = skN( vec3( vA.yz * 1.8, vB.x * 5.0 + t * 0.5 ) ) * 0.6 + skN( vec3( vA.yz * 4.6, vB.x * 3.0 + t ) ) * 0.4; float m = smoothstep( 0.34 + 0.3 * u, 0.85, n + 0.55 * ( 1.0 - r ) - 0.15 ) * smoothstep( 0.0, 0.6, 1.0 - r ) * ( 1.0 - u ) * ss( 0.0, 0.12, u ); a = m * 0.18; cov = vec3( 0.16, 0.19, 0.28 ) * ( 0.1 + uAmb ); add = vec3( 0.12, 0.20, 0.46 ) * m * 0.55; }
+ k8Out( cov, a, add ); }` };
+K8_BODY.duelist = { hide: 0.10, solid: true, still: 0.42, side: true, v: ` float sd = D.w / 0.9, sg = sd > 0.5 ? 1.0 : - 1.0, cut = position.y - 1.20 - sg * position.x * 0.62; float l = max( t - 0.40, 0.0 ), up = step( 0.0, cut ); wp += n * 0.006; vec3 rt = normalize( modelMatrix[ 0 ].xyz ); vec3 sl = rt * ( - sg ) * 0.85 + vec3( 0.0, - 0.52, 0.0 ); wp += up * sl * S * ( 0.20 * smoothstep( 0.0, 0.30, l ) + 0.75 * l * l ); wp.y += ( 1.0 - up ) * 0.0; vX = vec3( cut, l, 0.0 );`, f: `
+ float cut = vX.x, l = vX.y, w0 = skN( p * 11.0 ), n2 = skN( p * 38.0 ), on = t * 11.0 - ( abs( cut ) * 1.6 + w0 * 0.3 ), e = w0 * 0.45 + n2 * 0.55 - ss( 0.10, 0.95, l + 0.25 * ( 0.35 - min( abs( cut ), 0.35 ) ) ) * 1.05 + 0.02; if ( ( on < 0.0 && t < 0.10 ) || e < 0.0 || ( abs( cut ) < 0.004 + 0.02 * smoothstep( 0.0, 0.1, l ) ) ) discard;
+ vec3 M = normalize( N + ( vec3( n2, skN( p * 38.0 + 5.0 ), w0 ) - 0.5 ) * 0.35 ), L = normalize( vec3( 0.35, 0.8, 0.45 ) ); float df = 0.30 + 0.70 * clamp( M.y * 0.5 + 0.5, 0.0, 1.0 ), sp = pow( clamp( dot( normalize( L + V ), M ), 0.0, 1.0 ), 30.0 ), ed = ( 1.0 - ss( 0.0, 0.13, e ) ) * step( 0.001, l ), ln = exp( - abs( cut ) / 0.022 ) * ss( 0.05, 0.12, t );
+ a = 1.0; cov = mix( vec3( 0.020, 0.026, 0.060 ), vec3( 0.20, 0.235, 0.33 ), 0.35 * w0 + 0.4 * n2 + 0.25 * fr ) * df * ( 0.14 + 1.0 * uAmb ) + vec3( 0.85, 0.92, 1.0 ) * sp * ( 0.08 + 0.5 * uAmb ); add = vec3( 0.45, 0.65, 1.20 ) * ( ln * 1.7 + ed * 0.95 + fr * fr * 0.30 + 0.10 * smoothstep( 0.0, 0.4, l ) ) + vec3( 0.7, 0.85, 1.2 ) * exp( - abs( on ) * 3.0 ) * step( t, 0.3 ) * 0.4;` };
+MYTH.kill.duelist = (x, y, z, o) => k8Fire('duelist', x, y, z, o);
+function duKillSnd(o, t, lite) { sNoise(o, t, { type: 'highpass', f: 4200, f2: 7600, dur: 0.10, gain: 0.34, attack: 0.03 }); sNoise(o, t + 0.03, { f: 2600, q: 1.6, dur: 0.07, gain: 0.34 }); for (const [f, g, d] of [[1865, 0.085, 0.9], [2794, 0.06, 0.7], [4186, 0.035, 0.45]]) sTone(o, t + 0.02, { f, f2: f * 0.995, dur: lite ? d * 0.5 : d, gain: g, attack: 0.002 }); if (lite) return; sTone(o, t + 0.40, { f: 110, f2: 58, dur: 0.35, gain: 0.35, attack: 0.02 }); for (let i = 0; i < 8; i++) sTone(o, t + 0.48 + i * 0.10 + rand(0, 0.05), { f: [1245, 1480, 1661, 1865, 2217, 2489][(Math.random() * 6) | 0], dur: 0.35, gain: 0.030 * (1 - i / 11), attack: 0.004 }); sNoise(o, t + 0.42, { type: 'highpass', f: 5000, f2: 3000, dur: 0.8, gain: 0.05, attack: 0.15 }); }
+function duStepSnd(o, t, F, n) { sNoise(o, t, { type: 'highpass', f: 3600, f2: 7000, dur: 0.08, gain: 0.16, attack: 0.08 }); for (const [d, f, g] of [[0.08, 1244, 0.075], [0.14, 1865, 0.05], [0.22, 2489, 0.032]]) sTone(o, t + d, { f: F(f) / (n > 2 ? 2 : 1), dur: 1.1, gain: g, attack: 0.003 }); sTone(o, t + 0.05, { type: 'triangle', f: F(156), f2: F(156), dur: 0.7, gain: 0.16, attack: 0.05 }); }
+queueMicrotask(() => { if (window.__game) Object.assign(window.__game, { PWD, pwdStep }); });
 
 window.__game = { HOL, holSet, holPlace, mypNoName,
   camExpo, camOfferEnd, wxLook: () => applyMapLook(), CAM, CAMU, CAMK, CAMX, CAM_MATES, CAM_POSE, CAMG_N, CAM_CARS, camMission, camStart, camBegin, camAnswer, camRestore, camAgain, camLeave, camHub, camHubOut, camPickOpen, camClean, camSave, camPaint, camWin, camGun: camWeapon, camLit, camActor, camFoe, camCar, camOrderKey, camMachOut, camPose, camBuy, camFail, camMapArt, camMateHurt, camMateUp, camCarryNear, camCarryTake, camCarryDrop, camProj, camSfx, camSfxRadio, CAM_SFX, get CAMC() { return CAM.C; },
