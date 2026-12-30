@@ -954,12 +954,43 @@ html:not(.hgOn) #pause.hgS>.wrap{max-height:calc(100vh - 4.4em)}
 @media (max-aspect-ratio:3/2){#hgLoR{width:25em}#hgNav{gap:1.5em}#hgNav button{font-size:1.5em}#smith.lk #smSide{width:26em}#smith[data-top="emotes"] #smSide,#smith[data-top="crates"] #smSide,#smith[data-tab="ml"] #smSide{width:30em}#smith[data-top="perks"] #smSide{width:44em}}
 
 #smith.lk[data-tab="sk"] #sk8pLine{left:calc(790px*var(--hg));bottom:calc(var(--bar) + .7em);transform:none;text-align:left;font-size:1.06em;letter-spacing:0;color:var(--mist);display:flex;align-items:center;gap:1em}#smith.lk[data-tab="sk"] #sk8pLine.hidden{display:none}#smith.lk[data-tab="sk"] #sk8pLine i{margin:0;width:11em}#smith.lk[data-tab="sk"] .sk8pSw{display:none}#smith.lk[data-tab="sk"] #nsChar{bottom:calc(var(--bar) + 3.4em)}
-#over.hgS>.wrap{left:calc(64px*var(--hg));transform:none!important}
 /* (big words have boxes taller than their lines: what stands above and below them must stay clickable) */
 #hgGo,#lobby #lbBtns #lbGo,#hgCamp b{overflow:clip;overflow-clip-margin:.02em}#hgL .nsW,#hgL #hgTut,#hgL #wxPick,#lobby #lbMode{position:relative;z-index:3}#lobby #lbMode{position:fixed}
 #hgGo{padding-bottom:.17em!important;margin-bottom:-.1em!important}#lobby #lbBtns #lbGo{padding-bottom:.08em!important}#hgCamp b{padding-bottom:.14em;margin-bottom:-.1em}
 #hgGo,#lobby #lbBtns #lbGo{text-shadow:none!important}#lobby.hgS::before{background:linear-gradient(0deg,rgba(0,0,0,.85) 14%,rgba(0,0,0,0) 48%),linear-gradient(90deg,rgba(0,0,0,.78) 12%,rgba(0,0,0,0) 46%)}
 #smith.lk .sk8pSw{display:flex;align-items:center;gap:1em;margin:0 0 .9em;padding:0;background:none;box-shadow:none;font-size:.95em;letter-spacing:0;line-height:1.4;color:var(--mist)}#smith.lk .sk8pSw div{flex:1}#smith.lk .sk8pSw b{display:block;color:#fff;font-weight:600}#smith.lk .sk8pSw button{border:0;box-shadow:none;background:#fff;color:#000;font:600 1em var(--hgf);padding:.45em .9em;cursor:pointer}#smith.lk[data-tab="sk"] .sk8pSw{display:none}
+
+/* the end of a match: a still screen between the two bars */
+#over.hgS::before,#over.hgS::after{content:"";position:fixed;left:0;right:0;background:#000;z-index:0}#over.hgS::before{top:0;height:calc(40px*var(--hg))}#over.hgS::after{bottom:0;height:var(--bar)}
+html #over.hgS>.wrap{position:fixed!important;left:calc(64px*var(--hg))!important;right:calc(64px*var(--hg));top:calc(40px*var(--hg))!important;bottom:0!important;width:auto!important;max-height:none!important;max-width:none!important;transform:none!important;overflow:hidden!important;padding:0;display:grid;grid-template-columns:minmax(0,38em) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--bar);gap:0 3.6em;z-index:1}
+#ovL,#ovR{min-width:0;min-height:0;overflow:hidden;margin:1.9em 0 1.4em;display:flex;flex-direction:column;justify-content:flex-end}#ovR{justify-content:center}#ovR .ovI,#ovL .ovI{flex:none}
+#ovB{grid-column:1/-1;display:flex;align-items:center;gap:2.2em}#ovB .btn,#over #ovB #againBtn,#over.coop #ovB #overLobbyBtn{font:800 2.7em/1 var(--big)!important;margin:0;padding:.3em .75em .36em;letter-spacing:0}#ovB .btn.ghost{background:none;padding:.3em 0 .36em;color:var(--mist)}#ovB .btn.ghost:hover{background:none;color:#fff}
+#over #overTitle{font:800 8.4em/.8 var(--big);margin:0 0 .16em;padding:0;overflow-wrap:anywhere}#bestLine{margin:0;font-size:1.15em;color:#fff}#over #overLo{margin:1.1em 0 0!important;font-size:1.05em;color:var(--mist)}
+#over #overStats{display:flex;flex-wrap:wrap;gap:.6em 2.2em;margin:1.5em 0 0}#over #overStats div{background:none;padding:0;border:0;grid-column:auto!important}#over #overStats span{font-size:1.05em}#over #overStats b{display:block;font:800 4em/.95 var(--big)!important;letter-spacing:0}
+#over #overUnlocks{margin:0;max-width:none;font-size:1.05em;line-height:1.5;letter-spacing:0;color:var(--mist)}#over #awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:0 0 1.2em;width:auto}
+@media (max-aspect-ratio:3/2){html #over.hgS>.wrap{grid-template-columns:minmax(0,26em) minmax(0,1fr);gap:0 2.4em}#over #overTitle{font-size:6.4em}}
+#hgDoor.shut{transition:opacity .16s}#hgDoor.up{transition:opacity .24s ease-in}
+
+#over .aw{background:none!important;box-shadow:inset 2px 0 0 rgba(255,255,255,.25)!important;padding:.1em 0 .15em .8em}#over .aw.me{box-shadow:inset 2px 0 0 var(--sig)!important}#over .aw span{font-size:.92em;color:var(--mist)}#over .aw strong{font:700 1.9em/1.05 var(--big);letter-spacing:0}#over .aw em{font-size:.92em}
+#over #nemLine{justify-content:flex-start;gap:2em;margin:0 0 1.1em;flex-wrap:wrap}#over #nemLine span{font-size:.92em}#over #nemLine strong{font:700 1.6em/1.05 var(--big);letter-spacing:0;margin-right:.4em}#over #nemLine em{font-size:.95em;letter-spacing:0}
+#over #pvpEnd,#over #coopEnd{display:flex;gap:2em;margin:0 0 1.1em;justify-content:stretch}#over .pvT,#over .pvT.sb{min-width:0;flex:1 1 0}#over .pvT h4{font:700 1.5em/1 var(--big)!important;letter-spacing:0;margin:0 0 .2em;color:inherit}
+#over .pvR,#over .pvR.c5,#over .pvR.c7{display:grid;grid-auto-flow:column;grid-template-columns:minmax(6.4em,2.4fr);grid-auto-columns:minmax(0,1fr);gap:0 .5em;font-size:1.02em;letter-spacing:0;padding:.22em .3em;text-align:right;box-shadow:inset 0 -1px 0 rgba(255,255,255,.1)}#over .pvR.hd{font-size:.84em}#over .pvR b{text-overflow:ellipsis}#over .pvR b:not([style]),#over .pvR b[style="color:"]{color:var(--pale)}#over .pvR.hd :is(b,span){color:var(--mist);white-space:normal;overflow-wrap:normal;align-self:end;line-height:1.1}#over .pvR.me{background:rgba(255,255,255,.1)}
+#over #sgEnd{width:100%;margin:0 0 1.1em;font-size:.95em;letter-spacing:0}#over #sgEnd th{font-size:.84em;letter-spacing:0;padding:.1em .4em;vertical-align:bottom;line-height:1.1}#over #sgEnd td{padding:.12em .4em}
+#over .pg{grid-template-columns:11em minmax(4em,1fr) minmax(0,15em);gap:.9em;font-size:1em;letter-spacing:0;padding:.2em 0}#over .pg.hb{display:block}#over .pg.hb i{display:none}#over .pg.hb span{display:block;font:700 1.9em/1.1 var(--big);color:#fff}#over .pg em,#over .pg.hb em{white-space:normal;color:var(--mist)}#over .pg i{height:3px}
+#over #overUnlocks>b{color:var(--sig)}
+
+#over .ovI,#over #overUnlocks,#over #overUnlocks>div{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box}#over .pvT,#over .pvT.sb{display:block!important;position:static!important;margin:0}#over .pg{width:100%!important;max-width:none!important}
+#loadout.hgS::before{background:linear-gradient(0deg,rgba(0,0,0,.85) 14%,rgba(0,0,0,0) 48%),linear-gradient(270deg,rgba(0,0,0,.94) 30%,rgba(0,0,0,0) 45%)!important}#loadout.hgS .card.on .gun{color:#fff!important}
+
+/* faults found by the crawl */
+#sgHelp{z-index:40!important;background:rgba(0,0,0,.95)!important;font-family:var(--hgf)!important;color:#fff}#sgHelp *{letter-spacing:.005em!important}#sgHelp h2{font:800 3.6em/.9 var(--big);margin:0 0 .2em}#sgHelp #sgHelpBody h4{color:var(--sig);font-size:17px}#sgHelp .btn{font:800 28px/1 var(--big);background:#fff;color:#000;box-shadow:none;border:0;padding:.35em .9em .42em}
+#smith[data-tab="sk"] #lkFoot{display:none!important}
+#smith.lk .smC u,#smith.lk #mlGrid .smC u{font-size:max(10.5px,.84em)!important}#smith.lk .smC em,#smith.lk #mlGrid .smC em,#smith.lk #emGrid .smC em{font-size:max(10.5px,.84em)!important}#smith.lk .xbP,.hgS .emLbl,.hgS .emL{font-size:max(10.5px,.88em)!important}.spT em{font-size:max(10px,.76em)!important}.pcB em,.pcT em{font-size:max(10px,.8em)!important}
+html:not(.hgOn) #pause.hgS>.wrap{top:2.2em!important;max-height:calc(100vh - 4.4em)!important}
+#pause.hgS>.wrap{overflow:hidden!important}#pause .pzI{transform-origin:0 0}
+#board .bdR{letter-spacing:0;font-size:.98em;background:none;box-shadow:inset 0 -1px 0 rgba(255,255,255,.12);gap:3px}#board .bdR.me{background:rgba(255,255,255,.1);box-shadow:none}#board .bdR .nm{letter-spacing:0}#board .bdR.hd{background:#050607;font-size:.84em;align-items:end}#board .bdR.hd span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.08;letter-spacing:0!important}
+@media (max-width:1190px){#board #bdRows{zoom:.8}}@media (max-width:960px){#board #bdRows{zoom:.68}}
+body:has(#pause.hgS:not(.hidden)) #hud,body:has(#over.hgS:not(.hidden):not(.bp)) #hud{visibility:hidden}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
@@ -6826,9 +6857,10 @@ const BANK = (() => {
   let b = null; try { b = JSON.parse(localStorage.getItem('holdfast_bank') || 'null'); } catch (e) { }
   if (!b || typeof b !== 'object') b = {}; const own = {};
   if (b.own && typeof b.own === 'object' && !Array.isArray(b.own)) for (const k of Object.keys(b.own).slice(0, 240)) if (/^[a-z_]{1,24}$/.test(k) && b.own[k]) own[k] = 1;
+  if (b.sk !== 1) { const old = Object.keys(own).filter(k => /^s_/.test(k)); for (const k of old) delete own[k]; try { if (old.length) localStorage.setItem('holdfast_skins_old', old.join()); if (b.hb !== undefined) localStorage.setItem('holdfast_bank', JSON.stringify({ hb: bankInt(b.hb), all: bankInt(b.all), own, grant: b.grant ? 1 : 0, sk: 1 })); } catch (e) { } }
   return { hb: bankInt(b.hb), all: bankInt(b.all), own, grant: b.grant ? 1 : 0 };
 })();
-function bankSave() { try { localStorage.setItem('holdfast_bank', JSON.stringify({ hb: BANK.hb, all: BANK.all, own: BANK.own, grant: BANK.grant })); } catch (e) { } }
+function bankSave() { try { localStorage.setItem('holdfast_bank', JSON.stringify({ hb: BANK.hb, all: BANK.all, own: BANK.own, grant: BANK.grant, sk: 1 })); } catch (e) { } }
 const gunOpen = k => !STORE_GUNS[k] || !!BANK.own['w_' + k];
 // icons are tiny inline drawings (24 x 24), one per perk
 const PERKS = [
@@ -34853,7 +34885,7 @@ const NS_SHOT = {          // p camera, t what it looks at, ox/oy where that lan
   solo: { p: [0, 0.62, 6.3], t: [0, 1.02, 0], fov: 27, ox: 0.09, yaw: 0.42, lamp: [2.5, 3.5, -9], fill: 0.55, ex: 1.25 },
   squad: { p: [0, 0.7, 8.3], t: [0, 1.04, 0], fov: 31, ox: 0.05, oy: 0.03, yaw: 0.3, lamp: [1.2, 4.3, -10], fill: 0.8, ex: 1.3, z: 0.6 },
   char: { p: [0.2, 1.3, 3.5], t: [0, 1.27, 0], fov: 30, ox: -0.17, yaw: 0.45, lamp: [2.4, 2.9, -9], fill: 0.75, ex: 1.28 },
-  load: { p: [-0.35, 1.42, 1.95], t: [-0.35, 1.36, 0], fov: 32, ox: 0.1, yaw: -1.2, lamp: [-3.6, 3.4, -9], fill: 0.9, ex: 1.35 },
+  load: { p: [-0.3, 1.42, 2.75], t: [-0.3, 1.3, 0], fov: 32, ox: -0.14, yaw: -1.2, lamp: [-3.6, 3.7, -9], fill: 0.9, ex: 1.35 },
   bench: { p: [0, 1.32, 1], t: [0, 1.3, 0], fov: 30, ox: -0.1, oy: -0.05, yaw: 0.3, lamp: [-2.6, 3.0, -9], fill: 1.5, ex: 1.35, gun: 1 },
   full: { p: [0, 0.8, 6.6], t: [0, 1.0, 0], fov: 27, ox: -0.17, yaw: 0.35, lamp: [2.2, 3.4, -9], fill: 0.8, ex: 1.28 },
   back: { p: [0, 0.75, 7.6], t: [0, 1.3, 0], fov: 30, ox: 0.3, yaw: 0.5, lamp: [-3.2, 3.9, -10], fill: 0.45, ex: 0.9 }
@@ -34861,7 +34893,8 @@ const NS_SHOT = {          // p camera, t what it looks at, ox/oy where that lan
 const NS_ACT = { duelist: ['mel', 'moon'], hydra: ['emo', 'flex', 0.9] };          // (who does not just hold his gun)
 const NS_ROW = [[-1.75, -0.9, 0.75], [1.75, -0.8, -0.35], [-3.2, -2.2, 0.5], [3.3, -2.1, -0.2], [-0.98, -3.1, 0.35], [1.02, -3.2, 0], [-4.9, -3.6, 0.6]];          // x, z, turn: the others round you
 function ngBuild(o) {
-  const T = THREE, sc = new T.Scene(), W = new T.Group(), uT = { value: 0 }, uL = { value: new T.Vector3(2.5, 3.5, -9) }, low0 = !!(o && o.low); let low = low0, hol = null; sc.add(W);
+  const T = THREE, sc = new T.Scene(), W = new T.Group(), uT = { value: 0 }, uL = { value: new T.Vector3(2.5, 3.5, -9) }, low0 = !!(o && o.low); let low = low0, hol = null; sc.add(W); sc.matrixWorldAutoUpdate = false;          // (draw() brings the places of things up to date itself, once for each side)
+ 
   sc.background = new T.Color(0.0012, 0.0024, 0.0048); const FOG = new T.Color(0.0022, 0.0042, 0.0080); sc.fog = new T.FogExp2(FOG, 0.036);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
   // lights
@@ -34958,15 +34991,16 @@ const hgShown = id => { const e = $(id); return !!e && !e.classList.contains('hi
 const HG_KEEP = /\b(kr-7|m11|b3|m6|gl-40|mg|dmr|smg|cqb|ap|hp|xp|gb|ai|fps|ok)\b/gi, hgKeep = s => s.replace(HG_KEEP, x => x.toUpperCase()).replace(/\bpvp\b/gi, 'PvP').replace(/\[([a-z0-9–, ]{1,9})\]/gi, (m, a) => '[' + a.toUpperCase() + ']');
 let hgNames = null;
 const hgTitle = s => hgKeep(String(s || '').toLowerCase().replace(/(^|[\s(+“"])([a-z])/g, (m, a, b) => a + b.toUpperCase()));
-const hgCase = s => { if (!hgNames) hgNames = new RegExp('\\b(' + [...Object.values(WEAPONS).map(w => w.name), ...Object.values(MAPS).filter(m => !m.camp).map(m => m.name).filter(n => n.length > 6), ...CHARS.map(c => c.name)].map(n => n.toLowerCase().replace(/[-.]/g, '\\$&')).join('|') + ')\\b', 'g'); return hgKeep(String(s || '').toLowerCase().replace(/(^[^a-z0-9]*|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(hgNames, x => hgTitle(x))); };
+const hgCase = s => { if (!hgNames) hgNames = new RegExp('\\b(' + [...Object.values(WEAPONS).map(w => w.name), ...Object.values(MAPS).filter(m => !m.camp).map(m => m.name).filter(n => n.length > 6), ...CHARS.map(c => c.name), ...SKINS.map(k => k.name).filter(n => / /.test(n)), ...PERKS.map(k => k.name)].map(n => n.toLowerCase().replace(/[-.]/g, '\\$&')).join('|') + ')\\b', 'g'); return hgKeep(String(s || '').toLowerCase().replace(/(^[^a-z0-9]*|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(hgNames, x => hgTitle(x))); };
 const hgDots = s => hgCase(String(s || '').replace(/ · /g, ', '));
 
 /* ---------- the game's older screens speak in capitals; here they are put in sentences as they are written ---------- */
-const HG_NOCASE = '.pcN,.lbP:not(.empty) b,.pc b,#lbChatLog div:has(b),#lbCode b,#lbInvite,#overTitle,#mpMsg b,.kbK,[data-kb],.keys b,kbd,svg,script,style,textarea', HG_TITLE = '.smC b,.smI b,.stI b,#smGuns span,.czG b,.spT>b,#smBars>b,.lkSell b,.lkLine b,.smC b,#mythInfo em,#mythInfo b,.spT i,.crC b,.frR b,.pcB b,.pcT b,.pc span,.pcN small,#sk8pLine b,.mapCard b';
+const HG_NOCASE = '.pcN,.lbP:not(.empty) b,.pc b,#lbChatLog div:has(b),#lbCode b,#lbInvite,#overTitle,#overStats b,#over .pvR:not(.hd) b,#nemLine strong,#awards strong,#sgEnd td,#mpMsg b,.kbK,[data-kb],.keys b,kbd,svg,script,style,textarea', HG_TITLE = '.smC b,.smI b,.stI b,#smGuns span,.czG b,.spT>b,#smBars>b,.lkSell b,.lkLine b,.smC b,#mythInfo em,#mythInfo b,.spT i,.crC b,.frR b,.pcB b,.pcT b,.pc span,.pcN small,#sk8pLine b,.mapCard b';
+const hgWho = () => { const L = []; for (const p of NET.players.values()) if (/[A-Z]{2}/.test(p.name)) L.push(p.name); if (/[A-Z]{2}/.test(settings.name || '')) L.push(settings.name); return L.sort((a, b) => b.length - a.length); };
 function hgCaseNode(t) {
   { const h = (t.nodeValue || '').match(/^([A-Z][A-Z ]{3,}) · (?=.*[a-z])/); if (h && !(t.parentElement && t.parentElement.closest(HG_NOCASE))) { t.nodeValue = hgCase(h[1]) + '. ' + t.nodeValue.slice(h[0].length).replace(/^[a-z]/, x => x.toUpperCase()).replace(/ · /g, ', ').replace(/\., /g, ', ').replace(/GOYBUCKS/g, 'goybucks'); return; } }
   const s = t.nodeValue; if (!s || !/[A-Z]{2}|^[^a-z]*[A-Z][^a-z]*$/.test(s) || /[a-z]/.test(s.replace(/×|\bs\b/g, ''))) return; const p = t.parentElement; if (!p || p.closest(HG_NOCASE)) return; const w = s.trim(); if (!w || w === settings.name || w.length < 2) return; for (const c of BD.cards.values()) if (c.n === w) return; if (NET.on) for (const q of NET.players.values()) if (q.name === w) return;
-  const lead = /^\s*·/.test(s) || (t.previousSibling && t.previousSibling.nodeName !== 'BR' && !/[.!?]\s*$/.test(t.previousSibling.textContent || '') && getComputedStyle(p).display.indexOf('grid') < 0 && getComputedStyle(p).display.indexOf('flex') < 0); let o = p.closest(HG_TITLE) ? hgTitle(s) : hgCase(s); if (lead && !p.closest(HG_TITLE)) o = o.replace(/^([^a-z0-9]*)([A-Z])(?=[a-z\s])/, (m, a, b) => a + b.toLowerCase()); o = o.replace(/^ · /, ', ').replace(/ · /g, ', ').replace(/^· /, ''); if (o !== s) t.nodeValue = o;
+  const lead = /^\s*·/.test(s) || (t.previousSibling && t.previousSibling.nodeName !== 'BR' && !(t.previousSibling.nodeType === 1 && getComputedStyle(t.previousSibling).display === 'block') && !/[.!?]\s*$/.test(t.previousSibling.textContent || '') && getComputedStyle(p).display.indexOf('grid') < 0 && getComputedStyle(p).display.indexOf('flex') < 0); let o = p.closest(HG_TITLE) ? hgTitle(s) : hgCase(s); if (lead && !p.closest(HG_TITLE)) o = o.replace(/^([^a-z0-9]*)([A-Z])(?=[a-z\s])/, (m, a, b) => a + b.toLowerCase()); for (const n of hgWho()) if (s.includes(n)) o = o.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), n); o = o.replace(/^ · /, ', ').replace(/ · /g, ', ').replace(/^· /, ''); if (o !== s) t.nodeValue = o;
 }
 function hgCaseAll(n) { if (n.nodeType === 3) { hgCaseNode(n); return; } if (n.nodeType !== 1) return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) hgCaseNode(t); }
 function hgCaseInit() { const ob = new MutationObserver(L => { for (const m of L) { if (m.type === 'characterData') hgCaseNode(m.target); else for (const n of m.addedNodes) hgCaseAll(n); } }); for (const e of document.querySelectorAll('.hgS,#camPick,#camUi')) { hgCaseAll(e); for (const i of e.querySelectorAll('[placeholder]')) if (!/[a-z]/.test(i.placeholder)) i.placeholder = hgCase(i.placeholder).replace(/ · /g, ', '); ob.observe(e, { childList: true, characterData: true, subtree: true }); } }
@@ -34990,16 +35024,16 @@ function hgStart() {
 }
 const hgLow = () => (settings.quality === 'low' || (settings.quality === 'auto' && post.autoTier === 'low'));
 function hgStop() {
-  HG.live = false; HG.camOn = false; $('hgView').classList.remove('on'); nsRowOff(); nsTags(null); nsActOff(HG.acting); HG.acting = null; if (GV.scene) { GV.scene.add(GV.tilt); GV.tilt.rotation.set(GV.pitch, 0, 0); GV.tilt.visible = true; GV.cam.clearViewOffset(); GV.cam.fov = 24; GV.cam.near = 0.05; GV.cam.far = 20; GV.cam.rotation.set(0, 0, 0); GV.cam.updateProjectionMatrix(); } renderer.setSize(post.w, post.h, false); GV.dirty = true;
+  HG.live = false; HG.shown = 0; HG.camOn = false; $('hgView').classList.remove('on'); nsRowOff(); nsTags(null); nsActOff(HG.acting); HG.acting = null; if (GV.scene) { GV.scene.add(GV.tilt); GV.tilt.rotation.set(GV.pitch, 0, 0); GV.tilt.visible = true; GV.cam.clearViewOffset(); GV.cam.fov = 24; GV.cam.near = 0.05; GV.cam.far = 20; GV.cam.rotation.set(0, 0, 0); GV.cam.updateProjectionMatrix(); } renderer.setSize(post.w, post.h, false); GV.dirty = true;
 }
 // who stands in the picture when the locker is not the one deciding
 function hgSubject() {
   const s = hgSec(); if (s === 'locker') return; const skin = cosMine()[2], key = CHAR_BY[LO.char].gun, sig = s + skin + key + (camoId(key) || '');
   if (GV.cv.parentNode !== $('hgView') || HG.sig !== sig) { HG.sig = sig; GV.em = GV.ml = GV.kx = GV.streak = null; try { emoGvOff(); melGvOff(); } catch (e) { } if (GV.cv.parentNode !== $('hgView')) gvAttach($('hgView'), innerWidth, innerHeight, null); gvShowSoldier(skin, key, {}, undefined); }
 }
-// the camera for this frame. A new screen is a cut, not a move: the picture comes up out of black
+// the camera for this frame. A new screen is a cut, not a move, and it is there at once
 function hgCam(m) {
-  const v = hgView(), S = NS_SHOT[v], cam = GV.cam, asp = GV.W / GV.H, gun = !m.sol; if (HG.view !== v) { HG.view = v; HG.k = 0; GV.yaw = S.yaw; GV.pitch = 0; GV.zoom = 1; HG.R.setLamp(S.lamp); HG.R.fill.intensity = S.fill; GV.pivot.rotation.y = Math.PI / 2 + GV.yaw; }
+  const v = hgView(), S = NS_SHOT[v], cam = GV.cam, asp = GV.W / GV.H, gun = !m.sol; if (HG.view !== v) { HG.view = v; HG.k = 1; GV.yaw = S.yaw; GV.pitch = 0; GV.zoom = 1; HG.R.setLamp(S.lamp); HG.R.fill.intensity = S.fill; GV.pivot.rotation.y = Math.PI / 2 + GV.yaw; }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, br = calm ? 0 : Math.sin(HG.t * 0.35) * 0.02, th = Math.tan(S.fov * DEG / 2) * Math.max(1, 1.6 / asp) / clamp(GV.zoom, 0.8, 1.7), y = gun ? S.t[1] : 0.94;
   cam.fov = 2 * Math.atan(th) / DEG; cam.near = 0.1; cam.far = 200; cam.aspect = asp; cam.position.set(...S.p); if (gun) cam.position.z = Math.max(m.len * (GV.streak ? 0.86 : 0.56) / (th * asp * 0.5), (m.tall * 0.5 + 0.07) / (th * 0.42)); cam.position.x += br; HG.eye.set(...S.t); cam.up.set(0, 1, 0); cam.lookAt(HG.eye);
   cam.setViewOffset(GV.W, GV.H, -(S.ox || 0) * GV.W, -(S.oy || 0) * GV.H, GV.W, GV.H); cam.updateMatrixWorld(true); GV.tilt.position.set(gun && GV.streak ? m.len * 0.28 : 0, y, S.z || 0); GV.tilt.rotation.set(gun ? GV.pitch : 0, 0, 0); GV.tilt.visible = true; HG.camOn = true; HG.ex = S.ex * (calm ? 1 : HG.k * HG.k * (3 - 2 * HG.k));
@@ -35016,17 +35050,21 @@ function hgFrame(dt) {
   dt = Math.min(dt, 0.2); HG.t += dt; if (HG.k < 1) HG.k = Math.min(1, HG.k + dt / 0.3);
   try {
     if (hgShown('smith') ? GV.cv.parentNode !== $('smView') : true) { if (hgShown('smith')) { HG.sig = ''; smithFit(); smithPaint(); } else hgSubject(); } else HG.sig = '';
-    if (GV.cw !== innerWidth || GV.ch !== innerHeight) gvSize(innerWidth, innerHeight); const v = hgView(), S = NS_SHOT[v], m = GV.cur;
+    if (GV.cw !== innerWidth || GV.ch !== innerHeight) gvSize(innerWidth, innerHeight); nwTick(); nwTidy(); const v = hgView(), S = NS_SHOT[v], m = GV.cur;
     if (!GV.drag) { GV.idle += dt; if (GV.idle > 3 && !GV.streak) GV.yaw = damp(GV.yaw, S.yaw + Math.sin(HG.t * 0.3) * (S.gun ? 0.22 : 0.06), 1.2, dt); }
     if (HG.acting && (HG.acting !== m || v === 'load' || GV.em || GV.ml)) { nsActOff(HG.acting); HG.acting = null; }
     if (GV.em) emoGv(dt); else if (GV.ml) melGv(dt); else if (m && m.sol && SOL.meta && v === 'load') { nsActOff(m); nsAct(m, '', HG.t); } else if (m && m.sol && SOL.meta) { HG.acting = m; nsAct(m, m.skin0 !== undefined ? m.skin0 : HG.skinNow, HG.t); }
     if (v === 'squad') { const L = nsList(); nsRow(L, dt, HG.t); } else nsRowOff();
     const low = hgLow(); if (low !== HG.low) { HG.low = low; HG.R.setLow(low); } if (HG.holiday !== HOL.on) { HG.holiday = HOL.on; HG.R.holiday(HOL.on); }
-    HG.R.tick(dt, HG.t); gvDraw(); nsTags(v === 'squad' && hgShown('lobby') ? HG.list : null);
+    HG.R.tick(dt, HG.t); gvDraw(); HG.shown = (HG.shown || 0) + 1; nsTags(v === 'squad' && hgShown('lobby') ? HG.list : null);
   } catch (e) { console.warn('night off', e); window.__hgErr = String(e && e.stack || e); hgStop(); HG.R = false; return false; }
   return true;
 }
-{ const s0 = gvShowSoldier; gvShowSoldier = function (skin, ...a) { HG.skinNow = skin; const r = s0(skin, ...a); if (GV.cur) GV.cur.skin0 = skin; return r; }; }
+{ const s0 = gvShowSoldier; gvShowSoldier = function (skin, ...a) { if (HG.live && !NW.quiet && GV.cur && GV.cur.sol && !nwReady(skin)) { HG.want = [skin, ...a]; HG.wantT = performance.now(); nwFirst(skin); return; } HG.want = null; HG.skinNow = skin; const r = s0(skin, ...a); if (GV.cur) { GV.cur.skin0 = skin; nwIn(); } return r; };
+  const g0 = gvShow; gvShow = function () { const r = g0.apply(this, arguments); nwIn(); return r; }; }
+// only what is shown hangs in the scene: the others are kept, but cost nothing while they wait
+function nwIn() { if (GV.cur && GV.cur.hold.parent !== GV.pivot) GV.pivot.add(GV.cur.hold); }
+function nwTidy() { const P = GV.pivot; if (P.children.length < 2) return; for (const k in GV.models) { const m = GV.models[k]; if (m && m.hold && m !== GV.cur && m.hold.parent === P && !m.hold.visible) P.remove(m.hold); } }
 // the people round you: whoever is in the room, and dark shapes where a place is still open
 function nsList() {
   const L = []; HG.list = []; if (NET.on && hgShown('lobby')) { const me = NET.players.get(NET.me); if (me) HG.list.push([me, -1]); for (const p of [...NET.players.values()].sort((a, b) => a.id - b.id)) if (p.id !== NET.me && L.length < NS_ROW.length) { const g = (CHAR_BY[p.char] || CHARS[0]).gun; HG.list.push([p, L.length]); L.push({ skin: cosOf(p.id)[2], gun: g, camo: (p.camo || {})[g] || '' }); } }
@@ -35073,12 +35111,12 @@ const hgTill = (f, ms = 120000) => new Promise(ok => { const t0 = performance.no
 async function hgMapReady() { if (MAP.id === settings.map) return true; pickMap(settings.map); return hgTill(() => gameState === 'menu' && MAP.id === settings.map); }
 async function hgDeploy() {
   if (HG.busy || (gameState !== 'menu' && gameState !== 'dead' && gameState !== 'won')) return; initAudio(); HG.busy = true; const from = loFrom, camp = hgShown('loadout') && from === 'camp', again = gameState !== 'menu'; if (!NOLOCK) lockPointer();
-  try { hgShut(camp ? 'compound' : again ? MAP.id : settings.map, true); await hgNap(HG_FAST() ? 0 : 380); if (!camp && !again && !(await hgMapReady())) return; if (hgShown('loadout')) H.loadout.classList.add('hidden'); hgStopNow(); newRun(); if (!locked) lockPointer(); }
+  try { hgShut(camp ? 'compound' : again ? MAP.id : settings.map, true); await hgNap(HG_FAST() ? 0 : 170); if (!camp && !again && !(await hgMapReady())) return; if (hgShown('loadout')) H.loadout.classList.add('hidden'); hgStopNow(); newRun(); if (!locked) lockPointer(); }
   finally { HG.hold = false; HG.busy = false; }
 }
 const HG_FAST = () => navigator.webdriver === true && !window.__hgSlow;          // (the tests do not wait for the door)
 function hgStopNow() { if (HG.live) hgStop(); }
-async function hgHost() { if (HG.busy || NET.on || gameState !== 'menu') return; initAudio(); HG.busy = true; netMsg(''); try { if (MAP.id !== settings.map) { hgShut(settings.map, true); await hgNap(HG_FAST() ? 0 : 380); await hgMapReady(); } } finally { HG.hold = false; HG.busy = false; } netHost(); }
+async function hgHost() { if (HG.busy || NET.on || gameState !== 'menu') return; initAudio(); HG.busy = true; netMsg(''); try { if (MAP.id !== settings.map) { hgShut(settings.map, true); await hgNap(HG_FAST() ? 0 : 170); await hgMapReady(); } } finally { HG.hold = false; HG.busy = false; } netHost(); }
 
 /* ---------- the door ---------- */
 const HG_TIPS = ['Crouch before you fire: every gun shoots straighter from down there.', 'Headshots pay more, on the board and at the armory.', 'Reload behind something. A half-empty magazine is still a loaded gun.', 'Between waves, B opens the armory. Parts you buy stay on the gun for the run.', 'Friends on the ground can crawl. Meet them halfway, and hold E.', 'V is your melee strike. If you wear a mythic, hold it for the power.', 'Leaves hide you, but they no longer stop a bullet.', 'Glass breaks. So do crates, lamps and most plans.'];
@@ -35086,14 +35124,14 @@ function hgShut(id, hold) {
   const D = $('hgDoor'), M = MAPS[id]; HG.hold = !!hold; HG.door = 'shut'; HG.doorT = performance.now(); $('hgName').textContent = M ? hgTitle(M.name) : 'Holdfast'; $('hgTip').textContent = HG_TIPS[Math.floor(Math.random() * HG_TIPS.length)]; D.dataset.map = M ? id : ''; D.className = 'shut'; hgNameFit();
 }
 function hgNameFit() { const n = $('hgName'); n.style.fontSize = ''; const w = n.scrollWidth, room = innerWidth - 8 * 16 * (HG.u || 1); if (w > room) n.style.fontSize = Math.floor(parseFloat(getComputedStyle(n).fontSize) * room / w) + 'px'; }
-function hgOpen() { const D = $('hgDoor'); HG.door = 'up'; D.className = 'up' + (D.classList.contains('boot') ? ' boot' : ''); clearTimeout(HG.dt); HG.dt = setTimeout(() => { if (HG.door === 'up') { HG.door = ''; D.className = ''; } }, 460); }
+function hgOpen() { const D = $('hgDoor'); HG.door = 'up'; D.className = 'up' + (D.classList.contains('boot') ? ' boot' : ''); clearTimeout(HG.dt); HG.dt = setTimeout(() => { if (HG.door === 'up') { HG.door = ''; D.className = ''; } }, 260); }
 { const p0 = pickMap; pickMap = function (id, guest) { const was = gameState; p0(id, guest); if (was === 'menu' && gameState === 'loading' && HG.door !== 'shut') hgShut(id, false); }; }
 { const p0 = campOpen; campOpen = function () { const was = gameState; p0(); if (was === 'menu' && gameState === 'loading' && HG.door !== 'shut') hgShut('compound', false); }; }
 
 /* ---------- every frame: what is shown agrees with where we are ---------- */
 function hgUi(dt) {
   if (window.__booted !== true) return; const st = gameState, s = st === 'playing' || CAM.ui || UL.bench ? '' : hgSec(), menu = st === 'menu' || st === 'loading';
-  if (HG.door === 'shut' && !HG.hold && st !== 'loading') hgOpen();
+  if (HG.door === 'shut' && !HG.hold && st !== 'loading' && (!hgWant() || HG.shown > 1 || performance.now() - HG.doorT > 9000)) hgOpen();
   if (HG.st !== st) { if (st === 'playing' && HG.st === 'menu' && !CAM.on && !HG.door && !HG_FAST()) { hgShut(MAP.id, false); $('hgDoor').classList.add('now'); } HG.st = st; }
   if (menu && hgShown('mp') && !hgShown('menu') && !hgShown('lobby')) { H.menu.classList.remove('hidden'); if (HG.mode !== 'friends') hgMode('friends'); paintMapPick(); }
   { const f = $('hgFr'), none = !$('frCount').textContent; if (f._n !== none) { f._n = none; f.classList.toggle('hidden', none); } }
@@ -35144,7 +35182,7 @@ function hgInit() {
   $('hgPk').addEventListener('mouseover', e => { const b = e.target.closest('[data-perk]'); if (b && b.dataset.perk !== HG.pk) hgSay(b.dataset.perk); }); $('hgPk').addEventListener('focusin', e => { const b = e.target.closest('[data-perk]'); if (b) hgSay(b.dataset.perk); });
   loDeploy = hgDeploy; const again = () => { loFrom = 'over'; hgDeploy(); }; $('againBtn').onclick = again; $('backBtn').onclick = () => hgGo('play'); $('mpName').value = settings.name || '';
   const X = document.createElement('div'); X.id = 'hgSet'; X.className = 'inmenu'; for (const id of ['savBtn', 'tutBtn', 'musBtn']) { let b = $(id); if (!b) { b = document.createElement('button'); b.id = id; } b.className = 'btn ghost'; X.appendChild(b); } const pw = document.querySelector('#pause .wrap'); pw.insertBefore(X, pw.children[1] || null); $('backBtn').parentNode.classList.add('hidden'); pw.insertBefore($('resumeBtn').parentNode, pw.children[1] || null);
-  $('savBtn').textContent = 'Back up or load progress'; $('savBtn').onclick = () => { hgClose(); savOpen('menu'); }; $('tutBtn').onclick = () => { initAudio(); hgClose(); tutStart(); };
+  $('savBtn').textContent = 'Back up or load progress'; $('savBtn').onclick = () => { hgClose(); savOpen('menu'); }; nsOver(); nsPause(); $('tutBtn').onclick = () => { initAudio(); hgClose(); tutStart(); };
   document.addEventListener('keydown', e => {
     if (gameState !== 'menu' || HG.busy || !hgSec() || $('hgNav').classList.contains('hidden')) return; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
     if (e.code === 'Escape' && hgSec() !== 'play') { const s = hgSec(); setTimeout(() => { if (hgSec() === s || !hgSec()) hgGo('play'); }, 0); return; }
@@ -35176,6 +35214,50 @@ function nsUi() {
   const p0 = netPaintLobby; netPaintLobby = function () { const r = p0.apply(this, arguments); nsLb(); if (NSU.mode !== PV.mode) { const was = NSU.mode; NSU.mode = PV.mode; if (was && pvpMode() && NET.host && $('lobby').dataset.sheet !== 'rules' && hgShown('lobby')) nsSheet('rules'); else if (!pvpMode() && $('lobby').dataset.sheet === 'rules') nsSheet('rules'); } return r; };
   const c0 = socChatPaint; socChatPaint = function () { const r = c0.apply(this, arguments); nsLb(); return r; };
   document.addEventListener('wheel', e => { const s = e.target.closest && e.target.closest('#smGuns,#smith[data-tab="sk"] #smCamos'); if (s && s.scrollWidth > s.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { s.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
+
+/* ---------- made ready beforehand: every body, gun and camo is built, and its shaders compiled, a little at a time while a menu is up, so that no click has to wait for one ---------- */
+const NW = window.__NW = { q: null, t: 0, busy: 0, ok: new Set(), n: 0 };
+const nwKey = skin => 'b:' + (skin || '');
+const nwReady = skin => !HG.R || !HG.R.scene || NW.ok.has(nwKey(skin));
+function nwCompile(o, done) {          // (the program is made for the picture it will be drawn in: its lights, its fog, a linear target; the driver works on it in its own time)
+  const R = renderer, rt = R.getRenderTarget(); NW.busy++; let over = false; const end = () => { if (over) return; over = true; NW.busy--; if (done) done(); };
+  try { R.setRenderTarget(GV.rt); const p = R.compileAsync(o, GV.cam, HG.R.scene); R.setRenderTarget(rt); p.then(end, end); setTimeout(end, 4000); } catch (e) { R.setRenderTarget(rt); end(); }
+}
+// put something in the picture without showing it: put(), then act(), then whatever stood there is back, all before the next frame
+function nwBehind(put, act) { if (!HG.live) return; NW.quiet = true; const w = HG.want; try { put(); act(); } finally { try { if (hgShown('smith')) smithView(); else { HG.sig = ''; hgSubject(); } } finally { NW.quiet = false; HG.want = w; } } }
+function nwDraw() {          // one draw into a picture the size of a stamp: textures and shapes go up to the graphics card, shadows get their shaders
+  const R = renderer, rt = R.getRenderTarget(), a = R.autoClear, u = R.shadowMap.autoUpdate, t = NW.rt || (NW.rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType })); if (GV.cur) GV.cur.hold.traverse(o => { if (o.isMesh && !o.userData.hgs) { o.userData.hgs = 1; o.castShadow = !!o.geometry && !(o.material && o.material.transparent); } });
+  try { R.autoClear = true; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; HG.R.scene.updateMatrixWorld(true); R.setRenderTarget(t); R.render(HG.R.scene, GV.cam); } finally { R.setRenderTarget(rt); R.autoClear = a; R.shadowMap.autoUpdate = u; }
+}
+function nwShow(put, done) { nwBehind(put, () => { if (GV.cur) nwCompile(GV.cur.hold, () => { if (HG.live) { NW.q.unshift(() => { nwBehind(put, nwDraw); if (done) done(); }); NW.t = 0; } else if (done) done(); }); }); }
+function nwBody(skin) { const k = nwKey(skin); if (NW.ok.has(k) || (NW.on || (NW.on = new Set())).has(k) || !HG.live) return; NW.on.add(k); const key = SM.key && WEAPONS[SM.key] ? SM.key : CHAR_BY[LO.char].gun; nwShow(() => gvShowSoldier(skin, key, {}, undefined), () => NW.ok.add(k)); }
+function nwFirst(skin) { const k = nwKey(skin); if (NW.on && NW.on.has(k)) return; nwBody(skin); }
+function nwList() {
+  const L = [], me = cosMine()[2], own = SKINS.filter(k => cosOwned('s', k.id)).map(k => k.id); const body = id => L.push(() => nwBody(id)); body(me); body('');
+  for (const c of CHARS) L.push(() => { avGunGeo(c.gun); }, () => nwShow(() => gvShowSoldier(me, c.gun, {}, undefined)));
+  const sq = () => hgView() === 'squad'; for (let i = 0; i < 4; i++) L.push(() => { if (!sq()) { NSQ.wait = 0; nsRow([null, null, null, null], 0, 0); nsRowOff(); } }); L.push(() => { if (!sq()) { NSQ.wait = 9; nsRow([null, null, null, null], 0, 0); nwDraw(); nsRowOff(); NSQ.wait = 0; } });
+  for (const id of own) body(id); for (const k of Object.keys(WEAPONS)) L.push(() => nwShow(() => gvShow(k, {}, undefined))); for (const k of SKINS) if (!own.includes(k.id)) body(k.id); for (const c of CAMOS) L.push(() => { camoTex(c); }); return L;
+}
+function nwTick() {
+  if (HG.want && (nwReady(HG.want[0]) || performance.now() - HG.wantT > 1500)) { const w = HG.want; NW.ok.add(nwKey(w[0])); HG.want = null; if (hgShown('smith')) smithView(); else { HG.sig = ''; hgSubject(); } }
+  if (!NW.q) NW.q = nwList(); const now = performance.now(); if (!NW.q.length || NW.busy > 0 || HG.shown < 3 || now < NW.t || GV.drag) return; const f = NW.q.shift(); NW.n++; try { f(); } catch (e) { console.warn('ready', e); } NW.t = performance.now() + Math.max(60, (performance.now() - now) * 4);          // (it rests four times as long as it worked)
+}
+
+/* ---------- the end of a match: one still screen. The way on is always in the bar at the bottom; what does not fit is made smaller, never scrolled ---------- */
+function nsOver() {
+  const w = H.over.querySelector('.wrap'), mk = (id, ...k) => { const o = document.createElement('div'), i = document.createElement('div'); o.id = id; i.className = 'ovI'; i.append(...k); o.append(i); w.append(o); return o; }, btn = $('againBtn').parentNode;
+  mk('ovL', $('overTitle'), $('bestLine'), $('overStats'), $('overLo')); mk('ovR', $('overUnlocks')); btn.id = 'ovB'; w.append(btn);
+  fitOver = function () { nsFit(); requestAnimationFrame(nsFit); };
+  if (window.ResizeObserver) new ResizeObserver(() => { if (hgShown('over')) nsFit(); }).observe(w); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (hgShown('over')) nsFit(); });
+}
+function nsFit() { for (const id of ['ovL', 'ovR']) { const o = $(id), i = o.firstChild; let z = 1; i.style.zoom = ''; for (let n = 0; n < 9; n++) { const a = o.getBoundingClientRect(), b = i.getBoundingClientRect(); if (b.height <= a.height + 1 || !a.height) break; z = Math.max(0.3, z * Math.max(0.75, Math.min(0.97, a.height / b.height))); i.style.zoom = z.toFixed(3); } } }
+
+/* settings and the pause screen: made to fit the window as well */
+function nsPause() {
+  const w = document.querySelector('#pause .wrap'), i = document.createElement('div'); i.className = 'pzI'; i.append(...w.childNodes); w.append(i); let busy = false;
+  const fit = () => { if (busy || !hgShown('pause')) return; busy = true; let z = 1; i.style.zoom = ''; for (let n = 0; n < 8; n++) { const top = w.getBoundingClientRect().top, room = innerHeight - top - 30 * (HG.u || 1), h = i.getBoundingClientRect().height; if (h <= room + 1) break; z = Math.max(0.45, z * clamp(room / h, 0.8, 0.98)); i.style.zoom = z.toFixed(3); } requestAnimationFrame(() => { busy = false; }); };
+  new MutationObserver(fit).observe(H.pause, { attributes: true, attributeFilter: ['class'] }); if (window.ResizeObserver) new ResizeObserver(fit).observe(w); addEventListener('resize', fit); document.addEventListener('click', e => { if (hgShown('pause')) setTimeout(fit, 30); });
 }
 
 /* ====================== WHAT A SKIN DOES (sa_src.py): new tiers, new prices, and a buff for every RARE and LEGENDARY character ======================
